@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  ilmhona:
+    build: .
+    container_name: ilmhona-platform
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - JWT_SECRET=ilmhona_secret_key_change_me_in_prod
+    volumes:
+      # Persist SQLite database so student progress is never lost across restarts
+      - ./prisma/dev.db:/app/prisma/dev.db
+

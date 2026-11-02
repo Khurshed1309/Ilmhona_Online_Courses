@@ -1,0 +1,220 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           String      @id @default(uuid())
+  email        String      @unique
+  passwordHash String
+  name         String
+  role         String      @default("STUDENT") // STUDENT | TEACHER | ADMIN
+  avatar       String?
+  bio          String?
+  groupCode    String?     // Invite code user joined with
+  groupId      String?
+  group        Group?      @relation(fields: [groupId], references: [id])
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  taughtGroups Group[]     @relation("TeacherGroups")
+  submissions  Submission[]
+  stepProgress StepProgress[]
+  lessonProgress LessonProgress[]
+  achievements UserAchievement[]
+  reviewsGiven Submission[] @relation("TeacherReviews")
+  feedbacks    Feedback[]
+}
+
+model Group {
+  id          String   @id @default(uuid())
+  name        String
+  code        String   @unique
+  description String?
+  teacherId   String
+  teacher     User     @relation("TeacherGroups", fields: [teacherId], references: [id], onDelete: Cascade)
+  students    User[]
+  assignments Assignment[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Course {
+  id          String   @id @default(uuid())
+  title       String
+  slug        String   @unique
+  description String
+  level       String   @default("Начальный")
+  duration    String   @default("8 недель")
+  isPublished Boolean  @default(true)
+  modules     Module[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Module {
+  id          String   @id @default(uuid())
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  weekNumber  Int      // 1 to 8
+  title       String
+  description String
+  orderIndex  Int
+  lessons     Lesson[]
+  assignments Assignment[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Lesson {
+  id               String       @id @default(uuid())
+  moduleId         String
+  module           Module       @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  title            String
+  description      String
+  orderIndex       Int
+  estimatedMinutes Int          @default(30)
+  steps            LessonStep[]
+  progress         LessonProgress[]
+  assignments      Assignment[]
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+}
+
+model LessonStep {
+  id             String         @id @default(uuid())
+  lessonId       String
+  lesson         Lesson         @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  orderIndex     Int
+  stepType       String         // THEORY | CODE_PRACTICE | QUIZ
+  title          String
+  content        String         // Markdown text (Russian)
+  quizData       String?        // JSON string of quiz questions
+  starterCode    String?        // Default C++ code template
+  solutionCode   String?        // Teacher reference solution
+  testCases      String?        // JSON string of test cases: [{ input, expectedOutput, isHidden, description }]
+  maxScore       Int            @default(10)
+  timeLimitMs    Int            @default(2000)
+  memoryLimitMb  Int            @default(128)
+  submissions    Submission[]
+  progress       StepProgress[]
+  assignments    Assignment[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+}
+
+model Assignment {
+  id           String       @id @default(uuid())
+  title        String
+  description  String
+  moduleId     String
+  module       Module       @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  lessonId     String?
+  lesson       Lesson?      @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  stepId       String?
+  step         LessonStep?  @relation(fields: [stepId], references: [id], onDelete: SetNull)
+  groupId      String?
+  group        Group?       @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  deadline     DateTime?
+  maxScore     Int          @default(100)
+  isAutoChecked Boolean     @default(true)
+  starterCode  String?
+  testCases    String?      // JSON test cases
+  submissions  Submission[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+model Submission {
+  id             String     @id @default(uuid())
+  studentId      String
+  student        User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  assignmentId   String?
+  assignment     Assignment? @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  stepId         String?
+  step           LessonStep? @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  code           String
+  language       String     @default("cpp")
+  // PENDING | ACCEPTED | WRONG_ANSWER | COMPILATION_ERROR | TIME_LIMIT_EXCEEDED | RUNTIME_ERROR | NEEDS_REVISION
+  status         String     @default("PENDING")
+  score          Int        @default(0)
+  executionTimeMs Int       @default(0)
+  compilerOutput String?
+  testResults    String?    // JSON array of test execution details
+  teacherGrade   Int?
+  teacherFeedback String?
+  reviewedById   String?
+  reviewer       User?      @relation("TeacherReviews", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt     DateTime?
+  feedbacks      Feedback[]
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+}
+
+model StepProgress {
+  id          String     @id @default(uuid())
+  studentId   String
+  student     User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  stepId      String
+  step        LessonStep @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  isCompleted Boolean    @default(false)
+  score       Int        @default(0)
+  lastCode    String?
+  completedAt DateTime?
+  updatedAt   DateTime   @updatedAt
+
+  @@unique([studentId, stepId])
+}
+
+model LessonProgress {
+  id             String    @id @default(uuid())
+  studentId      String
+  student        User      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  lessonId       String
+  lesson         Lesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  isCompleted    Boolean   @default(false)
+  percent        Int       @default(0)
+  completedSteps Int       @default(0)
+  totalSteps     Int       @default(0)
+  completedAt    DateTime?
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([studentId, lessonId])
+}
+
+model Achievement {
+  id             String            @id @default(uuid())
+  code           String            @unique
+  title          String
+  description    String
+  icon           String            // Lucide icon name or emoji
+  category       String            @default("GENERAL")
+  pointsReward   Int               @default(50)
+  userAchievements UserAchievement[]
+}
+
+model UserAchievement {
+  id            String      @id @default(uuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievementId String
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+  unlockedAt    DateTime    @default(now())
+
+  @@unique([userId, achievementId])
+}
+
+model Feedback {
+  id           String     @id @default(uuid())
+  submissionId String
+  submission   Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  authorId     String
+  author       User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  text         String
+  createdAt    DateTime   @default(now())
+}
+

@@ -1,0 +1,100 @@
+import { NextResponse } from 'next/server';
+import { getCurrentUser } from '@/lib/auth';
+import { db } from '@/lib/db';
+
+export async function GET() {
+  try {
+    const session = await getCurrentUser();
+    if (!session) {
+      return NextResponse.json({ error: 'Необходима авторизация' }, { status: 401 });
+    }
+
+    const studentId = session.userId;
+    const user = await db.user.findUnique({
+      where: { id: studentId },
+      select: { groupId: true },
+    });
+
+    const assignments = await db.assignment.findMany({
+      where: {
+        OR: [
+          { groupId: user?.groupId || undefined },
+          { groupId: null },
+        ],
+      },
+      orderBy: { createdAt: 'desc' },
+      include: {
+        module: { select: { weekNumber: true, title: true } },
+        lesson: { select: { id: true, title: true } },
+        step: { select: { id: true, title: true } },
+        submissions: {
+          where: { studentId },
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+        },
+      },
+    });
+
+    const now = new Date();
+
+    const formatted = assignments.map((a) => {
+      const lastSub = a.submissions[0];
+      const isPastDeadline = a.deadline ? new Date(a.deadline) < now : false;
+
+      let status = 'NOT_STARTED';
+      let statusLabel = 'Не начато';
+      let statusColor = 'gray';
+
+      if (lastSub) {
+        if (lastSub.status === 'ACCEPTED' || (lastSub.teacherGrade && lastSub.teacherGrade >= 60)) {
+          status = 'ACCEPTED';
+          statusLabel = 'Выполнено';
+          statusColor = 'emerald';
+        } else if (lastSub.status === 'NEEDS_REVISION' || (lastSub.teacherFeedback && !lastSub.teacherGrade)) {
+          status = 'NEEDS_REVISION';
+          statusLabel = 'Требует исправления';
+          statusColor = 'amber';
+        } else if (lastSub.status === 'PENDING') {
+          status = 'PENDING';
+          statusLabel = 'Отправлено на проверку';
+          statusColor = 'blue';
+        } else {
+          status = 'IN_PROGRESS';
+          statusLabel = 'В процессе';
+          statusColor = 'indigo';
+        }
+      } else if (isPastDeadline) {
+        status = 'OVERDUE';
+        statusLabel = 'Просрочено';
+        statusColor = 'rose';
+      }
+
+      return {
+        id: a.id,
+        title: a.title,
+        description: a.description,
+        weekNumber: a.module?.weekNumber || 1,
+        weekTitle: a.module?.title || '',
+        lessonId: a.lessonId,
+        stepId: a.stepId,
+        deadline: a.deadline,
+        isPastDeadline,
+        maxScore: a.maxScore,
+        status,
+        statusLabel,
+        statusColor,
+        score: lastSub?.teacherGrade ?? lastSub?.score ?? 0,
+        teacherFeedback: lastSub?.teacherFeedback || null,
+        lastSubmittedAt: lastSub?.createdAt || null,
+      };
+    });
+
+    return NextResponse.json({ assignments: formatted });
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: error.message },
+      { status: 500 }
+    );
+  }
+}
+

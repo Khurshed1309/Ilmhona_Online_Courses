@@ -1,0 +1,183 @@
+import { NextResponse } from 'next/server';
+import { getCurrentUser } from '@/lib/auth';
+import { db } from '@/lib/db';
+
+export async function GET(
+  req: Request,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const user = await getCurrentUser();
+    if (!user || user.role !== 'TEACHER') {
+      return NextResponse.json({ error: 'Доступ запрещен' }, { status: 403 });
+    }
+
+    const studentId = params.id;
+
+    const student = await db.user.findUnique({
+      where: { id: studentId },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        avatar: true,
+        bio: true,
+        createdAt: true,
+        group: {
+          select: { id: true, name: true, code: true },
+        },
+      },
+    });
+
+    if (!student) {
+      return NextResponse.json({ error: 'Студент не найден' }, { status: 404 });
+    }
+
+    // Fetch all modules with lessons and steps
+    const modules = await db.module.findMany({
+      orderBy: { orderIndex: 'asc' },
+      include: {
+        lessons: {
+          orderBy: { orderIndex: 'asc' },
+          include: {
+            steps: {
+              orderBy: { orderIndex: 'asc' },
+            },
+          },
+        },
+      },
+    });
+
+    // Fetch student's step progress
+    const stepProgresses = await db.stepProgress.findMany({
+      where: { studentId },
+    });
+    const stepProgressMap = new Map(stepProgresses.map((sp) => [sp.stepId, sp]));
+
+    // Fetch student's submissions with code
+    const submissions = await db.submission.findMany({
+      where: { studentId },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        stepId: true,
+        code: true,
+        status: true,
+        score: true,
+        executionTimeMs: true,
+        createdAt: true,
+      },
+    });
+
+    // Submissions map by stepId (latest first)
+    const submissionsByStep = new Map<string, any[]>();
+    submissions.forEach((sub) => {
+      if (sub.stepId) {
+        const list = submissionsByStep.get(sub.stepId) || [];
+        list.push(sub);
+        submissionsByStep.set(sub.stepId, list);
+      }
+    });
+
+    // Fetch student's lesson progress
+    const lessonProgresses = await db.lessonProgress.findMany({
+      where: { studentId },
+    });
+    const lessonProgressMap = new Map(lessonProgresses.map((lp) => [lp.lessonId, lp]));
+
+    let totalLessonsCount = 0;
+    let completedLessonsCount = 0;
+    let totalSolvedTasksCount = 0;
+    let totalStepsDone = 0;
+
+    const detailedModules = modules.map((mod) => {
+      const lessons = mod.lessons.map((les) => {
+        totalLessonsCount++;
+        const totalSteps = les.steps.length;
+        let completedSteps = 0;
+        let firstIncompleteStepTitle: string | null = null;
+        let firstIncompleteStepOrder: number | null = null;
+
+        const stepsWithStatus = les.steps.map((st) => {
+          const prog = stepProgressMap.get(st.id);
+          const subs = submissionsByStep.get(st.id) || [];
+          const isDone = !!prog?.isCompleted;
+
+          if (isDone) {
+            completedSteps++;
+            totalStepsDone++;
+            if (st.stepType === 'CODE_PRACTICE') {
+              totalSolvedTasksCount++;
+            }
+          } else if (!firstIncompleteStepTitle) {
+            firstIncompleteStepTitle = st.title;
+            firstIncompleteStepOrder = st.orderIndex;
+          }
+
+          return {
+            id: st.id,
+            orderIndex: st.orderIndex,
+            stepType: st.stepType,
+            title: st.title,
+            maxScore: st.maxScore,
+            isCompleted: isDone,
+            score: prog?.score || 0,
+            completedAt: prog?.completedAt || null,
+            lastCode: prog?.lastCode || subs[0]?.code || null,
+            latestSubmission: subs[0] || null,
+            totalSubmissionsCount: subs.length,
+          };
+        });
+
+        const percent = totalSteps > 0 ? Math.round((completedSteps / totalSteps) * 100) : 0;
+        const isLessonDone = percent >= 100 || completedSteps === totalSteps;
+        if (isLessonDone) completedLessonsCount++;
+
+        const status = isLessonDone ? 'COMPLETED' : completedSteps > 0 ? 'IN_PROGRESS' : 'NOT_STARTED';
+
+        return {
+          id: les.id,
+          orderIndex: les.orderIndex,
+          title: les.title,
+          description: les.description,
+          totalSteps,
+          completedSteps,
+          percent,
+          status,
+          isCompleted: isLessonDone,
+          stoppedAtStep: isLessonDone ? null : firstIncompleteStepTitle || 'Не начат',
+          stoppedAtOrder: firstIncompleteStepOrder,
+          steps: stepsWithStatus,
+        };
+      });
+
+      return {
+        id: mod.id,
+        weekNumber: mod.weekNumber,
+        title: mod.title,
+        description: mod.description,
+        lessons,
+      };
+    });
+
+    const overallPercent = totalLessonsCount > 0 ? Math.round((completedLessonsCount / totalLessonsCount) * 100) : 0;
+
+    return NextResponse.json({
+      student: {
+        ...student,
+        overallPercent,
+        completedLessonsCount,
+        totalLessonsCount,
+        totalSolvedTasksCount,
+        totalStepsDone,
+      },
+      modules: detailedModules,
+    });
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: error.message },
+      { status: 500 }
+    );
+  }
+}
+

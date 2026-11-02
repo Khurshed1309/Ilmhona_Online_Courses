@@ -1,0 +1,338 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── ILMHONA DESIGN SYSTEM ─────────────────────────────── */
+
+:root {
+  /* Fonts */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+
+  /* Default brand accents */
+  --primary:           #00a8e8;
+  --primary-hover:     #0096d2;
+  --primary-contrast:  #ffffff;
+  --primary-accessible:#0284c7; /* WCAG AA 4.5:1 on white surfaces */
+  --primary-dim:       rgba(0, 168, 232, 0.12);
+  --primary-ring:      rgba(0, 168, 232, 0.35);
+
+  /* Status */
+  --success:           #16a34a;
+  --success-dim:       rgba(22, 163, 74, 0.12);
+  --warning:           #d97706;
+  --warning-dim:       rgba(217, 119, 6, 0.12);
+  --danger:            #dc2626;
+  --danger-dim:        rgba(220, 38, 38, 0.12);
+
+  /* Backward-compatible aliases for components */
+  --accent:            var(--primary);
+  --accent-hover:      var(--primary-hover);
+  --accent-dim:        var(--primary-dim);
+  --accent-ring:       var(--primary-ring);
+}
+
+/* ─── LIGHT THEME (Clean, Crisp, Modern) ────────────────── */
+:root,
+html.light,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Semantic Tokens */
+  --bg:                #f6f8fb;   /* Clean light background, no muddy tint */
+  --surface:           #ffffff;   /* Cards and main panels */
+  --surface-2:         #f1f5f9;   /* Nested blocks, active items, hover */
+  --surface-3:         #f8fafc;   /* Editor panel / code areas */
+  --surface-raised:    #ffffff;
+  --surface-hover:     #e8eef8;
+
+  --border:            #e2e8f0;   /* Clean subtle borders */
+  --border-subtle:     #edf2f7;
+
+  --text:              #0f172a;   /* Slate-900 primary text (high contrast) */
+  --text-muted:        #5b6577;   /* Secondary text (WCAG AA compliant) */
+  --text-3:            #8a94a6;   /* Tertiary/placeholder */
+  --text-inv:          #ffffff;
+
+  --primary-text:      #0284c7;   /* High contrast brand text for light theme */
+
+  /* Soft multi-layered elevation shadows */
+  --shadow-sm:         0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md:         0 4px 14px rgba(15, 23, 42, 0.06);
+  --shadow-lg:         0 10px 28px rgba(15, 23, 42, 0.08);
+
+  /* Aliases for older components */
+  --surface-0:         var(--bg);
+  --surface-1:         var(--surface);
+  --text-1:            var(--text);
+  --text-2:            var(--text-muted);
+}
+
+/* ─── DARK THEME (Preserved dark look) ───────────────────── */
+html.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Semantic Tokens */
+  --bg:                #080c14;   /* Deepest page bg */
+  --surface:           #0d1320;   /* Sidebar & cards */
+  --surface-2:         #121a2b;   /* Center content */
+  --surface-3:         #0b101c;   /* Editor panel */
+  --surface-raised:    #19223a;   /* Elevated cards */
+  --surface-hover:     #1e2a44;
+
+  --border:            #1c2638;
+  --border-subtle:     #151e2e;
+
+  --text:              #e2e8f4;   /* Primary text */
+  --text-muted:        #7d8fa8;   /* Secondary text */
+  --text-3:            #3d4f66;   /* Muted text */
+  --text-inv:          #080c14;
+
+  --primary-text:      #00a8e8;
+
+  --shadow-sm:         0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md:         0 4px 14px rgba(0, 0, 0, 0.5);
+  --shadow-lg:         0 10px 28px rgba(0, 0, 0, 0.6);
+
+  /* Aliases */
+  --surface-0:         var(--bg);
+  --surface-1:         var(--surface);
+  --text-1:            var(--text);
+  --text-2:            var(--text-muted);
+}
+
+/* ─── BODY & BASE ────────────────────────────────────────── */
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* ─── SCROLLBARS ─────────────────────────────────────────── */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
+.scrollbar-none::-webkit-scrollbar { display: none; }
+.scrollbar-none { scrollbar-width: none; }
+
+/* ─── RESIZER ────────────────────────────────────────────── */
+.resizer-handle {
+  width: 5px;
+  background: var(--border);
+  cursor: col-resize;
+  flex-shrink: 0;
+  transition: background 0.15s;
+  position: relative;
+}
+.resizer-handle:hover, .resizer-handle:active {
+  background: var(--primary);
+}
+.resizer-handle::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  width: 2px;
+  height: 36px;
+  border-radius: 1px;
+  background: var(--text-3);
+  opacity: 0.5;
+}
+
+/* ─── MARKDOWN TYPOGRAPHY ────────────────────────────────── */
+.md-content {
+  font-size: 14.5px;
+  line-height: 1.78;
+  color: var(--text);
+}
+.md-content p { margin: 0.75em 0; }
+.md-content h1 { font-size: 22px; font-weight: 800; margin: 1.6em 0 0.6em; color: var(--text); }
+.md-content h2 { font-size: 18px; font-weight: 700; margin: 1.4em 0 0.5em; padding-bottom: 0.3em; border-bottom: 1px solid var(--border); color: var(--text); }
+.md-content h3 { font-size: 15.5px; font-weight: 700; margin: 1.2em 0 0.4em; color: var(--text); }
+.md-content h4 { font-size: 13px; font-weight: 600; margin: 1em 0 0.3em; color: var(--primary-accessible); text-transform: uppercase; letter-spacing: 0.04em; }
+.md-content ul, .md-content ol { padding-left: 1.5em; margin: 0.6em 0; }
+.md-content li { margin: 0.3em 0; }
+.md-content strong { font-weight: 700; color: var(--text); }
+.md-content em { font-style: italic; color: var(--text-muted); }
+.md-content hr { border: none; border-top: 1px solid var(--border); margin: 1.5em 0; }
+
+/* Inline code */
+.md-content code:not(pre code) {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--primary-accessible);
+  font-weight: 500;
+}
+
+/* ─── CODE BLOCK WRAPPERS (Clean in both light and dark) ─── */
+.code-block {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  margin: 1.2em 0;
+  background: var(--surface-3);
+  font-family: var(--font-mono);
+  box-shadow: var(--shadow-sm);
+}
+.code-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+.code-block-body {
+  padding: 14px 18px;
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-x: auto;
+  color: var(--text);
+  background: var(--surface-3);
+}
+
+/* ─── CALLOUT BLOCKS ─────────────────────────────────────── */
+.callout {
+  padding: 12px 16px;
+  border-radius: 9px;
+  border-left: 4px solid;
+  margin: 1.1em 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--text);
+}
+.callout-info {
+  border-color: var(--primary-accessible);
+  background: rgba(2, 132, 199, 0.08);
+}
+.callout-tip {
+  border-color: var(--warning);
+  background: rgba(217, 119, 6, 0.08);
+}
+.callout-warning {
+  border-color: var(--danger);
+  background: rgba(220, 38, 38, 0.08);
+}
+.callout-success {
+  border-color: var(--success);
+  background: rgba(22, 163, 74, 0.08);
+}
+
+/* ─── TABLE ──────────────────────────────────────────────── */
+.md-content table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  margin: 1.2em 0;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.md-content th {
+  background: var(--surface-2);
+  padding: 9px 13px;
+  text-align: left;
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+.md-content td {
+  padding: 9px 13px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text);
+}
+.md-content tr:last-child td { border-bottom: none; }
+.md-content tr:hover td { background: var(--surface-hover); }
+
+/* ─── BUTTONS ────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.btn-primary {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+  box-shadow: 0 2px 8px rgba(0, 168, 232, 0.25);
+}
+.btn-primary:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+.btn-secondary:hover { background: var(--surface-2); }
+.btn-success {
+  background: var(--success);
+  color: #ffffff;
+  border-color: var(--success);
+  box-shadow: 0 2px 8px rgba(22, 163, 74, 0.25);
+}
+.btn-success:hover { background: #15803d; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ─── STEP STEPPER POINTER ───────────────────────────────── */
+.step-pointer {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 5px solid var(--primary);
+  margin-top: 1px;
+}
+
+/* ─── ANIMATIONS ─────────────────────────────────────────── */
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideDown { from { opacity: 0; max-height: 0; } to { opacity: 1; max-height: 500px; } }
+.animate-spin { animation: spin 0.8s linear infinite; }
+.animate-fade-in { animation: fadeIn 0.2s ease-out; }
+.animate-slide-down { animation: slideDown 0.25s ease-out; }
+
+/* ─── FOCUS ──────────────────────────────────────────────── */
+*:focus-visible {
+  outline: 2px solid var(--primary-accessible);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
