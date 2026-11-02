@@ -22,7 +22,7 @@ function request(options, postData) {
 }
 
 async function test() {
-  console.log('=== VERIFYING STEPIK-STYLE UX & AUTOMATED TEST DATA ===');
+  console.log('=== VERIFYING ILMHONA UX & AUTOMATED TEST DATA ===');
 
   // 1. Login
   const loginRes = await request({
@@ -104,7 +104,7 @@ int main() {
   const pass = runRes.data?.exitCode === 0 && runRes.data?.output?.trim() === 'Cube is 125';
   console.log('   Execution status:', pass ? 'PASS' : 'FAIL');
 
-  console.log('\n=== ALL STEPIK AUTOMATION VERIFICATIONS PASSED SUCCESSFULLY! ===');
+  console.log('\n=== ALL AUTOMATION VERIFICATIONS PASSED SUCCESSFULLY! ===');
 }
 
 test().catch(console.error);

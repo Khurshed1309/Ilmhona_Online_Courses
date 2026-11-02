@@ -11133,7 +11133,7 @@
             "output": "YES"
           },
           {
-            "input": "Stepik",
+            "input": "Ilmhona",
             "output": "NO"
           }
         ],
@@ -11145,7 +11145,7 @@
             "isHidden": false
           },
           {
-            "input": "Stepik",
+            "input": "Ilmhona",
             "expectedOutput": "NO",
             "isHidden": false
           }

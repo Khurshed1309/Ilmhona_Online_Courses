@@ -84,7 +84,7 @@ export default function HomePage() {
             maxWidth: 680,
             margin: 0,
           }}>
-            Интерактивная образовательная платформа центра <strong>Ilmhona</strong> в формате Stepik:
+            Интерактивная образовательная платформа центра <strong>Ilmhona</strong>:
             понятная теория, встроенный редактор C++17 с автоматической проверкой тестов и личный кабинет с отслеживанием прогресса.
           </p>
 
@@ -253,7 +253,7 @@ export default function HomePage() {
               <BookOpen style={{ width: 22, height: 22 }} />
             </div>
             <h3 style={{ fontSize: 16.5, fontWeight: 700, margin: 0, color: 'var(--text)' }}>
-              24 темы в структуре Stepik
+              24 интерактивные темы
             </h3>
             <p style={{ fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.6, margin: 0 }}>
               Каждый урок состоит из 16 последовательных шагов: лаконичная теория с аналогиями, практические задачи с автотестами и мини-квиз.

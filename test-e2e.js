@@ -65,14 +65,14 @@ async function runTests() {
   console.log(`   First Lesson ID: ${firstLessonId}`);
 
   // 4. Lesson details + Sidebar data
-  console.log(`\n4. Testing Stepik Lesson Player API (/api/course/lesson/${firstLessonId})...`);
+  console.log(`\n4. Testing Interactive Lesson Player API (/api/course/lesson/${firstLessonId})...`);
   const lessonRes = await request(`/api/course/lesson/${firstLessonId}`, {
     headers: { 'Cookie': cookie }
   });
   console.log(`   Status: ${lessonRes.statusCode}`);
   const lessonJson = JSON.parse(lessonRes.data);
   console.log(`   Lesson: ${lessonJson.lesson?.title}`);
-  console.log(`   Steps count: ${lessonJson.lesson?.steps?.length} (Stepik steps: theory, quiz, practice)`);
+  console.log(`   Steps count: ${lessonJson.lesson?.steps?.length} (theory, quiz, practice)`);
   console.log(`   Sidebar course tree modules: ${lessonJson.sidebar?.modules?.length}`);
 
   // 5. C++ Runner Test

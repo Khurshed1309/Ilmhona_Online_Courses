@@ -1264,11 +1264,11 @@ int main() {
         description: 'Проверьте, является ли строка палиндромом, игнорируя регистр букв (\'A\' == \'a\'). Строка состоит только из букв. Выведите `YES` или `NO`.',
         inputFormat: 'Строка букв.',
         outputFormat: '`YES` или `NO`.',
-        sampleCases: [{ input: 'Radar', output: 'YES' }, { input: 'Stepik', output: 'NO' }],
+        sampleCases: [{ input: 'Radar', output: 'YES' }, { input: 'Ilmhona', output: 'NO' }],
         starterCode: `#include <iostream>\n#include <string>\n#include <cctype>\n\nint main() {\n    std::string s;\n    std::cin >> s;\n    bool ok = true;\n    for (int i = 0; i < s.length() / 2; i++) {\n        if (std::tolower(s[i]) != std::tolower(s[s.length() - 1 - i])) {\n            ok = false; break;\n        }\n    }\n    std::cout << (ok ? "YES" : "NO") << std::endl;\n    return 0;\n}`,
         testCases: [
           { input: 'Radar', expectedOutput: 'YES', isHidden: false },
-          { input: 'Stepik', expectedOutput: 'NO', isHidden: false },
+          { input: 'Ilmhona', expectedOutput: 'NO', isHidden: false },
         ],
       },
       {

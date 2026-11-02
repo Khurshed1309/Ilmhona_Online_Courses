@@ -33,7 +33,7 @@ export async function GET(
       return NextResponse.json({ error: 'Урок не найден' }, { status: 404 });
     }
 
-    // Fetch all course modules and lessons for Stepik-style left sidebar
+    // Fetch all course modules and lessons for left navigation sidebar
     const allModulesRaw = await db.module.findMany({
       where: { courseId: lesson.module.courseId },
       orderBy: { orderIndex: 'asc' },
