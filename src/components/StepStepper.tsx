@@ -1,7 +1,8 @@
 'use client';
 
-import React from 'react';
-import { Check, Code2, HelpCircle, Trophy, BookOpen } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { BookOpen, Check, HelpCircle, Terminal, Trophy } from 'lucide-react';
+import s from './StepStepper.module.css';
 
 export interface StepItem {
   id: string;
@@ -17,109 +18,83 @@ interface StepStepperProps {
   steps: StepItem[];
   currentStepIndex: number;
   onSelectStep: (index: number) => void;
-  lessonTitle?: string;
 }
 
-function StepIcon({ stepType, title }: { stepType: string; title: string }) {
-  if (stepType === 'CODE_PRACTICE') return <Code2 className="w-3.5 h-3.5" />;
-  if (stepType === 'QUIZ') return <HelpCircle className="w-3.5 h-3.5" />;
-  if (title?.includes('Итоги') || title?.includes('Финал')) return <Trophy className="w-3.5 h-3.5" />;
-  return <BookOpen className="w-3.5 h-3.5" />;
-}
-
-function stepTypeLabel(type: string, title: string) {
-  if (type === 'CODE_PRACTICE') return 'Практика C++';
+export function stepTypeLabel(type: string, title: string) {
+  if (type === 'CODE_PRACTICE') return 'Задача';
   if (type === 'QUIZ') return 'Тест';
-  if (title?.includes('Итоги')) return 'Итоги темы';
+  if (type === 'SUMMARY' || title?.includes('Итоги')) return 'Итоги';
   if (title?.includes('Пример')) return 'Пример';
   return 'Теория';
 }
 
-export default function StepStepper({ steps, currentStepIndex, onSelectStep, lessonTitle }: StepStepperProps) {
-  const completedCount = steps.filter(s => s.isCompleted).length;
-  const earnedScore = steps.reduce((acc, s) => acc + (s.isCompleted ? (s.score || s.maxScore || 10) : 0), 0);
-  const totalScore = steps.reduce((acc, s) => acc + (s.maxScore || 10), 0);
+function isFinalStep(step: StepItem) {
+  return step.stepType === 'SUMMARY' || step.title?.includes('Итоги');
+}
+
+// Иконка по типу шага; у пройденных шагов её заменяет галочка
+export function StepTypeIcon({ step, size = 15 }: { step: StepItem; size?: number }) {
+  if (step.stepType === 'CODE_PRACTICE') return <Terminal size={size} />;
+  if (step.stepType === 'QUIZ') return <HelpCircle size={size} />;
+  if (isFinalStep(step)) return <Trophy size={size} />;
+  return <BookOpen size={size} />;
+}
+
+export default function StepStepper({ steps, currentStepIndex, onSelectStep }: StepStepperProps) {
+  // Подсказка рисуется вне прокручиваемой полосы (position: fixed), иначе её обрежет overflow
+  const [tip, setTip] = useState<{ idx: number; x: number; y: number } | null>(null);
+  const current = steps[currentStepIndex];
+  const trackRef = useRef<HTMLOListElement>(null);
+
+  // Текущий шаг всегда в поле зрения, даже если полоса шагов прокручивается (узкие экраны)
+  useEffect(() => {
+    const el = trackRef.current?.children[currentStepIndex] as HTMLElement | undefined;
+    el?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }, [currentStepIndex]);
+
+  const showTip = (idx: number, el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    setTip({ idx, x: r.left + r.width / 2, y: r.bottom + 10 });
+  };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-      {/* Step pills row */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '4px', overflowX: 'auto', padding: '4px 2px' }} className="scrollbar-none">
+    <div className={s.wrap}>
+      <ol ref={trackRef} className={`${s.track} scrollbar-none`} aria-label="Шаги урока">
         {steps.map((step, idx) => {
           const isCurrent = idx === currentStepIndex;
-          const isDone = !!step.isCompleted;
-
-          let bg = 'var(--surface-raised)';
-          let color = 'var(--text-2)';
-          let border = '1px solid var(--border)';
-          let shadow = 'none';
-
-          if (isDone && isCurrent) {
-            bg = '#16a34a'; color = '#fff'; border = '1px solid #15803d';
-            shadow = '0 0 0 2px #fff, 0 0 0 4px #16a34a';
-          } else if (isDone) {
-            bg = '#16a34a'; color = '#fff'; border = '1px solid #15803d';
-          } else if (isCurrent) {
-            bg = 'var(--accent)'; color = '#fff'; border = '1px solid var(--accent)';
-            shadow = '0 0 0 2px var(--surface-2), 0 0 0 4px var(--accent)';
-          }
-
-          const tooltip = `Шаг ${idx + 1} · ${stepTypeLabel(step.stepType, step.title)}: ${step.title.replace(/^[📖💡💻❓🏁]\s*\d*[:.]?\s*/, '')}`;
-
+          const label = `Шаг ${idx + 1} · ${stepTypeLabel(step.stepType, step.title)}: ${step.title}${step.isCompleted ? ' (пройден)' : ''}`;
           return (
-            <div key={step.id || idx} style={{ position: 'relative', flexShrink: 0 }}>
+            <li key={step.id || idx} className={s.item}>
               <button
                 type="button"
+                className={`${s.dot} ${step.isCompleted ? s.done : ''} ${isCurrent ? s.current : ''}`}
                 onClick={() => onSelectStep(idx)}
-                title={tooltip}
-                style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: 7,
-                  background: bg,
-                  color,
-                  border,
-                  boxShadow: shadow,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s',
-                  flexShrink: 0,
-                }}
+                onMouseEnter={(e) => showTip(idx, e.currentTarget)}
+                onMouseLeave={() => setTip(null)}
+                onFocus={(e) => showTip(idx, e.currentTarget)}
+                onBlur={() => setTip(null)}
+                aria-label={label}
+                aria-current={isCurrent ? 'step' : undefined}
               >
-                {isDone ? (
-                  <Check style={{ width: 15, height: 15, strokeWidth: 3 }} />
-                ) : (
-                  <StepIcon stepType={step.stepType} title={step.title} />
-                )}
+                {step.isCompleted && !isCurrent ? <Check size={16} strokeWidth={3} /> : <StepTypeIcon step={step} />}
               </button>
-              {/* Triangle pointer under current */}
-              {isCurrent && (
-                <div className="step-pointer" />
-              )}
-            </div>
+            </li>
           );
         })}
-      </div>
+      </ol>
 
-      {/* Subtitle bar */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: '4px 2px 0',
-        borderTop: '1px solid var(--border-subtle)',
-        fontSize: '11.5px',
-        color: 'var(--text-2)',
-      }}>
-        <span style={{ fontWeight: 600, color: 'var(--text-1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '55%' }}>
-          {lessonTitle}
-        </span>
-        <span style={{ fontFamily: 'var(--font-mono)', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
-          <span>{completedCount} из {steps.length} шагов</span>
-          <span style={{ color: 'var(--success)', fontWeight: 700 }}>{earnedScore} / {totalScore} баллов</span>
-        </span>
-      </div>
+      {current && (
+        <p className={s.caption}>
+          Шаг {currentStepIndex + 1} из {steps.length} · {stepTypeLabel(current.stepType, current.title)}
+        </p>
+      )}
+
+      {tip && steps[tip.idx] && (
+        <div className={s.tip} style={{ left: tip.x, top: tip.y }} role="tooltip">
+          <small>Шаг {tip.idx + 1} · {stepTypeLabel(steps[tip.idx].stepType, steps[tip.idx].title)}</small>
+          {steps[tip.idx].title}
+        </div>
+      )}
     </div>
   );
 }

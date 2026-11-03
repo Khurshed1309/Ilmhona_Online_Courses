@@ -38,8 +38,7 @@ export default function MarkdownView({ content, className = '' }: MarkdownViewPr
         const lang = line.slice(3).trim().toLowerCase();
         const isCpp = ['cpp', 'c++', 'c'].includes(lang);
         const isConsole = ['text', 'bash', 'sh', 'console', 'output'].includes(lang);
-        const label = isCpp ? 'C++17' : isConsole ? 'Вывод' : (lang || 'Код');
-        const dotColor = isCpp ? '#00a8e8' : isConsole ? '#f59e0b' : '#7d8fa8';
+        const label = isCpp ? 'C++' : isConsole ? 'Вывод' : (lang || 'Код');
 
         let code = '';
         i++;
@@ -49,14 +48,9 @@ export default function MarkdownView({ content, className = '' }: MarkdownViewPr
         }
         i++; // skip closing ```
 
-        result += `<div class="code-block">
-  <div class="code-block-header">
-    <span style="display:flex;align-items:center;gap:8px;">
-      <span style="width:8px;height:8px;border-radius:50%;background:${dotColor};display:inline-block;"></span>
-      <span style="font-weight:600;font-size:11.5px;">${label}</span>
-    </span>
-  </div>
-  <div class="code-block-body"><pre style="margin:0;padding:0;white-space:pre;overflow-x:auto;"><code>${escapeHtml(code.trimEnd())}</code></pre></div>
+        result += `<div class="code-block${isConsole ? ' code-block-output' : ''}">
+  <div class="code-block-header">${label}</div>
+  <div class="code-block-body"><pre style="margin:0;white-space:pre;"><code>${escapeHtml(code.trimEnd())}</code></pre></div>
 </div>`;
         continue;
       }
@@ -116,21 +110,25 @@ export default function MarkdownView({ content, className = '' }: MarkdownViewPr
         continue;
       }
 
-      // Table
-      if (/\|/.test(line) && peek(1) && /^\|[-: |]+\|/.test(peek(1).trim())) {
-        const headers = line.split('|').slice(1, -1).map(h => h.trim());
+      // Table. A cell may span several source lines (multi-line `code`),
+      // so a row keeps collecting lines until it ends with a closing pipe.
+      if (/^\s*\|/.test(line) && peek(1) && /^\|[-: |]+\|/.test(peek(1).trim())) {
+        const headers = splitRow(line);
         i += 2; // skip header + separator
-        let rows: string[][] = [];
-        while (i < lines.length && /\|/.test(lines[i])) {
-          rows.push(lines[i].split('|').slice(1, -1).map(c => c.trim()));
+        const rows: string[][] = [];
+        while (i < lines.length && /^\s*\|/.test(lines[i])) {
+          let row = lines[i];
           i++;
+          while (!/\|\s*$/.test(row) && i < lines.length && lines[i].trim() !== '') {
+            row += '\n' + lines[i];
+            i++;
+          }
+          rows.push(splitRow(row));
         }
-        result += `<div style="overflow-x:auto;margin:1em 0;border-radius:8px;border:1px solid var(--border);">
-  <table class="md-table" style="width:100%;border-collapse:collapse;">
-    <thead><tr>${headers.map(h => `<th style="padding:8px 12px;text-align:left;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;color:var(--text-2);background:var(--surface-raised);border-bottom:1px solid var(--border);">${processInline(h)}</th>`).join('')}</tr></thead>
-    <tbody>${rows.map((row, ri) => `<tr style="${ri < rows.length - 1 ? 'border-bottom:1px solid var(--border-subtle);' : ''}">${row.map(c => `<td style="padding:8px 12px;color:var(--text-1);font-size:13.5px;">${processInline(c)}</td>`).join('')}</tr>`).join('')}</tbody>
-  </table>
-</div>`;
+        result += `<div class="md-table-wrap"><table>
+    <thead><tr>${headers.map(h => `<th>${processInline(h)}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(row => `<tr>${row.map(c => `<td>${renderCell(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+  </table></div>`;
         continue;
       }
 
@@ -140,17 +138,14 @@ export default function MarkdownView({ content, className = '' }: MarkdownViewPr
         continue;
       }
 
-      // Paragraph
-      let paraLines = [];
-      while (i < lines.length && lines[i].trim() !== '' && !/^[>#\-*+\d`]/.test(lines[i])) {
+      // Paragraph: source line breaks are kept (task texts list output lines one per line)
+      const paraLines = [line];
+      i++;
+      while (i < lines.length && lines[i].trim() !== '' && !BLOCK_START.test(lines[i])) {
         paraLines.push(lines[i]);
         i++;
       }
-      if (paraLines.length > 0) {
-        result += `<p class="md-p">${processInline(paraLines.join(' '))}</p>`;
-      } else {
-        i++;
-      }
+      result += `<p class="md-p">${paraLines.map(processInline).join('<br>')}</p>`;
     }
 
     return result;
@@ -159,22 +154,51 @@ export default function MarkdownView({ content, className = '' }: MarkdownViewPr
   return (
     <div
       className={`md-content ${className}`}
-      style={{ fontSize: '14.5px', lineHeight: '1.78', color: 'var(--text-1)' }}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
 }
 
+// Lines that start a block of their own and therefore end a paragraph
+const BLOCK_START = /^(>|#{1,4}\s|[-*+]\s|\d+\.\s|```|\s*\|)/;
+
+// Split a table row on pipes that are not inside `code`
+function splitRow(row: string): string[] {
+  const cells: string[] = [];
+  let cur = '';
+  let inCode = false;
+  for (const ch of row.trim().replace(/^\|/, '').replace(/\|\s*$/, '')) {
+    if (ch === '`') inCode = !inCode;
+    if (ch === '|' && !inCode) {
+      cells.push(cur.trim());
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  cells.push(cur.trim());
+  return cells;
+}
+
+// A cell that is one multi-line `code` span is program input/output: show it as a block
+function renderCell(cell: string): string {
+  const block = cell.match(/^`([^`]*\n[^`]*)`$/);
+  if (block) return `<pre class="md-cell-code">${escapeHtml(block[1])}</pre>`;
+  return processInline(cell).replace(/\n/g, '<br>');
+}
+
 function processInline(text: string): string {
-  return text
-    // Bold
-    .replace(/\*\*([^*]+)\*\*/g, '<strong style="font-weight:700;color:var(--text-1);">$1</strong>')
-    // Italic
-    .replace(/\*([^*]+)\*/g, '<em style="font-style:italic;color:var(--text-2);">$1</em>')
-    // Inline code
-    .replace(/`([^`]+)`/g, '<code style="font-family:var(--font-mono);font-size:13px;padding:1px 6px;border-radius:5px;background:var(--surface-raised);border:1px solid var(--border);color:var(--accent);">$1</code>')
-    // Links
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" style="color:var(--accent);text-decoration:underline;" target="_blank">$1</a>')
-    // Strikethrough
-    .replace(/~~([^~]+)~~/g, '<del style="opacity:0.6;">$1</del>');
+  // Code spans are cut out first so that * or ~ inside code are not treated as formatting
+  const codes: string[] = [];
+  const withoutCode = text.replace(/`([^`]+)`/g, (_, code) => {
+    codes.push(`<code>${escapeHtml(code)}</code>`);
+    return `\u0000${codes.length - 1}\u0000`;
+  });
+
+  return withoutCode
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>')
+    .replace(/~~([^~]+)~~/g, '<del>$1</del>')
+    .replace(/\u0000(\d+)\u0000/g, (_, n) => codes[Number(n)]);
 }

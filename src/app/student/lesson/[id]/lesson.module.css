@@ -1,0 +1,276 @@
+.player {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.xpToast {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  z-index: 80;
+  transform: translateX(-50%);
+  padding: 10px 20px;
+  border-radius: var(--radius);
+  background: var(--sun);
+  color: #3d2c00;
+  font: 700 var(--fs-lg) var(--font-display);
+  box-shadow: 0 5px 0 var(--sun-edge);
+}
+
+/* ─── Шапка ─── */
+.header {
+  height: 58px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0 var(--space-3);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.headLeft, .headRight { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.headRight { flex-shrink: 0; }
+.logo {
+  margin-right: var(--space-1);
+  font: 700 20px var(--font-display);
+  letter-spacing: -0.04em;
+  color: var(--text);
+  text-decoration: none;
+  border-radius: var(--radius-xs);
+}
+.logo span { color: var(--primary); }
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 10px 0 6px;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.back:hover { background: var(--surface-hover); color: var(--text); }
+.lessonTitle {
+  margin: 0 0 0 var(--space-1);
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--border);
+  font-size: var(--fs-base);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.body { flex: 1; display: flex; min-height: 0; }
+
+/* ─── Содержание курса ─── */
+.sidebar {
+  width: 290px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+.sideHead { padding: var(--space-5) var(--space-5) var(--space-4); border-bottom: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 2px; }
+.sideLabel { font-size: var(--fs-base); font-weight: 700; }
+.sideCount { font-size: var(--fs-sm); color: var(--text-muted); }
+.sideCount b { color: var(--text); }
+
+.outline { flex: 1; overflow-y: auto; padding: var(--space-2); }
+.module + .module { margin-top: 2px; }
+.moduleHead {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 9px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: 600 var(--fs-md)/1.35 var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+.moduleHead:hover { background: var(--surface-hover); }
+.moduleHead > span { display: flex; flex-direction: column; min-width: 0; }
+.moduleHead small { font-size: var(--fs-xs); font-weight: 600; color: var(--text-3); }
+.moduleHead svg { color: var(--text-3); flex-shrink: 0; }
+
+.outlineLesson {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 10px 9px 12px;
+  margin-left: var(--space-1);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-md);
+  line-height: 1.35;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.outlineLesson:hover { background: var(--surface-hover); color: var(--text); }
+/* активный урок: фон и полоса акцента слева */
+.outlineCurrent {
+  background: var(--primary-dim) !important;
+  color: var(--text) !important;
+  font-weight: 600;
+}
+.outlineCurrent::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--primary);
+}
+.outlineMark {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  display: grid;
+  place-items: center;
+}
+.outlineCurrent .outlineMark { border-color: var(--primary); }
+.outlineDone { background: var(--success); border-color: var(--success) !important; color: #fff; }
+.outlineText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+/* название переносится на две строки вместо обрезки «…»; полное — в подсказке */
+.outlineTitle {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* ─── Рабочая область ─── */
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.stepper { padding: var(--space-3) var(--panel-pad); background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.content { flex: 1; min-height: 0; display: flex; }
+
+/* Обе панели (условие и редактор) одного вида: фон карточки, отступ --panel-pad, разделитель-линия */
+.panel { background: var(--surface); }
+.scroll { flex: 1; overflow-y: auto; }
+
+.reading { max-width: 760px; margin: 0 auto; padding: var(--space-8) var(--panel-pad) 48px; }
+.kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: var(--space-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.stepTitle { margin: 0 0 var(--space-4); font: 700 var(--fs-2xl)/1.25 var(--font-display); letter-spacing: -0.02em; }
+.doneNote { display: flex; align-items: center; gap: 6px; margin: var(--space-8) 0 0; font-size: var(--fs-md); font-weight: 600; color: var(--success); }
+.markRead { margin-top: var(--space-8); }
+
+/* задача + редактор */
+.workspace { flex: 1; display: flex; min-height: 0; }
+.task {
+  position: relative;
+  overflow-y: auto;
+  padding: var(--panel-pad);
+}
+/* затухание внизу прокручиваемого условия, чтобы обрезанный блок не выглядел как ошибка */
+.task::after {
+  content: '';
+  position: sticky;
+  bottom: calc(-1 * var(--panel-pad));
+  display: block;
+  height: 56px;
+  margin: -56px calc(-1 * var(--panel-pad)) calc(-1 * var(--panel-pad));
+  background: linear-gradient(to bottom, transparent, var(--surface));
+  pointer-events: none;
+}
+.task .stepTitle { margin-bottom: var(--space-3); }
+.taskText { margin-top: var(--space-5); padding-bottom: var(--space-8); }
+
+.difficulty {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+.difficulty i { width: 8px; height: 8px; border-radius: 50%; }
+.easy i { background: var(--success); }
+.medium i { background: var(--sun); }
+.hard i { background: var(--danger); }
+
+.editor { display: flex; flex-direction: column; min-width: 0; }
+
+.samples { margin-bottom: var(--space-8); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+.samplesHead {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px var(--space-4);
+  border: none;
+  background: var(--surface-2);
+  color: var(--text);
+  font: 600 var(--fs-md) var(--font-sans);
+  cursor: pointer;
+}
+.sample { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border-subtle); }
+.sample span { display: block; margin-bottom: var(--space-1); font-size: var(--fs-xs); font-weight: 600; color: var(--text-muted); }
+.sample pre {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-xs);
+  background: var(--code-bg);
+  font: var(--fs-sm)/1.55 var(--font-mono);
+  white-space: pre-wrap;
+}
+
+/* ─── Нижняя навигация ─── */
+.footer {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--panel-pad);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 1100px) {
+  .modeLabel { display: none; }
+}
+@media (max-width: 900px) {
+  .sidebar { position: fixed; top: 58px; bottom: 0; left: 0; z-index: 40; box-shadow: var(--shadow-lg); }
+  .lessonTitle, .hideNarrow { display: none; }
+  .task, .editor { width: 100% !important; }
+  .modeLabel { display: inline; }
+}
+@media (max-width: 560px) {
+  .player { --panel-pad: var(--space-4); }
+  .reading { padding-top: var(--space-6); }
+  .stepTitle { font-size: var(--fs-xl); }
+  .back span { display: none; }
+  .logo { display: none; }
+  .sample { grid-template-columns: 1fr; }
+}

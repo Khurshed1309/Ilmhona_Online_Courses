@@ -92,6 +92,51 @@ export async function GET() {
       unlockedAt: userAchievements.find((ua) => ua.achievementId === ach.id)?.unlockedAt || null,
     }));
 
+    // 5. Activity streak: a day counts if a step was completed or code was submitted
+    const [stepDates, submissionDates] = await Promise.all([
+      db.stepProgress.findMany({
+        where: { studentId, completedAt: { not: null } },
+        select: { completedAt: true },
+      }),
+      db.submission.findMany({
+        where: { studentId },
+        select: { createdAt: true },
+      }),
+    ]);
+
+    const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    const activeDays = new Set([
+      ...stepDates.map((p) => dayKey(p.completedAt as Date)),
+      ...submissionDates.map((s) => dayKey(s.createdAt)),
+    ]);
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // A streak is still alive if the student was active yesterday but not yet today
+    let streak = 0;
+    const cursor = new Date(today);
+    if (!activeDays.has(dayKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+    while (activeDays.has(dayKey(cursor))) {
+      streak++;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+
+    const lastWeek = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(today);
+      d.setDate(today.getDate() - 6 + i);
+      return { date: d.toISOString(), active: activeDays.has(dayKey(d)), isToday: i === 6 };
+    });
+
+    // 6. XP = баллы за пройденные шаги; уровень растёт каждые XP_PER_LEVEL очков
+    const XP_PER_LEVEL = 200;
+    const xpAgg = await db.stepProgress.aggregate({
+      where: { studentId, isCompleted: true },
+      _sum: { score: true },
+    });
+    const xp = xpAgg._sum.score ?? 0;
+    const level = Math.floor(xp / XP_PER_LEVEL) + 1;
+
     // Overall course completion
     const totalCourseLessons = weeklyProgress.reduce((acc, w) => acc + w.totalLessons, 0);
     const completedCourseLessons = weeklyProgress.reduce((acc, w) => acc + w.completedLessons, 0);
@@ -112,6 +157,11 @@ export async function GET() {
           ? Math.round((acceptedSubmissionsCount / totalSubmissionsCount) * 100)
           : 0,
       weeklyProgress,
+      streak,
+      lastWeek,
+      xp,
+      level,
+      xpPerLevel: XP_PER_LEVEL,
       achievements: achievementsList,
       recentSubmissions: submissions.map((s) => ({
         id: s.id,
