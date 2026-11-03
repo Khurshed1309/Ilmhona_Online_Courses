@@ -1,4 +1,4 @@
-# Production Dockerfile for Ilmhona C++ Educational Platform (Hugging Face Spaces & Docker)
+# Production Dockerfile for Ilmhona C++ Educational Platform
 FROM node:20-bookworm-slim
 
 # Install C++ GCC compiler (g++), make, and basic tools
@@ -8,15 +8,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Hugging Face Spaces runs as user ID 1000
-RUN useradd -m -u 1000 user 2>/dev/null || true
-
 WORKDIR /app
 
-# Set environment (7860 is default Hugging Face Spaces port)
+# Default environment (Render will inject real DATABASE_URL at runtime)
 ENV NODE_ENV=production
-ENV PORT=7860
+ENV PORT=3000
 ENV CPP_COMPILER_PATH=g++
+ENV DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/neondb"
+ENV DATABASE_URL_UNPOOLED="postgresql://placeholder:placeholder@localhost:5432/neondb"
 
 # Copy dependencies
 COPY package*.json ./
@@ -31,12 +30,7 @@ COPY . .
 # Build Next.js
 RUN npm run build
 
-# Ensure user 1000 has full read/write permissions for SQLite DB and C++ temp execution
-RUN chown -R 1000:1000 /app && chmod -R 777 /app/prisma && chmod -R 777 /tmp
-
-USER 1000
-
-EXPOSE 7860
+EXPOSE 3000
 
 # Start production server
 CMD ["npm", "run", "start"]
