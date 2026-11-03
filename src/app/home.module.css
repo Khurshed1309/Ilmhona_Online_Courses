@@ -1,0 +1,162 @@
+.home { width: 100%; }
+
+/* ─── Hero с градиентными пятнами ─── */
+.heroBand {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(600px 380px at 8% 10%, rgba(0, 168, 232, 0.16), transparent 70%),
+    radial-gradient(520px 360px at 92% 18%, rgba(124, 92, 255, 0.14), transparent 70%),
+    radial-gradient(480px 320px at 70% 100%, rgba(255, 201, 60, 0.18), transparent 70%);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 56px;
+  align-items: center;
+  padding-top: 64px;
+  padding-bottom: 80px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--primary-dim);
+  color: var(--primary-accessible);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.title {
+  margin: 22px 0;
+  font: 700 clamp(34px, 4.6vw, 56px)/1.08 var(--font-display);
+  letter-spacing: -0.03em;
+}
+.title span { color: var(--primary); }
+
+.lead {
+  max-width: 500px;
+  margin: 0 0 32px;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: 14px; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 28px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.badge svg { color: var(--warning); }
+
+/* ─── Карточка-квест ─── */
+.quest {
+  padding: 24px;
+  border-radius: 28px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  box-shadow: 0 8px 0 var(--border), 0 30px 60px -30px rgba(11, 37, 69, 0.35);
+  transform: rotate(-1.5deg);
+}
+.questHead { display: flex; justify-content: space-between; align-items: center; }
+.reward { display: inline-flex; align-items: center; gap: 4px; color: var(--warning); font: 700 14px var(--font-display); }
+.questTitle { margin: 14px 0; font: 700 22px var(--font-display); }
+
+.code {
+  margin: 0;
+  padding: 16px 18px 16px 0;
+  border-radius: 16px;
+  background: var(--ink);
+  color: #e8eef8;
+  font: 14.5px/1.75 var(--font-mono);
+  overflow-x: auto;
+}
+.code > div { white-space: pre; }
+.ln {
+  display: inline-block;
+  width: 40px;
+  padding-right: 16px;
+  text-align: right;
+  color: #4f6684;
+  user-select: none;
+}
+.kw { color: #ff9ad5; }
+.str { color: #b8f397; }
+.numTok { color: var(--sun); }
+
+.runBtn { margin-top: 14px; }
+.success {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--success-dim);
+  color: var(--success-edge);
+  font-weight: 600;
+}
+.success b { font-family: var(--font-mono); }
+
+/* ─── Три преимущества ─── */
+.pillars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  padding-top: 0;
+  padding-bottom: 72px;
+}
+.pillar { display: flex; flex-direction: column; gap: 12px; box-shadow: 0 5px 0 var(--border); }
+.pillar h3 { font-size: 17px; }
+.pillar p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text-muted); }
+
+/* ─── Программа ─── */
+.programBand {
+  background: linear-gradient(180deg, rgba(0, 168, 232, 0.09) 0%, var(--bg) 100%);
+  border-top: 2px solid var(--border);
+}
+.program {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 56px;
+  padding-top: 72px;
+  padding-bottom: 72px;
+}
+.programText { align-self: start; position: sticky; top: 96px; }
+.programText h2 { margin-bottom: 18px; }
+.programText p { margin: 0 0 14px; font-size: 16.5px; line-height: 1.65; color: var(--text-muted); max-width: 440px; }
+
+.demo { margin-top: 28px; max-width: 440px; box-shadow: 0 5px 0 var(--border); }
+.demo b { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 700; }
+.demo b svg { color: var(--warning); }
+.demoLinks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.demoStudent { background: var(--success-dim); color: var(--success-edge); }
+.demoTeacher { background: var(--violet-dim); color: var(--violet); }
+.demoStudent:hover, .demoTeacher:hover { filter: brightness(0.96); }
+
+.footer {
+  padding: 32px 24px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-3);
+}
+.footer span { color: var(--primary); }
+
+@media (max-width: 880px) {
+  .hero, .program { grid-template-columns: 1fr; gap: 40px; }
+  .hero { padding-top: 40px; padding-bottom: 56px; }
+  .quest { transform: none; }
+  .pillars { grid-template-columns: 1fr; }
+  .programText { position: static; }
+}

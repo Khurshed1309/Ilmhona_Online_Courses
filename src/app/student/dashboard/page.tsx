@@ -2,96 +2,117 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import {
-  BookOpen,
-  CheckCircle2,
-  Clock,
-  ArrowRight,
-  TrendingUp,
-  Play,
-  Layers,
-  Sparkles,
-  Award,
-} from 'lucide-react';
+import { ArrowRight, Award, Check, CheckCircle2, Flame, Swords, Target, Zap } from 'lucide-react';
+import WeekPath, { PathWeek } from '@/components/WeekPath';
+import { submissionStatus } from '@/lib/status';
+import { formatDateTime, plural } from '@/lib/format';
+import s from './dashboard.module.css';
+
+interface NextLesson {
+  id: string;
+  title: string;
+  weekNumber: number;
+  completedSteps: number;
+  totalSteps: number;
+}
+
+interface Boss {
+  id: string;
+  title: string;
+  defeated: boolean;
+  completedSteps: number;
+  totalSteps: number;
+}
 
 interface DashboardData {
-  user: {
-    name: string;
-    email: string;
-    group?: { name: string; code: string };
-  };
-  overallPercent: number;
+  name: string;
+  groupName?: string;
   completedLessons: number;
   totalLessons: number;
   solvedTasks: number;
-  totalPracticeSteps?: number;
-  weeklyProgress: Array<{
-    weekNumber: number;
-    title: string;
-    completedLessons: number;
-    totalLessons: number;
-    percent: number;
-  }>;
-  nextLesson?: {
-    id: string;
-    title: string;
-    moduleTitle: string;
-    completedSteps?: number;
-    totalSteps?: number;
-  };
+  accuracyRate: number;
+  streak: number;
+  xp: number;
+  level: number;
+  xpPerLevel: number;
+  lastWeek: { date: string; active: boolean; isToday: boolean }[];
+  recentSubmissions: { id: string; title: string; status: string; createdAt: string }[];
+  weeks: PathWeek[];
+  bosses: Boss[];
+  nextLesson?: NextLesson;
 }
+
+const XP_PER_STEP = 10;
 
 export default function StudentDashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function loadDashboard() {
+    async function load() {
       try {
-        const [meRes, progRes, courseRes] = await Promise.all([
-          fetch('/api/auth/me'),
-          fetch('/api/student/progress'),
-          fetch('/api/course'),
+        const [me, prog, course] = await Promise.all([
+          fetch('/api/auth/me').then((r) => r.json()),
+          fetch('/api/student/progress').then((r) => r.json()),
+          fetch('/api/course').then((r) => r.json()),
         ]);
 
-        const me = await meRes.json();
-        const prog = await progRes.json();
-        const course = await courseRes.json();
+        const modules: any[] = course.course?.modules || [];
 
-        // Find next lesson to continue
-        let nextL = null;
-        if (course.course?.modules) {
-          for (const m of course.course.modules) {
-            for (const l of m.lessons) {
-              if (!l.isCompleted) {
-                nextL = {
-                  id: l.id,
-                  title: l.title,
-                  moduleTitle: m.title,
-                  completedSteps: l.completedSteps || 0,
-                  totalSteps: l.totalSteps || 16,
-                };
-                break;
-              }
-            }
-            if (nextL) break;
+        // Следующий урок — первый незавершённый по порядку курса
+        let nextLesson: NextLesson | undefined;
+        for (const m of modules) {
+          const l = m.lessons.find((les: any) => !les.isCompleted);
+          if (l) {
+            nextLesson = {
+              id: l.id,
+              title: l.title,
+              weekNumber: m.weekNumber,
+              completedSteps: l.completedSteps || 0,
+              totalSteps: l.totalSteps || 16,
+            };
+            break;
           }
         }
 
+        const weeks: PathWeek[] = modules.map((m) => {
+          const isCurrent = m.weekNumber === nextLesson?.weekNumber;
+          return {
+            num: m.weekNumber,
+            title: m.title,
+            done: m.lessons.filter((l: any) => l.isCompleted).length,
+            total: m.lessons.length,
+            current: isCurrent,
+            href: isCurrent && nextLesson ? `/student/lesson/${nextLesson.id}` : `/student/course#week-${m.weekNumber}`,
+          };
+        });
+
+        // «Боссы недели» — уроки текущей недели: босс побеждён, когда урок пройден
+        const currentModule = modules.find((m) => m.weekNumber === nextLesson?.weekNumber) || modules[modules.length - 1];
+        const bosses: Boss[] = (currentModule?.lessons || []).map((l: any) => ({
+          id: l.id,
+          title: l.title,
+          defeated: l.isCompleted,
+          completedSteps: l.completedSteps || 0,
+          totalSteps: l.totalSteps || 16,
+        }));
+
         setData({
-          user: me.user,
-          overallPercent: prog.overallPercent ?? 0,
+          name: me.user?.name || 'Студент',
+          groupName: me.user?.group?.name,
           completedLessons: prog.completedLessons ?? 0,
           totalLessons: prog.totalLessons ?? 24,
-          solvedTasks: prog.solvedTasks ?? prog.acceptedSubmissionsCount ?? 0,
-          weeklyProgress: prog.weeklyProgress || [],
-          nextLesson: nextL || (course.course?.modules?.[0]?.lessons?.[0] ? {
-            id: course.course.modules[0].lessons[0].id,
-            title: course.course.modules[0].lessons[0].title,
-            moduleTitle: course.course.modules[0].title,
-            completedSteps: course.course.modules[0].lessons[0].completedSteps || 0,
-            totalSteps: course.course.modules[0].lessons[0].totalSteps || 16,
-          } : undefined),
+          solvedTasks: prog.solvedTasks ?? 0,
+          accuracyRate: prog.accuracyRate ?? 0,
+          streak: prog.streak ?? 0,
+          xp: prog.xp ?? 0,
+          level: prog.level ?? 1,
+          xpPerLevel: prog.xpPerLevel ?? 200,
+          lastWeek: prog.lastWeek || [],
+          recentSubmissions: prog.recentSubmissions || [],
+          weeks,
+          bosses,
+          nextLesson,
         });
       } catch (e) {
         console.error(e);
@@ -100,275 +121,167 @@ export default function StudentDashboard() {
       }
     }
 
-    loadDashboard();
+    load();
   }, []);
 
   if (loading) {
-    return (
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', background: 'var(--surface-0)' }}>
-        <div style={{ width: 36, height: 36, border: '3px solid var(--border)', borderTopColor: 'var(--accent)', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
-      </div>
-    );
+    return <div className="loading-screen"><div className="spinner" /></div>;
   }
 
+  if (!data) {
+    return <div className="empty">Не удалось загрузить кабинет. Обновите страницу.</div>;
+  }
+
+  const next = data.nextLesson;
+  const firstName = data.name.split(' ')[0];
+  const levelXp = data.xp % data.xpPerLevel;
+  const reward = next ? (next.totalSteps - next.completedSteps) * XP_PER_STEP : 0;
+
   return (
-    <div style={{ minHeight: '100%', background: 'var(--surface-0)', color: 'var(--text-1)', padding: '32px 20px 60px' }}>
-      <div style={{ maxWidth: 1040, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 24 }}>
-        
-        {/* Welcome Banner */}
-        <div style={{
-          background: 'var(--surface-1)',
-          border: '1px solid var(--border)',
-          borderRadius: 14,
-          padding: '24px 28px',
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 20,
-          boxShadow: '0 4px 20px rgba(0,0,0,0.06)',
-        }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: 13, fontWeight: 900, color: 'var(--text-1)' }}>ilm</span>
-              <span style={{ fontSize: 13, fontWeight: 900, color: 'var(--accent)' }}>hona</span>
-              <span style={{ color: 'var(--border)' }}>|</span>
-              <span style={{ fontSize: 12, color: 'var(--text-3)', fontWeight: 600 }}>
-                Личный кабинет студента
+    <div className="page">
+      <div className="page-head">
+        <div>
+          {data.groupName && <span className="eyebrow">{data.groupName}</span>}
+          <h1 className="h1">С возвращением, {firstName}!</h1>
+          <p>Пройдено {data.completedLessons} из {data.totalLessons} уровней. Каждый шаг приближает к финалу.</p>
+        </div>
+      </div>
+
+      <div className={s.grid}>
+        <div className={s.main}>
+          {next ? (
+            <Link href={`/student/lesson/${next.id}`} className={s.continue}>
+              <span className={s.contTag}>Задание дня · неделя {next.weekNumber}</span>
+              <span className={s.contTitle}>{next.title}</span>
+              <span className={s.contBar}>
+                <span style={{ width: `${Math.round((next.completedSteps / next.totalSteps) * 100)}%` }} />
               </span>
-            </div>
-            <h1 style={{ fontSize: 24, fontWeight: 800, margin: 0, color: 'var(--text-1)' }}>
-              С возвращением, {data?.user?.name || 'Студент'}!
-            </h1>
-            <p style={{ fontSize: 13, color: 'var(--text-2)', margin: 0 }}>
-              Группа: <strong style={{ color: 'var(--text-1)' }}>{data?.user?.group?.name || 'Ilmhona C++ 2026'}</strong>
-            </p>
-          </div>
-
-          {/* Next Lesson Action Card */}
-          {data?.nextLesson && (
-            <div style={{
-              background: 'var(--surface-2)',
-              border: '1px solid var(--border)',
-              borderRadius: 12,
-              padding: '16px 20px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 10,
-              minWidth: 260,
-            }}>
-              <div>
-                <span style={{ fontSize: 10, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--accent)', display: 'block' }}>
-                  Текущая тема
-                </span>
-                <p style={{ fontSize: 13.5, fontWeight: 700, margin: '2px 0 0', color: 'var(--text-1)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 240 }}>
-                  {data.nextLesson.title}
-                </p>
-                <p style={{ fontSize: 11, color: 'var(--text-3)', margin: 0 }}>
-                  {data.nextLesson.moduleTitle}
-                </p>
-              </div>
-
-              <Link
-                href={`/student/lesson/${data.nextLesson.id}`}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 6,
-                  padding: '8px 16px',
-                  borderRadius: 8,
-                  fontSize: 12.5,
-                  fontWeight: 700,
-                  textDecoration: 'none',
-                  background: 'var(--accent)',
-                  color: '#ffffff',
-                  boxShadow: '0 2px 10px rgba(0,168,232,0.25)',
-                }}
-              >
-                <Play style={{ width: 13, height: 13 }} />
-                Продолжить обучение
-              </Link>
+              <span className={s.contMeta}>
+                <span>Шаг {Math.min(next.completedSteps + 1, next.totalSteps)} из {next.totalSteps}</span>
+                <span className={s.contReward}><Zap size={15} /> +{reward} XP</span>
+              </span>
+              <span className={`btn btn-primary btn-lg ${s.contBtn}`}>
+                {next.completedSteps > 0 ? 'Продолжить' : 'Начать'} <ArrowRight />
+              </span>
+            </Link>
+          ) : (
+            <div className={s.continue}>
+              <span className={s.contTag}>Путь пройден</span>
+              <span className={s.contTitle}>Все 24 уровня завершены!</span>
             </div>
           )}
+
+          <section className={`card card-pad ${s.mapCard}`}>
+            <div className="card-head">
+              <h2 className="h2">Твой путь</h2>
+              <Link href="/student/course" className="card-link">Все уроки <ArrowRight size={15} /></Link>
+            </div>
+            <WeekPath weeks={data.weeks} />
+          </section>
         </div>
 
-        {/* Stats Grid */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-          gap: 16,
-        }}>
-          <div style={{
-            background: 'var(--surface-1)',
-            border: '1px solid var(--border)',
-            borderRadius: 12,
-            padding: 20,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 16,
-          }}>
-            <div style={{
-              width: 44,
-              height: 44,
-              borderRadius: 10,
-              background: 'var(--accent-dim)',
-              border: '1px solid rgba(0,168,232,0.25)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'var(--accent)',
-            }}>
-              <TrendingUp style={{ width: 22, height: 22 }} />
+        <aside className={s.side}>
+          <section className={`card card-pad ${s.levelCard}`}>
+            <span className={s.levelBadge}>{data.level}</span>
+            <div className={s.levelText}>
+              <b>Уровень {data.level}</b>
+              <span className="progress"><span style={{ width: `${(levelXp / data.xpPerLevel) * 100}%`, background: 'var(--violet)' }} /></span>
+              <small>{levelXp} / {data.xpPerLevel} XP до уровня {data.level + 1}</small>
             </div>
-            <div>
-              <span style={{ fontSize: 11, color: 'var(--text-3)', fontWeight: 600, display: 'block' }}>
-                Общий прогресс
-              </span>
-              <span style={{ fontSize: 24, fontWeight: 900, color: 'var(--text-1)', fontFamily: 'var(--font-mono)' }}>
-                {data?.overallPercent || 0}%
-              </span>
-            </div>
-          </div>
+          </section>
 
-          <div style={{
-            background: 'var(--surface-1)',
-            border: '1px solid var(--border)',
-            borderRadius: 12,
-            padding: 20,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 16,
-          }}>
-            <div style={{
-              width: 44,
-              height: 44,
-              borderRadius: 10,
-              background: 'rgba(34,197,94,0.12)',
-              border: '1px solid rgba(34,197,94,0.25)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'var(--success)',
-            }}>
-              <CheckCircle2 style={{ width: 22, height: 22 }} />
-            </div>
-            <div>
-              <span style={{ fontSize: 11, color: 'var(--text-3)', fontWeight: 600, display: 'block' }}>
-                Пройдено тем
-              </span>
-              <span style={{ fontSize: 24, fontWeight: 900, color: 'var(--text-1)', fontFamily: 'var(--font-mono)' }}>
-                {data?.completedLessons || 0} / {data?.totalLessons || 24}
-              </span>
-            </div>
-          </div>
-
-          <div style={{
-            background: 'var(--surface-1)',
-            border: '1px solid var(--border)',
-            borderRadius: 12,
-            padding: 20,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 16,
-          }}>
-            <div style={{
-              width: 44,
-              height: 44,
-              borderRadius: 10,
-              background: 'rgba(168,85,247,0.12)',
-              border: '1px solid rgba(168,85,247,0.25)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#a855f7',
-            }}>
-              <Award style={{ width: 22, height: 22 }} />
-            </div>
-            <div>
-              <span style={{ fontSize: 11, color: 'var(--text-3)', fontWeight: 600, display: 'block' }}>
-                Решено задач C++
-              </span>
-              <span style={{ fontSize: 24, fontWeight: 900, color: 'var(--text-1)', fontFamily: 'var(--font-mono)' }}>
-                {data?.solvedTasks || 0}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Weekly Progress Breakdown */}
-        <div style={{
-          background: 'var(--surface-1)',
-          border: '1px solid var(--border)',
-          borderRadius: 12,
-          padding: 24,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 18,
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <h2 style={{ fontSize: 16, fontWeight: 800, margin: 0, color: 'var(--text-1)' }}>
-              Прогресс по неделям обучения
-            </h2>
-            <Link
-              href="/student/course"
-              style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--accent)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 4 }}
-            >
-              Все темы <ArrowRight style={{ width: 14, height: 14 }} />
-            </Link>
-          </div>
-
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
-            gap: 12,
-          }}>
-            {data?.weeklyProgress?.map((w) => (
-              <div
-                key={w.weekNumber}
-                style={{
-                  background: 'var(--surface-2)',
-                  border: '1px solid var(--border)',
-                  borderRadius: 10,
-                  padding: '14px 16px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 8,
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={{
-                    fontSize: 10.5,
-                    fontWeight: 700,
-                    padding: '2px 7px',
-                    borderRadius: 4,
-                    background: w.percent === 100 ? 'rgba(34,197,94,0.15)' : 'var(--accent-dim)',
-                    color: w.percent === 100 ? 'var(--success)' : 'var(--accent)',
-                  }}>
-                    Неделя {w.weekNumber}
-                  </span>
-                  <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--text-2)' }}>
-                    {w.percent}%
-                  </span>
-                </div>
-                <p style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-1)', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {w.title}
-                </p>
-                <div style={{ height: 4, background: 'var(--border)', borderRadius: 2, overflow: 'hidden' }}>
-                  <div
-                    style={{
-                      height: '100%',
-                      background: w.percent === 100 ? 'var(--success)' : 'var(--accent)',
-                      borderRadius: 2,
-                      width: `${w.percent}%`,
-                    }}
-                  />
-                </div>
+          <section className="card card-pad">
+            <div className={s.cardTitle}>
+              <span className="icon-tile tile-streak"><Flame /></span>
+              <div>
+                <b>{data.streak} {plural(data.streak, 'день', 'дня', 'дней')} подряд</b>
+                <span className="subtle">{data.streak > 0 ? 'Пройди шаг сегодня, чтобы не потерять серию' : 'Пройди один шаг, чтобы начать серию'}</span>
               </div>
-            ))}
-          </div>
-        </div>
+            </div>
+            <div className={s.days}>
+              {data.lastWeek.map((d) => (
+                <div key={d.date} className={s.day}>
+                  <span className={`${s.dayDot} ${d.active ? s.dayOn : ''} ${d.isToday ? s.dayToday : ''}`}>
+                    {d.active ? <Flame size={16} /> : new Date(d.date).toLocaleDateString('ru-RU', { weekday: 'short' })}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
 
+          <section className={s.stats}>
+            <div className={`card ${s.stat}`}>
+              <span className="icon-tile"><Zap /></span>
+              <span className="stat-label">Опыт</span>
+              <span className="stat-value">{data.xp}</span>
+            </div>
+            <div className={`card ${s.stat}`}>
+              <span className="icon-tile tile-mint"><CheckCircle2 /></span>
+              <span className="stat-label">Решено задач</span>
+              <span className="stat-value">{data.solvedTasks}</span>
+            </div>
+            <div className={`card ${s.stat}`}>
+              <span className="icon-tile tile-violet"><Target /></span>
+              <span className="stat-label">Точность</span>
+              <span className="stat-value">{data.accuracyRate}<small>%</small></span>
+            </div>
+            <div className={`card ${s.stat}`}>
+              <span className="icon-tile tile-sun"><Award /></span>
+              <span className="stat-label">Уровней</span>
+              <span className="stat-value">{data.completedLessons}<small>/{data.totalLessons}</small></span>
+            </div>
+          </section>
+
+          <section className="card card-pad">
+            <div className={s.cardTitle}>
+              <span className="icon-tile tile-coral"><Swords /></span>
+              <div>
+                <b>Боссы недели</b>
+                <span className="subtle">Пройди урок, чтобы победить босса</span>
+              </div>
+            </div>
+            <ul className={s.bosses}>
+              {data.bosses.map((b) => (
+                <li key={b.id}>
+                  <Link href={`/student/lesson/${b.id}`} className={s.boss}>
+                    <span className={b.defeated ? s.bossDone : s.bossIcon}>
+                      {b.defeated ? <Check size={16} strokeWidth={3} /> : <Swords size={16} />}
+                    </span>
+                    <span className={s.bossTitle}>{b.title}</span>
+                    <span className={b.defeated ? 'tag tag-success' : 'tag tag-danger'}>
+                      {b.defeated ? 'Побеждён' : `${b.completedSteps}/${b.totalSteps}`}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="card card-pad">
+            <div className="card-head">
+              <h2 className="h2" style={{ fontSize: 16 }}>Последние решения</h2>
+              <Link href="/student/progress" className="card-link">Все</Link>
+            </div>
+            {data.recentSubmissions.length > 0 ? (
+              <ul className={s.subs}>
+                {data.recentSubmissions.slice(0, 4).map((sub) => {
+                  const st = submissionStatus(sub.status);
+                  return (
+                    <li key={sub.id}>
+                      <span className={s.subTitle}>{sub.title}</span>
+                      <span className={s.subMeta}>
+                        <span className={`tag ${st.tag}`}>{st.label}</span>
+                        <span className="subtle">{formatDateTime(sub.createdAt)}</span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="subtle" style={{ margin: 0 }}>Решений пока нет. Первая задача ждёт в уроке!</p>
+            )}
+          </section>
+        </aside>
       </div>
     </div>
   );

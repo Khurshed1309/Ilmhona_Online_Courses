@@ -1,0 +1,70 @@
+.wrap { display: flex; flex-direction: column; gap: var(--space-2); }
+
+.track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 6px 6px;
+  list-style: none;
+  overflow-x: auto;
+}
+.item { position: relative; flex-shrink: 0; display: flex; align-items: center; }
+/* соединительная линия между кружками */
+.item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: 10px;
+  height: 2px;
+  background: var(--border);
+}
+.item:has(.done):not(:last-child)::after { background: var(--success); }
+
+.dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: transform 0.1s, color 0.1s, border-color 0.1s;
+}
+.dot:hover { color: var(--text); border-color: var(--text-3); }
+
+.done { background: var(--success); border-color: var(--success); color: #fff; }
+.done:hover { color: #fff; border-color: var(--success); }
+
+/* текущий шаг: крупнее, залит акцентом, с внешним кольцом */
+.current {
+  width: 38px;
+  height: 38px;
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  box-shadow: 0 0 0 4px var(--primary-ring);
+}
+.current:hover { color: #fff; border-color: var(--primary); }
+
+.caption { margin: 0; font-size: var(--fs-md); font-weight: 600; color: var(--text-muted); }
+
+.tip {
+  position: fixed;
+  z-index: 90;
+  transform: translateX(-50%);
+  max-width: 280px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--ink);
+  color: #fff;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  box-shadow: var(--shadow-md);
+  pointer-events: none;
+}
+.tip small { display: block; font-size: var(--fs-xs); font-weight: 600; color: var(--ink-muted); }

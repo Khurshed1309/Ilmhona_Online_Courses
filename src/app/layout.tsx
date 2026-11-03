@@ -5,7 +5,7 @@ import { ThemeProvider } from '@/components/ThemeProvider';
 
 export const metadata: Metadata = {
   title: 'Ilmhona — C++ для начинающих',
-  description: 'Интерактивная образовательная платформа Ilmhona: курс C++ для начинающих с автоматической проверкой кода, 24 уроками и 384 интерактивными этапами.',
+  description: 'Курс C++ для начинающих учебного центра Ilmhona: 24 урока за 8 недель, задачи с автоматической проверкой кода.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -27,15 +27,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* Unbounded, Manrope и JetBrains Mono поддерживают кириллицу */}
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
           rel="stylesheet"
         />
-        <style>{`
-          :root { --font-sans: 'Inter', sans-serif; --font-mono: 'JetBrains Mono', monospace; }
-          body { font-family: var(--font-sans); }
-          code, pre, .font-mono { font-family: var(--font-mono) !important; }
-        `}</style>
       </head>
       <body className="min-h-screen flex flex-col antialiased">
         <ThemeProvider>

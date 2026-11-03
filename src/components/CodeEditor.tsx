@@ -4,11 +4,11 @@ import { useState, useEffect, useRef } from 'react';
 import Editor from '@monaco-editor/react';
 import {
   Play, Send, RotateCcw, CheckCircle2, XCircle, AlertTriangle,
-  Code2, Copy, Check, Maximize2, Minimize2, ZoomIn, ZoomOut,
-  Info, Terminal, Layers, ChevronDown,
+  Copy, Check, Maximize2, Minimize2, Minus, Plus, ChevronDown, ChevronUp,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { useTheme } from '@/components/ThemeProvider';
+import s from './CodeEditor.module.css';
 
 export interface TestCase {
   input: string;
@@ -39,7 +39,91 @@ interface CodeEditorProps {
   className?: string;
 }
 
+interface RunResult {
+  output: string | null;
+  error: string | null;
+  compilerError: string | null;
+  timeMs: number | null;
+  expected: string;
+}
+
 const STARTER = '#include <iostream>\nusing namespace std;\n\nint main() {\n    // Ваше решение\n    return 0;\n}\n';
+
+const normalize = (text: string) => text.replace(/\r\n/g, '\n').replace(/\s+$/, '');
+
+// Темы Monaco под палитру платформы; регистрируются один раз и переиспользуются на странице проверки
+export function defineIlmhonaThemes(monaco: any) {
+  monaco.editor.defineTheme('ilmhona-light', {
+    base: 'vs',
+    inherit: true,
+    rules: [
+      { token: 'keyword', foreground: '8A3FFC', fontStyle: 'bold' },
+      { token: 'type', foreground: '0274AD' },
+      { token: 'string', foreground: '1C8A5E' },
+      { token: 'number', foreground: 'B45309' },
+      { token: 'comment', foreground: '6B7A90', fontStyle: 'italic' },
+      { token: 'preprocessor', foreground: '9A4D1F' },
+      { token: 'operator', foreground: '0274AD' },
+      { token: 'delimiter', foreground: '55657B' },
+    ],
+    colors: {
+      'editor.background': '#FFFFFF',
+      'editor.foreground': '#102036',
+      'editorLineNumber.foreground': '#5F6E84',
+      'editorLineNumber.activeForeground': '#102036',
+      'editor.lineHighlightBackground': '#F3F6FA',
+      'editor.lineHighlightBorder': '#00000000',
+      'editorCursor.foreground': '#00A8E8',
+      'editor.selectionBackground': '#C7E9F8',
+      'editorIndentGuide.background': '#EAEFF5',
+    },
+  });
+
+  monaco.editor.defineTheme('ilmhona-dark', {
+    base: 'vs-dark',
+    inherit: true,
+    rules: [
+      { token: 'keyword', foreground: 'C792EA' },
+      { token: 'type', foreground: '7DD3FC' },
+      { token: 'string', foreground: 'A7E8A0' },
+      { token: 'number', foreground: 'FFC77D' },
+      { token: 'comment', foreground: '8C9BB3', fontStyle: 'italic' },
+      { token: 'preprocessor', foreground: '89DDFF' },
+    ],
+    colors: {
+      'editor.background': '#101A2A',
+      'editor.foreground': '#E4EBF5',
+      'editorLineNumber.foreground': '#7F8EA8',
+      'editorLineNumber.activeForeground': '#E4EBF5',
+      'editor.lineHighlightBackground': '#16223A',
+      'editor.lineHighlightBorder': '#00000000',
+      'editorCursor.foreground': '#12B0EE',
+      'editor.selectionBackground': '#1E3A5F',
+    },
+  });
+}
+
+// Построчное сравнение вывода с ожидаемым: совпавшие строки зелёные, отличающиеся красные
+function DiffOutput({ actual, expected }: { actual: string; expected: string }) {
+  if (normalize(actual) === '') {
+    return <pre className={`${s.boxText} ${s.lineBad}`}>(программа ничего не вывела)</pre>;
+  }
+  const got = normalize(actual).split('\n');
+  const want = normalize(expected).split('\n');
+  return (
+    <pre className={s.boxText}>
+      {got.map((line, i) => (
+        <span key={i} className={line === want[i] ? s.lineOk : s.lineBad}>
+          {line === '' ? ' ' : line}
+          {'\n'}
+        </span>
+      ))}
+      {want.length > got.length && (
+        <span className={s.lineMissing}>…ещё {want.length - got.length} строк(и) не хватает</span>
+      )}
+    </pre>
+  );
+}
 
 export default function CodeEditor({
   initialCode = '',
@@ -57,127 +141,56 @@ export default function CodeEditor({
   const [code, setCode] = useState(initialCode || starterCode);
   const [copied, setCopied] = useState(false);
 
-  // Sample test navigation
   const sampleCases = testCases.filter(t => !t.isHidden);
   const [sampleIdx, setSampleIdx] = useState(0);
   const [testInput, setTestInput] = useState('');
+  const [customInput, setCustomInput] = useState(false);
+  const [ioOpen, setIoOpen] = useState(true);
 
   useEffect(() => {
-    if (sampleCases.length > 0) {
-      setTestInput(sampleCases[sampleIdx]?.input ?? '');
-    } else {
-      setTestInput('');
-    }
+    setTestInput(sampleCases[sampleIdx]?.input ?? '');
+    setRunResult(null);
   }, [sampleIdx, testCases.length]);
 
-  // Execution states
   const [isRunning, setIsRunning] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [runResult, setRunResult] = useState<RunResult | null>(null);
 
-  // Run result
-  const [runResult, setRunResult] = useState<{
-    output: string | null;
-    error: string | null;
-    compilerError: string | null;
-    timeMs: number | null;
-    matches: boolean;
-    expected: string;
-  } | null>(null);
-
-  // Submit results
   const [submitStatus, setSubmitStatus] = useState<string | null>(null);
+  const [submitCompiler, setSubmitCompiler] = useState<string | null>(null);
   const [testResults, setTestResults] = useState<TestResult[]>([]);
   const [scoreAchieved, setScoreAchieved] = useState<number | null>(null);
   const [testCounts, setTestCounts] = useState<{ passed: number; total: number } | null>(null);
+  const [resultsOpen, setResultsOpen] = useState(true);
 
-  // Active tab in results
-  const [tab, setTab] = useState<'run' | 'tests' | 'compiler'>('run');
-
-  // Editor options
   const [fontSize, setFontSize] = useState(14);
   const [fullscreen, setFullscreen] = useState(false);
+  const [isMac, setIsMac] = useState(false);
 
-  // Register Monaco themes before mount
-  const handleEditorWillMount = (monaco: any) => {
-    monaco.editor.defineTheme('ilmhona-light', {
-      base: 'vs',
-      inherit: true,
-      rules: [
-        { token: '', foreground: '0F172A', background: 'FFFFFF' },
-        { token: 'keyword', foreground: 'AF00DB', fontStyle: 'bold' },
-        { token: 'keyword.control', foreground: 'AF00DB', fontStyle: 'bold' },
-        { token: 'type', foreground: '0E7490', fontStyle: 'bold' },
-        { token: 'type.identifier', foreground: '0E7490', fontStyle: 'bold' },
-        { token: 'string', foreground: '0A7F3F' },
-        { token: 'string.escape', foreground: '047857' },
-        { token: 'number', foreground: 'B45309' },
-        { token: 'comment', foreground: '6A737D', fontStyle: 'italic' },
-        { token: 'comment.doc', foreground: '6A737D', fontStyle: 'italic' },
-        { token: 'preprocessor', foreground: '9333EA', fontStyle: 'bold' },
-        { token: 'preprocessor.directive', foreground: '9333EA', fontStyle: 'bold' },
-        { token: 'function', foreground: '7C3AED' },
-        { token: 'operator', foreground: '0284C7' },
-        { token: 'delimiter', foreground: '334155' },
-        { token: 'variable', foreground: '0F172A' },
-        { token: 'identifier', foreground: '0F172A' },
-      ],
-      colors: {
-        'editor.background': '#FFFFFF',
-        'editor.foreground': '#0F172A',
-        'editorLineNumber.foreground': '#94A3B8',
-        'editorLineNumber.activeForeground': '#0284C7',
-        'editor.lineHighlightBackground': '#F1F5F9',
-        'editorCursor.foreground': '#00A8E8',
-        'editor.selectionBackground': '#BAE6FD',
-        'editor.inactiveSelectionBackground': '#E0F2FE',
-        'editorIndentGuide.background': '#E2E8F0',
-        'editorIndentGuide.activeBackground': '#CBD5E1',
-      },
-    });
+  useEffect(() => {
+    setIsMac(/Mac|iPhone|iPad/.test(navigator.platform));
+  }, []);
 
-    monaco.editor.defineTheme('ilmhona-dark', {
-      base: 'vs-dark',
-      inherit: true,
-      rules: [
-        { token: 'keyword', foreground: 'C586C0' },
-        { token: 'type', foreground: '4EC9B0' },
-        { token: 'string', foreground: 'CE9178' },
-        { token: 'number', foreground: 'B5CEA8' },
-        { token: 'comment', foreground: '6A9955', fontStyle: 'italic' },
-        { token: 'preprocessor', foreground: '9CDCFE' },
-        { token: 'function', foreground: 'DCDCAA' },
-      ],
-      colors: {
-        'editor.background': '#0B101C',
-        'editor.foreground': '#E2E8F4',
-        'editorLineNumber.foreground': '#3D4F66',
-        'editorLineNumber.activeForeground': '#00A8E8',
-        'editor.lineHighlightBackground': '#121A2B',
-        'editorCursor.foreground': '#00A8E8',
-        'editor.selectionBackground': '#1E3A5F',
-        'editor.inactiveSelectionBackground': '#162744',
-      },
-    });
-  };
+  const monacoTheme = theme === 'light' ? 'ilmhona-light' : 'ilmhona-dark';
+
+  // Ctrl/⌘+Enter внутри редактора запускает код; ref держит актуальную версию обработчика
+  const runRef = useRef<() => void>(() => {});
 
   const handleEditorDidMount = (editor: any, monaco: any) => {
     monacoRef.current = monaco;
-    const targetTheme = theme === 'light' ? 'ilmhona-light' : 'ilmhona-dark';
-    monaco.editor.setTheme(targetTheme);
+    monaco.editor.setTheme(monacoTheme);
+    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => runRef.current());
   };
 
-  // Sync Monaco theme on website theme toggle
   useEffect(() => {
-    if (monacoRef.current) {
-      const targetTheme = theme === 'light' ? 'ilmhona-light' : 'ilmhona-dark';
-      monacoRef.current.editor.setTheme(targetTheme);
-    }
-  }, [theme]);
+    monacoRef.current?.editor.setTheme(monacoTheme);
+  }, [monacoTheme]);
 
   // ── Run against sample ────────────────────────────────────
   const handleRun = async () => {
+    if (isRunning || isSubmitting) return;
     setIsRunning(true);
-    setTab('run');
+    setIoOpen(true);
     const expected = sampleCases[sampleIdx]?.expectedOutput ?? '';
     try {
       const res = await fetch('/api/code/run', {
@@ -188,30 +201,29 @@ export default function CodeEditor({
       const data = await res.json();
 
       if (data.status === 'COMPILATION_ERROR') {
-        setRunResult({ output: null, error: null, compilerError: data.compilerOutput || 'Ошибка компиляции', timeMs: 0, matches: false, expected });
-        setTab('compiler');
+        setRunResult({ output: null, error: null, compilerError: data.compilerOutput || 'Ошибка компиляции', timeMs: 0, expected });
       } else if (data.status === 'TIME_LIMIT_EXCEEDED') {
-        setRunResult({ output: null, error: 'Превышен лимит времени выполнения (> 1.0 сек)', compilerError: null, timeMs: null, matches: false, expected });
+        setRunResult({ output: null, error: 'Программа работала дольше 1 секунды', compilerError: null, timeMs: null, expected });
       } else if (data.status === 'RUNTIME_ERROR') {
-        setRunResult({ output: data.output || null, error: data.error || 'Ошибка выполнения (Runtime Error)', compilerError: null, timeMs: data.executionTimeMs ?? 0, matches: false, expected });
+        setRunResult({ output: data.output || null, error: data.error || 'Ошибка во время выполнения', compilerError: null, timeMs: data.executionTimeMs ?? 0, expected });
       } else {
-        const actual = String(data.output ?? '');
-        const matches = actual.trim().replace(/\r\n/g, '\n') === expected.trim().replace(/\r\n/g, '\n');
-        setRunResult({ output: actual, error: null, compilerError: null, timeMs: data.executionTimeMs ?? 0, matches, expected });
+        setRunResult({ output: String(data.output ?? ''), error: null, compilerError: null, timeMs: data.executionTimeMs ?? 0, expected });
       }
     } catch (e: any) {
-      setRunResult({ output: null, error: `Ошибка сети: ${e.message}`, compilerError: null, timeMs: null, matches: false, expected });
+      setRunResult({ output: null, error: `Ошибка сети: ${e.message}`, compilerError: null, timeMs: null, expected });
     } finally {
       setIsRunning(false);
     }
   };
+  runRef.current = handleRun;
 
   // ── Submit against full test suite ────────────────────────
   const handleSubmit = async () => {
     setIsSubmitting(true);
     setSubmitStatus(null);
+    setSubmitCompiler(null);
     setTestResults([]);
-    setTab('tests');
+    setResultsOpen(true);
     try {
       const res = await fetch('/api/code/submit', {
         method: 'POST',
@@ -220,6 +232,7 @@ export default function CodeEditor({
       });
       const data = await res.json();
       setSubmitStatus(data.status);
+      setSubmitCompiler(data.status === 'COMPILATION_ERROR' ? data.compilerOutput || 'Ошибка компиляции' : null);
       setTestResults(data.testResults || []);
       setScoreAchieved(data.score ?? null);
       setTestCounts({ passed: data.passedTests ?? 0, total: data.totalTests ?? 0 });
@@ -242,111 +255,59 @@ export default function CodeEditor({
   };
 
   const handleReset = () => {
-    if (confirm('Сбросить код к начальному шаблону?')) setCode(starterCode);
+    if (confirm('Вернуть начальный шаблон кода?')) setCode(starterCode);
   };
 
   const currentSample = sampleCases[sampleIdx];
-  const hasResults = runResult !== null || submitStatus !== null;
-
-  const tbtnStyle: React.CSSProperties = {
-    display: 'flex', alignItems: 'center', gap: 4,
-    padding: '4px 8px', borderRadius: 6, fontSize: 12,
-    background: 'var(--surface)', border: '1px solid var(--border)', cursor: 'pointer',
-    color: 'var(--text-muted)', transition: 'all 0.12s',
-  };
+  const busy = isRunning || isSubmitting;
+  const showInput = customInput || (currentSample?.input ?? '') !== '';
+  const ranOk = runResult && !runResult.error && !runResult.compilerError && runResult.output !== null;
+  const matches = ranOk && normalize(runResult!.output!) === normalize(runResult!.expected);
+  const boxCount = (showInput ? 1 : 0) + 1 + (ranOk ? 1 : 0);
+  const hasSubmitResult = submitStatus !== null || isSubmitting;
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        background: 'var(--surface)',
-        border: '1px solid var(--border)',
-        borderRadius: 12,
-        overflow: 'hidden',
-        height: '100%',
-        minHeight: 560,
-        position: fullscreen ? 'fixed' : 'relative',
-        inset: fullscreen ? 0 : 'auto',
-        zIndex: fullscreen ? 100 : 'auto',
-        boxShadow: 'var(--shadow-sm)',
-      }}
-      className={className}
-    >
-      {/* ── Info banner ─────────────────────────────────────── */}
-      <div style={{
-        background: theme === 'light' ? '#f0f9ff' : 'rgba(0,168,232,0.08)',
-        borderBottom: `1px solid ${theme === 'light' ? '#bae6fd' : 'rgba(0,168,232,0.2)'}`,
-        padding: '8px 14px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexShrink: 0,
-        fontSize: 12,
-        color: theme === 'light' ? '#0369a1' : '#60b8d8',
-      }}>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <Info style={{ width: 14, height: 14, flexShrink: 0 }} />
-          <span>Тестируется через <strong style={{ color: theme === 'light' ? '#0284c7' : 'var(--primary)' }}>stdin → stdout</strong> · Лимит: <strong style={{ color: theme === 'light' ? '#0284c7' : 'var(--primary)' }}>1.0 сек</strong>, 256 МБ</span>
-        </span>
-        <span style={{
-          fontFamily: 'var(--font-mono)',
-          fontSize: 11,
-          fontWeight: 700,
-          background: theme === 'light' ? '#e0f2fe' : 'rgba(0,168,232,0.12)',
-          color: theme === 'light' ? '#0284c7' : 'var(--primary)',
-          padding: '2px 8px',
-          borderRadius: 5,
-          border: `1px solid ${theme === 'light' ? '#bae6fd' : 'rgba(0,168,232,0.25)'}`,
-        }}>C++17 · GCC</span>
-      </div>
-
-      {/* ── Toolbar ─────────────────────────────────────────── */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: '7px 12px',
-        background: 'var(--surface-2)',
-        borderBottom: '1px solid var(--border)',
-        flexShrink: 0,
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12.5, color: 'var(--text)', fontWeight: 600 }}>
-          <Code2 style={{ width: 15, height: 15, color: 'var(--primary-accessible)' }} />
-          <span>Код программы</span>
-          <div style={{ width: 1, height: 14, background: 'var(--border)' }} />
-          <button onClick={handleCopy} style={tbtnStyle} title="Копировать код">
-            {copied ? <Check style={{ width: 13, height: 13, color: 'var(--success)' }} /> : <Copy style={{ width: 13, height: 13 }} />}
-            <span>{copied ? 'Скопировано' : 'Копировать'}</span>
-          </button>
-          <button onClick={handleReset} style={tbtnStyle} title="Сбросить код">
-            <RotateCcw style={{ width: 13, height: 13 }} />
-            <span>Сбросить</span>
-          </button>
+    <div className={`${s.editor} ${fullscreen ? s.fullscreen : ''} ${className}`}>
+      {/* ── Панель инструментов ── */}
+      <div className={s.toolbar}>
+        <div className={s.file}>
+          <b>main.cpp</b>
+          <span>C++17 · ввод через stdin · лимит 1 с</span>
         </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <div style={{ display: 'flex', alignItems: 'center', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 6, overflow: 'hidden' }}>
-            <button onClick={() => setFontSize(f => Math.max(12, f - 1))} style={{ ...tbtnStyle, border: 'none', padding: '3px 7px' }}><ZoomOut style={{ width: 12, height: 12 }} /></button>
-            <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', padding: '0 4px', color: 'var(--text-muted)', minWidth: 22, textAlign: 'center' }}>{fontSize}</span>
-            <button onClick={() => setFontSize(f => Math.min(22, f + 1))} style={{ ...tbtnStyle, border: 'none', padding: '3px 7px' }}><ZoomIn style={{ width: 12, height: 12 }} /></button>
-          </div>
-          <button onClick={() => setFullscreen(f => !f)} style={tbtnStyle} title={fullscreen ? 'Свернуть' : 'На весь экран'}>
-            {fullscreen ? <Minimize2 style={{ width: 13, height: 13 }} /> : <Maximize2 style={{ width: 13, height: 13 }} />}
+        <div className={s.tools}>
+          <button onClick={handleCopy} className="icon-btn" title="Копировать код" aria-label="Копировать код">
+            {copied ? <Check style={{ color: 'var(--success)' }} /> : <Copy />}
+          </button>
+          <button onClick={handleReset} className="icon-btn" title="Вернуть шаблон" aria-label="Вернуть начальный шаблон кода">
+            <RotateCcw />
+          </button>
+          <span className={s.zoom} role="group" aria-label="Размер шрифта редактора">
+            <button onClick={() => setFontSize(f => Math.max(12, f - 1))} aria-label="Уменьшить шрифт"><Minus size={14} /></button>
+            <span className="num" aria-live="polite">{fontSize}</span>
+            <button onClick={() => setFontSize(f => Math.min(22, f + 1))} aria-label="Увеличить шрифт"><Plus size={14} /></button>
+          </span>
+          <button
+            onClick={() => setFullscreen(f => !f)}
+            className="icon-btn"
+            title={fullscreen ? 'Свернуть' : 'На весь экран'}
+            aria-label={fullscreen ? 'Свернуть редактор' : 'Развернуть редактор на весь экран'}
+          >
+            {fullscreen ? <Minimize2 /> : <Maximize2 />}
           </button>
         </div>
       </div>
 
-      {/* ── Monaco editor container ─────────────────────────── */}
-      <div style={{ flex: 1, minHeight: 240, position: 'relative', background: theme === 'light' ? '#ffffff' : '#0b101c' }}>
+      {/* ── Monaco ── */}
+      <div className={s.monaco}>
         <Editor
           height="100%"
           language="cpp"
-          theme={theme === 'light' ? 'ilmhona-light' : 'ilmhona-dark'}
+          theme={monacoTheme}
           value={code}
           onChange={val => setCode(val || '')}
-          beforeMount={handleEditorWillMount}
+          beforeMount={defineIlmhonaThemes}
           onMount={handleEditorDidMount}
+          loading={<div className="spinner" aria-label="Загрузка редактора" />}
           options={{
             fontSize,
             fontFamily: 'JetBrains Mono, Fira Code, Consolas, monospace',
@@ -358,7 +319,7 @@ export default function CodeEditor({
             insertSpaces: true,
             lineNumbers: 'on',
             renderLineHighlight: 'line',
-            padding: { top: 12, bottom: 12 },
+            padding: { top: 16, bottom: 16 },
             wordWrap: 'off',
             glyphMargin: false,
             folding: true,
@@ -367,304 +328,120 @@ export default function CodeEditor({
         />
       </div>
 
-      {/* ── Sample test selector & test inputs ──────────────── */}
-      <div style={{
-        background: 'var(--surface)',
-        borderTop: '1px solid var(--border)',
-        padding: '10px 14px',
-        flexShrink: 0,
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>
-              Тестовый ввод и вывод:
-            </span>
-            {sampleCases.length > 1 && (
-              <div style={{ display: 'flex', gap: 4 }}>
-                {sampleCases.map((_, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setSampleIdx(idx)}
-                    style={{
-                      padding: '2px 8px',
-                      borderRadius: 5,
-                      fontSize: 11.5,
-                      fontFamily: 'var(--font-mono)',
-                      fontWeight: 700,
-                      border: '1px solid',
-                      cursor: 'pointer',
-                      background: sampleIdx === idx ? 'var(--primary)' : 'var(--surface-2)',
-                      color: sampleIdx === idx ? '#fff' : 'var(--text-muted)',
-                      borderColor: sampleIdx === idx ? 'var(--primary)' : 'var(--border)',
-                      transition: 'all 0.12s',
-                    }}
-                  >
-                    Тест {idx + 1}
-                  </button>
-                ))}
-              </div>
+      {/* ── Проверка на примере (сворачивается) ── */}
+      <section className={s.io}>
+        <div className={s.ioHead}>
+          <button className={s.collapse} onClick={() => setIoOpen(o => !o)} aria-expanded={ioOpen}>
+            {ioOpen ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
+            Проверка на примере
+            {runResult && !isRunning && (
+              matches
+                ? <span className="tag tag-success"><CheckCircle2 /> совпадает</span>
+                : <span className="tag tag-danger"><XCircle /> отличается</span>
             )}
-          </div>
-          <span style={{ fontSize: 11, color: 'var(--text-3)', fontStyle: 'italic' }}>
-            {sampleCases.length > 0 ? 'Данные подставляются автоматически' : 'Нет входных данных'}
-          </span>
+          </button>
+          {sampleCases.length > 1 && (
+            <div className="segmented" role="group" aria-label="Пример">
+              {sampleCases.map((_, idx) => (
+                <button key={idx} className={sampleIdx === idx ? 'active' : ''} onClick={() => setSampleIdx(idx)} aria-label={`Пример ${idx + 1}`}>
+                  {idx + 1}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-          {/* Input box */}
-          <div style={{ background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px' }}>
-            <div style={{ fontSize: 10.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: 4 }}>
-              Входные данные (stdin):
-            </div>
-            <textarea
-              rows={2}
-              value={testInput}
-              onChange={e => setTestInput(e.target.value)}
-              placeholder="(нет входных данных)"
-              style={{
-                width: '100%',
-                background: 'transparent',
-                border: 'none',
-                outline: 'none',
-                resize: 'none',
-                fontSize: 12.5,
-                fontFamily: 'var(--font-mono)',
-                color: 'var(--text)',
-                lineHeight: 1.5,
-              }}
-            />
-          </div>
-
-          {/* Expected output box */}
-          <div style={{ background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px' }}>
-            <div style={{ fontSize: 10.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: 4 }}>
-              Ожидаемый вывод:
-            </div>
-            <div style={{
-              fontSize: 12.5,
-              fontFamily: 'var(--font-mono)',
-              color: 'var(--success)',
-              whiteSpace: 'pre-wrap',
-              minHeight: 36,
-              lineHeight: 1.5,
-              fontWeight: 600,
-            }}>
-              {currentSample?.expectedOutput || <span style={{ color: 'var(--text-3)', fontStyle: 'italic', fontWeight: 400 }}>(нет вывода)</span>}
-            </div>
-          </div>
-        </div>
-
-        {/* Action buttons */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 12 }}>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button
-              onClick={handleRun}
-              disabled={isRunning || isSubmitting}
-              style={{
-                display: 'flex', alignItems: 'center', gap: 6,
-                padding: '8px 16px', borderRadius: 7, fontSize: 13, fontWeight: 600,
-                background: 'var(--surface)', color: 'var(--text)',
-                border: '1px solid var(--border)', cursor: 'pointer',
-                opacity: (isRunning || isSubmitting) ? 0.5 : 1,
-                boxShadow: 'var(--shadow-sm)',
-                transition: 'all 0.15s',
-              }}
-            >
-              <Play style={{ width: 13, height: 13, color: 'var(--success)', fill: 'var(--success)' }} className={isRunning ? 'animate-spin' : ''} />
-              {isRunning ? 'Выполнение...' : 'Запустить код'}
-            </button>
-
-            <button
-              onClick={handleSubmit}
-              disabled={isRunning || isSubmitting}
-              style={{
-                display: 'flex', alignItems: 'center', gap: 6,
-                padding: '8px 18px', borderRadius: 7, fontSize: 13, fontWeight: 700,
-                background: 'var(--success)', color: '#fff',
-                border: '1px solid var(--success)', cursor: 'pointer',
-                opacity: (isRunning || isSubmitting) ? 0.5 : 1,
-                boxShadow: '0 2px 8px rgba(22,163,74,0.25)',
-                transition: 'all 0.15s',
-              }}
-            >
-              <Send style={{ width: 13, height: 13 }} />
-              {isSubmitting ? 'Проверка...' : 'Отправить на проверку'}
-            </button>
-          </div>
-
-          <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
-            Максимум 10 баллов за решение
-          </span>
-        </div>
-      </div>
-
-      {/* ── Results drawer ──────────────────────────────────── */}
-      {hasResults && (
-        <div style={{
-          borderTop: '1px solid var(--border)',
-          background: 'var(--surface)',
-          flexShrink: 0,
-          maxHeight: 240,
-          overflow: 'hidden',
-          display: 'flex',
-          flexDirection: 'column',
-        }} className="animate-fade-in">
-          {/* Tabs */}
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 2,
-            padding: '0 12px',
-            background: 'var(--surface-2)',
-            borderBottom: '1px solid var(--border)',
-            flexShrink: 0,
-          }}>
-            <TabBtn active={tab === 'run'} onClick={() => setTab('run')} icon={<Terminal style={{ width: 12, height: 12 }} />} label="Вывод" />
-            {testResults.length > 0 && (
-              <TabBtn active={tab === 'tests'} onClick={() => setTab('tests')} icon={<Layers style={{ width: 12, height: 12 }} />} label={`Тесты (${testCounts?.passed}/${testCounts?.total})`} />
-            )}
+        {ioOpen && (
+          <div className={s.ioBody}>
             {runResult?.compilerError && (
-              <TabBtn active={tab === 'compiler'} onClick={() => setTab('compiler')} icon={<AlertTriangle style={{ width: 12, height: 12 }} />} label="Ошибки" warn />
-            )}
-          </div>
-
-          {/* Tab content */}
-          <div style={{ overflowY: 'auto', flex: 1 }}>
-            {/* Run tab */}
-            {tab === 'run' && runResult && (
-              <div style={{ padding: '12px 14px', fontSize: 12.5, fontFamily: 'var(--font-mono)' }}>
-                {runResult.compilerError ? (
-                  <div style={{ color: theme === 'light' ? '#b45309' : '#fbbf24', background: 'rgba(217,119,6,0.08)', padding: '10px 12px', borderRadius: 7, border: '1px solid rgba(217,119,6,0.25)' }}>
-                    <div style={{ fontFamily: 'var(--font-sans)', fontWeight: 700, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <AlertTriangle style={{ width: 14, height: 14 }} /> Ошибка компиляции:
-                    </div>
-                    <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontSize: 11.5 }}>{runResult.compilerError}</pre>
-                  </div>
-                ) : runResult.error ? (
-                  <div style={{ color: 'var(--danger)', background: 'rgba(220,38,38,0.08)', padding: '10px 12px', borderRadius: 7, border: '1px solid rgba(220,38,38,0.2)' }}>{runResult.error}</div>
-                ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontFamily: 'var(--font-sans)' }}>
-                      {runResult.matches ? (
-                        <span style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(22,163,74,0.1)', color: 'var(--success)', border: '1px solid rgba(22,163,74,0.3)', borderRadius: 6, padding: '4px 10px', fontWeight: 700, fontSize: 12 }}>
-                          <CheckCircle2 style={{ width: 14, height: 14 }} /> Вывод совпадает с примером!
-                        </span>
-                      ) : (
-                        <span style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(217,119,6,0.1)', color: 'var(--warning)', border: '1px solid rgba(217,119,6,0.3)', borderRadius: 6, padding: '4px 10px', fontWeight: 700, fontSize: 12 }}>
-                          <AlertTriangle style={{ width: 14, height: 14 }} /> Вывод отличается от ожидаемого
-                        </span>
-                      )}
-                      {runResult.timeMs !== null && (
-                        <span style={{ fontSize: 11, color: 'var(--text-3)' }}>Время: {runResult.timeMs} мс</span>
-                      )}
-                    </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                      <OutputBox label="Вывод программы" value={runResult.output || '(нет вывода)'} color="var(--text)" />
-                      <OutputBox label="Ожидаемый вывод" value={runResult.expected || '(нет вывода)'} color="var(--success)" />
-                    </div>
-                  </div>
-                )}
+              <div className={s.noteWarn}>
+                <span><AlertTriangle size={16} /> Программа не скомпилировалась</span>
+                <pre>{runResult.compilerError}</pre>
               </div>
             )}
+            {runResult?.error && <div className={s.noteErr}><XCircle size={16} /> {runResult.error}</div>}
 
-            {/* Tests tab */}
-            {tab === 'tests' && (
-              <div style={{ padding: '10px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontFamily: 'var(--font-sans)', fontSize: 12.5, paddingBottom: 8, borderBottom: '1px solid var(--border)' }}>
-                  <span style={{
-                    fontWeight: 700, padding: '3px 10px', borderRadius: 5,
-                    background: submitStatus === 'ACCEPTED' ? 'rgba(22,163,74,0.12)' : 'rgba(220,38,38,0.12)',
-                    color: submitStatus === 'ACCEPTED' ? 'var(--success)' : 'var(--danger)',
-                    border: `1px solid ${submitStatus === 'ACCEPTED' ? 'rgba(22,163,74,0.3)' : 'rgba(220,38,38,0.3)'}`,
-                  }}>
-                    {submitStatus === 'ACCEPTED' ? '✓ Решение принято' : '✗ Решение отклонено'}
-                    {scoreAchieved !== null && ` · +${scoreAchieved} баллов`}
+            <div className={s.ioGrid} style={{ gridTemplateColumns: `repeat(${boxCount}, minmax(0, 1fr))` }}>
+              {showInput && (
+                <label className={s.box}>
+                  <span>Ввод</span>
+                  <textarea rows={2} value={testInput} onChange={e => setTestInput(e.target.value)} placeholder="Данные для stdin" />
+                </label>
+              )}
+              <div className={s.box}>
+                <span>Ожидаемый вывод</span>
+                <pre className={s.boxText}>{currentSample?.expectedOutput || <i className="subtle">(нет)</i>}</pre>
+              </div>
+              {ranOk && (
+                <div className={`${s.box} ${matches ? s.boxOk : s.boxBad}`}>
+                  <span>
+                    Ваш вывод
+                    {runResult!.timeMs !== null && <em className="num">{runResult!.timeMs} мс</em>}
                   </span>
-                  <span style={{ fontSize: 11, color: 'var(--text-3)', fontFamily: 'var(--font-mono)' }}>
-                    Пройдено {testCounts?.passed} из {testCounts?.total} тестов
-                  </span>
+                  <DiffOutput actual={runResult!.output!} expected={runResult!.expected} />
                 </div>
-                {testResults.map(tr => (
-                  <div key={tr.testIndex} style={{
-                    padding: '8px 10px', borderRadius: 7, fontSize: 12,
-                    fontFamily: 'var(--font-mono)', border: '1px solid',
-                    background: tr.passed ? 'rgba(22,163,74,0.06)' : 'rgba(220,38,38,0.06)',
-                    borderColor: tr.passed ? 'rgba(22,163,74,0.25)' : 'rgba(220,38,38,0.25)',
-                  }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontFamily: 'var(--font-sans)', marginBottom: 4 }}>
-                      {tr.passed
-                        ? <CheckCircle2 style={{ width: 13, height: 13, color: 'var(--success)' }} />
-                        : <XCircle style={{ width: 13, height: 13, color: 'var(--danger)' }} />}
-                      <span style={{ fontWeight: 700, color: tr.passed ? 'var(--success)' : 'var(--danger)' }}>
-                        Тест #{tr.testIndex} — {tr.passed ? 'Успешно' : 'Неверный ответ'}
-                      </span>
-                      <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--text-3)' }}>{tr.executionTimeMs} мс</span>
-                    </div>
-                    {!tr.isHidden ? (
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 6, fontSize: 11 }}>
-                        <MiniBox label="Входные данные" value={tr.input || '(пусто)'} />
-                        <MiniBox label="Ожидается" value={tr.expected} success />
-                        <MiniBox label="Ваш вывод" value={tr.actual || tr.error || '(пусто)'} fail={!tr.passed} />
-                      </div>
-                    ) : (
-                      <div style={{ fontSize: 11.5, color: 'var(--text-3)', fontStyle: 'italic' }}>
-                        {tr.passed ? '✓ Скрытый тест пройден' : '✗ Скрытый тест не пройден'}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
+              )}
+            </div>
 
-            {/* Compiler tab */}
-            {tab === 'compiler' && (
-              <div style={{ padding: '12px 14px', fontFamily: 'var(--font-mono)', fontSize: 12, color: theme === 'light' ? '#b45309' : '#fbbf24', whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>
-                {runResult?.compilerError || 'Нет ошибок компилятора.'}
-              </div>
+            {!showInput && (
+              <button className={s.addInput} onClick={() => setCustomInput(true)}>+ Добавить свой ввод</button>
             )}
           </div>
-        </div>
+        )}
+      </section>
+
+      {/* ── Результаты проверки на всех тестах ── */}
+      {hasSubmitResult && (
+        <section className={`${s.results} animate-fade-in`}>
+          <div className={s.ioHead}>
+            <button className={s.collapse} onClick={() => setResultsOpen(o => !o)} aria-expanded={resultsOpen}>
+              {resultsOpen ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
+              Проверка на тестах
+              {isSubmitting ? (
+                <span className="subtle">идёт…</span>
+              ) : submitStatus === 'ACCEPTED' ? (
+                <span className="tag tag-success"><CheckCircle2 /> принято{scoreAchieved !== null && ` · +${scoreAchieved}`}</span>
+              ) : (
+                <span className="tag tag-danger"><XCircle /> не прошло</span>
+              )}
+            </button>
+            {testCounts && !isSubmitting && <span className="subtle num">{testCounts.passed}/{testCounts.total}</span>}
+          </div>
+
+          {resultsOpen && (
+            <div className={s.resultBody}>
+              {submitCompiler && <pre className={s.compiler}>{submitCompiler}</pre>}
+              {testResults.map(tr => (
+                <div key={tr.testIndex} className={`${s.test} ${tr.passed ? '' : s.testErr}`}>
+                  <div className={s.testHead}>
+                    {tr.passed ? <CheckCircle2 size={15} className={s.ok} /> : <XCircle size={15} className={s.bad} />}
+                    <b>Тест {tr.testIndex}{tr.isHidden && ' · скрытый'}</b>
+                    <span className="subtle num">{tr.executionTimeMs} мс</span>
+                  </div>
+                  {!tr.isHidden && !tr.passed && (
+                    <div className={s.testGrid}>
+                      <div><span>Ввод</span><pre>{tr.input || '(пусто)'}</pre></div>
+                      <div><span>Ожидалось</span><pre>{tr.expected}</pre></div>
+                      <div><span>Получено</span><pre className={s.bad}>{tr.actual || tr.error || '(пусто)'}</pre></div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       )}
-    </div>
-  );
-}
 
-// ── Sub-components ────────────────────────────────────────────
-function TabBtn({ active, onClick, icon, label, warn }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string; warn?: boolean }) {
-  return (
-    <button
-      onClick={onClick}
-      style={{
-        display: 'flex', alignItems: 'center', gap: 5,
-        padding: '7px 12px', fontSize: 12, fontWeight: 600,
-        background: active ? 'var(--surface)' : 'transparent',
-        color: warn ? 'var(--warning)' : active ? 'var(--primary-accessible)' : 'var(--text-muted)',
-        border: 'none',
-        borderBottom: active ? `2px solid ${warn ? 'var(--warning)' : 'var(--primary-accessible)'}` : '2px solid transparent',
-        cursor: 'pointer',
-        transition: 'all 0.12s',
-      }}
-    >
-      {icon}{label}
-    </button>
-  );
-}
-
-function OutputBox({ label, value, color }: { label: string; value: string; color: string }) {
-  return (
-    <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 7, padding: '7px 10px' }}>
-      <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: 4, fontFamily: 'var(--font-sans)' }}>{label}</div>
-      <pre style={{ margin: 0, fontSize: 12, fontFamily: 'var(--font-mono)', color, whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>{value}</pre>
-    </div>
-  );
-}
-
-function MiniBox({ label, value, success, fail }: { label: string; value: string; success?: boolean; fail?: boolean }) {
-  const color = success ? 'var(--success)' : fail ? 'var(--danger)' : 'var(--text)';
-  return (
-    <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 5, padding: '6px 8px' }}>
-      <div style={{ fontSize: 9.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-3)', marginBottom: 2, fontFamily: 'var(--font-sans)' }}>{label}</div>
-      <div style={{ fontSize: 11.5, fontFamily: 'var(--font-mono)', color, whiteSpace: 'pre-wrap', lineHeight: 1.4 }}>{value}</div>
+      {/* ── Действия: всегда внизу панели ── */}
+      <div className={s.actions}>
+        <button onClick={handleRun} disabled={busy} className={`btn ${s.runBtn}`} title={`Запустить (${isMac ? '⌘' : 'Ctrl'}+Enter)`}>
+          <Play /> {isRunning ? 'Выполняется…' : 'Запустить'}
+          <kbd>{isMac ? '⌘' : 'Ctrl'}+Enter</kbd>
+        </button>
+        <button onClick={handleSubmit} disabled={busy} className="btn btn-primary">
+          <Send /> {isSubmitting ? 'Проверяем…' : 'Отправить на проверку'}
+        </button>
+      </div>
     </div>
   );
 }

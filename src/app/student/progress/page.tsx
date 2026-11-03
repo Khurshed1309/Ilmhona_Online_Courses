@@ -1,15 +1,10 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import {
-  BarChart3,
-  CheckCircle2,
-  XCircle,
-  Clock,
-  Layers,
-  Award,
-  TrendingUp,
-} from 'lucide-react';
+import { Award, Check, CheckCircle2, Send, Target } from 'lucide-react';
+import { submissionStatus } from '@/lib/status';
+import { formatDateTime } from '@/lib/format';
+import s from './progress.module.css';
 
 export default function StudentProgressPage() {
   const [data, setData] = useState<any>(null);
@@ -24,174 +19,89 @@ export default function StudentProgressPage() {
   }, []);
 
   if (loading) {
-    return (
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', background: 'var(--bg)' }}>
-        <div style={{ width: 36, height: 36, border: '3px solid var(--border)', borderTopColor: 'var(--primary)', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
-      </div>
-    );
+    return <div className="loading-screen"><div className="spinner" /></div>;
   }
 
+  const stats = [
+    { label: 'Пройдено уроков', value: data?.completedLessons ?? 0, suffix: ` / ${data?.totalLessons || 24}`, icon: Award, tile: '' },
+    { label: 'Решено задач', value: data?.solvedTasks ?? 0, icon: CheckCircle2, tile: 'tile-mint' },
+    { label: 'Точность решений', value: data?.accuracyRate ?? 0, suffix: '%', hint: 'доля принятых отправок', icon: Target, tile: 'tile-violet' },
+    { label: 'Отправок кода', value: data?.totalSubmissions ?? 0, icon: Send, tile: 'tile-sun' },
+  ];
+
   return (
-    <div style={{ minHeight: '100%', background: 'var(--bg)', color: 'var(--text)', padding: '32px 20px 60px' }}>
-      <div style={{ maxWidth: 1040, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 24 }}>
-        {/* Title */}
+    <div className="page">
+      <div className="page-head">
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-            <span style={{ fontSize: 13, fontWeight: 900, color: 'var(--text)' }}>ilm</span>
-            <span style={{ fontSize: 13, fontWeight: 900, color: 'var(--primary)' }}>hona</span>
-            <span style={{ color: 'var(--border)' }}>|</span>
-            <span style={{ fontSize: 12, color: 'var(--text-3)', fontWeight: 600 }}>Успеваемость</span>
-          </div>
-          <h1 style={{ fontSize: 24, fontWeight: 800, margin: 0, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 10 }}>
-            <BarChart3 style={{ width: 24, height: 24, color: 'var(--primary-accessible)' }} />
-            Мой прогресс по курсу C++
-          </h1>
-          <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: '4px 0 0' }}>
-            Сводная информация об изучении 24 уроков и результатах автоматической проверки кода.
-          </p>
+          <h1 className="h1">Мой прогресс по курсу C++</h1>
+          <p>Пройденные уроки и результаты автоматической проверки кода.</p>
         </div>
+      </div>
 
-        {/* Metric Cards Row */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-          gap: 16,
-        }}>
-          <div style={{
-            background: 'var(--surface)',
-            border: '1px solid var(--border)',
-            borderRadius: 12,
-            padding: 20,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 6,
-            boxShadow: 'var(--shadow-sm)',
-          }}>
-            <span style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>Общий прогресс курса</span>
-            <p style={{ fontSize: 28, fontWeight: 900, margin: 0, color: 'var(--text)', fontFamily: 'var(--font-mono)' }}>{data?.overallPercent}%</p>
-            <p style={{ fontSize: 11, color: 'var(--text-3)', margin: 0 }}>
-              {data?.completedLessons} из {data?.totalLessons || 24} уроков пройдено
-            </p>
+      <div className={`card ${s.stats}`}>
+        {stats.map((st) => (
+          <div key={st.label}>
+            <span className={`icon-tile ${st.tile}`} style={{ marginBottom: 8 }}><st.icon /></span>
+            <span className="stat-label">{st.label}</span>
+            <span className="stat-value">{st.value}{st.suffix && <small>{st.suffix}</small>}</span>
+            {st.hint && <span className="subtle" style={{ fontSize: 13 }}>{st.hint}</span>}
           </div>
+        ))}
+      </div>
 
-          <div style={{
-            background: 'var(--surface)',
-            border: '1px solid var(--border)',
-            borderRadius: 12,
-            padding: 20,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 6,
-            boxShadow: 'var(--shadow-sm)',
-          }}>
-            <span style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>Решено практических задач</span>
-            <p style={{ fontSize: 28, fontWeight: 900, margin: 0, color: 'var(--success)', fontFamily: 'var(--font-mono)' }}>{data?.solvedTasks}</p>
-            <p style={{ fontSize: 11, color: 'var(--text-3)', margin: 0 }}>С вердиктом Accepted</p>
-          </div>
-
-          <div style={{
-            background: 'var(--surface)',
-            border: '1px solid var(--border)',
-            borderRadius: 12,
-            padding: 20,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 6,
-            boxShadow: 'var(--shadow-sm)',
-          }}>
-            <span style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>Точность решений</span>
-            <p style={{ fontSize: 28, fontWeight: 900, margin: 0, color: 'var(--primary-accessible)', fontFamily: 'var(--font-mono)' }}>{data?.accuracyRate}%</p>
-            <p style={{ fontSize: 11, color: 'var(--text-3)', margin: 0 }}>Процент верных попыток</p>
-          </div>
-
-          <div style={{
-            background: 'var(--surface)',
-            border: '1px solid var(--border)',
-            borderRadius: 12,
-            padding: 20,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 6,
-            boxShadow: 'var(--shadow-sm)',
-          }}>
-            <span style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>Всего отправок кода</span>
-            <p style={{ fontSize: 28, fontWeight: 900, margin: 0, color: 'var(--text)', fontFamily: 'var(--font-mono)' }}>{data?.totalSubmissions}</p>
-            <p style={{ fontSize: 11, color: 'var(--text-3)', margin: 0 }}>Попыток компиляции и проверки</p>
-          </div>
-        </div>
-
-        {/* Weekly Breakdown Table */}
-        <div style={{
-          background: 'var(--surface)',
-          border: '1px solid var(--border)',
-          borderRadius: 14,
-          padding: 24,
-          boxShadow: 'var(--shadow-sm)',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 16,
-        }}>
-          <h2 style={{ fontSize: 17, fontWeight: 800, margin: 0, color: 'var(--text)' }}>
-            Прогресс по неделям обучения
-          </h2>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {data?.weeklyProgress?.map((w: any) => (
-              <div
-                key={w.weekNumber}
-                style={{
-                  background: 'var(--surface-2)',
-                  border: '1px solid var(--border)',
-                  borderRadius: 10,
-                  padding: '14px 18px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 16,
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1 }}>
-                  <span style={{
-                    fontSize: 11,
-                    fontWeight: 700,
-                    padding: '2px 8px',
-                    borderRadius: 5,
-                    background: w.percent === 100 ? 'rgba(22,163,74,0.12)' : 'var(--accent-dim)',
-                    color: w.percent === 100 ? 'var(--success)' : 'var(--primary-accessible)',
-                    border: w.percent === 100 ? '1px solid rgba(22,163,74,0.25)' : '1px solid rgba(0,168,232,0.25)',
-                  }}>
-                    Н{w.weekNumber}
+      <div className={s.grid}>
+        <section className="card card-pad">
+          <h2 className="h2" style={{ marginBottom: 16 }}>По неделям</h2>
+          <ul className={s.weeks}>
+            {data?.weeklyProgress?.map((w: any) => {
+              const complete = w.percent === 100;
+              return (
+                <li key={w.weekNumber}>
+                  <span className={`${s.node} ${complete ? s.nodeDone : w.completedLessons > 0 ? s.nodeStarted : ''}`}>
+                    {complete ? <Check size={16} strokeWidth={3} /> : w.weekNumber}
                   </span>
-                  <div>
-                    <h3 style={{ fontSize: 14, fontWeight: 700, margin: 0, color: 'var(--text)' }}>
-                      {w.title}
-                    </h3>
-                    <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: 0 }}>
-                      {w.completedLessons} из {w.totalLessons} уроков пройдено
-                    </p>
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 160 }}>
-                  <div style={{ flex: 1, height: 6, background: 'var(--border)', borderRadius: 3, overflow: 'hidden' }}>
-                    <div
-                      style={{
-                        height: '100%',
-                        background: w.percent === 100 ? 'var(--success)' : 'var(--primary)',
-                        borderRadius: 3,
-                        width: `${w.percent}%`,
-                        transition: 'width 0.4s ease',
-                      }}
-                    />
-                  </div>
-                  <span style={{ fontSize: 12, fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--text)' }}>
-                    {w.percent}%
+                  <span className={s.weekText}>
+                    <b>{w.title}</b>
+                    <span className="progress progress-thin progress-success"><span style={{ width: `${w.percent}%` }} /></span>
                   </span>
-                </div>
-              </div>
-            ))}
+                  <span className={s.weekCount}>{w.completedLessons} из {w.totalLessons}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <section className="card">
+          <div className="card-pad" style={{ paddingBottom: 8 }}>
+            <h2 className="h2">Последние отправки</h2>
           </div>
-        </div>
+          {data?.recentSubmissions?.length > 0 ? (
+            <div className="table-wrap">
+              <table className="table">
+                <thead>
+                  <tr><th>Задача</th><th>Результат</th><th style={{ textAlign: 'right' }}>Когда</th></tr>
+                </thead>
+                <tbody>
+                  {data.recentSubmissions.map((sub: any) => {
+                    const st = submissionStatus(sub.status);
+                    return (
+                      <tr key={sub.id}>
+                        <td className={s.subTitle}>
+                          {sub.title}
+                          {sub.teacherFeedback && <span className={s.feedback}>{sub.teacherFeedback}</span>}
+                        </td>
+                        <td><span className={`tag ${st.tag}`}>{st.label}</span></td>
+                        <td className="subtle" style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{formatDateTime(sub.createdAt)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="empty">Отправок пока нет.</div>
+          )}
+        </section>
       </div>
     </div>
   );
