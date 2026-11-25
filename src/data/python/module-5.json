@@ -4,6 +4,12 @@
     "title": "5.1 Индексация",
     "steps": [
       {
+        "key": "self-study-guide-v2",
+        "stepType": "THEORY",
+        "title": "У символа есть индекс, а не номер позиции",
+        "content": "Индексы строки начинаются с 0. Если условие называет первую позицию номером 1, от номера нужно отнять 1. Отрицательные индексы считаются с конца: `-1` означает последний символ, а `-len(s)` — первый.\n\n### Разбор на примере\n\n```python\nword = 'Карта'\nposition = 3\nprint(word[position - 1])\nfor index in range(0, len(word), 2):\n    print(word[index])\n```\n\nВывод:\n\n```text\nр\nК\nр\nа\n```\n\nПозиция 3 соответствует индексу 2, по которому находится «р». Диапазон `range(0, 5, 2)` даёт индексы 0, 2 и 4. Если важны только сами символы, а не номера, можно написать `for char in word:`.\n\n### Частая ошибка\n\nИндекс `len(word)` уже за границей и вызывает `IndexError`. У пустой строки нет даже первого или последнего символа. Нельзя заменить символ присваиванием `word[1] = 'о'`: строки неизменяемы.\n\n### Проверь себя\n\nЧто общего у индексов 0 и `-5` для слова из примера? С какого индекса нужно начать цикл, чтобы получить «а», «т»?"
+      },
+      {
         "stepType": "THEORY",
         "title": "Тема урока: строки ",
         "content": "1. Индексация строк\n2. Итерирование строк\n3. Решение задач\n\n**Аннотация.** Строковый тип данных. Вспомним основные операции над строками, научимся работать с отдельными символами, а также перебирать (итерировать) символы строк.\n\n---",
@@ -52,231 +58,360 @@
         ]
       },
       {
+        "key": "self-study-core-01",
         "stepType": "CODE_PRACTICE",
-        "title": "Первый знак",
-        "content": "Выведите первый символ строки.\n\n#### Входные данные\n\nОдна непустая строка из 1–30 символов.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Соседняя наклейка",
+        "content": "**Самостоятельная тренировка**\n\nНумерация символов в инструкции начинается с 1. По номеру K выведи символ непосредственно справа от K-го.\n\n#### Входные данные\nСтрока без пробелов длиной от 2 до 30 и целое K между 1 и длиной минус 1. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдин символ.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "я\n",
-            "expectedOutput": "я"
+            "input": "ABC\n1",
+            "expectedOutput": "B",
+            "isHidden": false
           },
           {
-            "input": "Кот\n",
-            "expectedOutput": "К"
-          },
-          {
-            "input": "701\n",
+            "input": "307\n2",
             "expectedOutput": "7",
+            "isHidden": false
+          },
+          {
+            "input": "САЛОМ\n2",
+            "expectedOutput": "Л",
+            "isHidden": false
+          },
+          {
+            "input": "xx\n1",
+            "expectedOutput": "x",
             "isHidden": true
           }
-        ],
-        "key": "practice-1"
+        ]
       },
       {
+        "key": "self-study-core-02",
         "stepType": "CODE_PRACTICE",
-        "title": "Последний вагон",
-        "content": "Выведите последний символ с помощью отрицательного индекса.\n\n#### Входные данные\n\nОдна непустая строка из 1–30 символов.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Контроль средней позиции",
+        "content": "**Самостоятельная тренировка**\n\nСравни средний символ кода с заданным символом. В коде нечётное число символов. Середина кода длины 1 является его первым символом.\n\n#### Входные данные\nНепустая строка без пробелов нечётной длины, затем один символ. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\n`YES` или `NO`.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "AB1\n",
-            "expectedOutput": "1"
+            "input": "A\nA",
+            "expectedOutput": "YES",
+            "isHidden": false
           },
           {
-            "input": "x\n",
-            "expectedOutput": "x"
+            "input": "abc\na",
+            "expectedOutput": "NO",
+            "isHidden": false
           },
           {
-            "input": "моря\n",
-            "expectedOutput": "я",
+            "input": "12345\n3",
+            "expectedOutput": "YES",
+            "isHidden": false
+          },
+          {
+            "input": "кабак\nБ",
+            "expectedOutput": "NO",
             "isHidden": true
           }
-        ],
-        "key": "practice-2"
+        ]
       },
       {
+        "key": "self-study-core-03",
         "stepType": "CODE_PRACTICE",
-        "title": "Позиция билета",
-        "content": "Выведите символ на указанной человеческой позиции, считая с 1.\n\n#### Входные данные\n\nНепустая строка, затем целое число k от 1 до длины строки.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Застёжка с двух сторон",
+        "content": "**Самостоятельная тренировка**\n\nПрочитай символы на расстоянии K от начала и конца строки. Счёт с нуля: при K = 0 это символы на самых концах. Напечатай символ справа первым, слева вторым.\n\n#### Входные данные\nСтрока без пробелов длиной от 1 до 30 и K от 0 до длины минус 1. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nДва символа подряд, без пробелов.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "ticket\n2\n",
-            "expectedOutput": "i"
+            "input": "abcd\n0",
+            "expectedOutput": "da",
+            "isHidden": false
           },
           {
-            "input": "123\n3\n",
-            "expectedOutput": "3"
+            "input": "abcdef\n2",
+            "expectedOutput": "dc",
+            "isHidden": false
           },
           {
-            "input": "Ю\n1\n",
-            "expectedOutput": "Ю",
+            "input": "Z\n0",
+            "expectedOutput": "ZZ",
+            "isHidden": false
+          },
+          {
+            "input": "x99q\n1",
+            "expectedOutput": "99",
             "isHidden": true
           }
-        ],
-        "key": "practice-3"
+        ]
       },
       {
+        "key": "self-study-core-04",
         "stepType": "CODE_PRACTICE",
-        "title": "Каждый второй знак",
-        "content": "Переберите индексы 0, 2, 4 и так далее. Напечатайте символы без разделителей. Используйте индексацию в цикле.\n\n#### Входные данные\n\nОдна непустая строка из 1–30 символов.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Индекс первого отличия",
+        "content": "**Самостоятельная тренировка**\n\nДва кода одинаковой длины. Найди индекс первого различия, считая с нуля. Если коды равны, выведи −1. Проверь индексы циклом; срезы не нужны.\n\n#### Входные данные\nДве строки без пробелов одинаковой длины от 1 до 30. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдно целое число.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "abcdef\n",
-            "expectedOutput": "ace"
+            "input": "AX\nBX",
+            "expectedOutput": "0",
+            "isHidden": false
           },
           {
-            "input": "xy\n",
-            "expectedOutput": "x"
+            "input": "ABC\nABD",
+            "expectedOutput": "2",
+            "isHidden": false
           },
           {
-            "input": "a\n",
-            "expectedOutput": "a",
+            "input": "q\nq",
+            "expectedOutput": "-1",
+            "isHidden": false
+          },
+          {
+            "input": "1000\n1001",
+            "expectedOutput": "3",
             "isHidden": true
           }
-        ],
-        "key": "practice-4"
+        ]
       },
       {
+        "key": "self-study-core-05",
         "stepType": "CODE_PRACTICE",
-        "title": "Зеркальные концы",
-        "content": "Проверьте, совпадают ли первые и последние два символа в обратном порядке: первый с последним, второй с предпоследним.\n\n#### Входные данные\n\nОдна строка длиной от 4 до 30.\n\n#### Выходные данные\n\n`ДА` или `НЕТ`.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Ритм переключений",
+        "content": "**Самостоятельная тренировка**\n\nСколько раз новый символ отличается от стоящего непосредственно перед ним? Первому символу сравниваться не с кем. Используй индексы, а не строковые методы.\n\n#### Входные данные\nСтрока без пробелов длиной от 1 до 40. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдно целое число.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "abba\n",
-            "expectedOutput": "ДА"
+            "input": "A",
+            "expectedOutput": "0",
+            "isHidden": false
           },
           {
-            "input": "abcd\n",
-            "expectedOutput": "НЕТ"
+            "input": "AAA",
+            "expectedOutput": "0",
+            "isHidden": false
           },
           {
-            "input": "abxxba\n",
-            "expectedOutput": "ДА",
+            "input": "ABBA",
+            "expectedOutput": "2",
+            "isHidden": false
+          },
+          {
+            "input": "011010",
+            "expectedOutput": "4",
             "isHidden": true
           }
-        ],
-        "key": "practice-5"
+        ]
       },
       {
+        "key": "self-study-applied-01",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Вторая метка",
-        "content": "Выведите второй символ.\n\n#### Входные данные\n\nОдна строка длиной от 2 до 30.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Символ слева и справа от метки",
+        "content": "**Применение навыка**\n\nВыведите символы сразу слева и сразу справа от заданной позиции, в указанном порядке без разделителя. Позиции считаются с нуля.\n\n#### Входные данные\nСтрока длиной 3–50, затем индекс i. 1 ≤ i ≤ длина строки − 2.\n\n#### Выходные данные\nДва символа в одной строке.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "ab\n",
-            "expectedOutput": "b"
+            "input": "abc\n1\n",
+            "expectedOutput": "ac",
+            "isHidden": false,
+            "description": "Пример 1"
           },
           {
-            "input": "день\n",
-            "expectedOutput": "е"
+            "input": "Телефон\n3\n",
+            "expectedOutput": "лф",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
-            "input": "12\n",
+            "input": "123456\n4\n",
+            "expectedOutput": "46",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "A A\n1\n",
+            "expectedOutput": "AA",
+            "isHidden": true,
+            "description": "Граничный случай"
+          }
+        ]
+      },
+      {
+        "key": "self-study-applied-02",
+        "stepType": "CODE_PRACTICE",
+        "title": "Первая пара концов",
+        "content": "**Применение навыка**\n\nСравните первые символы двух строк и отдельно их последние символы. За каждое из двух совпадений начислите одно очко.\n\n#### Входные данные\nДве непустые строки, регистр важен.\n\n#### Выходные данные\nЧисло очков от 0 до 2.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "abc\naXc\n",
+            "expectedOutput": "2",
+            "isHidden": false,
+            "description": "Пример 1"
+          },
+          {
+            "input": "AB\nAb\n",
+            "expectedOutput": "1",
+            "isHidden": false,
+            "description": "Пример 2"
+          },
+          {
+            "input": "1\n2\n",
+            "expectedOutput": "0",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "я\nя\n",
+            "expectedOutput": "2",
+            "isHidden": true,
+            "description": "Граничный случай"
+          }
+        ]
+      },
+      {
+        "key": "self-study-applied-03",
+        "stepType": "CODE_PRACTICE",
+        "title": "Проверка симметрии чётной строки",
+        "content": "**Применение навыка**\n\nПроверьте, совпадает ли каждый символ с символом на зеркальной позиции. Найдите число несовпадающих пар, проверяя каждую пару ровно один раз. Не используйте срезы.\n\n#### Входные данные\nНепустая строка чётной длины от 2 до 60.\n\n#### Выходные данные\nОдно число несовпадающих пар.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "aa\n",
+            "expectedOutput": "0",
+            "isHidden": false,
+            "description": "Пример 1"
+          },
+          {
+            "input": "ABBA\n",
+            "expectedOutput": "0",
+            "isHidden": false,
+            "description": "Пример 2"
+          },
+          {
+            "input": "1243\n",
+            "expectedOutput": "2",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "abccaa\n",
+            "expectedOutput": "1",
+            "isHidden": true,
+            "description": "Граничный случай"
+          }
+        ]
+      },
+      {
+        "key": "self-study-challenge-01",
+        "stepType": "CODE_PRACTICE",
+        "title": "Буква перед точкой контроля",
+        "content": "**Дополнительная задача**\n\nПроверь, совпадает ли заданный знак с символом перед K-й позицией. Нумерация K начинается с 1; K всегда не меньше 2.\n\n#### Входные данные\nСлово без пробелов, K и одиночный символ. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\n`YES` или `NO`.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "ABC\n2\nA",
+            "expectedOutput": "YES",
+            "isHidden": false
+          },
+          {
+            "input": "XYZ\n3\nZ",
+            "expectedOutput": "NO",
+            "isHidden": false
+          },
+          {
+            "input": "apple\n3\np",
+            "expectedOutput": "YES",
+            "isHidden": false
+          },
+          {
+            "input": "aaa\n2\nb",
+            "expectedOutput": "NO",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-challenge-02",
+        "stepType": "CODE_PRACTICE",
+        "title": "Вывод по таблице индексов",
+        "content": "**Дополнительная задача**\n\nПрочитай слово и три индекса с нуля. Напечатай символы по индексам в заданном порядке. Индексы могут повторяться.\n\n#### Входные данные\nНепустое слово без пробелов и три корректных целых индекса. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nТри символа подряд.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "ABC\n2\n0\n2",
+            "expectedOutput": "CAC",
+            "isHidden": false
+          },
+          {
+            "input": "Z\n0\n0\n0",
+            "expectedOutput": "ZZZ",
+            "isHidden": false
+          },
+          {
+            "input": "1234\n1\n2\n0",
+            "expectedOutput": "231",
+            "isHidden": false
+          },
+          {
+            "input": "abcxy\n0\n4\n1",
+            "expectedOutput": "ayb",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-challenge-03",
+        "stepType": "CODE_PRACTICE",
+        "title": "Шаги через точку в коде",
+        "content": "**Дополнительная задача**\n\nПрочитай строку и посчитай, сколько точек окружено одинаковыми символами слева и справа. Первую и последнюю позиции не учитывай.\n\n#### Входные данные\nНепустая строка без пробелов. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nЦелое количество подходящих точек.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "A.A",
+            "expectedOutput": "1",
+            "isHidden": false
+          },
+          {
+            "input": "A.B",
+            "expectedOutput": "0",
+            "isHidden": false
+          },
+          {
+            "input": ".",
+            "expectedOutput": "0",
+            "isHidden": false
+          },
+          {
+            "input": "A.A.A",
             "expectedOutput": "2",
             "isHidden": true
           }
-        ],
-        "key": "homework-1"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Предпоследний знак",
-        "content": "Выведите предпоследний символ по отрицательному индексу.\n\n#### Входные данные\n\nОдна строка длиной от 2 до 30.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "лето\n",
-            "expectedOutput": "т"
-          },
-          {
-            "input": "abc\n",
-            "expectedOutput": "b"
-          },
-          {
-            "input": "55\n",
-            "expectedOutput": "5",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-2"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Проверка позиции",
-        "content": "Выведите символ по индексу k, если индекс существует. Для некорректного индекса выведите `Ошибка`. Учитывайте отрицательные индексы.\n\n#### Входные данные\n\nНепустая строка и целый индекс на следующей строке.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "дом\n-3\n",
-            "expectedOutput": "д"
-          },
-          {
-            "input": "дом\n3\n",
-            "expectedOutput": "Ошибка"
-          },
-          {
-            "input": "К\n0\n",
-            "expectedOutput": "К",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-3"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Соседние одинаковые",
-        "content": "Посчитайте позиции, где символ совпадает со следующим. В `aaa` две такие позиции.\n\n#### Входные данные\n\nОдна непустая строка из 1–30 символов.\n\n#### Выходные данные\n\nОдно целое число.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "aaa\n",
-            "expectedOutput": "2"
-          },
-          {
-            "input": "abc\n",
-            "expectedOutput": "0"
-          },
-          {
-            "input": "aabb\n",
-            "expectedOutput": "2",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-4"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Перемешанная запись",
-        "content": "По очереди берите символ с тем же индексом из первой и второй строк. Начинайте с первой. Выведите объединённую строку.\n\n#### Входные данные\n\nДве непустые строки одинаковой длины до 20.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "ab\n12\n",
-            "expectedOutput": "a1b2"
-          },
-          {
-            "input": "x\ny\n",
-            "expectedOutput": "xy"
-          },
-          {
-            "input": "кот\n123\n",
-            "expectedOutput": "к1о2т3",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-5"
+        ]
       }
+    ],
+    "archivedPracticeKeys": [
+      "practice-1",
+      "practice-2",
+      "practice-3",
+      "practice-4",
+      "practice-5",
+      "homework-1",
+      "homework-2",
+      "homework-3",
+      "homework-4",
+      "homework-5"
     ]
   },
   {
     "id": "python-7f95ccf308fa83f5a8058186690c48da",
     "title": "5.2 Срезы",
     "steps": [
+      {
+        "key": "self-study-guide-v2",
+        "stepType": "THEORY",
+        "title": "Срез: откуда, до какого места, с каким шагом",
+        "content": "Запись `s[start:stop:step]` берёт часть строки. Индекс `start` включается, `stop` исключается. Границы можно опускать; при обычном положительном шаге это означает начало или конец строки.\n\n### Разбор на примере\n\n```python\ncode = 'ABC-291-K'\nprint(code[:3])\nprint(code[4:7])\nprint(code[-1])\nprint(code[6:3:-1])\n```\n\nВывод:\n\n```text\nABC\n291\nK\n192\n```\n\nЧасть `291` расположена по индексам 4, 5 и 6. Срез `[6:3:-1]` берёт эти же позиции в обратном порядке: 6, 5, 4. Отдельное обращение `[-1]` даёт один символ, а срез `[-1:]` даёт строку из одного символа.\n\n### Частая ошибка\n\n`s[2:2]` — это пустая строка. Срез за пределами обычно укорачивается до доступных элементов, но одиночный индекс всё ещё может вызвать ошибку. Шаг среза не может быть нулём.\n\n### Проверь себя\n\nКак взять только последние два символа? Какой результат даст `code[4:7:2]`?"
+      },
       {
         "stepType": "THEORY",
         "title": "Тема урока: строки ",
@@ -338,235 +473,360 @@
         ]
       },
       {
+        "key": "self-study-core-01",
         "stepType": "CODE_PRACTICE",
-        "title": "Первые страницы",
-        "content": "Выведите первые два символа срезом. Если символов меньше, выведите доступные.\n\n#### Входные данные\n\nОдна непустая строка из 1–30 символов.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Повторить участок",
+        "content": "**Самостоятельная тренировка**\n\nВозьми участок с позиции L включительно до R не включительно. Выведи его дважды подряд. Позиции считаются с нуля.\n\n#### Входные данные\nНепустая строка без пробелов, затем целые L и R, 0 ≤ L < R ≤ длина строки. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nУдвоенный участок без пробелов.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "день\n",
-            "expectedOutput": "де"
+            "input": "abcde\n1\n3",
+            "expectedOutput": "bcbc",
+            "isHidden": false
           },
           {
-            "input": "а\n",
-            "expectedOutput": "а"
+            "input": "XY\n0\n2",
+            "expectedOutput": "XYXY",
+            "isHidden": false
           },
           {
-            "input": "17\n",
-            "expectedOutput": "17",
+            "input": "123\n2\n3",
+            "expectedOutput": "33",
+            "isHidden": false
+          },
+          {
+            "input": "дом\n1\n2",
+            "expectedOutput": "оо",
             "isHidden": true
           }
-        ],
-        "key": "practice-1"
+        ]
       },
       {
+        "key": "self-study-core-02",
         "stepType": "CODE_PRACTICE",
-        "title": "Хвост номера",
-        "content": "Выведите последние три символа срезом, при короткой строке выведите её целиком.\n\n#### Входные данные\n\nОдна непустая строка из 1–30 символов.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Поменять половинки",
+        "content": "**Самостоятельная тренировка**\n\nРаздели строку чётной длины на две равные части и собери обратно: сначала вторая часть, потом первая.\n\n#### Входные данные\nСтрока без пробелов чётной длины от 2 до 40. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдна строка.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "12345\n",
-            "expectedOutput": "345"
+            "input": "ab",
+            "expectedOutput": "ba",
+            "isHidden": false
           },
           {
-            "input": "а\n",
-            "expectedOutput": "а"
+            "input": "1234",
+            "expectedOutput": "3412",
+            "isHidden": false
           },
           {
-            "input": "номер\n",
-            "expectedOutput": "мер",
+            "input": "aa",
+            "expectedOutput": "aa",
+            "isHidden": false
+          },
+          {
+            "input": "ФУНК",
+            "expectedOutput": "НКФУ",
             "isHidden": true
           }
-        ],
-        "key": "practice-2"
+        ]
       },
       {
+        "key": "self-study-core-03",
         "stepType": "CODE_PRACTICE",
-        "title": "Подстрока по границам",
-        "content": "Извлеките символы начиная с позиции a и заканчивая перед позицией b, с нулевой нумерацией.\n\n#### Входные данные\n\nОдна строка и два целых индекса на следующих строках. 0 ≤ a ≤ b ≤ длина строки.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Отметки через три",
+        "content": "**Самостоятельная тренировка**\n\nВыведи символы с индексами 1, 4, 7 и так далее. Если таких индексов нет, выведи `NONE`. Используй срез.\n\n#### Входные данные\nСтрока без пробелов длиной от 1 до 40. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nПолученные символы подряд или `NONE`.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "abcdef\n1\n4\n",
-            "expectedOutput": "bcd"
+            "input": "A",
+            "expectedOutput": "NONE",
+            "isHidden": false
           },
           {
-            "input": "xyz\n0\n3\n",
-            "expectedOutput": "xyz"
+            "input": "abcdefghi",
+            "expectedOutput": "beh",
+            "isHidden": false
           },
           {
-            "input": "abc\n2\n2\n",
-            "expectedOutput": "",
+            "input": "12345678",
+            "expectedOutput": "258",
+            "isHidden": false
+          },
+          {
+            "input": "XY",
+            "expectedOutput": "Y",
             "isHidden": true
           }
-        ],
-        "key": "practice-3"
+        ]
       },
       {
+        "key": "self-study-core-04",
         "stepType": "CODE_PRACTICE",
-        "title": "Справа через один",
-        "content": "Выведите последний символ, затем каждый второй при движении к началу.\n\n#### Входные данные\n\nОдна непустая строка из 1–30 символов.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Пустое окно",
+        "content": "**Самостоятельная тренировка**\n\nУдали K символов с начала и K с конца и переверни оставшийся участок. Если ничего не осталось, выведи `EMPTY`. Отдельно проверь случай K = 0.\n\n#### Входные данные\nНепустая строка без пробелов длиной до 40 и K от 0 до 40. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nПеревёрнутый остаток или `EMPTY`.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "abcdef\n",
-            "expectedOutput": "fdb"
+            "input": "abcde\n1",
+            "expectedOutput": "dcb",
+            "isHidden": false
           },
           {
-            "input": "x\n",
-            "expectedOutput": "x"
+            "input": "abcd\n2",
+            "expectedOutput": "EMPTY",
+            "isHidden": false
           },
           {
-            "input": "12345\n",
-            "expectedOutput": "531",
+            "input": "X\n0",
+            "expectedOutput": "X",
+            "isHidden": false
+          },
+          {
+            "input": "qwer\n7",
+            "expectedOutput": "EMPTY",
             "isHidden": true
           }
-        ],
-        "key": "practice-4"
+        ]
       },
       {
+        "key": "self-study-core-05",
         "stepType": "CODE_PRACTICE",
-        "title": "Правка пропуска",
-        "content": "Замените символ с индексом k на `#` через срезы.\n\n#### Входные данные\n\nНепустая строка и индекс k от 0 до длины минус 1, на отдельных строках.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Вставка в код",
+        "content": "**Самостоятельная тренировка**\n\nПеред символом с индексом K вставь `+`. При K равном длине строки добавь плюс в конец. На второй строке выведи новый код справа налево.\n\n#### Входные данные\nСтрока без пробелов длиной от 1 до 40 и целое K от 0 до её длины. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nНовый код и развёрнутый код на двух строках.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "abc\n1\n",
-            "expectedOutput": "a#c"
+            "input": "abcd\n2",
+            "expectedOutput": "ab+cd\ndc+ba",
+            "isHidden": false
           },
           {
-            "input": "ab\n0\n",
-            "expectedOutput": "#b"
+            "input": "A\n0",
+            "expectedOutput": "+A\nA+",
+            "isHidden": false
           },
           {
-            "input": "x\n0\n",
-            "expectedOutput": "#",
+            "input": "XYZ\n3",
+            "expectedOutput": "XYZ+\n+ZYX",
+            "isHidden": false
+          },
+          {
+            "input": "123\n1",
+            "expectedOutput": "1+23\n32+1",
             "isHidden": true
           }
-        ],
-        "key": "practice-5"
+        ]
       },
       {
+        "key": "self-study-applied-01",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Открытая коробка",
-        "content": "Удалите первый символ строки срезом.\n\n#### Входные данные\n\nОдна непустая строка из 1–30 символов.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Хвост перед началом",
+        "content": "**Применение навыка**\n\nПоверните строку влево на k символов: первые k символов перенесите в конец, не меняя их порядок.\n\n#### Входные данные\nСтрока, затем k от 0 до её длины включительно.\n\n#### Выходные данные\nОдна повёрнутая строка.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "мост\n",
-            "expectedOutput": "ост"
-          },
-          {
-            "input": "x\n",
-            "expectedOutput": ""
-          },
-          {
-            "input": "23\n",
-            "expectedOutput": "3",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-1"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Чтение назад",
-        "content": "Выведите строку в обратном порядке.\n\n#### Входные данные\n\nОдна непустая строка из 1–30 символов.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "нос\n",
-            "expectedOutput": "сон"
-          },
-          {
-            "input": "а\n",
-            "expectedOutput": "а"
-          },
-          {
-            "input": "122\n",
-            "expectedOutput": "221",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-2"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Без рамки",
-        "content": "Уберите из строки первый и последний символы срезом.\n\n#### Входные данные\n\nОдна строка длиной от 2 до 30.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "[кот]\n",
-            "expectedOutput": "кот"
-          },
-          {
-            "input": "<>\n",
-            "expectedOutput": ""
-          },
-          {
-            "input": "!A?\n",
-            "expectedOutput": "A",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-3"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · После поворота",
-        "content": "Перенесите первые k символов в конец. Сохраните порядок в обеих частях.\n\n#### Входные данные\n\nНепустая строка и целое k от 0 до её длины, на отдельных строках.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "abcdef\n2\n",
-            "expectedOutput": "cdefab"
+            "input": "orbit\n2\n",
+            "expectedOutput": "bitor",
+            "isHidden": false,
+            "description": "Пример 1"
           },
           {
             "input": "abc\n0\n",
-            "expectedOutput": "abc"
+            "expectedOutput": "abc",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
             "input": "abc\n3\n",
             "expectedOutput": "abc",
-            "isHidden": true
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "Ряд 1\n4\n",
+            "expectedOutput": "1Ряд ",
+            "isHidden": true,
+            "description": "Граничный случай"
           }
-        ],
-        "key": "homework-4"
+        ]
       },
       {
+        "key": "self-study-applied-02",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Зеркальная контрольная сумма",
-        "content": "Проверьте, одинаково ли читаются две половины строки, если вторую читать справа налево. При нечётной длине центральный символ игнорируйте.\n\n#### Входные данные\n\nОдна непустая строка до 30 символов.\n\n#### Выходные данные\n\n`ДА` или `НЕТ`.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Заменить интервал",
+        "content": "**Применение навыка**\n\nУдалите из строки символы с индексами от a включительно до b не включительно. На их место вставьте `_`. При a = b ничего не удаляйте, но вставьте `_`.\n\n#### Входные данные\nСтрока, затем целые a и b на отдельных строках. 0 ≤ a ≤ b ≤ длина строки.\n\n#### Выходные данные\nОдна изменённая строка.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "abba\n",
-            "expectedOutput": "ДА"
+            "input": "abcde\n1\n4\n",
+            "expectedOutput": "a_e",
+            "isHidden": false,
+            "description": "Пример 1"
           },
           {
-            "input": "abcba\n",
-            "expectedOutput": "ДА"
+            "input": "abc\n0\n3\n",
+            "expectedOutput": "_",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
-            "input": "abca\n",
-            "expectedOutput": "НЕТ"
+            "input": "abc\n2\n2\n",
+            "expectedOutput": "ab_c",
+            "isHidden": false,
+            "description": "Пример 3"
           },
           {
-            "input": "x\n",
-            "expectedOutput": "ДА",
+            "input": "\n0\n0\n",
+            "expectedOutput": "_",
+            "isHidden": true,
+            "description": "Граничный случай"
+          }
+        ]
+      },
+      {
+        "key": "self-study-applied-03",
+        "stepType": "CODE_PRACTICE",
+        "title": "Ленты из чётных и нечётных мест",
+        "content": "**Применение навыка**\n\nСначала выведите символы с чётными индексами слева направо. На второй строке выведите символы с нечётными индексами справа налево. Индексы считаются с нуля.\n\n#### Входные данные\nСтрока длиной от 2 до 50.\n\n#### Выходные данные\nДве строки без дополнительных разделителей.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "abcdef\n",
+            "expectedOutput": "ace\nfdb",
+            "isHidden": false,
+            "description": "Пример 1"
+          },
+          {
+            "input": "abc\n",
+            "expectedOutput": "ac\nb",
+            "isHidden": false,
+            "description": "Пример 2"
+          },
+          {
+            "input": "12\n",
+            "expectedOutput": "1\n2",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "abcdefghijkl\n",
+            "expectedOutput": "acegik\nljhfdb",
+            "isHidden": true,
+            "description": "Граничный случай"
+          }
+        ]
+      },
+      {
+        "key": "self-study-challenge-01",
+        "stepType": "CODE_PRACTICE",
+        "title": "Середина с меткой",
+        "content": "**Дополнительная задача**\n\nВозьми по K символов с начала и конца строки и соедини их, поставив между ними точку. Эти участки не пересекаются. При K = 0 вывод состоит только из точки.\n\n#### Входные данные\nСтрока без пробелов и 0 ≤ K ≤ половины длины. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдна собранная строка.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "ABCDEF\n2",
+            "expectedOutput": "AB.EF",
+            "isHidden": false
+          },
+          {
+            "input": "X\n0",
+            "expectedOutput": ".",
+            "isHidden": false
+          },
+          {
+            "input": "ab\n1",
+            "expectedOutput": "a.b",
+            "isHidden": false
+          },
+          {
+            "input": "123456\n3",
+            "expectedOutput": "123.456",
             "isHidden": true
           }
-        ],
-        "key": "homework-5"
+        ]
+      },
+      {
+        "key": "self-study-challenge-02",
+        "stepType": "CODE_PRACTICE",
+        "title": "Повернуть только участок",
+        "content": "**Дополнительная задача**\n\nРазверни часть строки от L включительно до R не включительно. Остальные символы остаются где были. Индексы считаются с нуля.\n\n#### Входные данные\nСлово, L и R; 0 ≤ L ≤ R ≤ длина. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nИзменённая строка.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "abcde\n1\n4",
+            "expectedOutput": "adcbe",
+            "isHidden": false
+          },
+          {
+            "input": "abc\n0\n3",
+            "expectedOutput": "cba",
+            "isHidden": false
+          },
+          {
+            "input": "Z\n0\n0",
+            "expectedOutput": "Z",
+            "isHidden": false
+          },
+          {
+            "input": "abc\n1\n2",
+            "expectedOutput": "abc",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-challenge-03",
+        "stepType": "CODE_PRACTICE",
+        "title": "Сжатие с концом",
+        "content": "**Дополнительная задача**\n\nНапечатай каждый K-й символ, начиная с последнего и двигаясь влево. Разделители не добавляй.\n\n#### Входные данные\nНепустая строка и K от 1 до 40. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nПодпоследовательность символов.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "abcdef\n2",
+            "expectedOutput": "fdb",
+            "isHidden": false
+          },
+          {
+            "input": "a\n7",
+            "expectedOutput": "a",
+            "isHidden": false
+          },
+          {
+            "input": "12345\n5",
+            "expectedOutput": "5",
+            "isHidden": false
+          },
+          {
+            "input": "AB\n1",
+            "expectedOutput": "BA",
+            "isHidden": true
+          }
+        ]
       }
+    ],
+    "archivedPracticeKeys": [
+      "practice-1",
+      "practice-2",
+      "practice-3",
+      "practice-4",
+      "practice-5",
+      "homework-1",
+      "homework-2",
+      "homework-3",
+      "homework-4",
+      "homework-5"
     ]
   },
   {
     "id": "python-9e85ccf308fa839fbcbc81ce56ddfae8",
     "title": "5.3 Методы строк. Часть 1",
     "steps": [
+      {
+        "key": "self-study-guide-v2",
+        "stepType": "THEORY",
+        "title": "Меняем регистр без подмены исходного текста",
+        "content": "Метод строки вызывают после точки, например `text.lower()`. В Python строки неизменяемы: метод возвращает новый результат. Это позволяет хранить исходное название для вывода, а для поиска использовать его нормализованную копию.\n\n### Разбор на примере\n\n```python\nlabel = 'ЛаБоРаТоРиЯ 3'\nkey = label.lower()\nprint(label)\nprint(key)\nprint('лаборатория' in key)\nprint(key.capitalize())\n```\n\nВывод:\n\n```text\nЛаБоРаТоРиЯ 3\nлаборатория 3\nTrue\nЛаборатория 3\n```\n\n`lower()` переводит буквы в нижний регистр, оставляя пробел и цифру. `capitalize()` делает первую букву строки заглавной и переводит остальные буквы в нижний регистр. `title()` обрабатывает начала слов, `swapcase()` меняет регистр букв на противоположный.\n\n### Частая ошибка\n\nВызов `label.lower()` без присваивания не изменяет `label`. Метод `capitalize()` не выделяет первое слово после ведущего пробела: пробел остаётся первым символом.\n\n### Проверь себя\n\nПочему строку `label` можно по-прежнему напечатать в исходном регистре? Что покажет `print('ЛАБОРАТОРИЯ' in key)`?"
+      },
       {
         "stepType": "THEORY",
         "title": "Тема урока: строки ",
@@ -668,231 +928,360 @@
         ]
       },
       {
+        "key": "self-study-core-01",
         "stepType": "CODE_PRACTICE",
-        "title": "Сигнал крупно",
-        "content": "Преобразуйте запись в верхний регистр.\n\n#### Входные данные\n\nОдна непустая строка из 1–30 символов.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Проверка нормализации",
+        "content": "**Самостоятельная тренировка**\n\nДля сообщения выведи `UNCHANGED`, если перевод в нижний регистр не меняет ни одного символа. Иначе выведи количество символов, которые изменились. Вход содержит только латиницу, цифры и пробелы.\n\n#### Входные данные\nОдна непустая строка. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nМетка или число изменившихся символов.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "go\n",
-            "expectedOutput": "GO"
+            "input": "Test 42",
+            "expectedOutput": "1",
+            "isHidden": false
           },
           {
-            "input": "Стоп\n",
-            "expectedOutput": "СТОП"
+            "input": "a b",
+            "expectedOutput": "UNCHANGED",
+            "isHidden": false
           },
           {
-            "input": "a-2\n",
-            "expectedOutput": "A-2",
+            "input": "42",
+            "expectedOutput": "UNCHANGED",
+            "isHidden": false
+          },
+          {
+            "input": "ABC",
+            "expectedOutput": "3",
             "isHidden": true
           }
-        ],
-        "key": "practice-1"
+        ]
       },
       {
+        "key": "self-study-core-02",
         "stepType": "CODE_PRACTICE",
-        "title": "Запись строчными",
-        "content": "Преобразуйте запись в нижний регистр.\n\n#### Входные данные\n\nОдна непустая строка из 1–30 символов.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Две версии заголовка",
+        "content": "**Самостоятельная тренировка**\n\nСначала сделай прописной только первую букву строки, прочие буквы строчными. Затем отдельно сделай прописной первую букву каждого слова, прочие буквы строчными.\n\n#### Входные данные\nСтрока из одного или нескольких слов из латинских букв через один пробел. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nДве версии на отдельных строках.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "МОСТ\n",
-            "expectedOutput": "мост"
+            "input": "HELLO wORLD",
+            "expectedOutput": "Hello world\nHello World",
+            "isHidden": false
           },
           {
-            "input": "AbC\n",
-            "expectedOutput": "abc"
+            "input": "tea",
+            "expectedOutput": "Tea\nTea",
+            "isHidden": false
           },
           {
-            "input": "1X\n",
-            "expectedOutput": "1x",
+            "input": "PYTHON FOR YOU",
+            "expectedOutput": "Python for you\nPython For You",
+            "isHidden": false
+          },
+          {
+            "input": "a b c",
+            "expectedOutput": "A b c\nA B C",
             "isHidden": true
           }
-        ],
-        "key": "practice-2"
+        ]
       },
       {
+        "key": "self-study-core-03",
         "stepType": "CODE_PRACTICE",
-        "title": "Зеркальный регистр",
-        "content": "Поменяйте верхний регистр на нижний и наоборот. Цифры оставьте на месте.\n\n#### Входные данные\n\nОдна непустая строка из 1–30 символов.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Изменить только внутри",
+        "content": "**Самостоятельная тренировка**\n\nСохрани первый и последний символы в исходном регистре. Между ними поменяй регистр каждой буквы на противоположный. Строку из одного символа не меняй.\n\n#### Входные данные\nСтрока из 1–40 латинских букв. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nСтрока после преобразования.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "aБ2\n",
-            "expectedOutput": "Aб2"
+            "input": "A",
+            "expectedOutput": "A",
+            "isHidden": false
           },
           {
-            "input": "XYZ\n",
-            "expectedOutput": "xyz"
+            "input": "aBcD",
+            "expectedOutput": "abCD",
+            "isHidden": false
           },
           {
-            "input": "7\n",
-            "expectedOutput": "7",
+            "input": "aB",
+            "expectedOutput": "aB",
+            "isHidden": false
+          },
+          {
+            "input": "abCDxyZ",
+            "expectedOutput": "aBcdXYZ",
             "isHidden": true
           }
-        ],
-        "key": "practice-3"
+        ]
       },
       {
+        "key": "self-study-core-04",
         "stepType": "CODE_PRACTICE",
-        "title": "Редактор заголовка",
-        "content": "Оформите начало каждого слова заглавной буквой через `title()`. Во входных данных только буквы и пробелы.\n\n#### Входные данные\n\nОдна непустая строка из 1–30 символов.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Сверка архивных кодов",
+        "content": "**Самостоятельная тренировка**\n\nСравни два кода без учёта регистра. При совпадении выведи версию первого кода в верхнем регистре. При различии выведи оба кода в нижнем регистре через косую черту.\n\n#### Входные данные\nДва непустых кода из латинских букв и цифр. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдна строка, пробелов между кодами нет.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "вОсток и ЗАПАД\n",
-            "expectedOutput": "Восток И Запад"
+            "input": "Ab1\naB1",
+            "expectedOutput": "AB1",
+            "isHidden": false
           },
           {
-            "input": "путь\n",
-            "expectedOutput": "Путь"
+            "input": "BB\nBC",
+            "expectedOutput": "bb/bc",
+            "isHidden": false
           },
           {
-            "input": "двА  СЛОВА\n",
-            "expectedOutput": "Два  Слова",
+            "input": "007\n007",
+            "expectedOutput": "007",
+            "isHidden": false
+          },
+          {
+            "input": "Z\nx",
+            "expectedOutput": "z/x",
             "isHidden": true
           }
-        ],
-        "key": "practice-4"
+        ]
       },
       {
+        "key": "self-study-core-05",
         "stepType": "CODE_PRACTICE",
-        "title": "Единый ответ",
-        "content": "Сравните две строки без учёта регистра через `lower()`. При совпадении выведите первую в верхнем регистре. Иначе `Разные`.\n\n#### Входные данные\n\nДве непустые строки на отдельных строках.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Вывеска с последним акцентом",
+        "content": "**Самостоятельная тренировка**\n\nПриведи каждое слово в строке к виду «первая буква прописная, остальные строчные». Затем сделай последнее слово целиком прописным. Вход без знаков препинания. Индекс последнего пробела можно найти перебором индексов.\n\n#### Входные данные\nОт двух до пяти слов из латинских букв через один пробел. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nГотовая вывеска.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "Кот\nКОТ\n",
-            "expectedOutput": "КОТ"
+            "input": "oLD HALL",
+            "expectedOutput": "Old HALL",
+            "isHidden": false
           },
           {
-            "input": "Парк\nСад\n",
-            "expectedOutput": "Разные"
+            "input": "one two three",
+            "expectedOutput": "One Two THREE",
+            "isHidden": false
           },
           {
-            "input": "X2\nx2\n",
-            "expectedOutput": "X2",
+            "input": "O p",
+            "expectedOutput": "O P",
+            "isHidden": false
+          },
+          {
+            "input": "nEW tea rOOM",
+            "expectedOutput": "New Tea ROOM",
             "isHidden": true
           }
-        ],
-        "key": "practice-5"
+        ]
       },
       {
+        "key": "self-study-applied-01",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Начало предложения",
-        "content": "Оформите первую букву заглавной, остальные переведите в нижний регистр через `capitalize()`. Строка начинается с буквы.\n\n#### Входные данные\n\nОдна непустая строка из 1–30 символов.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Верхний регистр короче или длиннее?",
+        "content": "**Применение навыка**\n\nПереведите текст в верхний регистр. Выведите результат, затем изменение длины: новая длина минус старая. Используйте правила преобразования Python.\n\n#### Входные данные\nНепустая строка. Возможны не только русские и английские буквы.\n\n#### Выходные данные\nДве строки: текст и изменение длины.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "пРИВЕТ\n",
-            "expectedOutput": "Привет"
+            "input": "Abc\n",
+            "expectedOutput": "ABC\n0",
+            "isHidden": false,
+            "description": "Пример 1"
           },
           {
-            "input": "HOME\n",
-            "expectedOutput": "Home"
+            "input": "straße\n",
+            "expectedOutput": "STRASSE\n1",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
-            "input": "а\n",
-            "expectedOutput": "А",
-            "isHidden": true
+            "input": "007\n",
+            "expectedOutput": "007\n0",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "ßßa\n",
+            "expectedOutput": "SSSSA\n2",
+            "isHidden": true,
+            "description": "Граничный случай"
           }
-        ],
-        "key": "homework-1"
+        ]
       },
       {
+        "key": "self-study-applied-02",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Два ярлыка",
-        "content": "Первую строку выведите строчными буквами, вторую заглавными.\n\n#### Входные данные\n\nДве непустые строки на отдельных строках.\n\n#### Выходные данные\n\nДве строки по порядку.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Регистр прошёл круг",
+        "content": "**Применение навыка**\n\nВыведите `SAME`, если применение `.upper()`, а затем `.lower()` возвращает исходный текст. Иначе выведите `CHANGED`. Учитывайте исходный регистр.\n\n#### Входные данные\nОдна непустая строка.\n\n#### Выходные данные\nОдно слово.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "МОСТ\nрека\n",
-            "expectedOutput": "мост\nРЕКА"
+            "input": "курс\n",
+            "expectedOutput": "SAME",
+            "isHidden": false,
+            "description": "Пример 1"
           },
           {
-            "input": "A\nz\n",
-            "expectedOutput": "a\nZ"
+            "input": "Курс\n",
+            "expectedOutput": "CHANGED",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
-            "input": "7\n77\n",
-            "expectedOutput": "7\n77",
-            "isHidden": true
+            "input": "2026\n",
+            "expectedOutput": "SAME",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "straße\n",
+            "expectedOutput": "CHANGED",
+            "isHidden": true,
+            "description": "Граничный случай"
           }
-        ],
-        "key": "homework-2"
+        ]
       },
       {
+        "key": "self-study-applied-03",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Инициалы пункта",
-        "content": "Выведите первые символы двух названий в верхнем регистре через точку, включая точку в конце. Названия начинаются с русской или английской буквы.\n\n#### Входные данные\n\nДве непустые строки на отдельных строках.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Порядок двух преобразований",
+        "content": "**Применение навыка**\n\nСделайте два варианта: в первом примените `.title()`, потом `.swapcase()`; во втором примените `.swapcase()`, потом `.title()`. Напечатайте оба результата.\n\n#### Входные данные\nНепустая строка, состоящая из латинских или кириллических букв и пробелов.\n\n#### Выходные данные\nДве строки, по одному результату.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "душанбе\nХуджанд\n",
-            "expectedOutput": "Д.Х."
+            "input": "aBc DeF\n",
+            "expectedOutput": "aBC dEF\nAbc Def",
+            "isHidden": false,
+            "description": "Пример 1"
           },
           {
-            "input": "a\nb\n",
-            "expectedOutput": "A.B."
+            "input": "малый зал\n",
+            "expectedOutput": "мАЛЫЙ зАЛ\nМалый Зал",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
-            "input": "мост\nрека\n",
-            "expectedOutput": "М.Р.",
-            "isHidden": true
+            "input": "А\n",
+            "expectedOutput": "а\nА",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": " X Y \n",
+            "expectedOutput": " x y \n X Y ",
+            "isHidden": true,
+            "description": "Граничный случай"
           }
-        ],
-        "key": "homework-3"
+        ]
       },
       {
+        "key": "self-study-challenge-01",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Бейдж приглашения",
-        "content": "Оформите каждое из двух имён с первой заглавной буквой. Первым напечатайте второе имя, затем `/` и первое. Каждое имя состоит из одного слова.\n\n#### Входные данные\n\nДве непустые строки на отдельных строках.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Регистр на каждой позиции",
+        "content": "**Дополнительная задача**\n\nДля каждой латинской буквы выведи `U`, если она прописная, и `L`, если она строчная. Выясняй регистр сравнением символа с его версией в верхнем или нижнем регистре.\n\n#### Входные данные\nСтрока из 1–40 латинских букв. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nСтрока из U и L без пробелов.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "аМИР\nзАРА\n",
-            "expectedOutput": "Зара / Амир"
+            "input": "ABc",
+            "expectedOutput": "UUL",
+            "isHidden": false
           },
           {
-            "input": "john\nMARY\n",
-            "expectedOutput": "Mary / John"
+            "input": "z",
+            "expectedOutput": "L",
+            "isHidden": false
           },
           {
-            "input": "анна\nанна\n",
-            "expectedOutput": "Анна / Анна",
+            "input": "aBcD",
+            "expectedOutput": "LULU",
+            "isHidden": false
+          },
+          {
+            "input": "ZZZZ",
+            "expectedOutput": "UUUU",
             "isHidden": true
           }
-        ],
-        "key": "homework-4"
+        ]
       },
       {
+        "key": "self-study-challenge-02",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Как меняется вывеска",
-        "content": "Переведите вывеску в нижний регистр и посчитайте по индексам, у скольких символов изменилась буква. Во входе только латинские или русские буквы, цифры и пробелы.\n\n#### Входные данные\n\nОдна непустая строка из 1–30 символов.\n\n#### Выходные данные\n\nДве строки. Изменённая вывеска, затем число изменений.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Изменилось ли слово?",
+        "content": "**Дополнительная задача**\n\nСделай каждое слово в строке с прописной первой буквой и строчными остальными. Напечатай полученное слово, только если исходное оформление отличалось; иначе напечатай `NONE`.\n\n#### Входные данные\nОдно непустое латинское слово. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nНормализованное слово или `NONE`.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "КоТ 17\n",
-            "expectedOutput": "кот 17\n2"
+            "input": "HELLO",
+            "expectedOutput": "Hello",
+            "isHidden": false
           },
           {
-            "input": "abc\n",
-            "expectedOutput": "abc\n0"
+            "input": "Hello",
+            "expectedOutput": "NONE",
+            "isHidden": false
           },
           {
-            "input": "ABC\n",
-            "expectedOutput": "abc\n3",
+            "input": "x",
+            "expectedOutput": "X",
+            "isHidden": false
+          },
+          {
+            "input": "aBcd",
+            "expectedOutput": "Abcd",
             "isHidden": true
           }
-        ],
-        "key": "homework-5"
+        ]
+      },
+      {
+        "key": "self-study-challenge-03",
+        "stepType": "CODE_PRACTICE",
+        "title": "Две схемы на одной строке",
+        "content": "**Дополнительная задача**\n\nРаздели слово чётной длины на половины. На первой строке напечатай левую строчными, правую прописными. На второй строке сделай наоборот, не меняя порядок половин.\n\n#### Входные данные\nСлово чётной длины от 2 до 20 из латинских букв. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nДве строки преобразования.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "aB",
+            "expectedOutput": "aB\nAb",
+            "isHidden": false
+          },
+          {
+            "input": "AbcD",
+            "expectedOutput": "abCD\nABcd",
+            "isHidden": false
+          },
+          {
+            "input": "CODE",
+            "expectedOutput": "coDE\nCOde",
+            "isHidden": false
+          },
+          {
+            "input": "aaaa",
+            "expectedOutput": "aaAA\nAAaa",
+            "isHidden": true
+          }
+        ]
       }
+    ],
+    "archivedPracticeKeys": [
+      "practice-1",
+      "practice-2",
+      "practice-3",
+      "practice-4",
+      "practice-5",
+      "homework-1",
+      "homework-2",
+      "homework-3",
+      "homework-4",
+      "homework-5"
     ]
   },
   {
     "id": "python-e735ccf308fa82e28ae78166dec385a8",
     "title": "5.4 Методы строк. Часть 2",
     "steps": [
+      {
+        "key": "self-study-guide-v2",
+        "stepType": "THEORY",
+        "title": "Сначала выбери, что должно произойти при отсутствии совпадения",
+        "content": "Для ответа «есть ли?» чаще подходит `in`. Для индекса воспользуйся `find()` или `rfind()`: при отсутствии совпадения они возвращают `-1`. Варианты `index()` и `rindex()` поднимают `ValueError`, поэтому их удобно выбирать, когда наличие фрагмента гарантировано.\n\n### Разбор на примере\n\n```python\nlog = 'ok|warn|ok|ok'\nfirst = log.find('ok')\nlast = log.rfind('ok')\nprint(first, last, log.count('ok'))\nprint(log.startswith('warn'), log.endswith('ok'))\nprint(log.replace('ok', 'pass', 1))\n```\n\nВывод:\n\n```text\n0 11 3\nFalse True\npass|warn|ok|ok\n```\n\nПервый фрагмент начинается в позиции 0, последний — в позиции 11. `count()` считает неперекрывающиеся совпадения. Третий аргумент `replace()` ограничивает число замен; исходная строка остаётся прежней.\n\n### Частая ошибка\n\nЗапись `if log.find('ok'):` даёт неожиданный результат: индекс 0 считается ложным, а `-1` истинным. Сравни с `-1` или используй `in`.\n\n### Проверь себя\n\nКак станет выглядеть строка, если заменить два совпадения? Каков результат `'aaaa'.count('aa')`?"
+      },
       {
         "stepType": "THEORY",
         "title": "Тема урока: строки ",
@@ -954,231 +1343,360 @@
         ]
       },
       {
+        "key": "self-study-core-01",
         "stepType": "CODE_PRACTICE",
-        "title": "Сколько меток",
-        "content": "Посчитайте непересекающиеся вхождения заданного фрагмента.\n\n#### Входные данные\n\nДве непустые строки на отдельных строках.\n\n#### Выходные данные\n\nОдно целое число.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Какая метка раньше?",
+        "content": "**Самостоятельная тренировка**\n\nВ одном тексте ищут две непустые метки. Выведи 1 или 2 для метки, которая впервые начинается раньше, или для единственной найденной. Если обе начинаются с одной позиции, выведи TIE. Если нет обеих, выведи NONE.\n\n#### Входные данные\nНепустой текст и две непустые метки, пробелы не допускаются. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдно значение из условия.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "aaaa\naa\n",
-            "expectedOutput": "2"
+            "input": "ABCABC\nAB\nBC",
+            "expectedOutput": "1",
+            "isHidden": false
           },
           {
-            "input": "дом и дом\nдом\n",
-            "expectedOutput": "2"
+            "input": "AX\nA\nAX",
+            "expectedOutput": "TIE",
+            "isHidden": false
           },
           {
-            "input": "abc\nx\n",
-            "expectedOutput": "0",
+            "input": "BAC\nX\nB",
+            "expectedOutput": "2",
+            "isHidden": false
+          },
+          {
+            "input": "ABC\nX\nY",
+            "expectedOutput": "NONE",
             "isHidden": true
           }
-        ],
-        "key": "practice-1"
+        ]
       },
       {
+        "key": "self-study-core-02",
         "stepType": "CODE_PRACTICE",
-        "title": "Начало и конец файла",
-        "content": "Проверьте, начинается ли имя на `lab_` и заканчивается ли на `.py`.\n\n#### Входные данные\n\nОдна непустая строка из 1–30 символов.\n\n#### Выходные данные\n\n`ДА` или `НЕТ`.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Только одна правка",
+        "content": "**Самостоятельная тренировка**\n\nЗамени только первое вхождение фрагмента на новый фрагмент. На второй строке напечатай число непересекающихся вхождений старого фрагмента в исходной записи.\n\n#### Входные данные\nНепустой текст, непустой старый фрагмент, непустой новый фрагмент, по одному на строку. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nНовый текст, затем число на второй строке.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "lab_one.py\n",
-            "expectedOutput": "ДА"
+            "input": "banana\nana\nX",
+            "expectedOutput": "bXna\n1",
+            "isHidden": false
           },
           {
-            "input": "lab_one.txt\n",
-            "expectedOutput": "НЕТ"
+            "input": "foofoo\nfoo\nx",
+            "expectedOutput": "xfoo\n2",
+            "isHidden": false
           },
           {
-            "input": "test.py\n",
-            "expectedOutput": "НЕТ",
+            "input": "abc\nd\nQ",
+            "expectedOutput": "abc\n0",
+            "isHidden": false
+          },
+          {
+            "input": "aaa\na\naa",
+            "expectedOutput": "aaaa\n3",
             "isHidden": true
           }
-        ],
-        "key": "practice-2"
+        ]
       },
       {
+        "key": "self-study-core-03",
         "stepType": "CODE_PRACTICE",
-        "title": "Первая позиция метки",
-        "content": "Найдите индекс первого вхождения фрагмента. Если его нет, выведите −1.\n\n#### Входные данные\n\nДве непустые строки на отдельных строках.\n\n#### Выходные данные\n\nОдно целое число.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Правильная капсула",
+        "content": "**Самостоятельная тренировка**\n\nЗапись подходит, если начинается с `<<` и заканчивается `>>`. Для подходящей выведи середину, либо `EMPTY`, если середина пуста. Для остальных выведи `BAD`.\n\n#### Входные данные\nСтрока без пробелов. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nСередина или одна из меток.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "banana\nan\n",
-            "expectedOutput": "1"
+            "input": "<<ABC>>",
+            "expectedOutput": "ABC",
+            "isHidden": false
           },
           {
-            "input": "abc\nz\n",
-            "expectedOutput": "-1"
+            "input": "<<>>",
+            "expectedOutput": "EMPTY",
+            "isHidden": false
           },
           {
-            "input": "abc\nab\n",
-            "expectedOutput": "0",
+            "input": "<<ABC>",
+            "expectedOutput": "BAD",
+            "isHidden": false
+          },
+          {
+            "input": "ABC>>",
+            "expectedOutput": "BAD",
             "isHidden": true
           }
-        ],
-        "key": "practice-3"
+        ]
       },
       {
+        "key": "self-study-core-04",
         "stepType": "CODE_PRACTICE",
-        "title": "Чистая строка",
-        "content": "Уберите пробелы в начале и конце, затем замените все дефисы на подчёркивания.\n\n#### Входные данные\n\nСтрока из букв, пробелов и дефисов. Может быть пустой.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Метка между полями",
+        "content": "**Самостоятельная тренировка**\n\nНайди первое двоеточие и последнюю точку после него. Если оба разделителя есть и между ними что-то записано, выведи этот участок, иначе `NONE`.\n\n#### Входные данные\nОдна непустая строка без пробелов. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nСодержимое между разделителями или `NONE`.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "  a-b  \n",
-            "expectedOutput": "a_b"
+            "input": "id:tag.end",
+            "expectedOutput": "tag",
+            "isHidden": false
           },
           {
-            "input": "xx\n",
-            "expectedOutput": "xx"
+            "input": "p:a.b.c",
+            "expectedOutput": "a.b",
+            "isHidden": false
           },
           {
-            "input": "  • - \n",
-            "expectedOutput": "_ _",
+            "input": "no:dot",
+            "expectedOutput": "NONE",
+            "isHidden": false
+          },
+          {
+            "input": "early.:",
+            "expectedOutput": "NONE",
             "isHidden": true
           }
-        ],
-        "key": "practice-4"
+        ]
       },
       {
+        "key": "self-study-core-05",
         "stepType": "CODE_PRACTICE",
-        "title": "Границы поиска",
-        "content": "Найдите индексы первого и последнего вхождения фрагмента. Если фрагмента нет, выведите два числа −1.\n\n#### Входные данные\n\nДве непустые строки на отдельных строках.\n\n#### Выходные данные\n\nДва числа в одной строке через пробел.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Два контрольных окна",
+        "content": "**Самостоятельная тренировка**\n\nСчитай строку длиной 2K и непустой фрагмент. Посчитай непересекающиеся вхождения фрагмента отдельно в левой и правой половинах. Вхождение, которое пересекает середину, не принадлежит ни одной половине.\n\n#### Входные данные\nДве непустые строки без пробелов. Первая имеет чётную длину. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nДва числа на отдельных строках.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "banana\nana\n",
-            "expectedOutput": "1 3"
+            "input": "aaaa\naa",
+            "expectedOutput": "1\n1",
+            "isHidden": false
           },
           {
-            "input": "abc\nd\n",
-            "expectedOutput": "-1 -1"
+            "input": "abccde\ncc",
+            "expectedOutput": "0\n0",
+            "isHidden": false
           },
           {
-            "input": "abc\nabc\n",
-            "expectedOutput": "0 0",
+            "input": "abcabc\nabc",
+            "expectedOutput": "1\n1",
+            "isHidden": false
+          },
+          {
+            "input": "xy\nz",
+            "expectedOutput": "0\n0",
             "isHidden": true
           }
-        ],
-        "key": "practice-5"
+        ]
       },
       {
+        "key": "self-study-applied-01",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Почтовый хвост",
-        "content": "Проверьте, заканчивается ли строка на `.org` с учётом регистра.\n\n#### Входные данные\n\nОдна непустая строка из 1–30 символов.\n\n#### Выходные данные\n\n`ДА` или `НЕТ`.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Первый сигнал после границы",
+        "content": "**Применение навыка**\n\nНайдите первое вхождение фрагмента, которое начинается с индекса k или позже. На второй строке выведите количество непересекающихся вхождений в части строки начиная с k. При отсутствии первого вхождения выведите −1, затем 0.\n\n#### Входные данные\nТекст, непустой фрагмент, затем индекс k от 0 до длины текста, по одному полю на строке.\n\n#### Выходные данные\nДва числа на отдельных строках.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "site.org\n",
-            "expectedOutput": "ДА"
+            "input": "aaaa\naa\n1\n",
+            "expectedOutput": "1\n1",
+            "isHidden": false,
+            "description": "Пример 1"
           },
           {
-            "input": "site.ORG\n",
-            "expectedOutput": "НЕТ"
+            "input": "zap:zap\nzap\n1\n",
+            "expectedOutput": "4\n1",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
-            "input": "a.org.txt\n",
-            "expectedOutput": "НЕТ",
-            "isHidden": true
+            "input": "abc\nx\n0\n",
+            "expectedOutput": "-1\n0",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "abc\nc\n3\n",
+            "expectedOutput": "-1\n0",
+            "isHidden": true,
+            "description": "Граничный случай"
           }
-        ],
-        "key": "homework-1"
+        ]
       },
       {
+        "key": "self-study-applied-02",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Новая метка",
-        "content": "Замените все символы `?` на `!`.\n\n#### Входные данные\n\nОдна непустая строка из 1–30 символов.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Разделитель съедает пустоты",
+        "content": "**Применение навыка**\n\nВ записи каждую пару последовательных запятых замените на запятую с дефисом после неё, используя один вызов `.replace()`. Совпадения не перекрываются: три запятые дают `,-,`. Затем подсчитайте ширину изменённой строки.\n\n#### Входные данные\nСтрока из букв, цифр и запятых, в том числе пустая.\n\n#### Выходные данные\nИзменённая строка и её длина, каждая на отдельной строке.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "да?\n",
-            "expectedOutput": "да!"
+            "input": "a,,b\n",
+            "expectedOutput": "a,-b\n4",
+            "isHidden": false,
+            "description": "Пример 1"
           },
           {
-            "input": "??\n",
-            "expectedOutput": "!!"
+            "input": ",,,\n",
+            "expectedOutput": ",-,\n3",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
-            "input": "готово\n",
-            "expectedOutput": "готово",
-            "isHidden": true
+            "input": "abc\n",
+            "expectedOutput": "abc\n3",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "\n",
+            "expectedOutput": "\n0",
+            "isHidden": true,
+            "description": "Граничный случай"
           }
-        ],
-        "key": "homework-2"
+        ]
       },
       {
+        "key": "self-study-applied-03",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Поля заметки",
-        "content": "Удалите только начальные пробелы. Выведите строку в квадратных скобках, чтобы были видны оставшиеся пробелы.\n\n#### Входные данные\n\nОдна строка. Пробелы могут быть с обеих сторон.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Разная обрезка слева и справа",
+        "content": "**Применение навыка**\n\nУберите все пробелы только слева и посчитайте, сколько их было. Затем из исходной строки уберите все пробелы только справа и посчитайте, сколько их было справа. Если строка целиком из пробелов, оба числа равны её длине.\n\n#### Входные данные\nОдна строка из букв и обычных пробелов; может быть пустой.\n\n#### Выходные данные\nДва числа на отдельных строках: слева и справа.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "  A  \n",
-            "expectedOutput": "[A  ]"
+            "input": "  a \n",
+            "expectedOutput": "2\n1",
+            "isHidden": false,
+            "description": "Пример 1"
           },
           {
-            "input": " Б\n",
-            "expectedOutput": "[Б]"
+            "input": "a\n",
+            "expectedOutput": "0\n0",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
             "input": "   \n",
-            "expectedOutput": "[]",
-            "isHidden": true
+            "expectedOutput": "3\n3",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "a  b   \n",
+            "expectedOutput": "0\n3",
+            "isHidden": true,
+            "description": "Граничный случай"
           }
-        ],
-        "key": "homework-3"
+        ]
       },
       {
+        "key": "self-study-challenge-01",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Второй колокольчик",
-        "content": "Найдите индекс второго непересекающегося вхождения `дин`. Начните второй поиск сразу после первого совпадения. При отсутствии второго выведите −1.\n\n#### Входные данные\n\nОдна непустая строка из 1–30 символов.\n\n#### Выходные данные\n\nОдно целое число.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Квадратная метка в начале",
+        "content": "**Дополнительная задача**\n\nЕсли исходное сообщение начинается с заданного фрагмента, замени все его вхождения на `#`; если не начинается, не меняй сообщение.\n\n#### Входные данные\nНепустое сообщение и непустой фрагмент. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдна получившаяся строка.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "диндин\n",
-            "expectedOutput": "3"
+            "input": "ababab\nab",
+            "expectedOutput": "###",
+            "isHidden": false
           },
           {
-            "input": "адин-дин\n",
-            "expectedOutput": "5"
+            "input": "baba\nab",
+            "expectedOutput": "baba",
+            "isHidden": false
           },
           {
-            "input": "дин\n",
+            "input": "a\na",
+            "expectedOutput": "#",
+            "isHidden": false
+          },
+          {
+            "input": "Xyz\nx",
+            "expectedOutput": "Xyz",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-challenge-02",
+        "stepType": "CODE_PRACTICE",
+        "title": "Поиск без первых двух позиций",
+        "content": "**Дополнительная задача**\n\nНайди индекс первого вхождения фрагмента, которое начинается с позиции 2 или позже (счёт с нуля). Если такого нет, выведи −1.\n\n#### Входные данные\nНепустой текст без пробелов и непустой фрагмент. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдин индекс или −1.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "ababab\nab",
+            "expectedOutput": "2",
+            "isHidden": false
+          },
+          {
+            "input": "abba\nab",
             "expectedOutput": "-1",
+            "isHidden": false
+          },
+          {
+            "input": "aa\na",
+            "expectedOutput": "-1",
+            "isHidden": false
+          },
+          {
+            "input": "xyzxyz\nxyz",
+            "expectedOutput": "3",
             "isHidden": true
           }
-        ],
-        "key": "homework-4"
+        ]
       },
       {
+        "key": "self-study-challenge-03",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Версия этикетки",
-        "content": "Дана этикетка. Уберите внешние пробелы. Если результат начинается с `старое: `, замените только этот первый фрагмент на `новое: `. Остальные совпадения сохраните.\n\n#### Входные данные\n\nОдна строка, может быть пустой.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Выбор по окончанию",
+        "content": "**Дополнительная задача**\n\nТри текста проходят независимую проверку: сохрани только те, что заканчиваются заданной строкой. Выведи количество подходящих.\n\n#### Входные данные\nТри строки текста и непустое окончание, в указанном порядке. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nЦелое число от 0 до 3.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "  старое: А и старое: Б  \n",
-            "expectedOutput": "новое: А и старое: Б"
+            "input": "box\nhall\nfox\nox",
+            "expectedOutput": "2",
+            "isHidden": false
           },
           {
-            "input": "новое: X\n",
-            "expectedOutput": "новое: X"
+            "input": "A\nA\nA\nA",
+            "expectedOutput": "3",
+            "isHidden": false
           },
           {
-            "input": "  X  \n",
-            "expectedOutput": "X",
+            "input": "aB\nb\nA\nB",
+            "expectedOutput": "1",
+            "isHidden": false
+          },
+          {
+            "input": "X\nY\nZ\nq",
+            "expectedOutput": "0",
             "isHidden": true
           }
-        ],
-        "key": "homework-5"
+        ]
       }
+    ],
+    "archivedPracticeKeys": [
+      "practice-1",
+      "practice-2",
+      "practice-3",
+      "practice-4",
+      "practice-5",
+      "homework-1",
+      "homework-2",
+      "homework-3",
+      "homework-4",
+      "homework-5"
     ]
   },
   {
     "id": "python-d515ccf308fa822790fb81dc7e91d4df",
     "title": "5.5 Методы строк. Часть 3",
     "steps": [
+      {
+        "key": "self-study-guide-v2",
+        "stepType": "THEORY",
+        "title": "Проверяем свойства всей строки",
+        "content": "`isalpha()`, `isdigit()` и `isalnum()` проверяют каждый символ и требуют непустую строку. `islower()` и `isupper()` смотрят на регистр букв и требуют хотя бы один символ с регистром. Цифры и знаки сами по себе не делают текст прописным или строчным.\n\n### Разбор на примере\n\n```python\nlabel = 'Р7'\nprint(label.isalpha())\nprint(label.isalnum())\nprint(label.isupper())\nprint('  '.isspace())\nprint('7'.isupper())\n```\n\nВывод:\n\n```text\nFalse\nTrue\nTrue\nTrue\nFalse\n```\n\nВ ярлыке есть буква и цифра, поэтому он не целиком буквенный, но буквенно-цифровой. Единственная буква заглавная, поэтому `isupper()` истинно. У строки из одной цифры вообще нет букв с регистром.\n\n### Частая ошибка\n\nНи пробел, ни дефис не входят в `isalnum()`. `isdigit()` допускает некоторые Unicode-символы, которые не принимает `int()`; если условие требует именно цифры ASCII, проверяй диапазон `'0' <= ch <= '9'`.\n\n### Проверь себя\n\nКак изменятся первые три строки вывода для метки `'р7'`? Чем `''.isspace()` отличается от `' '.isspace()`?"
+      },
       {
         "stepType": "THEORY",
         "title": "Тема урока: строки ",
@@ -1240,239 +1758,366 @@
         ]
       },
       {
+        "key": "self-study-core-01",
         "stepType": "CODE_PRACTICE",
-        "title": "Буквенный пропуск",
-        "content": "Проверьте, содержит ли строка хотя бы одну букву и состоит ли только из букв.\n\n#### Входные данные\n\nОдна строка, возможно пустая.\n\n#### Выходные данные\n\n`ДА` или `НЕТ`.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Очистить перед печатью",
+        "content": "**Самостоятельная тренировка**\n\nИз записи убери всё, что не является буквой или цифрой. Остальные символы сохрани в исходном порядке. Во второй строке выведи число удалённых знаков.\n\n#### Входные данные\nСтрока из ASCII-символов, возможно пустая. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nСохранённые символы или EMPTY, затем число удалений на новой строке.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "дом\n",
-            "expectedOutput": "ДА"
+            "input": "Tajik42",
+            "expectedOutput": "Tajik42\n0",
+            "isHidden": false
           },
           {
-            "input": "A7\n",
-            "expectedOutput": "НЕТ"
+            "input": "  007!",
+            "expectedOutput": "007\n3",
+            "isHidden": false
+          },
+          {
+            "input": "A-9",
+            "expectedOutput": "A9\n1",
+            "isHidden": false
           },
           {
             "input": "\n",
-            "expectedOutput": "НЕТ",
+            "expectedOutput": "EMPTY\n0",
             "isHidden": true
           }
-        ],
-        "key": "practice-1"
+        ]
       },
       {
+        "key": "self-study-core-02",
         "stepType": "CODE_PRACTICE",
-        "title": "Номер жетона",
-        "content": "Проверьте, состоит ли непустая строка только из цифр.\n\n#### Входные данные\n\nОдна строка из знаков ASCII, может быть пустой.\n\n#### Выходные данные\n\n`ДА` или `НЕТ`.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Сначала проверить, потом удвоить",
+        "content": "**Самостоятельная тренировка**\n\nЕсли запись состоит исключительно из цифр, преобразуй её в число и удвой. Иначе напечатай `BAD`. Допускаются ведущие нули.\n\n#### Входные данные\nСтрока из ASCII-символов, возможно пустая. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nЧисло или `BAD`.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "005",
+            "expectedOutput": "10",
+            "isHidden": false
+          },
+          {
+            "input": "0",
+            "expectedOutput": "0",
+            "isHidden": false
+          },
+          {
+            "input": "12x",
+            "expectedOutput": "BAD",
+            "isHidden": false
+          },
+          {
+            "input": "+6",
+            "expectedOutput": "BAD",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-core-03",
+        "stepType": "CODE_PRACTICE",
+        "title": "Смена вида символа",
+        "content": "**Самостоятельная тренировка**\n\nДля классификации используй три вида: буква, ASCII-цифра и знак. Пробел относится к знакам. Посчитай, сколько раз вид меняется между соседними символами.\n\n#### Входные данные\nСтрока из латинских букв, ASCII-цифр, пробелов и знаков. Может быть пустой. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдно целое число.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "A2 -",
+            "expectedOutput": "2",
+            "isHidden": false
+          },
+          {
+            "input": "  ",
+            "expectedOutput": "0",
+            "isHidden": false
+          },
+          {
+            "input": "Xx123",
+            "expectedOutput": "1",
+            "isHidden": false
+          },
+          {
+            "input": "!?a",
+            "expectedOutput": "1",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-core-04",
+        "stepType": "CODE_PRACTICE",
+        "title": "Смена регистра по правилам",
+        "content": "**Самостоятельная тренировка**\n\nЕсли все буквы строки прописные, напечатай строчную версию. Если все буквы строчные, напечатай прописную версию. Иначе напечатай `MIXED`. Цифры и знаки не влияют на регистр, но если букв нет, нужен `MIXED`.\n\n#### Входные данные\nНепустая строка из ASCII-символов. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдна строка согласно условию.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "AB12!",
+            "expectedOutput": "ab12!",
+            "isHidden": false
+          },
+          {
+            "input": "low99",
+            "expectedOutput": "LOW99",
+            "isHidden": false
+          },
+          {
+            "input": "Mix",
+            "expectedOutput": "MIXED",
+            "isHidden": false
+          },
+          {
+            "input": "123",
+            "expectedOutput": "MIXED",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-core-05",
+        "stepType": "CODE_PRACTICE",
+        "title": "Пара букв и цифр",
+        "content": "**Самостоятельная тренировка**\n\nКод подходит, если он состоит ровно из четырёх символов: первые два — ASCII-буквы верхнего регистра, а последние два — ASCII-цифры. Для подходящего кода выведи число из двух последних символов без ведущего нуля.\n\n#### Входные данные\nОдна строка из ASCII-символов, возможно пустая. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nЧисло для допустимого кода, иначе `BAD`.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "AB09",
+            "expectedOutput": "9",
+            "isHidden": false
+          },
+          {
+            "input": "aB09",
+            "expectedOutput": "BAD",
+            "isHidden": false
+          },
+          {
+            "input": "ABCD",
+            "expectedOutput": "BAD",
+            "isHidden": false
+          },
+          {
+            "input": "Z100",
+            "expectedOutput": "BAD",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-applied-01",
+        "stepType": "CODE_PRACTICE",
+        "title": "Статус серийного номера",
+        "content": "**Применение навыка**\n\nНапечатайте `DIGITS`, если вся строка состоит из десятичных цифр, `LETTERS`, если вся строка состоит из букв, `MIXED`, если все символы буквенно-числовые, но предыдущие категории не подошли. Иначе напечатайте `BAD`. Используйте методы Python.\n\n#### Входные данные\nОдна строка, может быть пустой.\n\n#### Выходные данные\nОдно слово.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
             "input": "007\n",
-            "expectedOutput": "ДА"
+            "expectedOutput": "DIGITS",
+            "isHidden": false,
+            "description": "Пример 1"
           },
           {
-            "input": "-7\n",
-            "expectedOutput": "НЕТ"
+            "input": "Ёж\n",
+            "expectedOutput": "LETTERS",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
-            "input": "\n",
-            "expectedOutput": "НЕТ",
-            "isHidden": true
-          }
-        ],
-        "key": "practice-2"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "Чистый ярлык",
-        "content": "Проверьте, что ярлык непустой и использует только буквы или цифры.\n\n#### Входные данные\n\nОдна строка, может быть пустой.\n\n#### Выходные данные\n\n`Допуск` или `Отказ`.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "x2\n",
-            "expectedOutput": "Допуск"
+            "input": "AB7\n",
+            "expectedOutput": "MIXED",
+            "isHidden": false,
+            "description": "Пример 3"
           },
           {
-            "input": "АБВ\n",
-            "expectedOutput": "Допуск"
-          },
-          {
-            "input": "a-b\n",
-            "expectedOutput": "Отказ",
-            "isHidden": true
-          }
-        ],
-        "key": "practice-3"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "Громкая строка",
-        "content": "Проверьте, есть ли в тексте буква с регистром и все ли такие буквы заглавные.\n\n#### Входные данные\n\nОдна строка, может быть пустой.\n\n#### Выходные данные\n\n`ДА` или `НЕТ`.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "ЭЙ!\n",
-            "expectedOutput": "ДА"
-          },
-          {
-            "input": "777\n",
-            "expectedOutput": "НЕТ"
-          },
-          {
-            "input": "A b\n",
-            "expectedOutput": "НЕТ",
-            "isHidden": true
-          }
-        ],
-        "key": "practice-4"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "Статистика символов",
-        "content": "Подсчитайте по отдельности буквы, цифры и пробельные символы. Прочие символы не считайте.\n\n#### Входные данные\n\nСтрока из букв, цифр, пробелов и знаков препинания ASCII или кириллицы.\n\n#### Выходные данные\n\nТри числа через пробел. Буквы, цифры, пробелы.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "а б2!\n",
-            "expectedOutput": "2 1 1"
-          },
-          {
-            "input": "A00\n",
-            "expectedOutput": "1 2 0"
-          },
-          {
-            "input": "?!\n",
-            "expectedOutput": "0 0 0",
-            "isHidden": true
-          }
-        ],
-        "key": "practice-5"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Тихая строка",
-        "content": "Проверьте, что все буквы с регистром строчные и есть хотя бы одна такая буква.\n\n#### Входные данные\n\nОдна строка, может быть пустой.\n\n#### Выходные данные\n\n`ДА` или `НЕТ`.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "a-7\n",
-            "expectedOutput": "ДА"
-          },
-          {
-            "input": "7\n",
-            "expectedOutput": "НЕТ"
-          },
-          {
-            "input": "aB\n",
-            "expectedOutput": "НЕТ",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-1"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Пробельная пауза",
-        "content": "Проверьте, что строка непустая и состоит исключительно из пробельных символов.\n\n#### Входные данные\n\nОдна строка, может быть пустой.\n\n#### Выходные данные\n\n`ДА` или `НЕТ`.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "   \n",
-            "expectedOutput": "ДА"
+            "input": "A 7\n",
+            "expectedOutput": "BAD",
+            "isHidden": true,
+            "description": "Граничный случай"
           },
           {
             "input": "\n",
-            "expectedOutput": "НЕТ"
-          },
-          {
-            "input": " a\n",
-            "expectedOutput": "НЕТ",
-            "isHidden": true
+            "expectedOutput": "BAD",
+            "isHidden": true,
+            "description": "Граничный случай"
           }
-        ],
-        "key": "homework-2"
+        ]
       },
       {
+        "key": "self-study-applied-02",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Числовая сумма",
-        "content": "Сложите две строки как целые числа, если обе непустые и состоят только из цифр. Иначе сообщите об ошибке.\n\n#### Входные данные\n\nДве строки из знаков ASCII, по одной на строку.\n\n#### Выходные данные\n\nЦелая сумма или `Ошибка`.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Подпись без строчных",
+        "content": "**Применение навыка**\n\nСтрока принимается, когда она в верхнем регистре по правилам `.isupper()` и содержит хотя бы одну десятичную цифру. Выведите `ACCEPT` или `REJECT`.\n\n#### Входные данные\nОдна строка.\n\n#### Выходные данные\nОдно слово.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "07\n03\n",
-            "expectedOutput": "10"
+            "input": "ID-7\n",
+            "expectedOutput": "ACCEPT",
+            "isHidden": false,
+            "description": "Пример 1"
           },
           {
-            "input": "-7\n3\n",
-            "expectedOutput": "Ошибка"
-          },
-          {
-            "input": "\n5\n",
-            "expectedOutput": "Ошибка",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-3"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Код партии",
-        "content": "Код должен начинаться с двух букв и заканчиваться тремя цифрами. Общая длина — пять символов.\n\n#### Входные данные\n\nОдна строка из знаков ASCII.\n\n#### Выходные данные\n\n`Годен` или `Брак`.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "AB009\n",
-            "expectedOutput": "Годен"
-          },
-          {
-            "input": "1A009\n",
-            "expectedOutput": "Брак"
-          },
-          {
-            "input": "AB90\n",
-            "expectedOutput": "Брак"
-          },
-          {
-            "input": "cd123\n",
-            "expectedOutput": "Годен",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-4"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Сравнение регистра",
-        "content": "Посчитайте отдельно заглавные и строчные буквы строки. Выведите, каких больше. Остальные символы пропускайте.\n\n#### Входные данные\n\nОдна строка, может быть пустой.\n\n#### Выходные данные\n\n`Заглавные`, `Строчные` или `Поровну`.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "AЯb3\n",
-            "expectedOutput": "Заглавные"
-          },
-          {
-            "input": "Кот!\n",
-            "expectedOutput": "Строчные"
-          },
-          {
-            "input": "aB\n",
-            "expectedOutput": "Поровну"
+            "input": "ID\n",
+            "expectedOutput": "REJECT",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
             "input": "007\n",
-            "expectedOutput": "Поровну",
+            "expectedOutput": "REJECT",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "Id-7\n",
+            "expectedOutput": "REJECT",
+            "isHidden": true,
+            "description": "Граничный случай"
+          }
+        ]
+      },
+      {
+        "key": "self-study-applied-03",
+        "stepType": "CODE_PRACTICE",
+        "title": "Из двух символов собрать код",
+        "content": "**Применение навыка**\n\nВ каждом месте строки проверьте, стоит ли буква, за которой сразу следует ASCII-цифра от 0 до 9. Для каждой такой пары добавьте цифру к результату. Если пар нет, выведите `NONE`. Регистр букв не важен.\n\n#### Входные данные\nСтрока длиной до 100, может быть пустой.\n\n#### Выходные данные\nСтрока из извлечённых цифр в исходном порядке или `NONE`.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "A2c7\n",
+            "expectedOutput": "27",
+            "isHidden": false,
+            "description": "Пример 1"
+          },
+          {
+            "input": "99ab\n",
+            "expectedOutput": "NONE",
+            "isHidden": false,
+            "description": "Пример 2"
+          },
+          {
+            "input": "я8б0\n",
+            "expectedOutput": "80",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "a²x３\n",
+            "expectedOutput": "NONE",
+            "isHidden": true,
+            "description": "Граничный случай"
+          }
+        ]
+      },
+      {
+        "key": "self-study-challenge-01",
+        "stepType": "CODE_PRACTICE",
+        "title": "Остановить оформление по знаку",
+        "content": "**Дополнительная задача**\n\nВыведи номер первого символа, который не является буквой и одновременно не является ASCII-цифрой. Номер начинается с 1. Если все подходят или строка пуста, выведи 0.\n\n#### Входные данные\nASCII-строка, возможно пустая. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдно целое число.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "a9B",
+            "expectedOutput": "0",
+            "isHidden": false
+          },
+          {
+            "input": "-B",
+            "expectedOutput": "1",
+            "isHidden": false
+          },
+          {
+            "input": "a 9",
+            "expectedOutput": "2",
+            "isHidden": false
+          },
+          {
+            "input": "\n",
+            "expectedOutput": "0",
             "isHidden": true
           }
-        ],
-        "key": "homework-5"
+        ]
+      },
+      {
+        "key": "self-study-challenge-02",
+        "stepType": "CODE_PRACTICE",
+        "title": "Только прописные буквы заголовка",
+        "content": "**Дополнительная задача**\n\nВ тексте сосчитай только буквы верхнего регистра. Знаки, цифры и строчные буквы не учитывай. Если пусто, результат 0.\n\n#### Входные данные\nОдна ASCII-строка, возможно пустая. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдно целое число.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "AB12",
+            "expectedOutput": "2",
+            "isHidden": false
+          },
+          {
+            "input": "aB!",
+            "expectedOutput": "1",
+            "isHidden": false
+          },
+          {
+            "input": "low",
+            "expectedOutput": "0",
+            "isHidden": false
+          },
+          {
+            "input": "\n",
+            "expectedOutput": "0",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-challenge-03",
+        "stepType": "CODE_PRACTICE",
+        "title": "Годится для двух систем",
+        "content": "**Дополнительная задача**\n\nКод принимается, если начинается с буквы и заканчивается непустой последовательностью ASCII-цифр; между первой буквой и цифрами дополнительных символов быть не должно. Принимаемый код напечатай без первой буквы; ведущие нули не удаляй.\n\n#### Входные данные\nСтрока из ASCII-символов, возможно пустая. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nХвост цифр или `BAD`.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "X03",
+            "expectedOutput": "03",
+            "isHidden": false
+          },
+          {
+            "input": "AB7",
+            "expectedOutput": "BAD",
+            "isHidden": false
+          },
+          {
+            "input": "x",
+            "expectedOutput": "BAD",
+            "isHidden": false
+          },
+          {
+            "input": "7A",
+            "expectedOutput": "BAD",
+            "isHidden": true
+          }
+        ]
       }
+    ],
+    "archivedPracticeKeys": [
+      "practice-1",
+      "practice-2",
+      "practice-3",
+      "practice-4",
+      "practice-5",
+      "homework-1",
+      "homework-2",
+      "homework-3",
+      "homework-4",
+      "homework-5"
     ]
   },
   {
     "id": "python-ef05ccf308fa8241896b01ffe50216ae",
     "title": "5.6 Форматирование строк",
     "steps": [
+      {
+        "key": "self-study-guide-v2",
+        "stepType": "THEORY",
+        "title": "Шаблон отвечает за вид результата",
+        "content": "f-строка начинается с `f` перед кавычками. Выражение внутри фигурных скобок вычисляется; часть после двоеточия управляет представлением. `:.2f` печатает два знака после точки, а `:03d` дополняет целое число нулями до ширины 3.\n\n### Разбор на примере\n\n```python\nzone = 'B'\nlocker = 7\ntemperature = 3.5\nprint(f'{zone}-{locker:03d} | {temperature:.2f} °C')\nprint('Ячейка {}-{:03d}'.format(zone, locker))\n```\n\nВывод:\n\n```text\nB-007 | 3.50 °C\nЯчейка B-007\n```\n\nВ обоих случаях число 7 напечатано как 007. В первом измерение напечатано как 3.50, хотя хранилось как 3.5. Форматирование создаёт строку: исходные числа не меняются.\n\n### Частая ошибка\n\nБез префикса `f` скобки печатаются буквально. Ширина поля — минимум, а не максимум: число 1234 при формате `:03d` не обрежется. Чтобы получить буквальную фигурную скобку в шаблоне, удвой её.\n\n### Проверь себя\n\nКаким станет первый вывод при значениях `locker = 125` и `temperature = 4`? Что покажет `f'{locker:>4}'` для числа 7?"
+      },
       {
         "stepType": "THEORY",
         "title": "Тема урока: форматирование строк",
@@ -1516,231 +2161,360 @@
         ]
       },
       {
+        "key": "self-study-core-01",
         "stepType": "CODE_PRACTICE",
-        "title": "Приветствие по шаблону",
-        "content": "Подставьте имя в f-строку.\n\n#### Входные данные\n\nОдна непустая строка, имя.\n\n#### Выходные данные\n\n`Привет, имя!`.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Табличка полки",
+        "content": "**Самостоятельная тренировка**\n\nПодставь номер и название в шаблон `Полка NN: название`. Если номер однозначный, слева добавь один ноль; двузначный оставь как есть. Используй f-строку.\n\n#### Входные данные\nЦелое число от 0 до 99, затем название полки. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдна строка в указанном формате.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "Амина\n",
-            "expectedOutput": "Привет, Амина!"
+            "input": "0\nвозвраты",
+            "expectedOutput": "Полка 00: возвраты",
+            "isHidden": false
           },
           {
-            "input": "Михаил\n",
-            "expectedOutput": "Привет, Михаил!"
+            "input": "9\nкниги",
+            "expectedOutput": "Полка 09: книги",
+            "isHidden": false
           },
           {
-            "input": "Аня Ли\n",
-            "expectedOutput": "Привет, Аня Ли!",
+            "input": "10\nА",
+            "expectedOutput": "Полка 10: А",
+            "isHidden": false
+          },
+          {
+            "input": "99\nархив",
+            "expectedOutput": "Полка 99: архив",
             "isHidden": true
           }
-        ],
-        "key": "practice-1"
+        ]
       },
       {
+        "key": "self-study-core-02",
         "stepType": "CODE_PRACTICE",
-        "title": "Номер билета",
-        "content": "Составьте подпись через `format()`.\n\n#### Входные данные\n\nЦелый неотрицательный номер.\n\n#### Выходные данные\n\n`Билет N`.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Протокол двух показаний",
+        "content": "**Самостоятельная тренировка**\n\nНапечатай одну строку вида `A=1.50 B=-2.00`, где каждое поле содержит полученное число с двумя знаками после точки.\n\n#### Входные данные\nДва вещественных числа, кратные 0.25. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nСтрока в указанном формате с одним пробелом.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
+          {
+            "input": "1.5\n-2",
+            "expectedOutput": "A=1.50 B=-2.00",
+            "isHidden": false
+          },
+          {
+            "input": "0\n0",
+            "expectedOutput": "A=0.00 B=0.00",
+            "isHidden": false
+          },
+          {
+            "input": "-1.25\n3.75",
+            "expectedOutput": "A=-1.25 B=3.75",
+            "isHidden": false
+          },
+          {
+            "input": "10\n2.25",
+            "expectedOutput": "A=10.00 B=2.25",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-core-03",
+        "stepType": "CODE_PRACTICE",
+        "title": "Ячейка фиксированной ширины",
+        "content": "**Самостоятельная тренировка**\n\nВыровняй название влево в поле шириной 6, затем выведи двоеточие, затем целое число, выровненное вправо в поле шириной 4. Заполни пустые позиции пробелами.\n\n#### Входные данные\nНазвание из 1–6 ASCII-букв и целое число от −999 до 9999. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдна строка с сохранением пробелов.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "A\n2",
+            "expectedOutput": "A     :   2",
+            "isHidden": false
+          },
+          {
+            "input": "BOX\n-12",
+            "expectedOutput": "BOX   : -12",
+            "isHidden": false
+          },
+          {
+            "input": "ABCDEF\n1234",
+            "expectedOutput": "ABCDEF:1234",
+            "isHidden": false
+          },
+          {
+            "input": "a\n0",
+            "expectedOutput": "a     :   0",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-core-04",
+        "stepType": "CODE_PRACTICE",
+        "title": "Разница со знаком",
+        "content": "**Самостоятельная тренировка**\n\nПо двум измерениям A и B сформируй строку `delta=±X.Y`. Для результата B − A всегда отображай знак, даже у нуля, и ровно одну цифру после точки.\n\n#### Входные данные\nДва числа, кратные 0.5. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдна строка, `+` для положительного разрыва и нуля, `-` для отрицательного.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "1\n1",
+            "expectedOutput": "delta=+0.0",
+            "isHidden": false
+          },
+          {
+            "input": "1\n2.5",
+            "expectedOutput": "delta=+1.5",
+            "isHidden": false
+          },
+          {
+            "input": "2\n-2",
+            "expectedOutput": "delta=-4.0",
+            "isHidden": false
+          },
+          {
+            "input": "0.5\n0",
+            "expectedOutput": "delta=-0.5",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-core-05",
+        "stepType": "CODE_PRACTICE",
+        "title": "Бюджет печатной строки",
+        "content": "**Самостоятельная тренировка**\n\nВыведи мини-отчёт вида `[007] листы=  4 остаток=1.50`. Вместо 007 подставь номер задания в поле из трёх цифр, вместо 4 — число листов в поле шириной три с выравниванием вправо, вместо 1.50 — остаток бюджета после покупки листов с двумя десятичными знаками.\n\n#### Входные данные\nНомер от 0 до 999, листы от 0 до 999, цена листа и бюджет. Цена и бюджет кратны 0.25, бюджет не меньше стоимости. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдна строка в шаблоне, поля разделены одиночными пробелами.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "7\n4\n0.5\n3.5",
+            "expectedOutput": "[007] листы=  4 остаток=1.50",
+            "isHidden": false
+          },
+          {
+            "input": "0\n0\n0.25\n10",
+            "expectedOutput": "[000] листы=  0 остаток=10.00",
+            "isHidden": false
+          },
+          {
+            "input": "123\n20\n1\n20",
+            "expectedOutput": "[123] листы= 20 остаток=0.00",
+            "isHidden": false
+          },
+          {
+            "input": "99\n100\n0.25\n26.25",
+            "expectedOutput": "[099] листы=100 остаток=1.25",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-applied-01",
+        "stepType": "CODE_PRACTICE",
+        "title": "Знак в отчёте о температуре",
+        "content": "**Применение навыка**\n\nСформируйте строку вида `TEMP +2.50 C`. Число должно иметь знак даже при положительном значении и ровно две цифры после точки. На входе не бывает −0 и чисел ближе 0.01 к нулю, кроме 0.\n\n#### Входные данные\nОдно конечное число от −100 до 100; во входе до двух знаков после точки.\n\n#### Выходные данные\nСтрока в заданном формате.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "2.5\n",
+            "expectedOutput": "TEMP +2.50 C",
+            "isHidden": false,
+            "description": "Пример 1"
+          },
+          {
+            "input": "-7.25\n",
+            "expectedOutput": "TEMP -7.25 C",
+            "isHidden": false,
+            "description": "Пример 2"
+          },
           {
             "input": "0\n",
-            "expectedOutput": "Билет 0"
+            "expectedOutput": "TEMP +0.00 C",
+            "isHidden": false,
+            "description": "Пример 3"
           },
           {
-            "input": "14\n",
-            "expectedOutput": "Билет 14"
-          },
-          {
-            "input": "700\n",
-            "expectedOutput": "Билет 700",
-            "isHidden": true
+            "input": "100\n",
+            "expectedOutput": "TEMP +100.00 C",
+            "isHidden": true,
+            "description": "Граничный случай"
           }
-        ],
-        "key": "practice-2"
+        ]
       },
       {
+        "key": "self-study-applied-02",
         "stepType": "CODE_PRACTICE",
-        "title": "Расчёт стоимости",
-        "content": "Сформируйте строку расчёта. Подставьте оба числа и их произведение в f-строку.\n\n#### Входные данные\n\nЦена и количество, два неотрицательных целых числа на отдельных строках.\n\n#### Выходные данные\n\n`цена x количество = итог`. Знак `x` латинский.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Номер и заполненность",
+        "content": "**Применение навыка**\n\nВыведите номер стойки с ведущими нулями до трёх цифр и процент заполнения без дробной части. Используйте вывод вида `R007: 25%`, где процент вычисляется как отношение занятых мест к общему числу. Входные данные гарантируют, что процент целый.\n\n#### Входные данные\nТри целых числа: номер стойки от 0 до 999, занято от 0 до общего числа, всего от 1 до 100.\n\n#### Выходные данные\nОдна строка.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "2\n5\n",
-            "expectedOutput": "2 x 5 = 10"
+            "input": "7\n1\n4\n",
+            "expectedOutput": "R007: 25%",
+            "isHidden": false,
+            "description": "Пример 1"
           },
           {
-            "input": "0\n3\n",
-            "expectedOutput": "0 x 3 = 0"
+            "input": "0\n0\n1\n",
+            "expectedOutput": "R000: 0%",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
-            "input": "100\n12\n",
-            "expectedOutput": "100 x 12 = 1200",
-            "isHidden": true
+            "input": "912\n2\n2\n",
+            "expectedOutput": "R912: 100%",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "5\n7\n20\n",
+            "expectedOutput": "R005: 35%",
+            "isHidden": true,
+            "description": "Граничный случай"
           }
-        ],
-        "key": "practice-3"
+        ]
       },
       {
+        "key": "self-study-applied-03",
         "stepType": "CODE_PRACTICE",
-        "title": "Две цифры после точки",
-        "content": "Отформатируйте цену до двух знаков после точки.\n\n#### Входные данные\n\nОдно вещественное число от 0 до 1000.\n\n#### Выходные данные\n\nОдно число с двумя знаками после точки.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Отчёт с двумя суммами",
+        "content": "**Применение навыка**\n\nРаспечатайте сумму до и после поправки. Обе отображайте с точностью до двух знаков после точки, а поправку — со знаком. Формат: `20.00 -> 22.50 (+2.50)`.\n\n#### Входные данные\nДва числа с не более чем двумя цифрами после точки: исходная сумма и поправка. Модули не больше 10000. Не встречается отрицательный ноль.\n\n#### Выходные данные\nОдна строка в формате из условия.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "1\n",
-            "expectedOutput": "1.00"
+            "input": "20\n2.50\n",
+            "expectedOutput": "20.00 -> 22.50 (+2.50)",
+            "isHidden": false,
+            "description": "Пример 1"
           },
           {
-            "input": "3.125\n",
-            "expectedOutput": "3.12"
+            "input": "1.25\n-3.25\n",
+            "expectedOutput": "1.25 -> -2.00 (-3.25)",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
-            "input": "0.5\n",
-            "expectedOutput": "0.50",
-            "isHidden": true
+            "input": "0\n0\n",
+            "expectedOutput": "0.00 -> 0.00 (+0.00)",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "9.80\n-0.80\n",
+            "expectedOutput": "9.80 -> 9.00 (-0.80)",
+            "isHidden": true,
+            "description": "Граничный случай"
           }
-        ],
-        "key": "practice-4"
+        ]
       },
       {
+        "key": "self-study-challenge-01",
         "stepType": "CODE_PRACTICE",
-        "title": "Повтор в объявлении",
-        "content": "Используйте нумерованные места в `format()`. Выведите маршрут и его обратное направление на второй строке.\n\n#### Входные данные\n\nДва названия остановок на отдельных строках.\n\n#### Выходные данные\n\n`A -> B`, затем `B -> A`.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Две бирки на полке",
+        "content": "**Дополнительная задача**\n\nПо двум номерам сформируй строку `[000]-[000]`. Каждый номер записывай тремя цифрами с ведущими нулями.\n\n#### Входные данные\nДва целых числа от 0 до 999. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдна строка без пробелов.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "Мост\nСад\n",
-            "expectedOutput": "Мост -> Сад\nСад -> Мост"
+            "input": "1\n2",
+            "expectedOutput": "[001]-[002]",
+            "isHidden": false
           },
           {
-            "input": "A\nA\n",
-            "expectedOutput": "A -> A\nA -> A"
+            "input": "99\n100",
+            "expectedOutput": "[099]-[100]",
+            "isHidden": false
           },
           {
-            "input": "Восток\nЗапад\n",
-            "expectedOutput": "Восток -> Запад\nЗапад -> Восток",
+            "input": "0\n999",
+            "expectedOutput": "[000]-[999]",
+            "isHidden": false
+          },
+          {
+            "input": "555\n555",
+            "expectedOutput": "[555]-[555]",
             "isHidden": true
           }
-        ],
-        "key": "practice-5"
+        ]
       },
       {
+        "key": "self-study-challenge-02",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Метка коробки",
-        "content": "Вставьте название детали в f-строку.\n\n#### Входные данные\n\nОдна непустая строка.\n\n#### Выходные данные\n\n`[название]`.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Центрированная строка журнала",
+        "content": "**Дополнительная задача**\n\nПомести слово в поле шириной 10 по центру, заполнив недостающие места дефисами. При нечётном числе дефисов слева их должно быть на один меньше.\n\n#### Входные данные\nЛатинское слово чётной длины от 2 до 10 либо слово нечётной длины от 1 до 9. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nГотовое поле, ровно 10 символов.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "Медь\n",
-            "expectedOutput": "[Медь]"
+            "input": "A",
+            "expectedOutput": "----A-----",
+            "isHidden": false
           },
           {
-            "input": "A7\n",
-            "expectedOutput": "[A7]"
+            "input": "AB",
+            "expectedOutput": "----AB----",
+            "isHidden": false
           },
           {
-            "input": "колесо\n",
-            "expectedOutput": "[колесо]",
+            "input": "ABCDE",
+            "expectedOutput": "--ABCDE---",
+            "isHidden": false
+          },
+          {
+            "input": "ABCDEFGHIJ",
+            "expectedOutput": "ABCDEFGHIJ",
             "isHidden": true
           }
-        ],
-        "key": "homework-1"
+        ]
       },
       {
+        "key": "self-study-challenge-03",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Строка с остатком",
-        "content": "Выведите делимое, делитель и остаток по шаблону.\n\n#### Входные данные\n\nДва целых числа на отдельных строках, второе положительное.\n\n#### Выходные данные\n\n`делимое % делитель = остаток`.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Разница долей без лишних цифр",
+        "content": "**Дополнительная задача**\n\nНапечатай `sum=X; diff=Y`, где X — сумма чисел с тремя знаками после точки, Y — первое минус второе с двумя знаками после точки.\n\n#### Входные данные\nДва числа от −100 до 100, кратные 0.25. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдна строка в указанном формате, пробел после точки с запятой.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "7\n3\n",
-            "expectedOutput": "7 % 3 = 1"
+            "input": "1.25\n2",
+            "expectedOutput": "sum=3.250; diff=-0.75",
+            "isHidden": false
           },
           {
-            "input": "5\n5\n",
-            "expectedOutput": "5 % 5 = 0"
+            "input": "0\n0",
+            "expectedOutput": "sum=0.000; diff=0.00",
+            "isHidden": false
           },
           {
-            "input": "-4\n3\n",
-            "expectedOutput": "-4 % 3 = 2",
+            "input": "-1\n-1.5",
+            "expectedOutput": "sum=-2.500; diff=0.50",
+            "isHidden": false
+          },
+          {
+            "input": "100\n-100",
+            "expectedOutput": "sum=0.000; diff=200.00",
             "isHidden": true
           }
-        ],
-        "key": "homework-2"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Протокол измерения",
-        "content": "Оформите показание ровно с одним знаком после точки. Подпишите единицу измерения.\n\n#### Входные данные\n\nИмя датчика и вещественное показание на отдельных строках.\n\n#### Выходные данные\n\n`имя: значение м`.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "A\n2\n",
-            "expectedOutput": "A: 2.0 м"
-          },
-          {
-            "input": "Мост\n-1.25\n",
-            "expectedOutput": "Мост: -1.2 м"
-          },
-          {
-            "input": "B\n0\n",
-            "expectedOutput": "B: 0.0 м",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-3"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Календарная карточка",
-        "content": "Выведите дату по образцу, дополнив номер дня и месяца нулём слева при необходимости.\n\n#### Входные данные\n\nТри целых числа на отдельных строках. День 1–31, месяц 1–12, год 1000–9999.\n\n#### Выходные данные\n\n`ДД.ММ.ГГГГ`. Корректность сочетания проверять не требуется.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "1\n2\n2026\n",
-            "expectedOutput": "01.02.2026"
-          },
-          {
-            "input": "10\n11\n2024\n",
-            "expectedOutput": "10.11.2024"
-          },
-          {
-            "input": "9\n12\n2001\n",
-            "expectedOutput": "09.12.2001",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-4"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Отчёт об остатках",
-        "content": "В первую строку вынесите название склада в фигурных скобках. Во второй покажите число единиц после списания и их стоимость при заданной цене. Цену и итог оформите с двумя знаками после точки.\n\n#### Входные данные\n\nЧетыре строки. Название, целое начальное количество, целое списание от 0 до количества и неотрицательная цена единицы.\n\n#### Выходные данные\n\n`{склад}`, затем `остаток x цена = итог`.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "A\n10\n3\n2.5\n",
-            "expectedOutput": "{A}\n7 x 2.50 = 17.50"
-          },
-          {
-            "input": "Б\n2\n2\n4\n",
-            "expectedOutput": "{Б}\n0 x 4.00 = 0.00"
-          },
-          {
-            "input": "Зал\n3\n0\n0.5\n",
-            "expectedOutput": "{Зал}\n3 x 0.50 = 1.50",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-5"
+        ]
       }
+    ],
+    "archivedPracticeKeys": [
+      "practice-1",
+      "practice-2",
+      "practice-3",
+      "practice-4",
+      "practice-5",
+      "homework-1",
+      "homework-2",
+      "homework-3",
+      "homework-4",
+      "homework-5"
     ]
   },
   {
     "id": "python-1555ccf308fa83bbaabb016c34cc4247",
     "title": "5.7 Строки в памяти компьютера, таблица символов Unicode",
     "steps": [
+      {
+        "key": "self-study-guide-v2",
+        "stepType": "THEORY",
+        "title": "Кодовая точка и видимый символ",
+        "content": "Unicode присваивает символам числовые кодовые точки. Функция `ord()` принимает строку из ровно одного символа и возвращает его точку. `chr()` делает обратное преобразование. ASCII соответствует первым 128 кодовым точкам Unicode.\n\n### Разбор на примере\n\n```python\nsign = 'Ж'\nnumber = ord(sign)\nprint(number)\nprint(chr(number))\nprint(ord('A'), ord('0'))\nprint(chr(ord('G') + 2))\n```\n\nВывод:\n\n```text\n1046\nЖ\n65 48\nI\n```\n\n«Ж» имеет кодовую точку 1046, поэтому не входит в ASCII. У заглавных латинских букв A–Z кодовые точки идут подряд; сдвиг на два от G даёт I. Для произвольного алфавита такую последовательность нельзя предполагать без проверки.\n\n### Частая ошибка\n\n`ord('AB')` вызовет ошибку, потому что символов два. Кодовая точка — не байт: число, которое возвращает `ord()`, не говорит, сколько байт займёт запись текста в выбранной кодировке.\n\n### Проверь себя\n\nПочему `chr(ord('Ж'))` возвращает именно «Ж»? Какие символы выведет `chr(ord('B') - 1)` и `chr(ord('0') + 3)`?"
+      },
       {
         "stepType": "THEORY",
         "title": "Тема урока: представление строк в памяти компьютера, ASCII и Unicode",
@@ -1802,235 +2576,360 @@
         ]
       },
       {
+        "key": "self-study-core-01",
         "stepType": "CODE_PRACTICE",
-        "title": "Номер буквы",
-        "content": "Выведите кодовую точку символа через `ord()`.\n\n#### Входные данные\n\nРовно один символ.\n\n#### Выходные данные\n\nОдно целое число.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Цифра и её номер в таблице",
+        "content": "**Самостоятельная тренировка**\n\nУ одиночной ASCII-цифры есть числовое значение и отдельный код символа. Выведи сначала значение, затем код символа через ord(), затем разность код минус значение.\n\n#### Входные данные\nОдна ASCII-цифра от 0 до 9. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nТри числа на отдельных строках.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "0",
+            "expectedOutput": "0\n48\n48",
+            "isHidden": false
+          },
+          {
+            "input": "1",
+            "expectedOutput": "1\n49\n48",
+            "isHidden": false
+          },
+          {
+            "input": "5",
+            "expectedOutput": "5\n53\n48",
+            "isHidden": false
+          },
+          {
+            "input": "9",
+            "expectedOutput": "9\n57\n48",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-core-02",
+        "stepType": "CODE_PRACTICE",
+        "title": "Границы цифровой полки",
+        "content": "**Самостоятельная тренировка**\n\nВыведи `DIGIT`, если код одного символа лежит между кодами ASCII-цифр 0 и 9 включительно. Иначе выведи `OTHER`. Сравнивай значения `ord()`.\n\n#### Входные данные\nОдин символ, не пробел. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\n`DIGIT` или `OTHER`.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "0",
+            "expectedOutput": "DIGIT",
+            "isHidden": false
+          },
+          {
+            "input": "9",
+            "expectedOutput": "DIGIT",
+            "isHidden": false
+          },
+          {
+            "input": "A",
+            "expectedOutput": "OTHER",
+            "isHidden": false
+          },
+          {
+            "input": "٣",
+            "expectedOutput": "OTHER",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-core-03",
+        "stepType": "CODE_PRACTICE",
+        "title": "Контроль резкого перепада",
+        "content": "**Самостоятельная тренировка**\n\nУ двух символов вычисли абсолютную разницу кодовых точек. Если она превышает 100, выведи `JUMP` и разницу, иначе `NEAR` и разницу.\n\n#### Входные данные\nДва символа на отдельных строках. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nМетка и число через пробел.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "A\nB",
+            "expectedOutput": "NEAR 1",
+            "isHidden": false
+          },
+          {
+            "input": "A\nЯ",
+            "expectedOutput": "JUMP 1006",
+            "isHidden": false
+          },
+          {
+            "input": "9\n9",
+            "expectedOutput": "NEAR 0",
+            "isHidden": false
+          },
+          {
+            "input": "Я\nA",
+            "expectedOutput": "JUMP 1006",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-core-04",
+        "stepType": "CODE_PRACTICE",
+        "title": "Номер буквы на английской полке",
+        "content": "**Самостоятельная тренировка**\n\nДля каждого символа слова из прописных латинских букв выведи его позицию в английском алфавите: A — 1, Z — 26. Вычисляй позиции через кодовые точки, без готового списка букв.\n\n#### Входные данные\nСлово из 1–12 прописных латинских букв. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nПозиции на отдельных строках.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "ABC",
+            "expectedOutput": "1\n2\n3",
+            "isHidden": false
+          },
+          {
+            "input": "Z",
+            "expectedOutput": "26",
+            "isHidden": false
+          },
+          {
+            "input": "CODE",
+            "expectedOutput": "3\n15\n4\n5",
+            "isHidden": false
+          },
+          {
+            "input": "AZZA",
+            "expectedOutput": "1\n26\n26\n1",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-core-05",
+        "stepType": "CODE_PRACTICE",
+        "title": "Пары кодов в мастерской",
+        "content": "**Самостоятельная тренировка**\n\nДля каждой пары «код, поправка» прибавь поправку и выведи символ результата. Допустимые итоговые коды лежат от 33 до 126 включительно. Если хотя бы одна пара недопустима, для неё выведи `INVALID`, остальные обработай как обычно.\n\n#### Входные данные\nN от 1 до 5, затем 2N целых чисел, каждое на своей строке. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nПо одной строке на пару.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "1\n65\n1",
+            "expectedOutput": "B",
+            "isHidden": false
+          },
+          {
+            "input": "2\n33\n-1\n125\n1",
+            "expectedOutput": "INVALID\n~",
+            "isHidden": false
+          },
+          {
+            "input": "2\n100\n100\n48\n0",
+            "expectedOutput": "INVALID\n0",
+            "isHidden": false
+          },
+          {
+            "input": "3\n33\n0\n126\n0\n33\n-100",
+            "expectedOutput": "!\n~\nINVALID",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-applied-01",
+        "stepType": "CODE_PRACTICE",
+        "title": "Рядом с верхней границей ASCII",
+        "content": "**Применение навыка**\n\nДля символа c найдите его кодовую точку. Напечатайте расстояние до кода 127 со знаком по формуле 127 − код, затем слово `ASCII`, если код от 0 до 127, иначе `OTHER`.\n\n#### Входные данные\nОдин печатаемый символ Unicode.\n\n#### Выходные данные\nРазность и метка, по одной на строку.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
             "input": "A\n",
-            "expectedOutput": "65"
+            "expectedOutput": "62\nASCII",
+            "isHidden": false,
+            "description": "Пример 1"
+          },
+          {
+            "input": "~\n",
+            "expectedOutput": "1\nASCII",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
             "input": "Я\n",
-            "expectedOutput": "1071"
+            "expectedOutput": "-944\nOTHER",
+            "isHidden": false,
+            "description": "Пример 3"
           },
           {
             "input": "😀\n",
-            "expectedOutput": "128512",
-            "isHidden": true
+            "expectedOutput": "-128385\nOTHER",
+            "isHidden": true,
+            "description": "Граничный случай"
           }
-        ],
-        "key": "practice-1"
+        ]
       },
       {
+        "key": "self-study-applied-02",
         "stepType": "CODE_PRACTICE",
-        "title": "Буква по номеру",
-        "content": "Выведите символ по его десятичному коду через `chr()`.\n\n#### Входные данные\n\nОдно целое число от 33 до 126.\n\n#### Выходные данные\n\nОдин символ.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "65\n",
-            "expectedOutput": "A"
-          },
-          {
-            "input": "48\n",
-            "expectedOutput": "0"
-          },
-          {
-            "input": "126\n",
-            "expectedOutput": "~",
-            "isHidden": true
-          }
-        ],
-        "key": "practice-2"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "Соседняя буква",
-        "content": "Выведите следующую заглавную латинскую букву, прибавив 1 к кодовой точке.\n\n#### Входные данные\n\nОдна латинская буква от A до Y.\n\n#### Выходные данные\n\nОдна буква.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "A\n",
-            "expectedOutput": "B"
-          },
-          {
-            "input": "M\n",
-            "expectedOutput": "N"
-          },
-          {
-            "input": "Y\n",
-            "expectedOutput": "Z",
-            "isHidden": true
-          }
-        ],
-        "key": "practice-3"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "Сумма кодов",
-        "content": "Просуммируйте кодовые точки всех символов строки, включая пробелы.\n\n#### Входные данные\n\nОдна строка, может быть пустой.\n\n#### Выходные данные\n\nОдно целое число.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Чётные коды на линии",
+        "content": "**Применение навыка**\n\nПройдите по строке и посчитайте символы с чётной кодовой точкой. Затем напечатайте знак с наибольшей кодовой точкой.\n\n#### Входные данные\nНепустая строка Unicode длиной до 50 символов.\n\n#### Выходные данные\nДве строки: количество и один символ.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
             "input": "AB\n",
-            "expectedOutput": "131"
+            "expectedOutput": "1\nB",
+            "isHidden": false,
+            "description": "Пример 1"
           },
           {
-            "input": "Я\n",
-            "expectedOutput": "1071"
+            "input": "a\n",
+            "expectedOutput": "0\na",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
-            "input": "A B\n",
-            "expectedOutput": "163",
-            "isHidden": true
+            "input": "Aя🙂\n",
+            "expectedOutput": "1\n🙂",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "000\n",
+            "expectedOutput": "3\n0",
+            "isHidden": true,
+            "description": "Граничный случай"
           }
-        ],
-        "key": "practice-4"
+        ]
       },
       {
+        "key": "self-study-applied-03",
         "stepType": "CODE_PRACTICE",
-        "title": "Печатный ASCII",
-        "content": "Узнайте, находятся ли коды всех символов от 32 до 126 включительно. Для пустой строки выведите `ДА`.\n\n#### Входные данные\n\nОдна строка, может быть пустой.\n\n#### Выходные данные\n\n`ДА` или `НЕТ`.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Разрыв между латинскими метками",
+        "content": "**Применение навыка**\n\nДаны две заглавные латинские буквы в неубывающем порядке. Напечатайте подряд все буквы строго между ними. Если между ними нет букв, выведите `NONE`.\n\n#### Входные данные\nДве заглавные латинские буквы на отдельных строках, первая не больше второй по коду.\n\n#### Выходные данные\nОдна строка.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "A!\n",
-            "expectedOutput": "ДА"
+            "input": "A\nE\n",
+            "expectedOutput": "BCD",
+            "isHidden": false,
+            "description": "Пример 1"
           },
           {
-            "input": "\n",
-            "expectedOutput": "ДА"
+            "input": "A\nB\n",
+            "expectedOutput": "NONE",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
-            "input": "А!\n",
-            "expectedOutput": "НЕТ",
-            "isHidden": true
+            "input": "Z\nZ\n",
+            "expectedOutput": "NONE",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "M\nQ\n",
+            "expectedOutput": "NOP",
+            "isHidden": true,
+            "description": "Граничный случай"
           }
-        ],
-        "key": "practice-5"
+        ]
       },
       {
+        "key": "self-study-challenge-01",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Разница кодов",
-        "content": "Найдите абсолютную разность кодовых точек двух символов.\n\n#### Входные данные\n\nДва символа, каждый на отдельной строке.\n\n#### Выходные данные\n\nОдно неотрицательное целое число.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Печатная ASCII-лесенка",
+        "content": "**Дополнительная задача**\n\nПо числу N напечатай символы с кодами N, N + 2 и N + 4 подряд без разделителей. Используй `chr()`.\n\n#### Входные данные\nЦелое N от 33 до 122. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nСтрока из трёх символов.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "A\na\n",
-            "expectedOutput": "32"
+            "input": "33",
+            "expectedOutput": "!#%",
+            "isHidden": false
           },
           {
-            "input": "А\nA\n",
-            "expectedOutput": "975"
+            "input": "48",
+            "expectedOutput": "024",
+            "isHidden": false
           },
           {
-            "input": "9\n0\n",
-            "expectedOutput": "9",
+            "input": "65",
+            "expectedOutput": "ACE",
+            "isHidden": false
+          },
+          {
+            "input": "122",
+            "expectedOutput": "z|~",
             "isHidden": true
           }
-        ],
-        "key": "homework-1"
+        ]
       },
       {
+        "key": "self-study-challenge-02",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Восстановление подписи",
-        "content": "Восстановите три символа из кодов и выведите их подряд.\n\n#### Входные данные\n\nТри целых числа от 33 до 126 на отдельных строках.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Шаг символа до верхней границы",
+        "content": "**Дополнительная задача**\n\nПрочитай два символа A и B. Если код A не больше кода B, выведи, сколько кодовых точек входит в интервал включительно. Иначе выведи 0.\n\n#### Входные данные\nДва символа, по одному на строку. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдно целое число.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "65\n66\n67\n",
-            "expectedOutput": "ABC"
+            "input": "A\nB",
+            "expectedOutput": "2",
+            "isHidden": false
           },
           {
-            "input": "33\n63\n33\n",
-            "expectedOutput": "!?!"
+            "input": "B\nA",
+            "expectedOutput": "0",
+            "isHidden": false
           },
           {
-            "input": "48\n49\n50\n",
-            "expectedOutput": "012",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-2"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Буквенный круг",
-        "content": "Сдвиньте заглавную латинскую букву на k позиций вправо по алфавиту. После Z продолжайте с A.\n\n#### Входные данные\n\nБуква от A до Z и целое число k от 0 до 50 на отдельных строках.\n\n#### Выходные данные\n\nОдна заглавная латинская буква.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "Z\n1\n",
-            "expectedOutput": "A"
-          },
-          {
-            "input": "A\n0\n",
-            "expectedOutput": "A"
-          },
-          {
-            "input": "Y\n4\n",
-            "expectedOutput": "C",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-3"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Знаки вне ASCII",
-        "content": "Подсчитайте символы с кодовой точкой больше 127.\n\n#### Входные данные\n\nОдна строка, может быть пустой.\n\n#### Выходные данные\n\nОдно целое число.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "AБ😀\n",
-            "expectedOutput": "2"
-          },
-          {
-            "input": "ABC\n",
-            "expectedOutput": "0"
-          },
-          {
-            "input": "\n",
-            "expectedOutput": "0"
-          },
-          {
-            "input": "aё\n",
+            "input": "Z\nZ",
             "expectedOutput": "1",
+            "isHidden": false
+          },
+          {
+            "input": "A\nж",
+            "expectedOutput": "1014",
             "isHidden": true
           }
-        ],
-        "key": "homework-4"
+        ]
       },
       {
+        "key": "self-study-challenge-03",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Кодирование с шагом",
-        "content": "Для каждого символа сообщите его позицию с 1 и кодовую точку, увеличенную на эту позицию.\n\n#### Входные данные\n\nОдна непустая строка до 12 символов.\n\n#### Выходные данные\n\nПо строке `позиция: число` для каждого символа.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Проверка одинакового шага",
+        "content": "**Дополнительная задача**\n\nПроверь, равна ли разность кодов B и A разности кодов C и B. Сохраняй знак разности.\n\n#### Входные данные\nТри одиночных символа. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\n`YES` или `NO`.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "AB\n",
-            "expectedOutput": "1: 66\n2: 68"
+            "input": "A\nB\nC",
+            "expectedOutput": "YES",
+            "isHidden": false
           },
           {
-            "input": "Я\n",
-            "expectedOutput": "1: 1072"
+            "input": "C\nB\nA",
+            "expectedOutput": "YES",
+            "isHidden": false
           },
           {
-            "input": "abc\n",
-            "expectedOutput": "1: 98\n2: 100\n3: 102",
+            "input": "A\nB\nD",
+            "expectedOutput": "NO",
+            "isHidden": false
+          },
+          {
+            "input": "Я\nЯ\nЯ",
+            "expectedOutput": "YES",
             "isHidden": true
           }
-        ],
-        "key": "homework-5"
+        ]
       }
+    ],
+    "archivedPracticeKeys": [
+      "practice-1",
+      "practice-2",
+      "practice-3",
+      "practice-4",
+      "practice-5",
+      "homework-1",
+      "homework-2",
+      "homework-3",
+      "homework-4",
+      "homework-5"
     ]
   },
   {
     "id": "python-5215ccf308fa82999eb0817b7ddc0311",
     "title": "5.8 Сравнение строк",
     "steps": [
+      {
+        "key": "self-study-guide-v2",
+        "stepType": "THEORY",
+        "title": "Почему строковый порядок не равен числовому",
+        "content": "Строки сравниваются слева направо. Первое несовпадение решает результат по кодовым точкам символов. Если одна строка целиком совпала с началом другой, меньше та, что закончилась первой. Это не то же самое, что алфавитная сортировка по правилам языка.\n\n### Разбор на примере\n\n```python\nprint('R9' < 'R12')\nprint('R1' < 'R12')\nprint(int('9') < int('12'))\nprint(ord('A'), ord('a'))\n```\n\nВывод:\n\n```text\nFalse\nTrue\nTrue\n65 97\n```\n\nПосле общей R сравниваются цифры 9 и 1, поэтому `'R9'` больше как строка. `'R1'` — префикс `'R12'` и меньше неё. Числа 9 и 12 сравниваются по значению. У пары A и a коды 65 и 97; для других пар порядок определяется их собственными кодовыми точками.\n\n### Частая ошибка\n\nНе выводи порядок по длине: `'z'` может быть больше `'aa'`. Для сравнения без учёта регистра по явному условию задачи сравни одинаково преобразованные строки, например через `.lower()`.\n\n### Проверь себя\n\nЧто напечатает `'009' < '9'`? Останется ли результат тем же после преобразования обеих строк в числа?"
+      },
       {
         "stepType": "THEORY",
         "title": "Тема урока: сравнение строк",
@@ -2040,7 +2939,7 @@
       {
         "stepType": "THEORY",
         "title": "Сравнение строк единичной длины",
-        "content": "Начнем с примера сравнения строк, состоящих из одного символа. В Python это сравнение происходит путём сравнения кодов этих символов в таблице Unicode.\n\nПриведённый ниже код:\n\n```py\nprint('a' > 'b')\nprint('a' < 'z')\n\n```\n\nвыводит:\n\n```txt\nFalse\nTrue\n```\n\nДействительно, код символа `a` в таблице Unicode равен числу 9797, а символа `b` – числу 9898. Число 9797 меньше числа 9898, поэтому и символ `a` меньше символа `b`. Аналогично символ `z` больше символа `a`, потому что код символа `z` (число 122122) больше кода символа `a` (число 9797).\n\nПредыдущий код полностью эквивалентен следующему коду:\n\n```py\nprint(ord('a') > ord('b'))\nprint(ord('a') < ord('z'))\n```\n\nОбратите внимание, что буквы в нижнем регистре всегда больше своих аналогов в верхнем регистре. Для букв русского алфавита это правило также работает.\n\nПриведённый ниже код:\n\n```py\nprint('d' > 'D')\nprint('Ы' < 'ы')\n\n```\n\nвыводит:\n\n```txt\nTrue\nTrue\n```\n\nНичего удивительного в этом нет, потому что буквы в нижнем регистре идут после букв в верхнем регистре в таблице Unicode.\n\nПодробнее ознакомиться с таблицей символов Unicode можно по [ссылке](https://symbl.cc/en/unicode-table/). Обычно на практике достаточно оперировать [таблицей ASCII](https://www.asciitable.com/), которая является подмножеством таблицы Unicode. Первые 128 символов таблицы Unicode совпадают с таблицей ASCII.\n\n---",
+        "content": "Начнем с примера сравнения строк, состоящих из одного символа. В Python это сравнение происходит путём сравнения кодов этих символов в таблице Unicode.\n\nПриведённый ниже код:\n\n```py\nprint('a' > 'b')\nprint('a' < 'z')\n\n```\n\nвыводит:\n\n```txt\nFalse\nTrue\n```\n\nДействительно, код символа `a` в таблице Unicode равен числу 97, а символа `b` – числу 98. Число 97 меньше числа 98, поэтому и символ `a` меньше символа `b`. Аналогично символ `z` больше символа `a`, потому что код символа `z` (число 122) больше кода символа `a` (число 97).\n\nПредыдущий код полностью эквивалентен следующему коду:\n\n```py\nprint(ord('a') > ord('b'))\nprint(ord('a') < ord('z'))\n```\n\nВ этих примерах кодовая точка строчной буквы больше кодовой точки прописной. Для других символов порядок зависит от их конкретных кодовых точек Unicode.\n\nПриведённый ниже код:\n\n```py\nprint('d' > 'D')\nprint('Ы' < 'ы')\n\n```\n\nвыводит:\n\n```txt\nTrue\nTrue\n```\n\nВ приведённых парах строчные буквы имеют большие кодовые точки; это не универсальное правило Unicode.\n\nПодробнее ознакомиться с таблицей символов Unicode можно по [ссылке](https://symbl.cc/en/unicode-table/). Обычно на практике достаточно оперировать [таблицей ASCII](https://www.asciitable.com/), которая является подмножеством таблицы Unicode. Первые 128 символов таблицы Unicode совпадают с таблицей ASCII.\n\n---",
         "key": "theory-2"
       },
       {
@@ -2052,7 +2951,7 @@
       {
         "stepType": "THEORY",
         "title": "Алгоритм сравнения строк:",
-        "content": "1. Начинаем с первых символов каждой строки. Если символы равны, переходим к следующей паре символов\n2. Когда находим первый отличающийся символ, строка с меньшим символом считается \"меньше\"\n3. Если одна из строк заканчивается раньше, то более короткая считается \"меньше\"\n\nЧтобы лучше разобраться с алгоритмом сравнения строк, рассмотрим несколько примеров.\n\n**Пример 1.** Сравним строки `'hello'` и `'hell'`.\n\n- Сравнение первых символов: `h` и `h` – оба символа равны, переходим к следующей паре символов\n- Сравнение вторых символов: `e` и `e` – оба символа равны, переходим к следующей паре символов\n- Сравнение третьих символов: `l` и `l` – оба символа равны, переходим к следующей паре символов\n- Сравнение четвертых символов: `l` и `l` – оба символа равны, переходим к следующей паре символов\n- Сравнение пятых символов: `o` (у первой строки) и отсутствующий символ (у второй строки) – вторая строка закончилась\n\nПоскольку у второй строки закончились символы, а у первой строки они еще есть, считается, что первая строка больше второй. Поэтому `'hello' > 'hell'`.\n\n**Пример 2****.** Сравним строки `'men'` и `'mya'`.\n\n1\\) Сравнение первых символов: `m` и `m` – оба символа равны, переходим к следующей паре символов\n\n2\\) Сравнение вторых символов: `e` (у первой строки) и `y` (у второй строки) – символ `e` (число 101101) меньше символа `y` (число 121121)\n\nТак как строки начинают различаться со второго символа, то на основе этого символа и делается вывод о результатах сравнения строк. В данном случае символ `e` меньше символа `y`. Получаем, что `'men' < 'mya'`.\n\nОбратите внимание, что в Python сравнение останавливается, как только находится первое различие между символами на соответствующих позициях. Дальнейшее сравнение символов не требуется.\n\n**Пример 3.** Сравним строки `'Meeeeeooooooow'` и `'meow'`.\n\n1\\) Сравнение первых символов: `M` (у первой строки) и `m` (у второй строки) –  символ `M` (число 7777) меньше символа `m` (число 109109).\n\nСтроки различаются уже на первых символах, и первый символ у первой строки меньше первого символа второй строки. Поэтому `'Meeeeeooooooow' < 'meow'`.\n\n---",
+        "content": "1. Начинаем с первых символов каждой строки. Если символы равны, переходим к следующей паре символов\n2. Когда находим первый отличающийся символ, строка с меньшим символом считается \"меньше\"\n3. Если одна из строк заканчивается раньше, то более короткая считается \"меньше\"\n\nЧтобы лучше разобраться с алгоритмом сравнения строк, рассмотрим несколько примеров.\n\n**Пример 1.** Сравним строки `'hello'` и `'hell'`.\n\n- Сравнение первых символов: `h` и `h` – оба символа равны, переходим к следующей паре символов\n- Сравнение вторых символов: `e` и `e` – оба символа равны, переходим к следующей паре символов\n- Сравнение третьих символов: `l` и `l` – оба символа равны, переходим к следующей паре символов\n- Сравнение четвертых символов: `l` и `l` – оба символа равны, переходим к следующей паре символов\n- Сравнение пятых символов: `o` (у первой строки) и отсутствующий символ (у второй строки) – вторая строка закончилась\n\nПоскольку у второй строки закончились символы, а у первой строки они еще есть, считается, что первая строка больше второй. Поэтому `'hello' > 'hell'`.\n\n**Пример 2****.** Сравним строки `'men'` и `'mya'`.\n\n1\\) Сравнение первых символов: `m` и `m` – оба символа равны, переходим к следующей паре символов\n\n2\\) Сравнение вторых символов: `e` (у первой строки) и `y` (у второй строки) – символ `e` (число 101) меньше символа `y` (число 121)\n\nТак как строки начинают различаться со второго символа, то на основе этого символа и делается вывод о результатах сравнения строк. В данном случае символ `e` меньше символа `y`. Получаем, что `'men' < 'mya'`.\n\nОбратите внимание, что в Python сравнение останавливается, как только находится первое различие между символами на соответствующих позициях. Дальнейшее сравнение символов не требуется.\n\n**Пример 3.** Сравним строки `'Meeeeeooooooow'` и `'meow'`.\n\n1\\) Сравнение первых символов: `M` (у первой строки) и `m` (у второй строки) –  символ `M` (число 77) меньше символа `m` (число 109).\n\nСтроки различаются уже на первых символах, и первый символ у первой строки меньше первого символа второй строки. Поэтому `'Meeeeeooooooow' < 'meow'`.\n\n---",
         "key": "theory-4"
       },
       {
@@ -2086,225 +2985,348 @@
         ]
       },
       {
+        "key": "self-study-core-01",
         "stepType": "CODE_PRACTICE",
-        "title": "Алфавитная очередь",
-        "content": "Выведите лексикографически меньшую строку. При равенстве выведите её один раз.\n\n#### Входные данные\n\nДве строки на отдельных строках.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Внутри словарной рамки",
+        "content": "**Самостоятельная тренировка**\n\nПроверь, находится ли слово W между строковыми границами A и B включительно по правилам сравнения Python. Сохраняй исходный регистр.\n\n#### Входные данные\nТри непустые строки A, B, W, причём A ≤ B. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\n`YES` или `NO`.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "abc\nb\n",
-            "expectedOutput": "abc"
+            "input": "a\nc\nb",
+            "expectedOutput": "YES",
+            "isHidden": false
           },
           {
-            "input": "z\na\n",
-            "expectedOutput": "a"
+            "input": "a\nc\na",
+            "expectedOutput": "YES",
+            "isHidden": false
           },
           {
-            "input": "кот\nкот\n",
-            "expectedOutput": "кот",
+            "input": "A\nZ\nb",
+            "expectedOutput": "NO",
+            "isHidden": false
+          },
+          {
+            "input": "ab\nab\nabc",
+            "expectedOutput": "NO",
             "isHidden": true
           }
-        ],
-        "key": "practice-1"
+        ]
       },
       {
+        "key": "self-study-core-02",
         "stepType": "CODE_PRACTICE",
-        "title": "Совпадение по коду",
-        "content": "Проверьте точное равенство двух строк. Учитывайте регистр и пробелы.\n\n#### Входные данные\n\nДве строки на отдельных строках.\n\n#### Выходные данные\n\n`Равно` или `Разные`.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Особая полка для префиксов",
+        "content": "**Самостоятельная тренировка**\n\nСначала проверь, является ли первая строка собственным префиксом второй. Если да, выведи `PREFIX`. Если строки равны, выведи `SAME`. В остальных случаях выведи `BEFORE` или `AFTER` для первой строки в лексикографическом сравнении.\n\n#### Входные данные\nДве непустые строки без пробелов. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдна метка.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "AB\nAB\n",
-            "expectedOutput": "Равно"
+            "input": "pro\nprogram",
+            "expectedOutput": "PREFIX",
+            "isHidden": false
+          },
+          {
+            "input": "abc\nabc",
+            "expectedOutput": "SAME",
+            "isHidden": false
+          },
+          {
+            "input": "abc\nabd",
+            "expectedOutput": "BEFORE",
+            "isHidden": false
+          },
+          {
+            "input": "B\nA",
+            "expectedOutput": "AFTER",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-core-03",
+        "stepType": "CODE_PRACTICE",
+        "title": "Вторая очередь после нормализации",
+        "content": "**Самостоятельная тренировка**\n\nСравни два названия в нижнем регистре. Выведи исходное название, которое должно идти позже. При равенстве после нормализации выбери первое исходное название.\n\n#### Входные данные\nДва непустых названия из латинских букв. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдно исходное название.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "a\nZ",
+            "expectedOutput": "Z",
+            "isHidden": false
+          },
+          {
+            "input": "Alfa\nALFA",
+            "expectedOutput": "Alfa",
+            "isHidden": false
+          },
+          {
+            "input": "z\nA",
+            "expectedOutput": "z",
+            "isHidden": false
+          },
+          {
+            "input": "aB\naa",
+            "expectedOutput": "aB",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-core-04",
+        "stepType": "CODE_PRACTICE",
+        "title": "Собрать в лучшем порядке",
+        "content": "**Самостоятельная тренировка**\n\nИз строк A и B можно сделать две строки: A + B или B + A. Выведи ту, которая меньше в лексикографическом порядке. При равенстве выведи результат один раз.\n\n#### Входные данные\nДве непустые строки без пробелов. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдна собранная строка.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "ab\na",
+            "expectedOutput": "aab",
+            "isHidden": false
+          },
+          {
+            "input": "A\na",
+            "expectedOutput": "Aa",
+            "isHidden": false
+          },
+          {
+            "input": "12\n121",
+            "expectedOutput": "12112",
+            "isHidden": false
+          },
+          {
+            "input": "ab\nabab",
+            "expectedOutput": "ababab",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-core-05",
+        "stepType": "CODE_PRACTICE",
+        "title": "Курсор по словарной очереди",
+        "content": "**Самостоятельная тренировка**\n\nПрочитай N слов. Выведи число соседних пар, где предыдущая строка лексикографически больше следующей. Одинаковые строки не нарушают порядок.\n\n#### Входные данные\nN от 1 до 10, затем N непустых строк. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдно целое число.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "1\nz",
+            "expectedOutput": "0",
+            "isHidden": false
+          },
+          {
+            "input": "3\na\na\nb",
+            "expectedOutput": "0",
+            "isHidden": false
+          },
+          {
+            "input": "4\na\nB\ny\nx",
+            "expectedOutput": "2",
+            "isHidden": false
+          },
+          {
+            "input": "3\n3\n20\n19",
+            "expectedOutput": "2",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-applied-01",
+        "stepType": "CODE_PRACTICE",
+        "title": "Кто поменяет порядок?",
+        "content": "**Применение навыка**\n\nСначала сравните две строки без изменений. Затем сравните версии в нижнем регистре. Посчитайте, один и тот же ли результат (меньше, равно или больше) получен оба раза.\n\n#### Входные данные\nДве непустые строки из латинских букв.\n\n#### Выходные данные\n`SAME`, если отношение не изменилось; иначе `DIFF`.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "Ant\nbee\n",
+            "expectedOutput": "SAME",
+            "isHidden": false,
+            "description": "Пример 1"
+          },
+          {
+            "input": "Zoo\napple\n",
+            "expectedOutput": "DIFF",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
             "input": "A\na\n",
-            "expectedOutput": "Разные"
+            "expectedOutput": "DIFF",
+            "isHidden": false,
+            "description": "Пример 3"
           },
           {
-            "input": "слово\nслово \n",
-            "expectedOutput": "Разные",
-            "isHidden": true
+            "input": "abc\nabc\n",
+            "expectedOutput": "SAME",
+            "isHidden": true,
+            "description": "Граничный случай"
           }
-        ],
-        "key": "practice-2"
+        ]
       },
       {
+        "key": "self-study-applied-02",
         "stepType": "CODE_PRACTICE",
-        "title": "Сравнить как числа и как текст",
-        "content": "Выведите результат `первая < вторая` сначала для строк, потом для чисел.\n\n#### Входные данные\n\nДве непустые строки с неотрицательными целыми числами, каждая на отдельной строке.\n\n#### Выходные данные\n\nДва значения `True` или `False` по одному на строку.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Запись на вставку",
+        "content": "**Применение навыка**\n\nДаны a и b, уже расположенные в неубывающем порядке. Найдите место вставки новой строки x перед всеми равными ей строками. Выведите 1, 2 или 3.\n\n#### Входные данные\nТри непустые строки: a, b и x. a ≤ b по правилам Python.\n\n#### Выходные данные\nОдно число позиции, считая с 1.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "10\n2\n",
-            "expectedOutput": "True\nFalse"
+            "input": "A\nC\nA\n",
+            "expectedOutput": "1",
+            "isHidden": false,
+            "description": "Пример 1"
           },
           {
-            "input": "02\n2\n",
-            "expectedOutput": "True\nFalse"
+            "input": "A\nC\nB\n",
+            "expectedOutput": "2",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
-            "input": "1\n11\n",
-            "expectedOutput": "True\nTrue",
-            "isHidden": true
+            "input": "A\nC\nz\n",
+            "expectedOutput": "3",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "Ab\nAb\nAb\n",
+            "expectedOutput": "1",
+            "isHidden": true,
+            "description": "Граничный случай"
           }
-        ],
-        "key": "practice-3"
+        ]
       },
       {
+        "key": "self-study-applied-03",
         "stepType": "CODE_PRACTICE",
-        "title": "Порядок трёх подписей",
-        "content": "Проверьте, расположены ли три строки в строго возрастающем порядке.\n\n#### Входные данные\n\nТри непустые строки, по одной на строку.\n\n#### Выходные данные\n\n`ДА` или `НЕТ`.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Лучшая точка начала",
+        "content": "**Применение навыка**\n\nПопробуйте начать чтение строки с каждого её символа, а пропущенное начало переносить в конец. Напечатайте самый маленький вариант по правилам сравнения строк Python.\n\n#### Входные данные\nНепустая строка из латинских букв длиной до 30.\n\n#### Выходные данные\nОдна строка, минимальный результат циклического поворота.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "a\nab\nb\n",
-            "expectedOutput": "ДА"
+            "input": "baca\n",
+            "expectedOutput": "abac",
+            "isHidden": false,
+            "description": "Пример 1"
           },
           {
-            "input": "a\na\nb\n",
-            "expectedOutput": "НЕТ"
+            "input": "aba\n",
+            "expectedOutput": "aab",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
-            "input": "z\ny\nx\n",
-            "expectedOutput": "НЕТ",
-            "isHidden": true
+            "input": "aA\n",
+            "expectedOutput": "Aa",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "zzzz\n",
+            "expectedOutput": "zzzz",
+            "isHidden": true,
+            "description": "Граничный случай"
           }
-        ],
-        "key": "practice-4"
+        ]
       },
       {
+        "key": "self-study-challenge-01",
         "stepType": "CODE_PRACTICE",
-        "title": "Регистронезависимый минимум",
-        "content": "Сравните две строки после `lower()`. При равенстве сравните оригиналы. Выведите исходную меньшую строку.\n\n#### Входные данные\n\nДве непустые строки из латинских букв на отдельных строках.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Составить пару из трёх слов",
+        "content": "**Дополнительная задача**\n\nСравни первое слово со вторым и с третьим. Если первое строго меньше обоих, выведи второе и третье в исходном порядке через пробел. Иначе выведи первое слово.\n\n#### Входные данные\nТри непустых слова без пробелов. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nПервая строка или пара, как описано.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "Zoo\napple\n",
-            "expectedOutput": "apple"
+            "input": "a\nb\nc",
+            "expectedOutput": "b c",
+            "isHidden": false
           },
           {
-            "input": "a\nA\n",
-            "expectedOutput": "A"
+            "input": "a\na\na",
+            "expectedOutput": "a",
+            "isHidden": false
           },
           {
-            "input": "B\nB\n",
+            "input": "B\na\nA",
             "expectedOutput": "B",
+            "isHidden": false
+          },
+          {
+            "input": "20\n3\n9",
+            "expectedOutput": "3 9",
             "isHidden": true
           }
-        ],
-        "key": "practice-5"
+        ]
       },
       {
+        "key": "self-study-challenge-02",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Большая метка",
-        "content": "Выведите лексикографически большую из двух строк. При равенстве выведите общую строку один раз.\n\n#### Входные данные\n\nДве строки на отдельных строках.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Строка после запятой",
+        "content": "**Дополнительная задача**\n\nСравни два результата: A + запятая + B и A + точка + B. Затем отдельно сравни B + запятая + A с первым результатом. Выведи два знака сравнения.\n\n#### Входные данные\nДва непустых латинских слова. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nДва знака из `<`, `=`, `>`, каждый на своей строке.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "a\nb\n",
-            "expectedOutput": "b"
+            "input": "a\nb",
+            "expectedOutput": "<\n>",
+            "isHidden": false
           },
           {
-            "input": "red\nre\n",
-            "expectedOutput": "red"
+            "input": "b\na",
+            "expectedOutput": "<\n<",
+            "isHidden": false
           },
           {
-            "input": "Ю\nЮ\n",
-            "expectedOutput": "Ю",
+            "input": "a\na",
+            "expectedOutput": "<\n=",
+            "isHidden": false
+          },
+          {
+            "input": "Z\naa",
+            "expectedOutput": "<\n>",
             "isHidden": true
           }
-        ],
-        "key": "homework-1"
+        ]
       },
       {
+        "key": "self-study-challenge-03",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Три знака сравнения",
-        "content": "Напечатайте `<`, `=` или `>` по результату сравнения первой строки со второй.\n\n#### Входные данные\n\nДве строки на отдельных строках.\n\n#### Выходные данные\n\nОдин знак.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Числовые по виду, строковые по смыслу",
+        "content": "**Дополнительная задача**\n\nСравни строки A и B лексикографически, сохраняя ведущие нули. Напечатай метку `A` или `B` для большей строки, затем длину именно этой строки. При равенстве напечатай `SAME` и общую длину.\n\n#### Входные данные\nДве непустые строки из ASCII-цифр. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nМетка и длина на отдельных строках.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "abc\nabcd\n",
-            "expectedOutput": "<"
+            "input": "009\n10",
+            "expectedOutput": "B\n2",
+            "isHidden": false
           },
           {
-            "input": "А\nA\n",
-            "expectedOutput": ">"
+            "input": "01\n01",
+            "expectedOutput": "SAME\n2",
+            "isHidden": false
           },
           {
-            "input": "А\nА\n",
-            "expectedOutput": "=",
+            "input": "9\n100",
+            "expectedOutput": "A\n1",
+            "isHidden": false
+          },
+          {
+            "input": "00\n0",
+            "expectedOutput": "A\n2",
             "isHidden": true
           }
-        ],
-        "key": "homework-2"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Корни слов",
-        "content": "Проверьте, является ли первая строка строгим префиксом второй. Считайте префикс строгим, только если вторая строка длиннее.\n\n#### Входные данные\n\nДве строки на отдельных строках.\n\n#### Выходные данные\n\n`ДА` или `НЕТ`.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "лис\nлиса\n",
-            "expectedOutput": "ДА"
-          },
-          {
-            "input": "дом\nдом\n",
-            "expectedOutput": "НЕТ"
-          },
-          {
-            "input": "a\nba\n",
-            "expectedOutput": "НЕТ",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-3"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Первое расхождение",
-        "content": "Найдите индекс с 0 первого несовпадающего символа. Если общая часть совпадает, но строки разной длины, выведите длину более короткой. При полном равенстве выведите −1.\n\n#### Входные данные\n\nДве строки на отдельных строках.\n\n#### Выходные данные\n\nОдно целое число.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "AB\nAX\n",
-            "expectedOutput": "1"
-          },
-          {
-            "input": "дом\nдомик\n",
-            "expectedOutput": "3"
-          },
-          {
-            "input": "a\na\n",
-            "expectedOutput": "-1",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-4"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Середина трёх названий",
-        "content": "Сравните три названия лексикографически и выведите то, которое было бы вторым после упорядочивания. Совпадения учитывайте как отдельные названия.\n\n#### Входные данные\n\nТри непустые строки на отдельных строках.\n\n#### Выходные данные\n\nОдна строка.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "Кот\nАист\nВолк\n",
-            "expectedOutput": "Волк"
-          },
-          {
-            "input": "b\na\nb\n",
-            "expectedOutput": "b"
-          },
-          {
-            "input": "z\nyy\na\n",
-            "expectedOutput": "yy",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-5"
+        ]
       }
+    ],
+    "archivedPracticeKeys": [
+      "practice-1",
+      "practice-2",
+      "practice-3",
+      "practice-4",
+      "practice-5",
+      "homework-1",
+      "homework-2",
+      "homework-3",
+      "homework-4",
+      "homework-5"
     ]
   }
 ]

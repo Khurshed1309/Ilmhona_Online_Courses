@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { activeLessonStep } from '@/lib/lesson-steps';
 
 export async function GET(
   req: Request,
@@ -43,6 +44,7 @@ export async function GET(
           orderBy: { orderIndex: 'asc' },
           include: {
             steps: {
+              where: activeLessonStep,
               orderBy: { orderIndex: 'asc' },
             },
           },

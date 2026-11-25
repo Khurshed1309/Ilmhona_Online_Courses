@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { activeLessonStep } from '@/lib/lesson-steps';
 
 export async function POST(req: Request) {
   try {
@@ -20,7 +21,7 @@ export async function POST(req: Request) {
       include: { lesson: true },
     });
 
-    if (!step) {
+    if (!step || step.orderIndex < 0) {
       return NextResponse.json({ error: 'Шаг не найден' }, { status: 404 });
     }
 
@@ -52,18 +53,25 @@ export async function POST(req: Request) {
 
     // Recalculate lesson progress
     const totalSteps = await db.lessonStep.count({
-      where: { lessonId: step.lessonId },
+      where: { lessonId: step.lessonId, ...activeLessonStep },
     });
 
     const completedSteps = await db.stepProgress.count({
       where: {
         studentId: user.userId,
-        step: { lessonId: step.lessonId },
+        step: { lessonId: step.lessonId, ...activeLessonStep },
         isCompleted: true,
       },
     });
 
     const percent = totalSteps > 0 ? Math.round((completedSteps / totalSteps) * 100) : 0;
+
+    const previous = await db.lessonProgress.findUnique({
+      where: { studentId_lessonId: { studentId: user.userId, lessonId: step.lessonId } },
+      select: { isCompleted: true, completedAt: true },
+    });
+    const isLessonCompleted = Boolean(previous?.isCompleted || percent === 100);
+    const completedAt = isLessonCompleted ? previous?.completedAt ?? new Date() : undefined;
 
     await db.lessonProgress.upsert({
       where: {
@@ -76,8 +84,8 @@ export async function POST(req: Request) {
         percent,
         completedSteps,
         totalSteps,
-        isCompleted: percent >= 100,
-        completedAt: percent >= 100 ? new Date() : undefined,
+        isCompleted: isLessonCompleted,
+        completedAt,
       },
       create: {
         studentId: user.userId,
@@ -95,7 +103,7 @@ export async function POST(req: Request) {
       percent,
       completedSteps,
       totalSteps,
-      isLessonCompleted: percent >= 100,
+      isLessonCompleted,
     });
   } catch (error: any) {
     return NextResponse.json(

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { activeLessonStep } from '@/lib/lesson-steps';
 
 import { CPP_COURSE } from '@/lib/courses';
 
@@ -44,6 +45,7 @@ export async function GET(req: Request) {
           orderBy: { orderIndex: 'asc' },
           include: {
             steps: {
+              where: activeLessonStep,
               select: { id: true, title: true, stepType: true, orderIndex: true },
               orderBy: { orderIndex: 'asc' },
             },

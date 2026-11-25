@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { activeLessonStep } from '@/lib/lesson-steps';
 
 export async function GET() {
   try {
@@ -19,7 +20,7 @@ export async function GET() {
         course: { select: { title: true } },
         lessons: {
           include: {
-            steps: { select: { id: true } },
+            steps: { where: activeLessonStep, select: { id: true } },
             progress: {
               where: { studentId },
             },

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { activeLessonStep } from '@/lib/lesson-steps';
 
 import { CPP_COURSE } from '@/lib/courses';
 
@@ -24,6 +25,7 @@ export async function GET(req: Request) {
               orderBy: { orderIndex: 'asc' },
               include: {
                 steps: {
+                  where: activeLessonStep,
                   select: { id: true, stepType: true, title: true, maxScore: true },
                   orderBy: { orderIndex: 'asc' },
                 },
@@ -55,7 +57,7 @@ export async function GET(req: Request) {
         const totalSteps = les.steps.length;
         const completedSteps = studentProgress?.completedSteps ?? (studentProgress?.isCompleted ? totalSteps : Math.round(((studentProgress?.percent ?? 0) / 100) * totalSteps));
         const percent = totalSteps > 0 ? Math.round((completedSteps / totalSteps) * 100) : 0;
-        const status = percent >= 100 ? 'COMPLETED' : completedSteps > 0 ? 'IN_PROGRESS' : 'NOT_STARTED';
+        const status = studentProgress?.isCompleted || percent >= 100 ? 'COMPLETED' : completedSteps > 0 ? 'IN_PROGRESS' : 'NOT_STARTED';
 
         return {
           id: les.id,

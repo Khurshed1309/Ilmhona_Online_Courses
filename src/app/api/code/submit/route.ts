@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { activeLessonStep } from '@/lib/lesson-steps';
 import { submitCppCode, TestCase } from '@/lib/cpp-runner';
 import { courseLanguage } from '@/lib/courses';
 import { pythonRunnerBusy, submitPythonCode } from '@/lib/python-runner';
@@ -40,7 +41,7 @@ export async function POST(req: Request) {
         include: { lesson: { include: { module: { include: { course: true } } } } },
       });
 
-      if (!step?.lesson.module.course.isPublished || step.stepType !== 'CODE_PRACTICE') {
+      if (!step?.lesson.module.course.isPublished || step.orderIndex < 0 || step.stepType !== 'CODE_PRACTICE') {
         return NextResponse.json({ error: 'Шаг урока не найден' }, { status: 404 });
       }
 
@@ -172,18 +173,25 @@ export async function POST(req: Request) {
       // Recalculate LessonProgress
       if (targetLessonId) {
         const totalSteps = await db.lessonStep.count({
-          where: { lessonId: targetLessonId },
+          where: { lessonId: targetLessonId, ...activeLessonStep },
         });
 
         const completedSteps = await db.stepProgress.count({
           where: {
             studentId: user.userId,
-            step: { lessonId: targetLessonId },
+            step: { lessonId: targetLessonId, ...activeLessonStep },
             isCompleted: true,
           },
         });
 
         const percent = totalSteps > 0 ? Math.round((completedSteps / totalSteps) * 100) : 0;
+
+        const previous = await db.lessonProgress.findUnique({
+          where: { studentId_lessonId: { studentId: user.userId, lessonId: targetLessonId } },
+          select: { isCompleted: true, completedAt: true },
+        });
+        const isCompleted = Boolean(previous?.isCompleted || percent === 100);
+        const completedAt = isCompleted ? previous?.completedAt ?? new Date() : undefined;
 
         await db.lessonProgress.upsert({
           where: {
@@ -196,8 +204,8 @@ export async function POST(req: Request) {
             percent,
             completedSteps,
             totalSteps,
-            isCompleted: percent >= 100,
-            completedAt: percent >= 100 ? new Date() : undefined,
+            isCompleted,
+            completedAt,
           },
           create: {
             studentId: user.userId,
@@ -214,7 +222,7 @@ export async function POST(req: Request) {
           percent,
           completedSteps,
           totalSteps,
-          isCompleted: percent >= 100,
+          isCompleted,
         };
       }
     }

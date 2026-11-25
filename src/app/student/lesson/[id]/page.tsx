@@ -201,6 +201,9 @@ export default function LessonPlayerPage() {
   const isLastStep = currentStepIndex === lesson.steps.length - 1;
   const lessonDone = lesson.steps.filter((st: any) => st.isCompleted).length;
   const firstHomework = lesson.steps.findIndex((step: any) => step.title.startsWith('ДЗ · '));
+  const firstIndependentTask = lesson.steps.findIndex((step: any) => step.id.includes('-self-study-core-'));
+  const firstExtraTask = lesson.steps.findIndex((step: any) => step.id.includes('-self-study-applied-'));
+  const independentPractice = lesson.language === 'python' && firstIndependentTask >= 0;
   const isCode = currentStep?.stepType === 'CODE_PRACTICE';
 
   // На узком экране «Сплит» недоступен: показываем одну панель
@@ -341,7 +344,15 @@ export default function LessonPlayerPage() {
           <div className={s.stepper}>
             <h1 className={s.mobileLessonTitle}>{lesson.title}</h1>
             <StepStepper steps={lesson.steps} currentStepIndex={currentStepIndex} onSelectStep={goToStep} />
-            {firstHomework >= 0 && (
+            {independentPractice ? (
+              <div className={s.sections} role="group" aria-label="Самостоятельное занятие">
+                <button type="button" aria-pressed={currentStepIndex < firstIndependentTask} onClick={() => goToStep(0)}>Разбор</button>
+                <button type="button" aria-pressed={currentStepIndex >= firstIndependentTask && (firstExtraTask < 0 || currentStepIndex < firstExtraTask)} onClick={() => goToStep(firstIndependentTask)}>Тренировка</button>
+                {firstExtraTask >= 0 && (
+                  <button type="button" aria-pressed={currentStepIndex >= firstExtraTask} onClick={() => goToStep(firstExtraTask)}>Ещё задачи</button>
+                )}
+              </div>
+            ) : firstHomework >= 0 && (
               <div className={s.sections} aria-label="Разделы урока">
                 <button type="button" aria-pressed={currentStepIndex < firstHomework} onClick={() => goToStep(0)}>Урок</button>
                 <button type="button" aria-pressed={currentStepIndex >= firstHomework} onClick={() => goToStep(firstHomework)}>Домашнее задание</button>
