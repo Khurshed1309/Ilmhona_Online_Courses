@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { activeLessonStep } from '@/lib/lesson-steps';
 import bcrypt from 'bcryptjs';
 
 export async function GET() {
@@ -23,7 +24,7 @@ export async function GET() {
               where: { isCompleted: true },
             },
             stepProgress: {
-              where: { isCompleted: true },
+              where: { isCompleted: true, step: activeLessonStep },
             },
           },
         },
@@ -31,7 +32,7 @@ export async function GET() {
     });
 
     const totalLessons = await db.lesson.count();
-    const totalCourseSteps = await db.lessonStep.count();
+    const totalCourseSteps = await db.lessonStep.count({ where: activeLessonStep });
 
     const students = (group?.students || []).map((s) => {
       const completedLessons = s.lessonProgress.length;

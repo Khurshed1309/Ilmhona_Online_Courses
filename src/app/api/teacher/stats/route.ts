@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { activeLessonStep } from '@/lib/lesson-steps';
 
 export async function GET() {
   try {
@@ -29,7 +30,7 @@ export async function GET() {
     const totalStudents = studentIds.length;
 
     const totalCourseLessons = await db.lesson.count();
-    const totalCourseSteps = await db.lessonStep.count();
+    const totalCourseSteps = await db.lessonStep.count({ where: activeLessonStep });
 
     // 2. Count solved tasks & completed steps
     const totalSolvedTasks = await db.submission.count({
@@ -43,6 +44,7 @@ export async function GET() {
       where: {
         studentId: { in: studentIds },
         isCompleted: true,
+        step: activeLessonStep,
       },
     });
 
@@ -54,7 +56,7 @@ export async function GET() {
         });
 
         const completedSteps = await db.stepProgress.count({
-          where: { studentId: st.id, isCompleted: true },
+          where: { studentId: st.id, isCompleted: true, step: activeLessonStep },
         });
 
         const percent = totalCourseLessons > 0

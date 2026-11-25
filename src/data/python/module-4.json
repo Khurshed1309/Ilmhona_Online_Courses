@@ -4,6 +4,12 @@
     "title": "4.1 Цикл for",
     "steps": [
       {
+        "key": "self-study-guide-v2",
+        "stepType": "THEORY",
+        "title": "Одинаковое действие, разные проходы",
+        "content": "Если заранее знаешь число повторов, используй `for` с `range(n)`. Переменная цикла принимает по очереди значения от 0 до `n - 1`. Тело цикла выполняется один раз на каждое значение, даже если это значение не используется внутри.\n\n### Разбор на примере\n\n```python\nfor index in range(3):\n    print('Место', index + 1)\nprint('Готово')\n```\n\nВывод:\n\n```text\nМесто 1\nМесто 2\nМесто 3\nГотово\n```\n\nНа первом проходе `index` равен 0, поэтому прибавляем 1 для нумерации мест с единицы. Строка «Готово» находится вне тела: после окончания цикла она выводится ровно один раз. Если число повторов равно нулю, выполнится только эта строка.\n\n### Частая ошибка\n\nОтступы меняют порядок выполнения. Если поставить второй `print()` на тот же отступ, что и первый, «Готово» появится после каждого места вместо одного раза в конце.\n\n### Проверь себя\n\nКакие числа появятся при `range(1)`? Что будет при `range(0)`?"
+      },
+      {
         "stepType": "THEORY",
         "title": "Тема урока: цикл for",
         "content": "1. Цикл `for`\n2. Переменная цикла\n3. Решение задач\n\n**Аннотация.** Урок посвящен циклу `for`. Что такое цикл `for` и как создавать программы, повторяющие определенные действия? Понятие переменной цикла.\n\n---",
@@ -104,204 +110,360 @@
         ]
       },
       {
+        "key": "self-study-core-01",
         "stepType": "CODE_PRACTICE",
-        "title": "Python is awesome!",
-        "content": "Выведите фразу 10 раз циклом `for`.\n\n#### Входные данные\n\nВвод отсутствует.\n\n#### Выходные данные\n\nДесять строк `Python is awesome!`.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Одни качели",
+        "content": "**Самостоятельная тренировка**\n\nДля каждого из N упражнений считай число подходов и немедленно напечатай удвоенное число: один подход слева и один справа. Используй один цикл `for`.\n\n#### Входные данные\nЦелое N от 1 до 8, затем N неотрицательных целых чисел, по одному на строку. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nКаждое удвоенное число на отдельной строке.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "",
-            "expectedOutput": "Python is awesome!\nPython is awesome!\nPython is awesome!\nPython is awesome!\nPython is awesome!\nPython is awesome!\nPython is awesome!\nPython is awesome!\nPython is awesome!\nPython is awesome!"
-          }
-        ],
-        "key": "practice-1"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "Повторяй за мной 1",
-        "content": "Выведите предложение указанное число раз.\n\n#### Входные данные\n\nТекст и число повторов от 0 до 10 на отдельных строках.\n\n#### Выходные данные\n\nПо одной копии на строку. Для нуля строк вывода нет.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "Привет\n3\n",
-            "expectedOutput": "Привет\nПривет\nПривет"
+            "input": "1\n2",
+            "expectedOutput": "4",
+            "isHidden": false
           },
           {
-            "input": "Урок\n1\n",
-            "expectedOutput": "Урок"
+            "input": "3\n1\n0\n3",
+            "expectedOutput": "2\n0\n6",
+            "isHidden": false
           },
           {
-            "input": "Пауза\n0\n",
-            "expectedOutput": "",
+            "input": "2\n100\n2",
+            "expectedOutput": "200\n4",
+            "isHidden": false
+          },
+          {
+            "input": "4\n0\n0\n1\n1",
+            "expectedOutput": "0\n0\n2\n2",
             "isHidden": true
           }
-        ],
-        "key": "practice-2"
+        ]
       },
       {
+        "key": "self-study-core-02",
         "stepType": "CODE_PRACTICE",
-        "title": "Номера бейджей",
-        "content": "Напечатайте `Бейдж` и номер от 1 до n. Используйте счётчик цикла.\n\n#### Входные данные\n\nОдно целое число от 1 до 10.\n\n#### Выходные данные\n\nПо одному бейджу на строку.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Дорожка для робота",
+        "content": "**Самостоятельная тренировка**\n\nПовтори N раз две команды на отдельных строках: `STEP`, затем `TURN`. После всех повторений напечатай `STOP` один раз.\n\n#### Входные данные\nОдно целое N от 0 до 6. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nКоманды как в условии.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "0",
+            "expectedOutput": "STOP",
+            "isHidden": false
+          },
+          {
+            "input": "1",
+            "expectedOutput": "STEP\nTURN\nSTOP",
+            "isHidden": false
+          },
+          {
+            "input": "2",
+            "expectedOutput": "STEP\nTURN\nSTEP\nTURN\nSTOP",
+            "isHidden": false
+          },
+          {
+            "input": "6",
+            "expectedOutput": "STEP\nTURN\nSTEP\nTURN\nSTEP\nTURN\nSTEP\nTURN\nSTEP\nTURN\nSTEP\nTURN\nSTOP",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-core-03",
+        "stepType": "CODE_PRACTICE",
+        "title": "Пакет заявок",
+        "content": "**Самостоятельная тренировка**\n\nПеред обработкой выведи `START`. Для каждого считанного кода выведи сначала порядковый номер (с 1), затем код, через пробел. В конце выведи `END`.\n\n#### Входные данные\nЦелое N от 0 до 6, затем N непустых кодов. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nСтроки отчёта как в условии.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "0",
+            "expectedOutput": "START\nEND",
+            "isHidden": false
+          },
+          {
+            "input": "1\n001",
+            "expectedOutput": "START\n1 001\nEND",
+            "isHidden": false
+          },
+          {
+            "input": "3\nA\nB\nX",
+            "expectedOutput": "START\n1 A\n2 B\n3 X\nEND",
+            "isHidden": false
+          },
+          {
+            "input": "2\n7\n7",
+            "expectedOutput": "START\n1 7\n2 7\nEND",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-core-04",
+        "stepType": "CODE_PRACTICE",
+        "title": "Одно измерение за раз",
+        "content": "**Самостоятельная тренировка**\n\nВ каждом из N раундов считай по два целых числа. Если второе больше первого, выведи `UP`; при равенстве `SAME`, иначе `DOWN`.\n\n#### Входные данные\nЦелое N от 1 до 6, затем 2N целых значений, по одному на строку. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nN меток на отдельных строках.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "1\n0\n0",
+            "expectedOutput": "SAME",
+            "isHidden": false
+          },
+          {
+            "input": "2\n3\n4\n8\n7",
+            "expectedOutput": "UP\nDOWN",
+            "isHidden": false
+          },
+          {
+            "input": "3\n-2\n-1\n4\n4\n0\n-1",
+            "expectedOutput": "UP\nSAME\nDOWN",
+            "isHidden": false
+          },
+          {
+            "input": "1\n100\n99",
+            "expectedOutput": "DOWN",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-core-05",
+        "stepType": "CODE_PRACTICE",
+        "title": "Табло смены",
+        "content": "**Самостоятельная тренировка**\n\nДля каждого дня выведи его номер (с 1) и показание. В начале дня показание равно A; к каждому следующему дню добавляется одна и та же поправка D. В цикле храни текущее показание в переменной.\n\n#### Входные данные\nN от 1 до 6, целое начальное A и целое приращение D. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nN строк: номер и показание через один пробел.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "1\n0\n4",
+            "expectedOutput": "1 0",
+            "isHidden": false
+          },
+          {
+            "input": "3\n5\n-2",
+            "expectedOutput": "1 5\n2 3\n3 1",
+            "isHidden": false
+          },
+          {
+            "input": "3\n-2\n2",
+            "expectedOutput": "1 -2\n2 0\n3 2",
+            "isHidden": false
+          },
+          {
+            "input": "4\n7\n0",
+            "expectedOutput": "1 7\n2 7\n3 7\n4 7",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-applied-01",
+        "stepType": "CODE_PRACTICE",
+        "title": "Пропуска с начального номера",
+        "content": "**Применение навыка**\n\nНапечатайте n пропусков. Каждый занимает строку в формате `PASS 7`, где 7 — текущий номер. Начинайте с k и увеличивайте номер на 1 после каждого пропуска.\n\n#### Входные данные\nЦелые n от 1 до 30, k от 1 до 1000.\n\n#### Выходные данные\nn строк с пропусками.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "1\n7\n",
+            "expectedOutput": "PASS 7",
+            "isHidden": false,
+            "description": "Пример 1"
+          },
+          {
+            "input": "3\n9\n",
+            "expectedOutput": "PASS 9\nPASS 10\nPASS 11",
+            "isHidden": false,
+            "description": "Пример 2"
+          },
+          {
+            "input": "2\n99\n",
+            "expectedOutput": "PASS 99\nPASS 100",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "4\n1\n",
+            "expectedOutput": "PASS 1\nPASS 2\nPASS 3\nPASS 4",
+            "isHidden": true,
+            "description": "Граничный случай"
+          }
+        ]
+      },
+      {
+        "key": "self-study-applied-02",
+        "stepType": "CODE_PRACTICE",
+        "title": "Квитанции за пробы",
+        "content": "**Применение навыка**\n\nДля каждой пробы прочитайте целое показание x и напечатайте номер пробы, начиная с 1, и x + 2 через двоеточие без пробелов.\n\n#### Входные данные\nСначала число проб n от 1 до 20, затем n целых от −100 до 100, каждое на своей строке.\n\n#### Выходные данные\nn строк вида `номер:значение`.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "3\n0\n-2\n7\n",
+            "expectedOutput": "1:2\n2:0\n3:9",
+            "isHidden": false,
+            "description": "Пример 1"
+          },
+          {
+            "input": "1\n-10\n",
+            "expectedOutput": "1:-8",
+            "isHidden": false,
+            "description": "Пример 2"
+          },
+          {
+            "input": "2\n5\n5\n",
+            "expectedOutput": "1:7\n2:7",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "2\n99\n-99\n",
+            "expectedOutput": "1:101\n2:-97",
+            "isHidden": true,
+            "description": "Граничный случай"
+          }
+        ]
+      },
+      {
+        "key": "self-study-applied-03",
+        "stepType": "CODE_PRACTICE",
+        "title": "Переменные зоны",
+        "content": "**Применение навыка**\n\nНачните с зоны `A`. Напечатайте n строк, по одной на остановку, чередуя зоны `A` и `B`. Перед буквой напечатайте номер остановки с 1 и пробел.\n\n#### Входные данные\nЦелое n от 1 до 30.\n\n#### Выходные данные\nn строк вида `номер буква`.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
             "input": "1\n",
-            "expectedOutput": "Бейдж 1"
-          },
-          {
-            "input": "3\n",
-            "expectedOutput": "Бейдж 1\nБейдж 2\nБейдж 3"
-          },
-          {
-            "input": "5\n",
-            "expectedOutput": "Бейдж 1\nБейдж 2\nБейдж 3\nБейдж 4\nБейдж 5",
-            "isHidden": true
-          }
-        ],
-        "key": "practice-3"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "Квадраты измерений",
-        "content": "После числа измерений прочитайте каждое значение в цикле. Выведите квадрат каждого значения.\n\n#### Входные данные\n\nПоложительное целое n от 1 до 5, затем n целых чисел на отдельных строках.\n\n#### Выходные данные\n\nПо одному значению на строку.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "1\n-2\n",
-            "expectedOutput": "4"
-          },
-          {
-            "input": "3\n1\n0\n3\n",
-            "expectedOutput": "1\n0\n9"
-          },
-          {
-            "input": "2\n-3\n-1\n",
-            "expectedOutput": "9\n1",
-            "isHidden": true
-          }
-        ],
-        "key": "practice-4"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "Последовательность символов",
-        "content": "Используйте ровно три цикла `for` для групп AAA, BBBB и TTTTT. Вставьте одиночные E и G по образцу.\n\n#### Входные данные\n\nВвод отсутствует.\n\n#### Выходные данные\n\nШесть строк AAA, пять BBBB, строка E, девять TTTTT, строка G.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "",
-            "expectedOutput": "AAA\nAAA\nAAA\nAAA\nAAA\nAAA\nBBBB\nBBBB\nBBBB\nBBBB\nBBBB\nE\nTTTTT\nTTTTT\nTTTTT\nTTTTT\nTTTTT\nTTTTT\nTTTTT\nTTTTT\nTTTTT\nG"
-          }
-        ],
-        "key": "practice-5"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Стартовый сигнал",
-        "content": "Напечатайте слово `Сигнал` четыре раза с помощью `for`.\n\n#### Входные данные\n\nВвод отсутствует.\n\n#### Выходные данные\n\nЧетыре строки.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "",
-            "expectedOutput": "Сигнал\nСигнал\nСигнал\nСигнал"
-          }
-        ],
-        "key": "homework-1"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Места для команды",
-        "content": "Пронумеруйте места с 0. На каждой строке напечатайте только номер.\n\n#### Входные данные\n\nОдно целое число от 1 до 10.\n\n#### Выходные данные\n\nПо одному значению на строку.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "1\n",
-            "expectedOutput": "0"
-          },
-          {
-            "input": "3\n",
-            "expectedOutput": "0\n1\n2"
-          },
-          {
-            "input": "5\n",
-            "expectedOutput": "0\n1\n2\n3\n4",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-2"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Двойной счёт",
-        "content": "Выведите удвоенный номер каждой попытки от 1 до n.\n\n#### Входные данные\n\nОдно целое число от 1 до 10.\n\n#### Выходные данные\n\nПо одному значению на строку.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "1\n",
-            "expectedOutput": "2"
+            "expectedOutput": "1 A",
+            "isHidden": false,
+            "description": "Пример 1"
           },
           {
             "input": "2\n",
-            "expectedOutput": "2\n4"
+            "expectedOutput": "1 A\n2 B",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
-            "input": "4\n",
-            "expectedOutput": "2\n4\n6\n8",
-            "isHidden": true
+            "input": "5\n",
+            "expectedOutput": "1 A\n2 B\n3 A\n4 B\n5 A",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "8\n",
+            "expectedOutput": "1 A\n2 B\n3 A\n4 B\n5 A\n6 B\n7 A\n8 B",
+            "isHidden": true,
+            "description": "Граничный случай"
           }
-        ],
-        "key": "homework-3"
+        ]
       },
       {
+        "key": "self-study-challenge-01",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Записи журнала",
-        "content": "После количества записей прочитайте их по одной. Перед каждой записью выведите её номер с 1 и двоеточие с пробелом.\n\n#### Входные данные\n\nЦелое n от 1 до 3 и затем n непустых строк.\n\n#### Выходные данные\n\nn строк вида `номер: запись`.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Два объявления за раунд",
+        "content": "**Дополнительная задача**\n\nНа каждом шаге цикла печатай `SCAN` и на новой строке номер раунда с 1. После цикла выведи `CLOSE`.\n\n#### Входные данные\nЦелое N от 0 до 6. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nСтроки команд и номеров как в условии.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "1\nВыход\n",
-            "expectedOutput": "1: Выход"
+            "input": "0",
+            "expectedOutput": "CLOSE",
+            "isHidden": false
           },
           {
-            "input": "2\nМоре\nГоры\n",
-            "expectedOutput": "1: Море\n2: Горы"
+            "input": "1",
+            "expectedOutput": "SCAN\n1\nCLOSE",
+            "isHidden": false
           },
           {
-            "input": "3\nа\nб\nв\n",
-            "expectedOutput": "1: а\n2: б\n3: в",
+            "input": "2",
+            "expectedOutput": "SCAN\n1\nSCAN\n2\nCLOSE",
+            "isHidden": false
+          },
+          {
+            "input": "5",
+            "expectedOutput": "SCAN\n1\nSCAN\n2\nSCAN\n3\nSCAN\n4\nSCAN\n5\nCLOSE",
             "isHidden": true
           }
-        ],
-        "key": "homework-4"
+        ]
       },
       {
+        "key": "self-study-challenge-02",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Стороны карточки",
-        "content": "Для каждой карточки напечатайте две строки с её номером, сначала лицевую, затем оборотную. После всех карточек выведите `Готово`.\n\n#### Входные данные\n\nОдно целое число от 0 до 4.\n\n#### Выходные данные\n\nПары строк `Лицевая N` и `Оборотная N`, номера от 1. В конце `Готово`.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Печать только подходящих заказов",
+        "content": "**Дополнительная задача**\n\nДля каждого заказа считай число единиц и печатай его, только если оно больше 2. Не нужно предварительно собирать список заказов. Если подходящих нет, выведи `NONE`.\n\n#### Входные данные\nN от 1 до 8, затем N неотрицательных целых величин. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nПо строке на подходящий заказ либо `NONE`.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "0\n",
-            "expectedOutput": "Готово"
+            "input": "1\n2",
+            "expectedOutput": "NONE",
+            "isHidden": false
           },
           {
-            "input": "1\n",
-            "expectedOutput": "Лицевая 1\nОборотная 1\nГотово"
+            "input": "2\n1\n3",
+            "expectedOutput": "3",
+            "isHidden": false
           },
           {
-            "input": "3\n",
-            "expectedOutput": "Лицевая 1\nОборотная 1\nЛицевая 2\nОборотная 2\nЛицевая 3\nОборотная 3\nГотово",
+            "input": "3\n9\n9\n0",
+            "expectedOutput": "9\n9",
+            "isHidden": false
+          },
+          {
+            "input": "3\n0\n1\n2",
+            "expectedOutput": "NONE",
             "isHidden": true
           }
-        ],
-        "key": "homework-5"
+        ]
+      },
+      {
+        "key": "self-study-challenge-03",
+        "stepType": "CODE_PRACTICE",
+        "title": "Тройная карточка каждого игрока",
+        "content": "**Дополнительная задача**\n\nДля каждого игрока считай имя и целые очки. Напечатай имя, очки и удвоенные очки через пробел. Каждый игрок занимает одну строку вывода.\n\n#### Входные данные\nN от 1 до 6, далее N пар: имя без пробелов и неотрицательное целое число. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nN строк по условию.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "1\nA\n0",
+            "expectedOutput": "A 0 0",
+            "isHidden": false
+          },
+          {
+            "input": "2\nA\n2\nB\n3",
+            "expectedOutput": "A 2 4\nB 3 6",
+            "isHidden": false
+          },
+          {
+            "input": "2\nA\n1\nA\n5",
+            "expectedOutput": "A 1 2\nA 5 10",
+            "isHidden": false
+          },
+          {
+            "input": "1\nX\n100",
+            "expectedOutput": "X 100 200",
+            "isHidden": true
+          }
+        ]
       }
+    ],
+    "archivedPracticeKeys": [
+      "practice-1",
+      "practice-2",
+      "practice-3",
+      "practice-4",
+      "practice-5",
+      "homework-1",
+      "homework-2",
+      "homework-3",
+      "homework-4",
+      "homework-5"
     ]
   },
   {
     "id": "python-4385ccf308fa8269ac1e01c309d7744b",
     "title": "4.2 Цикл for: функция range",
     "steps": [
+      {
+        "key": "self-study-guide-v2",
+        "stepType": "THEORY",
+        "title": "Выбираем границы и направление range",
+        "content": "Форма `range(start, stop, step)` начинает с `start`, идёт с шагом `step` и никогда не выдаёт `stop`. При положительном шаге нужны значения меньше `stop`, при отрицательном — больше. Прежде чем писать остальную программу, выпиши два первых и последнее значения вручную.\n\n### Разбор на примере\n\n```python\nfor minute in range(14, 5, -3):\n    print(minute)\n```\n\nВывод:\n\n```text\n14\n11\n8\n```\n\nПосле 8 получилось бы 5, но конечная граница исключена. Чтобы вывести 5, можно выбрать `stop = 4`. При положительном шаге, например `range(4, 9, 2)`, допустимые значения — 4, 6 и 8.\n\n### Частая ошибка\n\nШаг 0 недопустим. Положительный шаг при `start >= stop` и отрицательный при `start <= stop` дают пустой диапазон, а не автоматически разворачивают направление.\n\n### Проверь себя\n\nКак вывести 18, 13, 8 и 3? Чем отличаются `range(14, 5, -3)` и `range(14, 6, -3)`?"
+      },
       {
         "stepType": "THEORY",
         "title": "Тема урока: цикл for",
@@ -363,231 +525,360 @@
         ]
       },
       {
+        "key": "self-study-core-01",
         "stepType": "CODE_PRACTICE",
-        "title": "Последовательность чисел 1",
-        "content": "Выведите целые числа от m до n включительно по возрастанию.\n\n#### Входные данные\n\nДва целых числа m и n на отдельных строках. Гарантируется m ≤ n, разность не более 20.\n\n#### Выходные данные\n\nПо одному значению на строку.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Первый запуск по расписанию",
+        "content": "**Самостоятельная тренировка**\n\nВыведи часы запуска: начиная с A, каждые три часа, пока время строго меньше B.\n\n#### Входные данные\nЦелые A и B, 0 ≤ A < B ≤ 24. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nКаждое время на отдельной строке.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "1\n9\n",
-            "expectedOutput": "1\n2\n3\n4\n5\n6\n7\n8\n9"
+            "input": "1\n9",
+            "expectedOutput": "1\n4\n7",
+            "isHidden": false
           },
           {
-            "input": "-2\n1\n",
-            "expectedOutput": "-2\n-1\n0\n1"
+            "input": "2\n3",
+            "expectedOutput": "2",
+            "isHidden": false
           },
           {
-            "input": "5\n5\n",
-            "expectedOutput": "5",
+            "input": "8\n17",
+            "expectedOutput": "8\n11\n14",
+            "isHidden": false
+          },
+          {
+            "input": "0\n24",
+            "expectedOutput": "0\n3\n6\n9\n12\n15\n18\n21",
             "isHidden": true
           }
-        ],
-        "key": "practice-1"
+        ]
       },
       {
+        "key": "self-study-core-02",
         "stepType": "CODE_PRACTICE",
-        "title": "Отсчёт к старту",
-        "content": "Напечатайте числа от n до 1 по убыванию, затем `Старт`.\n\n#### Входные данные\n\nЦелое n от 1 до 10.\n\n#### Выходные данные\n\nПо одному значению на строку.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Короткие интервалы",
+        "content": "**Самостоятельная тренировка**\n\nНачни с A и выведи все целые значения шага 2, которые не превышают B. В каждой строке: значение и его удвоение.\n\n#### Входные данные\nДва целых числа A ≤ B, разность не больше 20. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nПары через один пробел; по паре на строке.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "1\n",
-            "expectedOutput": "1\nСтарт"
+            "input": "2\n6",
+            "expectedOutput": "2 4\n4 8\n6 12",
+            "isHidden": false
           },
           {
-            "input": "3\n",
-            "expectedOutput": "3\n2\n1\nСтарт"
+            "input": "2\n5",
+            "expectedOutput": "2 4\n4 8",
+            "isHidden": false
           },
           {
-            "input": "6\n",
-            "expectedOutput": "6\n5\n4\n3\n2\n1\nСтарт",
+            "input": "-3\n2",
+            "expectedOutput": "-3 -6\n-1 -2\n1 2",
+            "isHidden": false
+          },
+          {
+            "input": "8\n8",
+            "expectedOutput": "8 16",
             "isHidden": true
           }
-        ],
-        "key": "practice-2"
+        ]
       },
       {
+        "key": "self-study-core-03",
         "stepType": "CODE_PRACTICE",
-        "title": "Маршрут с шагом",
-        "content": "Печатайте номера остановок от a, каждый раз увеличивая номер на k, пока он не больше b.\n\n#### Входные данные\n\nТри целых числа a, b, k на отдельных строках. a ≤ b, b − a ≤ 20, k > 0.\n\n#### Выходные данные\n\nПо одному значению на строку.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Контрольные отметки назад",
+        "content": "**Самостоятельная тренировка**\n\nПройди от A к B с шагом минус K. Печатай расстояние каждой посещённой отметки до B. Отметки ниже B не посещаются.\n\n#### Входные данные\nЦелые A ≥ B и K ≥ 1, A − B ≤ 20. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдно расстояние на строке.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "1\n8\n3\n",
-            "expectedOutput": "1\n4\n7"
+            "input": "8\n2\n3",
+            "expectedOutput": "6\n3\n0",
+            "isHidden": false
           },
           {
-            "input": "4\n8\n2\n",
-            "expectedOutput": "4\n6\n8"
+            "input": "8\n2\n4",
+            "expectedOutput": "6\n2",
+            "isHidden": false
           },
           {
-            "input": "5\n5\n7\n",
-            "expectedOutput": "5",
-            "isHidden": true
-          }
-        ],
-        "key": "practice-3"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "Последовательность чисел 2",
-        "content": "Начните с m и дойдите до n шагом 1 или −1. При равенстве выведите одно число.\n\n#### Входные данные\n\nДва целых числа m и n на отдельных строках. Модуль разности не более 20.\n\n#### Выходные данные\n\nПо одному значению на строку.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "1\n5\n",
-            "expectedOutput": "1\n2\n3\n4\n5"
+            "input": "0\n0\n7",
+            "expectedOutput": "0",
+            "isHidden": false
           },
           {
-            "input": "7\n1\n",
-            "expectedOutput": "7\n6\n5\n4\n3\n2\n1"
-          },
-          {
-            "input": "4\n4\n",
-            "expectedOutput": "4",
-            "isHidden": true
-          }
-        ],
-        "key": "practice-4"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "Кратные четырём",
-        "content": "Выведите все кратные четырём в заданном интервале по убыванию.\n\n#### Входные данные\n\nДва целых числа a ≤ b, каждое на своей строке. Разность не более 20.\n\n#### Выходные данные\n\nПо одному значению на строку. Если кратных нет, выведите `Нет`.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "1\n9\n",
-            "expectedOutput": "8\n4"
-          },
-          {
-            "input": "-5\n2\n",
-            "expectedOutput": "0\n-4"
-          },
-          {
-            "input": "1\n3\n",
-            "expectedOutput": "Нет",
-            "isHidden": true
-          }
-        ],
-        "key": "practice-5"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Чётные номера",
-        "content": "Напечатайте первые n положительных чётных чисел.\n\n#### Входные данные\n\nОдно целое число от 1 до 10.\n\n#### Выходные данные\n\nПо одному значению на строку.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "1\n",
-            "expectedOutput": "2"
-          },
-          {
-            "input": "3\n",
-            "expectedOutput": "2\n4\n6"
-          },
-          {
-            "input": "5\n",
-            "expectedOutput": "2\n4\n6\n8\n10",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-1"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Окно занятости",
-        "content": "Выведите номера часов от начала до конца, исключив час конца.\n\n#### Входные данные\n\nДва целых часа a и b от 0 до 24, каждый на отдельной строке. a \\< b.\n\n#### Выходные данные\n\nПо одному значению на строку.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "0\n2\n",
-            "expectedOutput": "0\n1"
-          },
-          {
-            "input": "10\n11\n",
-            "expectedOutput": "10"
-          },
-          {
-            "input": "20\n24\n",
-            "expectedOutput": "20\n21\n22\n23",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-2"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Подъём на этаж",
-        "content": "Перечислите этажи от верхнего к нижнему, шагая через один этаж. Завершите на последнем этаже, на который попадаете, оставаясь не ниже нижней границы.\n\n#### Входные данные\n\nДва целых числа a и b на отдельных строках. 1 ≤ b ≤ a ≤ 20.\n\n#### Выходные данные\n\nПо одному значению на строку.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "7\n2\n",
-            "expectedOutput": "7\n5\n3"
-          },
-          {
-            "input": "6\n2\n",
-            "expectedOutput": "6\n4\n2"
-          },
-          {
-            "input": "3\n3\n",
+            "input": "1\n-2\n5",
             "expectedOutput": "3",
             "isHidden": true
           }
-        ],
-        "key": "homework-3"
+        ]
       },
       {
+        "key": "self-study-core-04",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Калибровка",
-        "content": "Для каждого целого от a до b включительно выведите его квадрат. Уменьшайте аргумент, если a больше b.\n\n#### Входные данные\n\nДва целых числа m и n на отдельных строках. Модуль разности не более 10.\n\n#### Выходные данные\n\nПо одному значению на строку.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Чётные следы лестницы",
+        "content": "**Самостоятельная тренировка**\n\nПройди целые ступени с A по B включительно. Для чётной ступени поставь на той же строке `E`, для нечётной `O`.\n\n#### Входные данные\nДва целых A ≤ B с разностью до 20. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nСтупень и буква через один пробел, по записи на строку.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "-2\n1\n",
-            "expectedOutput": "4\n1\n0\n1"
+            "input": "0\n3",
+            "expectedOutput": "0 E\n1 O\n2 E\n3 O",
+            "isHidden": false
           },
           {
-            "input": "4\n2\n",
-            "expectedOutput": "16\n9\n4"
+            "input": "-2\n0",
+            "expectedOutput": "-2 E\n-1 O\n0 E",
+            "isHidden": false
           },
           {
-            "input": "0\n0\n",
+            "input": "5\n5",
+            "expectedOutput": "5 O",
+            "isHidden": false
+          },
+          {
+            "input": "9\n12",
+            "expectedOutput": "9 O\n10 E\n11 O\n12 E",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-core-05",
+        "stepType": "CODE_PRACTICE",
+        "title": "Шаги от середины",
+        "content": "**Самостоятельная тренировка**\n\nПо радиусу R пройди по целым отметкам от −R до R включительно с шагом K. Выведи расстояние каждой отметки до нуля и саму отметку, через пробел.\n\n#### Входные данные\nЦелые R от 0 до 12 и K от 1 до 20. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nПо строке на отметку, расстояние первым.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "4\n3",
+            "expectedOutput": "4 -4\n1 -1\n2 2",
+            "isHidden": false
+          },
+          {
+            "input": "3\n2",
+            "expectedOutput": "3 -3\n1 -1\n1 1\n3 3",
+            "isHidden": false
+          },
+          {
+            "input": "0\n5",
+            "expectedOutput": "0 0",
+            "isHidden": false
+          },
+          {
+            "input": "2\n10",
+            "expectedOutput": "2 -2",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-applied-01",
+        "stepType": "CODE_PRACTICE",
+        "title": "Отметки до конца ленты",
+        "content": "**Применение навыка**\n\nПоставьте метки на расстояниях a, a + d, a + 2d и так далее. На отметке b и дальше метки не ставят. Если меток не будет, напечатайте `EMPTY`.\n\n#### Входные данные\nТри целых числа a, b (0–100) и d (1–20) на отдельных строках.\n\n#### Выходные данные\nОтметки по одной на строку или `EMPTY`.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "1\n8\n3\n",
+            "expectedOutput": "1\n4\n7",
+            "isHidden": false,
+            "description": "Пример 1"
+          },
+          {
+            "input": "7\n7\n1\n",
+            "expectedOutput": "EMPTY",
+            "isHidden": false,
+            "description": "Пример 2"
+          },
+          {
+            "input": "5\n6\n4\n",
+            "expectedOutput": "5",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "20\n3\n2\n",
+            "expectedOutput": "EMPTY",
+            "isHidden": true,
+            "description": "Граничный случай"
+          }
+        ]
+      },
+      {
+        "key": "self-study-applied-02",
+        "stepType": "CODE_PRACTICE",
+        "title": "Два прохода по этажам",
+        "content": "**Применение навыка**\n\nВыведите чётные номера этажей от 2 до n включительно в возрастающем порядке. Затем выведите те же номера в обратном порядке. На границе двух проходов верхний этаж выводится дважды.\n\n#### Входные данные\nЦелое n от 2 до 30.\n\n#### Выходные данные\nПо одному номеру на строку.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "2\n",
+            "expectedOutput": "2\n2",
+            "isHidden": false,
+            "description": "Пример 1"
+          },
+          {
+            "input": "3\n",
+            "expectedOutput": "2\n2",
+            "isHidden": false,
+            "description": "Пример 2"
+          },
+          {
+            "input": "8\n",
+            "expectedOutput": "2\n4\n6\n8\n8\n6\n4\n2",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "9\n",
+            "expectedOutput": "2\n4\n6\n8\n8\n6\n4\n2",
+            "isHidden": true,
+            "description": "Граничный случай"
+          }
+        ]
+      },
+      {
+        "key": "self-study-applied-03",
+        "stepType": "CODE_PRACTICE",
+        "title": "Сетка на секундах",
+        "content": "**Применение навыка**\n\nСигналы идут каждые d секунд, начиная с секунды 0. Напечатайте только сигналы, попавшие в закрытое окно от a до b. Если таких сигналов нет, напечатайте `EMPTY`.\n\n#### Входные данные\nТри целых d, a, b на отдельных строках: 1 ≤ d ≤ 20, 0 ≤ a ≤ b ≤ 120.\n\n#### Выходные данные\nПодходящие секунды по одной на строку или `EMPTY`.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "5\n3\n15\n",
+            "expectedOutput": "5\n10\n15",
+            "isHidden": false,
+            "description": "Пример 1"
+          },
+          {
+            "input": "10\n1\n9\n",
+            "expectedOutput": "EMPTY",
+            "isHidden": false,
+            "description": "Пример 2"
+          },
+          {
+            "input": "7\n0\n0\n",
             "expectedOutput": "0",
-            "isHidden": true
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "3\n4\n8\n",
+            "expectedOutput": "6",
+            "isHidden": true,
+            "description": "Граничный случай"
           }
-        ],
-        "key": "homework-4"
+        ]
       },
       {
+        "key": "self-study-challenge-01",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Пустые места",
-        "content": "Выведите номера мест от 1 до n по возрастанию, пропуская каждый k-й номер. При отсутствии мест выведите `Пусто`.\n\n#### Входные данные\n\nДва целых числа n от 1 до 20 и k от 1 до 20 на отдельных строках.\n\n#### Выходные данные\n\nПо одному значению на строку. Либо слово `Пусто`.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Шаг к круглому числу",
+        "content": "**Дополнительная задача**\n\nПеребери несколько чисел, начиная с A с шагом 5, но не дальше B включительно. Выведи остаток от деления каждого числа на 10.\n\n#### Входные данные\nДва целых A ≤ B от 0 до 40. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nПо остатку на строку.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "7\n3\n",
-            "expectedOutput": "1\n2\n4\n5\n7"
+            "input": "0\n0",
+            "expectedOutput": "0",
+            "isHidden": false
           },
           {
-            "input": "3\n1\n",
-            "expectedOutput": "Пусто"
+            "input": "4\n11",
+            "expectedOutput": "4\n9",
+            "isHidden": false
           },
           {
-            "input": "3\n8\n",
-            "expectedOutput": "1\n2\n3",
+            "input": "7\n27",
+            "expectedOutput": "7\n2\n7\n2\n7",
+            "isHidden": false
+          },
+          {
+            "input": "10\n15",
+            "expectedOutput": "0\n5",
             "isHidden": true
           }
-        ],
-        "key": "homework-5"
+        ]
+      },
+      {
+        "key": "self-study-challenge-02",
+        "stepType": "CODE_PRACTICE",
+        "title": "Уровни детали с конца",
+        "content": "**Дополнительная задача**\n\nВыведи номера уровней от N до 1, но пропусти каждый второй уровень, начиная со второго по порядку обратного обхода.\n\n#### Входные данные\nЦелое N от 1 до 15. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nПосещённые уровни на отдельных строках.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "1",
+            "expectedOutput": "1",
+            "isHidden": false
+          },
+          {
+            "input": "2",
+            "expectedOutput": "2",
+            "isHidden": false
+          },
+          {
+            "input": "3",
+            "expectedOutput": "3\n1",
+            "isHidden": false
+          },
+          {
+            "input": "6",
+            "expectedOutput": "6\n4\n2",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-challenge-03",
+        "stepType": "CODE_PRACTICE",
+        "title": "Отличия по противоположным сторонам",
+        "content": "**Дополнительная задача**\n\nДля целых I от 1 до N напечатай на одной строке I и N + 1 − I. Выведи только строки, где числа различны, в исходном порядке I. Если строк нет, выведи `NONE`.\n\n#### Входные данные\nЦелое N от 1 до 12. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nПары через один пробел либо `NONE`.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "1",
+            "expectedOutput": "NONE",
+            "isHidden": false
+          },
+          {
+            "input": "2",
+            "expectedOutput": "1 2\n2 1",
+            "isHidden": false
+          },
+          {
+            "input": "3",
+            "expectedOutput": "1 3\n3 1",
+            "isHidden": false
+          },
+          {
+            "input": "6",
+            "expectedOutput": "1 6\n2 5\n3 4\n4 3\n5 2\n6 1",
+            "isHidden": true
+          }
+        ]
       }
+    ],
+    "archivedPracticeKeys": [
+      "practice-1",
+      "practice-2",
+      "practice-3",
+      "practice-4",
+      "practice-5",
+      "homework-1",
+      "homework-2",
+      "homework-3",
+      "homework-4",
+      "homework-5"
     ]
   },
   {
     "id": "python-9915ccf308fa83a1b5f401ee60fd012e",
     "title": "4.3 Частые сценарии",
     "steps": [
+      {
+        "key": "self-study-guide-v2",
+        "stepType": "THEORY",
+        "title": "Состояние, которое сохраняется между проходами",
+        "content": "До цикла задай начальное состояние, внутри обновляй его по одному наблюдению, а после цикла выведи итог. Сумму начинают с 0, произведение с 1, счётчик с 0. Для максимума среди непустого набора надёжное начало — первое фактическое значение.\n\n### Разбор на примере\n\n```python\ntotal = 0\nwarm = 0\nfor index in range(4):\n    temperature = int(input())\n    total = total + temperature\n    if temperature >= 10:\n        warm = warm + 1\nprint(total, warm)\n```\n\nВвод:\n\n```text\n9\n10\n-2\n13\n```\n\nВывод:\n\n```text\n30 2\n```\n\nПосле каждого чтения сумма и счётчик отражают только уже прочитанные данные. Рядом с числом 10 стоит `>=`, поэтому оно входит в подсчёт. Пройдись вручную по четырём парам: `9,0`, `19,1`, `17,1`, `30,2`.\n\n### Частая ошибка\n\nЕсли поставить `total = 0` внутрь цикла, предыдущие измерения потеряются. Максимум, начатый с 0, даст неверный итог для ряда, где все числа отрицательные.\n\n### Проверь себя\n\nЧем отличается итог для четырёх значений 9 от итога для четырёх значений 10? Что ломается при замене `>= 10` на `> 10`?"
+      },
       {
         "stepType": "THEORY",
         "title": "Тема урока: частые сценарии",
@@ -649,231 +940,360 @@
         ]
       },
       {
+        "key": "self-study-core-01",
         "stepType": "CODE_PRACTICE",
-        "title": "Солнечные дни",
-        "content": "Посчитайте показания строго выше нуля.\n\n#### Входные данные\n\nЦелое n от 1 до 5, затем n целых чисел. Каждое значение на отдельной строке.\n\n#### Выходные данные\n\nОдно целое число, количество.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Сумма именно дефицита",
+        "content": "**Самостоятельная тренировка**\n\nДля каждого из N остатков ниже нуля прибавь величину нехватки. Остатки от нуля и выше игнорируй.\n\n#### Входные данные\nN от 1 до 8, затем N целых остатков. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОбщая нехватка, одно неотрицательное целое число.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "1\n0\n",
-            "expectedOutput": "0"
+            "input": "3\n3\n-2\n-4",
+            "expectedOutput": "6",
+            "isHidden": false
           },
           {
-            "input": "3\n1\n-1\n3\n",
-            "expectedOutput": "2"
-          },
-          {
-            "input": "4\n0\n0\n-2\n-3\n",
+            "input": "1\n0",
             "expectedOutput": "0",
+            "isHidden": false
+          },
+          {
+            "input": "3\n5\n1\n2",
+            "expectedOutput": "0",
+            "isHidden": false
+          },
+          {
+            "input": "4\n-1\n0\n-1\n3",
+            "expectedOutput": "2",
             "isHidden": true
           }
-        ],
-        "key": "practice-1"
+        ]
       },
       {
+        "key": "self-study-core-02",
         "stepType": "CODE_PRACTICE",
-        "title": "Ночные итоги",
-        "content": "Сложите отрицательные показатели. Если их нет, выведите ноль.\n\n#### Входные данные\n\nЦелое n от 1 до 5, затем n целых чисел. Каждое значение на отдельной строке.\n\n#### Выходные данные\n\nОдно целое число, сумма.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Первый максимум измерений",
+        "content": "**Самостоятельная тренировка**\n\nНайди наибольшее показание и номер его первого появления, считая с 1. Для одинаковых показаний не меняй запомненный номер.\n\n#### Входные данные\nN от 1 до 8, затем N целых показаний. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nМаксимум и позиция на двух строках.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "3\n-2\n5\n-1\n",
-            "expectedOutput": "-3"
+            "input": "3\n-2\n-1\n-1",
+            "expectedOutput": "-1\n2",
+            "isHidden": false
           },
           {
-            "input": "1\n0\n",
-            "expectedOutput": "0"
+            "input": "1\n-7",
+            "expectedOutput": "-7\n1",
+            "isHidden": false
           },
           {
-            "input": "4\n-7\n-2\n0\n3\n",
-            "expectedOutput": "-9",
+            "input": "4\n3\n3\n2\n1",
+            "expectedOutput": "3\n1",
+            "isHidden": false
+          },
+          {
+            "input": "4\n0\n2\n2\n3",
+            "expectedOutput": "3\n4",
             "isHidden": true
           }
-        ],
-        "key": "practice-2"
+        ]
       },
       {
+        "key": "self-study-core-03",
         "stepType": "CODE_PRACTICE",
-        "title": "Произведение нумерации",
-        "content": "Вычислите произведение целых от 1 до n в цикле. Для n = 0 выведите 1.\n\n#### Входные данные\n\nОдно целое n от 0 до 8.\n\n#### Выходные данные\n\nОдно целое число.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Сколько раз выросло",
+        "content": "**Самостоятельная тренировка**\n\nСоседняя пара даёт рост, когда второе число строго больше первого. Посчитай такие пары среди последовательных показаний.\n\n#### Входные данные\nN от 1 до 8, затем N целых показаний. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдно целое число.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "0\n",
-            "expectedOutput": "1"
+            "input": "1\n1",
+            "expectedOutput": "0",
+            "isHidden": false
           },
           {
-            "input": "3\n",
-            "expectedOutput": "6"
+            "input": "4\n0\n1\n1\n2",
+            "expectedOutput": "2",
+            "isHidden": false
           },
           {
-            "input": "5\n",
-            "expectedOutput": "120",
+            "input": "3\n3\n2\n1",
+            "expectedOutput": "0",
+            "isHidden": false
+          },
+          {
+            "input": "5\n2\n3\n0\n2\n4",
+            "expectedOutput": "3",
             "isHidden": true
           }
-        ],
-        "key": "practice-3"
+        ]
       },
       {
+        "key": "self-study-core-04",
         "stepType": "CODE_PRACTICE",
-        "title": "Лучший результат",
-        "content": "Найдите максимальный результат проходом по данным. Среди значений могут быть только отрицательные.\n\n#### Входные данные\n\nЦелое n от 1 до 5, затем n целых чисел. Каждое значение на отдельной строке.\n\n#### Выходные данные\n\nОдно целое число, максимум.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Пара разных агрегатов",
+        "content": "**Самостоятельная тренировка**\n\nДля чётных измерений найди сумму, а для нечётных количество. Ноль относится к чётным.\n\n#### Входные данные\nN от 1 до 8, затем N целых измерений. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nСумма чётных, потом количество нечётных на новой строке.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "1\n-5\n",
-            "expectedOutput": "-5"
+            "input": "1\n0",
+            "expectedOutput": "0\n0",
+            "isHidden": false
           },
           {
-            "input": "3\n-9\n-2\n-6\n",
-            "expectedOutput": "-2"
+            "input": "4\n3\n2\n-4\n8",
+            "expectedOutput": "6\n1",
+            "isHidden": false
           },
           {
-            "input": "4\n2\n7\n7\n4\n",
-            "expectedOutput": "7",
+            "input": "3\n1\n3\n5",
+            "expectedOutput": "0\n3",
+            "isHidden": false
+          },
+          {
+            "input": "4\n-2\n0\n-1\n2",
+            "expectedOutput": "0\n1",
             "isHidden": true
           }
-        ],
-        "key": "practice-4"
+        ]
       },
       {
+        "key": "self-study-core-05",
         "stepType": "CODE_PRACTICE",
-        "title": "Ровная серия",
-        "content": "Проверьте с помощью флага, были ли все значения одинаковыми.\n\n#### Входные данные\n\nЦелое n от 1 до 5, затем n целых чисел. Каждое значение на отдельной строке.\n\n#### Выходные данные\n\n`Ровно` или `Разброс`.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Самая длинная тишина",
+        "content": "**Самостоятельная тренировка**\n\nНулевое показание означает тишину. Найди длину самой длинной непрерывной серии нулей. Если нулей не было, выведи 0.\n\n#### Входные данные\nN от 1 до 10, затем N целых показаний. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nДлина серии, целое число.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
+          {
+            "input": "1\n7",
+            "expectedOutput": "0",
+            "isHidden": false
+          },
+          {
+            "input": "4\n0\n0\n1\n0",
+            "expectedOutput": "2",
+            "isHidden": false
+          },
+          {
+            "input": "5\n1\n0\n0\n0\n1",
+            "expectedOutput": "3",
+            "isHidden": false
+          },
+          {
+            "input": "3\n0\n0\n0",
+            "expectedOutput": "3",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-applied-01",
+        "stepType": "CODE_PRACTICE",
+        "title": "Два счётчика погоды",
+        "content": "**Применение навыка**\n\nПосчитайте дни с температурой строго ниже порога и дни на пороге или выше. Выведите оба количества, затем сумму температур только холодных дней.\n\n#### Входные данные\nn от 1 до 30, порог t и n целых температур. Все числа на отдельных строках, температуры от −100 до 100.\n\n#### Выходные данные\nТри числа на отдельных строках: холодных, остальных, сумма холодных.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "4\n5\n1\n5\n6\n-1\n",
+            "expectedOutput": "2\n2\n0",
+            "isHidden": false,
+            "description": "Пример 1"
+          },
+          {
+            "input": "2\n0\n0\n8\n",
+            "expectedOutput": "0\n2\n0",
+            "isHidden": false,
+            "description": "Пример 2"
+          },
+          {
+            "input": "3\n10\n1\n1\n1\n",
+            "expectedOutput": "3\n0\n3",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "1\n-2\n-2\n",
+            "expectedOutput": "0\n1\n0",
+            "isHidden": true,
+            "description": "Граничный случай"
+          }
+        ]
+      },
+      {
+        "key": "self-study-applied-02",
+        "stepType": "CODE_PRACTICE",
+        "title": "Размах измерений",
+        "content": "**Применение навыка**\n\nНайдите наименьшее и наибольшее показания, а затем разницу между ними. Не заменяйте минимум или максимум заранее выбранным нулём.\n\n#### Входные данные\nn от 1 до 30 и n целых показаний от −1000 до 1000, по одному на строку.\n\n#### Выходные данные\nТри числа: минимум, максимум, разность.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "3\n-2\n-8\n-1\n",
+            "expectedOutput": "-8\n-1\n7",
+            "isHidden": false,
+            "description": "Пример 1"
+          },
+          {
+            "input": "1\n7\n",
+            "expectedOutput": "7\n7\n0",
+            "isHidden": false,
+            "description": "Пример 2"
+          },
+          {
+            "input": "4\n6\n6\n6\n6\n",
+            "expectedOutput": "6\n6\n0",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "3\n0\n3\n-3\n",
+            "expectedOutput": "-3\n3\n6",
+            "isHidden": true,
+            "description": "Граничный случай"
+          }
+        ]
+      },
+      {
+        "key": "self-study-applied-03",
+        "stepType": "CODE_PRACTICE",
+        "title": "Сколько упало?",
+        "content": "**Применение навыка**\n\nКаждое число после первого сравните с предыдущим. Посчитайте число строгих падений и найдите наибольший размер такого падения. Если падений нет, второе число равно 0.\n\n#### Входные данные\nn от 1 до 30 и n целых чисел от −500 до 500, по одному на строку.\n\n#### Выходные данные\nЧисло падений и наибольшее падение, отдельно.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "4\n8\n3\n5\n4\n",
+            "expectedOutput": "2\n5",
+            "isHidden": false,
+            "description": "Пример 1"
+          },
           {
             "input": "1\n8\n",
-            "expectedOutput": "Ровно"
+            "expectedOutput": "0\n0",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
-            "input": "3\n2\n2\n2\n",
-            "expectedOutput": "Ровно"
+            "input": "4\n3\n3\n5\n7\n",
+            "expectedOutput": "0\n0",
+            "isHidden": false,
+            "description": "Пример 3"
           },
           {
-            "input": "3\n2\n3\n2\n",
-            "expectedOutput": "Разброс",
-            "isHidden": true
+            "input": "3\n-2\n-3\n-8\n",
+            "expectedOutput": "2\n5",
+            "isHidden": true,
+            "description": "Граничный случай"
           }
-        ],
-        "key": "practice-5"
+        ]
       },
       {
+        "key": "self-study-challenge-01",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Зачтённые попытки",
-        "content": "Подсчитайте значения не меньше 10.\n\n#### Входные данные\n\nЦелое n от 1 до 5, затем n целых чисел. Каждое значение на отдельной строке.\n\n#### Выходные данные\n\nОдно целое число.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Первое и последнее по порогу",
+        "content": "**Дополнительная задача**\n\nНайди первое и последнее место, где значение не меньше заданного порога K; позиции считаются с 1. Если таких мест нет, выведи два нуля.\n\n#### Входные данные\nN от 1 до 8, целый K, затем N целых значений. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nДве позиции на двух строках.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "1\n10\n",
-            "expectedOutput": "1"
+            "input": "1\n0\n0",
+            "expectedOutput": "1\n1",
+            "isHidden": false
           },
           {
-            "input": "3\n9\n10\n11\n",
-            "expectedOutput": "2"
+            "input": "3\n4\n0\n1\n2",
+            "expectedOutput": "0\n0",
+            "isHidden": false
           },
           {
-            "input": "2\n2\n3\n",
+            "input": "4\n2\n1\n3\n0\n2",
+            "expectedOutput": "2\n4",
+            "isHidden": false
+          },
+          {
+            "input": "3\n-2\n-2\n-3\n0",
+            "expectedOutput": "1\n3",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-challenge-02",
+        "stepType": "CODE_PRACTICE",
+        "title": "Новый рекорд дня",
+        "content": "**Дополнительная задача**\n\nПервое показание установило рекорд. Посчитай, сколько из следующих показаний обновили рекорд: текущее значение должно быть строго больше всех предыдущих.\n\n#### Входные данные\nN от 1 до 10, затем N целых чисел. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдно целое число.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "1\n-9",
             "expectedOutput": "0",
+            "isHidden": false
+          },
+          {
+            "input": "3\n-5\n-4\n-3",
+            "expectedOutput": "2",
+            "isHidden": false
+          },
+          {
+            "input": "3\n3\n3\n3",
+            "expectedOutput": "0",
+            "isHidden": false
+          },
+          {
+            "input": "5\n2\n3\n-2\n1\n4",
+            "expectedOutput": "2",
             "isHidden": true
           }
-        ],
-        "key": "homework-1"
+        ]
       },
       {
+        "key": "self-study-challenge-03",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Средний балл",
-        "content": "Вычислите среднее всех результатов.\n\n#### Входные данные\n\nЦелое n от 1 до 5, затем n целых чисел. Каждое значение на отдельной строке.\n\n#### Выходные данные\n\nОдно число, среднее.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Восстановить дневной баланс",
+        "content": "**Дополнительная задача**\n\nНачальный баланс равен нулю. После каждого из N движений счёта обновляй баланс. Сосчитай, сколько раз после движения он был отрицательным, и выведи итоговый баланс.\n\n#### Входные данные\nN от 1 до 8, затем N целых изменений. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nСчётчик и баланс на отдельных строках.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "1\n4\n",
-            "expectedOutput": "4.0"
+            "input": "1\n0",
+            "expectedOutput": "0\n0",
+            "isHidden": false
           },
           {
-            "input": "3\n1\n2\n3\n",
-            "expectedOutput": "2.0"
+            "input": "3\n-1\n2\n-3",
+            "expectedOutput": "2\n-2",
+            "isHidden": false
           },
           {
-            "input": "2\n-2\n3\n",
-            "expectedOutput": "0.5",
+            "input": "3\n2\n-1\n0",
+            "expectedOutput": "0\n1",
+            "isHidden": false
+          },
+          {
+            "input": "3\n-5\n0\n9",
+            "expectedOutput": "2\n4",
             "isHidden": true
           }
-        ],
-        "key": "homework-2"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Холодный максимум",
-        "content": "Вычислите минимальное показание. Инициализируйте минимум первым значением.\n\n#### Входные данные\n\nЦелое n от 1 до 5, затем n целых чисел. Каждое значение на отдельной строке.\n\n#### Выходные данные\n\nОдно целое число.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "2\n100\n300\n",
-            "expectedOutput": "100"
-          },
-          {
-            "input": "1\n-3\n",
-            "expectedOutput": "-3"
-          },
-          {
-            "input": "4\n4\n4\n-2\n-2\n",
-            "expectedOutput": "-2",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-3"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Единая скидка",
-        "content": "К каждой цене выше 10 примените скидку 2 единицы. Просуммируйте цены после обработки.\n\n#### Входные данные\n\nЦелое n от 1 до 5, затем n целых чисел. Каждое значение на отдельной строке. Цены неотрицательные.\n\n#### Выходные данные\n\nОдно целое число, итог.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "3\n10\n11\n12\n",
-            "expectedOutput": "29"
-          },
-          {
-            "input": "2\n0\n9\n",
-            "expectedOutput": "9"
-          },
-          {
-            "input": "1\n30\n",
-            "expectedOutput": "28",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-4"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Частота максимума",
-        "content": "За один проход найдите максимум и число его появлений. При новом максимуме сбрасывайте счётчик.\n\n#### Входные данные\n\nЦелое n от 1 до 5, затем n целых чисел. Каждое значение на отдельной строке.\n\n#### Выходные данные\n\nДве строки. Максимум, затем количество.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "4\n1\n3\n3\n2\n",
-            "expectedOutput": "3\n2"
-          },
-          {
-            "input": "3\n9\n2\n10\n",
-            "expectedOutput": "10\n1"
-          },
-          {
-            "input": "1\n-5\n",
-            "expectedOutput": "-5\n1",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-5"
+        ]
       }
+    ],
+    "archivedPracticeKeys": [
+      "practice-1",
+      "practice-2",
+      "practice-3",
+      "practice-4",
+      "practice-5",
+      "homework-1",
+      "homework-2",
+      "homework-3",
+      "homework-4",
+      "homework-5"
     ]
   },
   {
     "id": "python-aaa5ccf308fa837fa50701add46ec8c5",
     "title": "4.4 Цикл while",
     "steps": [
+      {
+        "key": "self-study-guide-v2",
+        "stepType": "THEORY",
+        "title": "Условие while должно стать ложным",
+        "content": "`while` проверяет условие перед каждым проходом. Если оно ложно с самого начала, тело не запустится. Планируя цикл, выпиши, что изменяется внутри и за счёт чего цикл закончится.\n\n### Разбор на примере\n\n```python\nstock = int(input())\npacked = 0\nwhile stock >= 6:\n    stock = stock - 6\n    packed = packed + 1\nprint(packed, stock)\n```\n\nВвод:\n\n```text\n20\n```\n\nВывод:\n\n```text\n3 2\n```\n\nКаждый проход забирает шесть штук. Запас меняется так: 20, 14, 8, 2. При запасе 2 условие уже ложно. Для ввода до сигнала принцип такой же: прочитай первую строку до цикла, а следующую читай в самом конце каждого прохода.\n\n### Частая ошибка\n\nЕсли забыть уменьшать `stock`, условие не изменится и программа зациклится. Если вывести значение внутри тела, вместо одного итога появятся промежуточные результаты.\n\n### Проверь себя\n\nЧто выведется при запасе 5? Что изменится для 6, если заменить `>=` на `>`?"
+      },
       {
         "stepType": "THEORY",
         "title": "Тема урока: цикл while",
@@ -935,231 +1355,360 @@
         ]
       },
       {
+        "key": "self-study-core-01",
         "stepType": "CODE_PRACTICE",
-        "title": "Обратный отсчёт",
-        "content": "С помощью `while` выведите числа от n до 1.\n\n#### Входные данные\n\nОдно целое n от 1 до 8.\n\n#### Выходные данные\n\nЧисла на отдельных строках.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Печатать только до команды",
+        "content": "**Самостоятельная тренировка**\n\nЖурнал получает строки до команды `END`. Напечатай каждую строку до команды, а команду не печатай. Если команда пришла сразу, напечатай `EMPTY`.\n\n#### Входные данные\nОт нуля до восьми непустых строк, отличных от `END`, затем строка `END`. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nСчитанные строки или `EMPTY`.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "1\n",
-            "expectedOutput": "1"
+            "input": "END",
+            "expectedOutput": "EMPTY",
+            "isHidden": false
           },
           {
-            "input": "3\n",
-            "expectedOutput": "3\n2\n1"
+            "input": "A\nEND",
+            "expectedOutput": "A",
+            "isHidden": false
           },
           {
-            "input": "5\n",
-            "expectedOutput": "5\n4\n3\n2\n1",
+            "input": "зелёный\nкрасный\nEND",
+            "expectedOutput": "зелёный\nкрасный",
+            "isHidden": false
+          },
+          {
+            "input": "END!\nEND",
+            "expectedOutput": "END!",
             "isHidden": true
           }
-        ],
-        "key": "practice-1"
+        ]
       },
       {
+        "key": "self-study-core-02",
         "stepType": "CODE_PRACTICE",
-        "title": "Прыжки маяка",
-        "content": "Начните с 0. Выведите каждую позицию, не превосходящую границу, прибавляя 3.\n\n#### Входные данные\n\nОдно целое n от 0 до 20.\n\n#### Выходные данные\n\nОдна позиция на строку.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Убавление яркости",
+        "content": "**Самостоятельная тренировка**\n\nПока яркость положительна, показывай её текущее значение и уменьши его на K. После цикла выведи `OFF` один раз.\n\n#### Входные данные\nЦелые B от 0 до 20 и K от 1 до 20. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nПоложительные значения и `OFF`, каждое на отдельной строке.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "0\n",
-            "expectedOutput": "0"
+            "input": "0\n3",
+            "expectedOutput": "OFF",
+            "isHidden": false
           },
           {
-            "input": "6\n",
-            "expectedOutput": "0\n3\n6"
+            "input": "5\n2",
+            "expectedOutput": "5\n3\n1\nOFF",
+            "isHidden": false
           },
           {
-            "input": "8\n",
-            "expectedOutput": "0\n3\n6",
+            "input": "4\n4",
+            "expectedOutput": "4\nOFF",
+            "isHidden": false
+          },
+          {
+            "input": "9\n20",
+            "expectedOutput": "9\nOFF",
             "isHidden": true
           }
-        ],
-        "key": "practice-2"
+        ]
       },
       {
+        "key": "self-study-core-03",
         "stepType": "CODE_PRACTICE",
-        "title": "Журнал до стопа",
-        "content": "Посчитайте строки до строки `стоп`. Сам сигнал не учитывайте.\n\n#### Входные данные\n\nНесколько значений на отдельных строках. Последняя строка содержит стоп-значение, указанное в условии. Сигнал `стоп`.\n\n#### Выходные данные\n\nОдно целое число, количество.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Зарядка устойчивой порцией",
+        "content": "**Самостоятельная тренировка**\n\nАккумулятор начинает с A единиц. За шаг прибавляется K, пока заряд меньше цели B. Выведи число шагов и итоговый заряд; итог может превысить цель.\n\n#### Входные данные\nНеотрицательные целые A и B, положительное целое K. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nКоличество шагов и итоговый заряд на двух строках.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "стоп\n",
-            "expectedOutput": "0"
+            "input": "0\n9\n4",
+            "expectedOutput": "3\n12",
+            "isHidden": false
           },
           {
-            "input": "а\nстоп\n",
-            "expectedOutput": "1"
+            "input": "3\n3\n2",
+            "expectedOutput": "0\n3",
+            "isHidden": false
           },
           {
-            "input": "а\nб\nв\nстоп\n",
-            "expectedOutput": "3",
+            "input": "8\n3\n1",
+            "expectedOutput": "0\n8",
+            "isHidden": false
+          },
+          {
+            "input": "2\n10\n2",
+            "expectedOutput": "4\n10",
             "isHidden": true
           }
-        ],
-        "key": "practice-3"
+        ]
       },
       {
+        "key": "self-study-core-04",
         "stepType": "CODE_PRACTICE",
-        "title": "Копилка",
-        "content": "В копилке стартовая сумма s. Каждый день добавляют k монет. Найдите число дней, чтобы накопить не менее цели m. Используйте `while`.\n\n#### Входные данные\n\nТри неотрицательных целых на отдельных строках. s, k, m. k ≥ 1.\n\n#### Выходные данные\n\nОдно целое число.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Два режима износа",
+        "content": "**Самостоятельная тренировка**\n\nПока запас выше 10, за шаг теряется 4 единицы; когда запас от 1 до 10 включительно, теряется 2. Остановись, когда запас стал неположительным. Выведи число шагов и оставшееся значение, даже если оно отрицательное.\n\n#### Входные данные\nОдно целое значение от 0 до 40. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nДва целых числа на двух строках.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "10\n3\n16\n",
-            "expectedOutput": "2"
+            "input": "0",
+            "expectedOutput": "0\n0",
+            "isHidden": false
           },
           {
-            "input": "20\n3\n15\n",
-            "expectedOutput": "0"
+            "input": "1",
+            "expectedOutput": "1\n-1",
+            "isHidden": false
           },
           {
-            "input": "0\n4\n11\n",
-            "expectedOutput": "3",
+            "input": "10",
+            "expectedOutput": "5\n0",
+            "isHidden": false
+          },
+          {
+            "input": "17",
+            "expectedOutput": "7\n-1",
             "isHidden": true
           }
-        ],
-        "key": "practice-4"
+        ]
       },
       {
+        "key": "self-study-core-05",
         "stepType": "CODE_PRACTICE",
-        "title": "Деление запаса",
-        "content": "Пока запас больше 1, каждый раз делите его пополам с округлением вниз. Посчитайте шаги.\n\n#### Входные данные\n\nОдно положительное целое число от 1 до 1000.\n\n#### Выходные данные\n\nОдно целое число, количество шагов.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Сбор до первого расхода",
+        "content": "**Самостоятельная тренировка**\n\nСчитывай движения счёта до первого отрицательного числа включительно. Не добавляй это число в накопление. Выведи сумму предшествующих движений и их количество, учитывая нули.\n\n#### Входные данные\nОт нуля до восьми неотрицательных целых чисел, затем одно отрицательное. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nСумма и количество на двух строках.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "1\n",
-            "expectedOutput": "0"
+            "input": "-1",
+            "expectedOutput": "0\n0",
+            "isHidden": false
           },
           {
-            "input": "7\n",
-            "expectedOutput": "2"
+            "input": "3\n-2",
+            "expectedOutput": "3\n1",
+            "isHidden": false
           },
           {
-            "input": "8\n",
-            "expectedOutput": "3",
-            "isHidden": true
-          }
-        ],
-        "key": "practice-5"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Повторный запуск",
-        "content": "С помощью `while` напечатайте `Запуск` n раз.\n\n#### Входные данные\n\nОдно целое n от 1 до 6.\n\n#### Выходные данные\n\nПо одному слову на строку.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "1\n",
-            "expectedOutput": "Запуск"
-          },
-          {
-            "input": "3\n",
-            "expectedOutput": "Запуск\nЗапуск\nЗапуск"
-          },
-          {
-            "input": "5\n",
-            "expectedOutput": "Запуск\nЗапуск\nЗапуск\nЗапуск\nЗапуск",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-1"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Точный порог",
-        "content": "Печатайте положительные чётные числа до n включительно. Если таких нет, напечатайте `Нет`.\n\n#### Входные данные\n\nОдно целое число от 0 до 12.\n\n#### Выходные данные\n\nПо одному числу на строку или `Нет`.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "1\n",
-            "expectedOutput": "Нет"
-          },
-          {
-            "input": "2\n",
-            "expectedOutput": "2"
-          },
-          {
-            "input": "7\n",
-            "expectedOutput": "2\n4\n6",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-2"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Режим опроса",
-        "content": "Считайте и складывайте оценки до нуля. Остальные оценки положительные.\n\n#### Входные данные\n\nПоложительные целые числа по одному на строку, затем 0.\n\n#### Выходные данные\n\nОдно целое число, сумма.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "0\n",
-            "expectedOutput": "0"
-          },
-          {
-            "input": "5\n0\n",
-            "expectedOutput": "5"
-          },
-          {
-            "input": "1\n5\n3\n0\n",
-            "expectedOutput": "9",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-3"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Двоение культуры",
-        "content": "Каждый час число клеток удваивается. Начните с одной клетки. Найдите первый размер не меньше цели и число прошедших часов.\n\n#### Входные данные\n\nОдно целое число от 1 до 1000.\n\n#### Выходные данные\n\nДве строки. Размер, затем часы.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "1\n",
-            "expectedOutput": "1\n0"
-          },
-          {
-            "input": "7\n",
-            "expectedOutput": "8\n3"
-          },
-          {
-            "input": "8\n",
+            "input": "3\n0\n5\n-1",
             "expectedOutput": "8\n3",
+            "isHidden": false
+          },
+          {
+            "input": "0\n0\n-9",
+            "expectedOutput": "0\n2",
             "isHidden": true
           }
-        ],
-        "key": "homework-4"
+        ]
       },
       {
+        "key": "self-study-applied-01",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Режим тишины",
-        "content": "До `конец` поступают шумные и тихие отсчёты. Найдите длину самой длинной непрерывной серии `тихо`.\n\n#### Входные данные\n\nОтдельные строки `тихо` или `шумно`, затем `конец`.\n\n#### Выходные данные\n\nОдно целое число, длина максимальной серии, или 0.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Перенастройка изображения",
+        "content": "**Применение навыка**\n\nНа каждой итерации ширину изображения делят на 2 с округлением вниз. Продолжайте, пока ширина больше предела. Напечатайте количество уменьшений и итоговую ширину.\n\n#### Входные данные\nНачальная ширина n и предел k на отдельных строках. 1 ≤ n, k ≤ 100000.\n\n#### Выходные данные\nКоличество итераций и итоговое значение на двух строках.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "конец\n",
-            "expectedOutput": "0"
+            "input": "100\n30\n",
+            "expectedOutput": "2\n25",
+            "isHidden": false,
+            "description": "Пример 1"
           },
           {
-            "input": "тихо\nшумно\nтихо\nтихо\nконец\n",
-            "expectedOutput": "2"
+            "input": "9\n9\n",
+            "expectedOutput": "0\n9",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
-            "input": "тихо\nтихо\nшумно\nконец\n",
-            "expectedOutput": "2",
+            "input": "3\n10\n",
+            "expectedOutput": "0\n3",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "9\n1\n",
+            "expectedOutput": "3\n1",
+            "isHidden": true,
+            "description": "Граничный случай"
+          }
+        ]
+      },
+      {
+        "key": "self-study-applied-02",
+        "stepType": "CODE_PRACTICE",
+        "title": "Ускоряющийся механизм",
+        "content": "**Применение навыка**\n\nСчётчик начинается с n. В первый шаг прибавляется d, во второй d + 1 и так далее, пока значение не станет не меньше цели m. Найдите число шагов и значение счётчика.\n\n#### Входные данные\nЦелые n, d, m на отдельных строках: n и m от 0 до 10000, d от 1 до 100.\n\n#### Выходные данные\nДва числа на отдельных строках.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "1\n2\n10\n",
+            "expectedOutput": "3\n10",
+            "isHidden": false,
+            "description": "Пример 1"
+          },
+          {
+            "input": "10\n1\n10\n",
+            "expectedOutput": "0\n10",
+            "isHidden": false,
+            "description": "Пример 2"
+          },
+          {
+            "input": "2\n7\n3\n",
+            "expectedOutput": "1\n9",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "0\n1\n6\n",
+            "expectedOutput": "3\n6",
+            "isHidden": true,
+            "description": "Граничный случай"
+          }
+        ]
+      },
+      {
+        "key": "self-study-applied-03",
+        "stepType": "CODE_PRACTICE",
+        "title": "Блоки в мастерской",
+        "content": "**Применение навыка**\n\nСделайте первый блок размером 1 × 1 × 1, следующий 2 × 2 × 2 и так далее. Каждый блок забирает свой объём из запаса. Остановитесь, когда материала на следующий блок не хватит.\n\n#### Входные данные\nЦелое количество материала от 0 до 100000.\n\n#### Выходные данные\nЧисло готовых блоков и остаток, на отдельных строках.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "0\n",
+            "expectedOutput": "0\n0",
+            "isHidden": false,
+            "description": "Пример 1"
+          },
+          {
+            "input": "8\n",
+            "expectedOutput": "1\n7",
+            "isHidden": false,
+            "description": "Пример 2"
+          },
+          {
+            "input": "9\n",
+            "expectedOutput": "2\n0",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "40\n",
+            "expectedOutput": "3\n4",
+            "isHidden": true,
+            "description": "Граничный случай"
+          }
+        ]
+      },
+      {
+        "key": "self-study-challenge-01",
+        "stepType": "CODE_PRACTICE",
+        "title": "Квадрат до сигнала",
+        "content": "**Дополнительная задача**\n\nПока считываемое число не равно нулю, печатай его квадрат. Ноль завершает цикл. Если ноль поступил сразу, выведи `EMPTY`.\n\n#### Входные данные\nОт нуля до восьми ненулевых целых, затем 0. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nПо квадрату на строку или `EMPTY`.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "0",
+            "expectedOutput": "EMPTY",
+            "isHidden": false
+          },
+          {
+            "input": "3\n0",
+            "expectedOutput": "9",
+            "isHidden": false
+          },
+          {
+            "input": "2\n-7\n0",
+            "expectedOutput": "4\n49",
+            "isHidden": false
+          },
+          {
+            "input": "1\n1\n0",
+            "expectedOutput": "1\n1",
             "isHidden": true
           }
-        ],
-        "key": "homework-5"
+        ]
+      },
+      {
+        "key": "self-study-challenge-02",
+        "stepType": "CODE_PRACTICE",
+        "title": "Многодневная просушка",
+        "content": "**Дополнительная задача**\n\nПока влажность выше цели, уменьши её на D, но не понижай ниже нуля. Выведи, сколько таких действий совершено и что получилось.\n\n#### Входные данные\nНеотрицательные целые H и T, положительное D. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nДва числа на двух строках.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "3\n3\n1",
+            "expectedOutput": "0\n3",
+            "isHidden": false
+          },
+          {
+            "input": "6\n2\n3",
+            "expectedOutput": "2\n0",
+            "isHidden": false
+          },
+          {
+            "input": "3\n0\n9",
+            "expectedOutput": "1\n0",
+            "isHidden": false
+          },
+          {
+            "input": "0\n0\n5",
+            "expectedOutput": "0\n0",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-challenge-03",
+        "stepType": "CODE_PRACTICE",
+        "title": "Эстафета стыков",
+        "content": "**Дополнительная задача**\n\nРобот стартует на позиции 0. Пока его положение меньше цели B, на нечётном шаге он перемещается на 2, на чётном на 1. Выведи число шагов и конечную позицию.\n\n#### Входные данные\nЦелое B от 0 до 20. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nЧисло шагов и позиция.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "0",
+            "expectedOutput": "0\n0",
+            "isHidden": false
+          },
+          {
+            "input": "1",
+            "expectedOutput": "1\n2",
+            "isHidden": false
+          },
+          {
+            "input": "3",
+            "expectedOutput": "2\n3",
+            "isHidden": false
+          },
+          {
+            "input": "7",
+            "expectedOutput": "5\n8",
+            "isHidden": true
+          }
+        ]
       }
+    ],
+    "archivedPracticeKeys": [
+      "practice-1",
+      "practice-2",
+      "practice-3",
+      "practice-4",
+      "practice-5",
+      "homework-1",
+      "homework-2",
+      "homework-3",
+      "homework-4",
+      "homework-5"
     ]
   },
   {
     "id": "python-26d5ccf308fa8292aad181638f46b3a4",
     "title": "4.5 Цикл while: обработка цифр числа",
     "steps": [
+      {
+        "key": "self-study-guide-v2",
+        "stepType": "THEORY",
+        "title": "Отделяем цифру и сокращаем число",
+        "content": "У неотрицательного целого `n % 10` выделяет последнюю цифру, а `n // 10` убирает её. Поэтому цифры поступают справа налево; если нужен другой порядок, это надо учесть в алгоритме.\n\n### Разбор на примере\n\n```python\nn = int(input())\nlargest = 0\nwhile n > 0:\n    digit = n % 10\n    if digit > largest:\n        largest = digit\n    n = n // 10\nprint(largest)\n```\n\nВвод:\n\n```text\n50724\n```\n\nВывод:\n\n```text\n7\n```\n\nЦифры приходят в порядке 4, 2, 7, 0, 5. Максимум обновляется только при встрече большего значения. Для `n = 0` цикл не запустится, но результат этой конкретной задачи уже верный: максимальная цифра равна 0.\n\n### Частая ошибка\n\nПри подсчёте количества цифр у числа 0 надо отдельно учесть, что цифра одна. Не подставляй отрицательное число в такой цикл, не решив, нужно ли сначала взять модуль.\n\n### Проверь себя\n\nКакой результат будет для `9000`? Учтёт ли такая схема ноль как цифру, если входное число равно нулю?"
+      },
       {
         "stepType": "THEORY",
         "title": "Тема урока: цикл while",
@@ -1227,231 +1776,360 @@
         ]
       },
       {
+        "key": "self-study-core-01",
         "stepType": "CODE_PRACTICE",
-        "title": "Справа налево",
-        "content": "Выведите цифры числа справа налево через пробел. У нуля одна цифра.\n\n#### Входные данные\n\nОдно целое число от 0 до 999999.\n\n#### Выходные данные\n\nОдна строка, цифры через пробел.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Сумма крайних разрядов",
+        "content": "**Самостоятельная тренировка**\n\nНайди сумму первой и последней цифр. Для однозначного числа сложи цифру с самой собой. Используй целочисленную арифметику.\n\n#### Входные данные\nОдно целое число N ≥ 0. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдно целое число.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "120\n",
-            "expectedOutput": "0 2 1"
+            "input": "7",
+            "expectedOutput": "14",
+            "isHidden": false
           },
           {
-            "input": "0\n",
-            "expectedOutput": "0"
-          },
-          {
-            "input": "5074\n",
-            "expectedOutput": "4 7 0 5",
-            "isHidden": true
-          }
-        ],
-        "key": "practice-1"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "Сколько цифр",
-        "content": "Сосчитайте десятичные цифры числа с помощью `while`. Для нуля ответ 1.\n\n#### Входные данные\n\nОдно целое число от 0 до 999999.\n\n#### Выходные данные\n\nОдно целое число.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "0\n",
-            "expectedOutput": "1"
-          },
-          {
-            "input": "7\n",
-            "expectedOutput": "1"
-          },
-          {
-            "input": "1050\n",
+            "input": "301",
             "expectedOutput": "4",
+            "isHidden": false
+          },
+          {
+            "input": "0",
+            "expectedOutput": "0",
+            "isHidden": false
+          },
+          {
+            "input": "123450",
+            "expectedOutput": "1",
             "isHidden": true
           }
-        ],
-        "key": "practice-2"
+        ]
       },
       {
+        "key": "self-study-core-02",
         "stepType": "CODE_PRACTICE",
-        "title": "Сумма цифр",
-        "content": "Найдите сумму всех цифр числа.\n\n#### Входные данные\n\nОдно целое число от 0 до 999999.\n\n#### Выходные данные\n\nОдно целое число.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Нарастающий архив цифр",
+        "content": "**Самостоятельная тренировка**\n\nПрочитай цифры справа налево и выведи только те, которые строго больше 5, по одной на строке. Если таких цифр нет, напечатай `NONE`.\n\n#### Входные данные\nОдно целое число N ≥ 0. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОтобранные цифры в указанном порядке или `NONE`.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "608",
+            "expectedOutput": "8\n6",
+            "isHidden": false
+          },
+          {
+            "input": "12345",
+            "expectedOutput": "NONE",
+            "isHidden": false
+          },
+          {
+            "input": "0",
+            "expectedOutput": "NONE",
+            "isHidden": false
+          },
+          {
+            "input": "9976",
+            "expectedOutput": "6\n7\n9\n9",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-core-03",
+        "stepType": "CODE_PRACTICE",
+        "title": "Два счётчика делимости",
+        "content": "**Самостоятельная тренировка**\n\nСчитая разряды через `%` и `//`, посчитай, сколько цифр делятся на 3, а сколько не делятся. Ноль считается делящимся на 3; число 0 состоит из одной цифры.\n\n#### Входные данные\nОдно целое число N ≥ 0. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nДва числа на разных строках: делящиеся и остальные.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "0",
+            "expectedOutput": "1\n0",
+            "isHidden": false
+          },
+          {
+            "input": "12",
+            "expectedOutput": "0\n2",
+            "isHidden": false
+          },
+          {
+            "input": "92830",
+            "expectedOutput": "3\n2",
+            "isHidden": false
+          },
+          {
+            "input": "777",
+            "expectedOutput": "0\n3",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-core-04",
+        "stepType": "CODE_PRACTICE",
+        "title": "Наибольшая соседняя разница",
+        "content": "**Самостоятельная тренировка**\n\nНайди максимальную разницу между соседними цифрами без учёта знака. Для однозначного числа выведи 0. Не преобразуй число в строку.\n\n#### Входные данные\nОдно целое число N ≥ 0. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдно целое число.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "8",
+            "expectedOutput": "0",
+            "isHidden": false
+          },
+          {
+            "input": "995",
+            "expectedOutput": "4",
+            "isHidden": false
+          },
+          {
+            "input": "1309",
+            "expectedOutput": "9",
+            "isHidden": false
+          },
+          {
+            "input": "10000",
+            "expectedOutput": "1",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-core-05",
+        "stepType": "CODE_PRACTICE",
+        "title": "Когда разряд встретился снова",
+        "content": "**Самостоятельная тренировка**\n\nИдя от младшего разряда к старшему, укажи номер первого появления цифры D, считая справа с 1, и общее число вхождений. Если D нет, оба ответа равны 0. Ноль состоит из одной цифры.\n\n#### Входные данные\nНеотрицательное N и одна цифра D. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nПозиция и количество на отдельных строках.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "102020\n2",
+            "expectedOutput": "2\n2",
+            "isHidden": false
+          },
+          {
+            "input": "0\n0",
+            "expectedOutput": "1\n1",
+            "isHidden": false
+          },
+          {
+            "input": "111\n6",
+            "expectedOutput": "0\n0",
+            "isHidden": false
+          },
+          {
+            "input": "987\n9",
+            "expectedOutput": "3\n1",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-applied-01",
+        "stepType": "CODE_PRACTICE",
+        "title": "Цифры по обе стороны порога",
+        "content": "**Применение навыка**\n\nПосчитайте цифры числа, которые строго меньше 5, и цифры не меньше 5. У числа 0 одна цифра 0. Используйте арифметику, не преобразуя число в строку.\n\n#### Входные данные\nЦелое неотрицательное число до 10^12.\n\n#### Выходные данные\nДва количества на отдельных строках.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
             "input": "0\n",
-            "expectedOutput": "0"
+            "expectedOutput": "1\n0",
+            "isHidden": false,
+            "description": "Пример 1"
           },
           {
-            "input": "405\n",
-            "expectedOutput": "9"
+            "input": "5150\n",
+            "expectedOutput": "2\n2",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
             "input": "999\n",
-            "expectedOutput": "27",
-            "isHidden": true
+            "expectedOutput": "0\n3",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "123444\n",
+            "expectedOutput": "6\n0",
+            "isHidden": true,
+            "description": "Граничный случай"
           }
-        ],
-        "key": "practice-3"
+        ]
       },
       {
+        "key": "self-study-applied-02",
         "stepType": "CODE_PRACTICE",
-        "title": "Чётные цифры",
-        "content": "Посчитайте чётные цифры, включая нули. Число 0 состоит из одной чётной цифры.\n\n#### Входные данные\n\nОдно целое число от 0 до 999999.\n\n#### Выходные данные\n\nОдно целое число.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Средняя цифра не нужна",
+        "content": "**Применение навыка**\n\nНайдите наименьшую и наибольшую цифры неотрицательного числа, затем напечатайте их разницу. Рассмотрите число 0 как одну цифру. Используйте цикл и арифметику.\n\n#### Входные данные\nОдно целое число от 0 до 10^12.\n\n#### Выходные данные\nТри числа: минимум, максимум, разница.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
             "input": "0\n",
-            "expectedOutput": "1"
+            "expectedOutput": "0\n0\n0",
+            "isHidden": false,
+            "description": "Пример 1"
           },
           {
-            "input": "135\n",
-            "expectedOutput": "0"
+            "input": "4278\n",
+            "expectedOutput": "2\n8\n6",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
-            "input": "2064\n",
-            "expectedOutput": "4",
-            "isHidden": true
+            "input": "550\n",
+            "expectedOutput": "0\n5\n5",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "1111\n",
+            "expectedOutput": "1\n1\n0",
+            "isHidden": true,
+            "description": "Граничный случай"
           }
-        ],
-        "key": "practice-4"
+        ]
       },
       {
+        "key": "self-study-applied-03",
         "stepType": "CODE_PRACTICE",
-        "title": "Разность разрядов",
-        "content": "Найдите разность между наибольшей и наименьшей цифрой числа.\n\n#### Входные данные\n\nОдно целое число от 0 до 999999.\n\n#### Выходные данные\n\nОдно целое число.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Чтение без одинаковых соседей",
+        "content": "**Применение навыка**\n\nПросматривайте цифры справа налево. Считайте, сколько раз очередная цифра отличается от предыдущей рассмотренной. Первую просмотренную цифру не считайте. Не используйте строки.\n\n#### Входные данные\nОдно целое число от 0 до 10^12.\n\n#### Выходные данные\nОдно число переходов.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "0\n",
-            "expectedOutput": "0"
+            "input": "11221\n",
+            "expectedOutput": "2",
+            "isHidden": false,
+            "description": "Пример 1"
           },
           {
-            "input": "919\n",
-            "expectedOutput": "8"
+            "input": "1000\n",
+            "expectedOutput": "1",
+            "isHidden": false,
+            "description": "Пример 2"
           },
-          {
-            "input": "7305\n",
-            "expectedOutput": "7",
-            "isHidden": true
-          }
-        ],
-        "key": "practice-5"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Нули в номере",
-        "content": "Подсчитайте цифры 0 в записи числа. Для числа 0 ответ 1.\n\n#### Входные данные\n\nОдно целое число от 0 до 999999.\n\n#### Выходные данные\n\nОдно целое число.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
           {
             "input": "0\n",
-            "expectedOutput": "1"
-          },
-          {
-            "input": "1002\n",
-            "expectedOutput": "2"
-          },
-          {
-            "input": "789\n",
             "expectedOutput": "0",
-            "isHidden": true
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "123456\n",
+            "expectedOutput": "5",
+            "isHidden": true,
+            "description": "Граничный случай"
           }
-        ],
-        "key": "homework-1"
+        ]
       },
       {
+        "key": "self-study-challenge-01",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Произведение цифр",
-        "content": "Перемножьте все цифры, включая нули.\n\n#### Входные данные\n\nОдно целое число от 0 до 999999.\n\n#### Выходные данные\n\nОдно целое число.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Цифры выше предыдущей",
+        "content": "**Дополнительная задача**\n\nЧитай цифры числа от младшей к старшей. Посчитай, сколько раз очередная цифра оказалась больше только что прочитанной.\n\n#### Входные данные\nОдно неотрицательное целое, без ведущих нулей. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдно целое число.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "0\n",
-            "expectedOutput": "0"
-          },
-          {
-            "input": "123\n",
-            "expectedOutput": "6"
-          },
-          {
-            "input": "707\n",
+            "input": "0",
             "expectedOutput": "0",
+            "isHidden": false
+          },
+          {
+            "input": "123",
+            "expectedOutput": "0",
+            "isHidden": false
+          },
+          {
+            "input": "321",
+            "expectedOutput": "2",
+            "isHidden": false
+          },
+          {
+            "input": "90230",
+            "expectedOutput": "2",
             "isHidden": true
           }
-        ],
-        "key": "homework-2"
+        ]
       },
       {
+        "key": "self-study-challenge-02",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Перевёрнутый номер",
-        "content": "Постройте новое целое число, собирая цифры исходного справа налево. Начальные нули результата не выводите.\n\n#### Входные данные\n\nОдно целое число от 0 до 999999.\n\n#### Выходные данные\n\nОдно целое число.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Позиции тройки",
+        "content": "**Дополнительная задача**\n\nНайди сумму номеров разрядов, в которых стоит цифра 3. Первый разряд — единицы, второй — десятки. Если цифры 3 нет, выведи 0.\n\n#### Входные данные\nОдно неотрицательное целое, без ведущих нулей. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдно целое число.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "120\n",
-            "expectedOutput": "21"
-          },
-          {
-            "input": "0\n",
-            "expectedOutput": "0"
-          },
-          {
-            "input": "80203\n",
-            "expectedOutput": "30208",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-3"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Сигнал тревоги",
-        "content": "Выведите, сколько раз максимальная цифра встретилась в числе. Обрабатывайте цифры циклом.\n\n#### Входные данные\n\nОдно целое число от 0 до 999999.\n\n#### Выходные данные\n\nОдно целое число.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "0\n",
-            "expectedOutput": "1"
-          },
-          {
-            "input": "92199\n",
-            "expectedOutput": "3"
-          },
-          {
-            "input": "444\n",
+            "input": "33",
             "expectedOutput": "3",
+            "isHidden": false
+          },
+          {
+            "input": "12",
+            "expectedOutput": "0",
+            "isHidden": false
+          },
+          {
+            "input": "30303",
+            "expectedOutput": "9",
+            "isHidden": false
+          },
+          {
+            "input": "3",
+            "expectedOutput": "1",
             "isHidden": true
           }
-        ],
-        "key": "homework-4"
+        ]
       },
       {
+        "key": "self-study-challenge-03",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Взвешенная сумма",
-        "content": "Нумеруйте цифры справа начиная с 1. Найдите сумму произведений цифр на их позиции.\n\n#### Входные данные\n\nОдно целое число от 0 до 999999.\n\n#### Выходные данные\n\nОдно целое число.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Номер без нулей",
+        "content": "**Дополнительная задача**\n\nУдали все нулевые цифры числа, сохранив порядок остальных. Если все цифры нулевые, выведи число 0. Реши через деление и остаток, без преобразования в строку.\n\n#### Входные данные\nОдно неотрицательное целое, без ведущих нулей. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nПолученное целое число.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "0\n",
-            "expectedOutput": "0"
+            "input": "0",
+            "expectedOutput": "0",
+            "isHidden": false
           },
           {
-            "input": "123\n",
-            "expectedOutput": "10"
+            "input": "100",
+            "expectedOutput": "1",
+            "isHidden": false
           },
           {
-            "input": "8040\n",
-            "expectedOutput": "40",
+            "input": "102030",
+            "expectedOutput": "123",
+            "isHidden": false
+          },
+          {
+            "input": "90909",
+            "expectedOutput": "999",
             "isHidden": true
           }
-        ],
-        "key": "homework-5"
+        ]
       }
+    ],
+    "archivedPracticeKeys": [
+      "practice-1",
+      "practice-2",
+      "practice-3",
+      "practice-4",
+      "practice-5",
+      "homework-1",
+      "homework-2",
+      "homework-3",
+      "homework-4",
+      "homework-5"
     ]
   },
   {
     "id": "python-1ed5ccf308fa83e8a8c1014a4eab9c9f",
     "title": "4.6 break, continue и else",
     "steps": [
+      {
+        "key": "self-study-guide-v2",
+        "stepType": "THEORY",
+        "title": "Пропустить один проход или остановиться совсем",
+        "content": "`continue` пропускает оставшуюся часть текущего прохода. `break` завершает ближайший цикл. Блок `else` цикла выполняется после обычного исчерпания проходов, но не после `break`.\n\n### Разбор на примере\n\n```python\nfor slot in range(1, 5):\n    status = input()\n    if status == 'закрыт':\n        continue\n    if status == 'свободен':\n        print(slot)\n        break\nelse:\n    print('Нет места')\n```\n\nВвод:\n\n```text\nзанят\nзакрыт\nсвободен\nзанят\n```\n\nВывод:\n\n```text\n3\n```\n\nПервый проход доходит до конца, второй пропускает проверку ниже `continue`, третий печатает номер и прерывает поиск. Четвёртая строка не читается: выбран первый подходящий результат. Если свободного места нет, печатает блок `else` цикла.\n\n### Частая ошибка\n\nВ `while` обновляй счётчик или ввод до того `continue`, который может пропустить обновление. Следи, чтобы `else` был на уровне `for`, а не одной из вложенных проверок.\n\n### Проверь себя\n\nКакой ответ получится при четырёх строках «занят»? Увидим ли второй свободный слот после первого?"
+      },
       {
         "stepType": "THEORY",
         "title": "Тема урока: break, continue, else",
@@ -1513,231 +2191,360 @@
         ]
       },
       {
+        "key": "self-study-core-01",
         "stepType": "CODE_PRACTICE",
-        "title": "Первый минус",
-        "content": "Прочитайте значения до первого отрицательного числа. Выведите позицию этого числа. Прервите цикл при первом совпадении.\n\n#### Входные данные\n\nЦелое n от 1 до 5 и n целых чисел, каждое на отдельной строке.\n\n#### Выходные данные\n\nПозиция с 1 или `Нет`.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Первый допустимый сигнал",
+        "content": "**Самостоятельная тренировка**\n\nОбходи показания по очереди. Игнорируй первые значения, которые не попали в интервал от 4 до 8 включительно. На первом допустимом остановись и выведи его номер с 1. Если допустимых нет, выведи `NONE`.\n\n#### Входные данные\nN от 1 до 8, затем N целых показаний. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nНомер показания или `NONE`.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "3\n1\n-2\n-3\n",
-            "expectedOutput": "2"
-          },
-          {
-            "input": "1\n0\n",
-            "expectedOutput": "Нет"
-          },
-          {
-            "input": "2\n-4\n2\n",
+            "input": "1\n4",
             "expectedOutput": "1",
-            "isHidden": true
-          }
-        ],
-        "key": "practice-1"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "Фильтр нулей",
-        "content": "Выведите числа, пропуская нули с помощью `continue`.\n\n#### Входные данные\n\nЦелое n от 1 до 5 и n целых чисел, каждое на отдельной строке.\n\n#### Выходные данные\n\nОдна строка, числа через пробел, либо `Пусто`.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "3\n0\n5\n0\n",
-            "expectedOutput": "5"
+            "isHidden": false
           },
           {
-            "input": "2\n0\n0\n",
-            "expectedOutput": "Пусто"
+            "input": "3\n3\n8\n4",
+            "expectedOutput": "2",
+            "isHidden": false
           },
           {
-            "input": "3\n-2\n1\n0\n",
-            "expectedOutput": "-2 1",
-            "isHidden": true
-          }
-        ],
-        "key": "practice-2"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "Совпадение кода",
-        "content": "Код доступа — 7. Используйте `for` с `break` и `else`, чтобы сообщить, встретился ли этот код.\n\n#### Входные данные\n\nЦелое n от 1 до 5 и n целых чисел, каждое на отдельной строке.\n\n#### Выходные данные\n\n`Найден` или `Нет`.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "3\n1\n7\n2\n",
-            "expectedOutput": "Найден"
+            "input": "2\n0\n9",
+            "expectedOutput": "NONE",
+            "isHidden": false
           },
           {
-            "input": "1\n7\n",
-            "expectedOutput": "Найден"
-          },
-          {
-            "input": "4\n1\n2\n3\n4\n",
-            "expectedOutput": "Нет",
-            "isHidden": true
-          }
-        ],
-        "key": "practice-3"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "До перегрева",
-        "content": "Сложите только неотрицательные значения до первого показания выше 30. Показание выше 30 в сумму не включайте.\n\n#### Входные данные\n\nЦелое n от 1 до 5 и n целых чисел, каждое на отдельной строке.\n\n#### Выходные данные\n\nОдно целое число, сумма.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "4\n-1\n25\n31\n10\n",
-            "expectedOutput": "25"
-          },
-          {
-            "input": "2\n30\n2\n",
-            "expectedOutput": "32"
-          },
-          {
-            "input": "2\n31\n3\n",
-            "expectedOutput": "0",
-            "isHidden": true
-          }
-        ],
-        "key": "practice-4"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "Первая пара делителей",
-        "content": "Найдите наименьший целый делитель числа среди 2, 3, …, n − 1. Если делителя нет, выведите `Простое`. Используйте выход из цикла при первом совпадении.\n\n#### Входные данные\n\nОдно целое n от 2 до 100.\n\n#### Выходные данные\n\nДелитель или `Простое`.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "2\n",
-            "expectedOutput": "Простое"
-          },
-          {
-            "input": "25\n",
-            "expectedOutput": "5"
-          },
-          {
-            "input": "18\n",
+            "input": "3\n-1\n5\n9",
             "expectedOutput": "2",
             "isHidden": true
           }
-        ],
-        "key": "practice-5"
+        ]
       },
       {
+        "key": "self-study-core-02",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Стоп на пяти",
-        "content": "Выведите числа от 1 до n, но остановитесь перед 5.\n\n#### Входные данные\n\nОдно целое число от 1 до 8.\n\n#### Выходные данные\n\nОдно число на строку.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Команды, которые считаются",
+        "content": "**Самостоятельная тренировка**\n\nИгнорируй команду `SKIP`. При `END` прерви обработку. Для каждой другой команды до `END` напечатай её через двоеточие с текущим номером начиная с 1, без пробелов. Если печатать нечего, выведи `EMPTY`.\n\n#### Входные данные\nN от 1 до 8, затем N непустых строк, каждая одна команда. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\n`номер:команда` по одной на строку или `EMPTY`.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "1\n",
-            "expectedOutput": "1"
+            "input": "4\nSKIP\nGO\nEND\nBACK",
+            "expectedOutput": "1:GO",
+            "isHidden": false
           },
           {
-            "input": "5\n",
-            "expectedOutput": "1\n2\n3\n4"
+            "input": "1\nEND",
+            "expectedOutput": "EMPTY",
+            "isHidden": false
           },
           {
-            "input": "7\n",
-            "expectedOutput": "1\n2\n3\n4",
+            "input": "3\nA\nSKIP\nB",
+            "expectedOutput": "1:A\n2:B",
+            "isHidden": false
+          },
+          {
+            "input": "2\nSKIP\nSKIP",
+            "expectedOutput": "EMPTY",
             "isHidden": true
           }
-        ],
-        "key": "homework-1"
+        ]
       },
       {
+        "key": "self-study-core-03",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Отбор по чётности",
-        "content": "Выведите только чётные числа, пропуская остальные с помощью `continue`.\n\n#### Входные данные\n\nЦелое n от 1 до 5 и n целых чисел, каждое на отдельной строке.\n\n#### Выходные данные\n\nОдна строка через пробел либо `Нет`.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Склад с хрупкими коробками",
+        "content": "**Самостоятельная тренировка**\n\nДобавляй массы коробок к сумме; негодная коробка имеет массу 0 и пропускается. На первой коробке, которая превысила бы общий лимит, остановись, не добавляя её. Если все коробки удалось обработать, выведи `DONE`, иначе `STOP`. Затем выведи текущую массу.\n\n#### Входные данные\nN от 1 до 8, целый лимит L ≥ 0, затем N неотрицательных целых масс. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nМетка и масса на двух строках.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "3\n1\n2\n0\n",
-            "expectedOutput": "2 0"
+            "input": "4\n5\n2\n0\n3\n1",
+            "expectedOutput": "STOP\n5",
+            "isHidden": false
           },
           {
-            "input": "1\n3\n",
-            "expectedOutput": "Нет"
+            "input": "2\n0\n0\n0",
+            "expectedOutput": "DONE\n0",
+            "isHidden": false
           },
           {
-            "input": "2\n-2\n6\n",
-            "expectedOutput": "-2 6",
+            "input": "2\n0\n1\n2",
+            "expectedOutput": "STOP\n0",
+            "isHidden": false
+          },
+          {
+            "input": "4\n8\n2\n2\n4\n0",
+            "expectedOutput": "DONE\n8",
             "isHidden": true
           }
-        ],
-        "key": "homework-2"
+        ]
       },
       {
+        "key": "self-study-core-04",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Любимая буква",
-        "content": "Идите по символам строки. Найдите позицию первой строчной `а` (кириллица), используя `break` и `else`.\n\n#### Входные данные\n\nОдна строка из кириллических букв, до 20 символов.\n\n#### Выходные данные\n\nПозиция с 1 или `Нет`.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Маршрут без запретного шага",
+        "content": "**Самостоятельная тренировка**\n\nСуммируй перемещения, пропуская нули. Если текущий шаг выводит из диапазона от −3 до 3, остановись до его выполнения и выведи номер этого шага. Если путь не вышел за границы, выведи `SAFE` и итоговое положение через пробел. Начальная позиция 0.\n\n#### Входные данные\nN от 1 до 8, затем N целых шагов. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nНомер опасного шага или `SAFE позиция`.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "банан\n",
-            "expectedOutput": "2"
+            "input": "3\n1\n0\n2",
+            "expectedOutput": "SAFE 3",
+            "isHidden": false
           },
           {
-            "input": "лес\n",
-            "expectedOutput": "Нет"
+            "input": "2\n-2\n-2",
+            "expectedOutput": "2",
+            "isHidden": false
           },
           {
-            "input": "Астра\n",
-            "expectedOutput": "5",
+            "input": "1\n4",
+            "expectedOutput": "1",
+            "isHidden": false
+          },
+          {
+            "input": "3\n0\n-3\n1",
+            "expectedOutput": "SAFE -2",
             "isHidden": true
           }
-        ],
-        "key": "homework-3"
+        ]
       },
       {
+        "key": "self-study-core-05",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Склад под контролем",
-        "content": "Изменения запаса читаются по очереди. Пропускайте нули. Начните с запаса 10 и остановитесь при первом отрицательном итоге. Если сбоя не было, выведите конечный запас.\n\n#### Входные данные\n\nЦелое n от 1 до 5 и n целых чисел, каждое на отдельной строке.\n\n#### Выходные данные\n\n`Сбой N` с номером записи с 1 либо `Запас X`.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Первый подходящий показатель",
+        "content": "**Самостоятельная тренировка**\n\nПросмотри целые числа от A до B включительно. Пропускай кратные 2. На первом оставшемся кратном 3 прервись и выведи его. Если поиск закончился без результата, выведи `NONE`.\n\n#### Входные данные\nЦелые A ≤ B с разностью до 50. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nЧисло или `NONE`.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "3\n-5\n0\n3\n",
-            "expectedOutput": "Запас 8"
+            "input": "0\n7",
+            "expectedOutput": "3",
+            "isHidden": false
           },
           {
-            "input": "4\n-5\n0\n-6\n8\n",
-            "expectedOutput": "Сбой 3"
+            "input": "4\n6",
+            "expectedOutput": "NONE",
+            "isHidden": false
           },
           {
-            "input": "1\n-10\n",
-            "expectedOutput": "Запас 0",
+            "input": "-8\n-3",
+            "expectedOutput": "-3",
+            "isHidden": false
+          },
+          {
+            "input": "7\n9",
+            "expectedOutput": "9",
             "isHidden": true
           }
-        ],
-        "key": "homework-4"
+        ]
       },
       {
+        "key": "self-study-applied-01",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Первый скачок",
-        "content": "Найдите первую позицию, где показание превышает предыдущее более чем на 3. Если скачка нет, выведите `Ровно`. Прервите поиск сразу после обнаружения.\n\n#### Входные данные\n\nЦелое n от 1 до 5 и n целых чисел, каждое на отдельной строке.\n\n#### Выходные данные\n\nПозиция нового показания с 1 или `Ровно`.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Приём деталей",
+        "content": "**Применение навыка**\n\nПросматривайте журнал слева направо. Ноль пропускайте. При первом отрицательном числе остановитесь. Выведите сумму положительных значений до остановки и номер записи с 1, на которой остановились. Если отрицательного числа нет, вместо номера выведите `END`.\n\n#### Входные данные\nn от 1 до 30 и n целых записей от −100 до 100, каждое на своей строке.\n\n#### Выходные данные\nДве строки: сумма, затем номер или `END`.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
+          {
+            "input": "5\n2\n0\n4\n-1\n10\n",
+            "expectedOutput": "6\n4",
+            "isHidden": false,
+            "description": "Пример 1"
+          },
+          {
+            "input": "3\n0\n2\n3\n",
+            "expectedOutput": "5\nEND",
+            "isHidden": false,
+            "description": "Пример 2"
+          },
+          {
+            "input": "2\n-1\n2\n",
+            "expectedOutput": "0\n1",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "1\n0\n",
+            "expectedOutput": "0\nEND",
+            "isHidden": true,
+            "description": "Граничный случай"
+          }
+        ]
+      },
+      {
+        "key": "self-study-applied-02",
+        "stepType": "CODE_PRACTICE",
+        "title": "Проверка допуска по порядку",
+        "content": "**Применение навыка**\n\nВ списке пропусков сначала пропустите все числа меньше 100. Из оставшихся выберите первое, кратное 7. Если такого нет, выведите `NONE`.\n\n#### Входные данные\nn от 1 до 30 и n целых номеров от 0 до 10000 на отдельных строках.\n\n#### Выходные данные\nНомер первого подходящего пропуска или `NONE`.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "4\n98\n104\n105\n112\n",
+            "expectedOutput": "105",
+            "isHidden": false,
+            "description": "Пример 1"
+          },
+          {
+            "input": "3\n0\n7\n98\n",
+            "expectedOutput": "NONE",
+            "isHidden": false,
+            "description": "Пример 2"
+          },
+          {
+            "input": "1\n140\n",
+            "expectedOutput": "140",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "3\n100\n106\n113\n",
+            "expectedOutput": "NONE",
+            "isHidden": true,
+            "description": "Граничный случай"
+          }
+        ]
+      },
+      {
+        "key": "self-study-applied-03",
+        "stepType": "CODE_PRACTICE",
+        "title": "Нужен первый повтор рядом",
+        "content": "**Применение навыка**\n\nПоследовательно прочитайте n чисел. Выведите позицию второго числа в первой паре равных соседей, считая позиции с 1. Если такой пары нет, напечатайте `NO`. Воспользуйтесь остановкой цикла после первого совпадения.\n\n#### Входные данные\nn от 1 до 30 и n целых чисел на отдельных строках.\n\n#### Выходные данные\nПозиция или `NO`.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "5\n4\n1\n1\n3\n3\n",
+            "expectedOutput": "3",
+            "isHidden": false,
+            "description": "Пример 1"
+          },
           {
             "input": "1\n7\n",
-            "expectedOutput": "Ровно"
+            "expectedOutput": "NO",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
-            "input": "4\n1\n4\n8\n20\n",
-            "expectedOutput": "3"
+            "input": "4\n1\n2\n1\n2\n",
+            "expectedOutput": "NO",
+            "isHidden": false,
+            "description": "Пример 3"
           },
           {
-            "input": "3\n7\n5\n8\n",
-            "expectedOutput": "Ровно",
+            "input": "2\n0\n0\n",
+            "expectedOutput": "2",
+            "isHidden": true,
+            "description": "Граничный случай"
+          }
+        ]
+      },
+      {
+        "key": "self-study-challenge-01",
+        "stepType": "CODE_PRACTICE",
+        "title": "Прерывание по порогу",
+        "content": "**Дополнительная задача**\n\nСчитывай до первого показания строго выше K. Выведи количество нулей до остановки. Если показания выше K не было, во второй строке выведи `ALL`, иначе выведи его исходную позицию с 1.\n\n#### Входные данные\nN от 1 до 8, K ≥ 0, затем N целых показаний. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nКоличество нулей и позиция или `ALL` на двух строках.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "3\n2\n0\n3\n0",
+            "expectedOutput": "1\n2",
+            "isHidden": false
+          },
+          {
+            "input": "2\n0\n0\n0",
+            "expectedOutput": "2\nALL",
+            "isHidden": false
+          },
+          {
+            "input": "2\n0\n1\n0",
+            "expectedOutput": "0\n1",
+            "isHidden": false
+          },
+          {
+            "input": "1\n2\n-1",
+            "expectedOutput": "0\nALL",
             "isHidden": true
           }
-        ],
-        "key": "homework-5"
+        ]
+      },
+      {
+        "key": "self-study-challenge-02",
+        "stepType": "CODE_PRACTICE",
+        "title": "Протокол до первого кратного",
+        "content": "**Дополнительная задача**\n\nСчитывай показания по порядку. Пропускай отрицательные, а на первом неотрицательном числе, кратном четырём, остановись. Выведи его и сколько неотрицательных показаний до него не делились на 4. При отсутствии подходящего числа вместо него выведи NONE.\n\n#### Входные данные\nN от 1 до 8, затем N целых значений. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nЧисло или NONE на первой строке, количество на второй.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "1\n2",
+            "expectedOutput": "NONE\n1",
+            "isHidden": false
+          },
+          {
+            "input": "4\n3\n-4\n4\n5",
+            "expectedOutput": "4\n1",
+            "isHidden": false
+          },
+          {
+            "input": "4\n1\n2\n1\n2",
+            "expectedOutput": "NONE\n4",
+            "isHidden": false
+          },
+          {
+            "input": "3\n0\n0\n-1",
+            "expectedOutput": "0\n0",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-challenge-03",
+        "stepType": "CODE_PRACTICE",
+        "title": "Пропуск пустых разрядов",
+        "content": "**Дополнительная задача**\n\nИдя по номерам от A до B включительно, пропускай чётные, а на первом нечётном номере, оканчивающемся на 5, останавливайся. Выведи количество нечётных номеров до остановки, не включая её. Если остановки не было, считай весь диапазон.\n\n#### Входные данные\nЦелые 0 ≤ A ≤ B ≤ 50. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдно целое число.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "1\n8",
+            "expectedOutput": "2",
+            "isHidden": false
+          },
+          {
+            "input": "5\n9",
+            "expectedOutput": "0",
+            "isHidden": false
+          },
+          {
+            "input": "6\n9",
+            "expectedOutput": "2",
+            "isHidden": false
+          },
+          {
+            "input": "14\n15",
+            "expectedOutput": "0",
+            "isHidden": true
+          }
+        ]
       }
+    ],
+    "archivedPracticeKeys": [
+      "practice-1",
+      "practice-2",
+      "practice-3",
+      "practice-4",
+      "practice-5",
+      "homework-1",
+      "homework-2",
+      "homework-3",
+      "homework-4",
+      "homework-5"
     ]
   },
   {
     "id": "python-e875ccf308fa826180cb813bae7b95d1",
     "title": "4.7 Вложенные циклы",
     "steps": [
+      {
+        "key": "self-study-guide-v2",
+        "stepType": "THEORY",
+        "title": "Внешний цикл задаёт строку, внутренний — позицию",
+        "content": "Вложенные циклы удобны, когда задачу можно описать двумя координатами. На каждой итерации внешнего цикла внутренний цикл запускается сначала. Сразу определи, что должно повториться внутри строки и где начинается следующая строка.\n\n### Разбор на примере\n\n```python\nfor row in range(1, 3):\n    line = ''\n    for column in range(1, 4):\n        if row == 1 or column == 3:\n            line = line + 'X'\n        else:\n            line = line + '.'\n    print(line)\n```\n\nВывод:\n\n```text\nXXX\n..X\n```\n\nПервая строка целиком отмечена X; на второй отмечена только последняя позиция. Текст строки накапливается во внутреннем цикле и целиком выводится после него. Здесь выполнено 2 × 3 = 6 проверок.\n\n### Частая ошибка\n\nЕсли вынести `line = ''` перед обоими циклами, каждая новая строка будет начинаться со старого текста. `break` внутри внутреннего цикла не прерывает внешний цикл автоматически.\n\n### Проверь себя\n\nКакой будет третья строка при `range(1, 4)` у внешнего цикла? Сколько проверок будет у сетки 4 на 7?"
+      },
       {
         "stepType": "THEORY",
         "title": "Тема урока: вложенные циклы",
@@ -1787,225 +2594,348 @@
         ]
       },
       {
+        "key": "self-study-core-01",
         "stepType": "CODE_PRACTICE",
-        "title": "Координатная сетка",
-        "content": "Для каждого ряда от 1 до r выведите позиции от 1 до c. Сначала обходите ряд, затем соседний ряд.\n\n#### Входные данные\n\nДва целых числа от 1 до 5 на отдельных строках. Сначала r, затем c.\n\n#### Выходные данные\n\nКаждая пара `ряд колонка` на новой строке.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Сетка с рамкой",
+        "content": "**Самостоятельная тренировка**\n\nВыведи прямоугольник высоты H и ширины W. Внутри стоят точки, на границе стоят `#`. Граница включает первую и последнюю строки и столбцы.\n\n#### Входные данные\nДва целых числа H и W от 1 до 8. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nH строк, каждая из W символов, без пробелов.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "1\n2\n",
-            "expectedOutput": "1 1\n1 2"
+            "input": "1\n4",
+            "expectedOutput": "####",
+            "isHidden": false
           },
           {
-            "input": "2\n1\n",
-            "expectedOutput": "1 1\n2 1"
+            "input": "2\n3",
+            "expectedOutput": "###\n###",
+            "isHidden": false
           },
+          {
+            "input": "4\n5",
+            "expectedOutput": "#####\n#...#\n#...#\n#####",
+            "isHidden": false
+          },
+          {
+            "input": "3\n1",
+            "expectedOutput": "#\n#\n#",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-core-02",
+        "stepType": "CODE_PRACTICE",
+        "title": "Встречные указатели",
+        "content": "**Самостоятельная тренировка**\n\nДля ячейки с номерами ряда R и колонки C (с единицы) выведи R − C. Напечатай целиком прямоугольную сетку без выравнивания пробелами.\n\n#### Входные данные\nH и W, числа от 1 до 6. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nH строк, числа разделены одним пробелом.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "1\n1",
+            "expectedOutput": "0",
+            "isHidden": false
+          },
+          {
+            "input": "1\n4",
+            "expectedOutput": "0 -1 -2 -3",
+            "isHidden": false
+          },
+          {
+            "input": "3\n2",
+            "expectedOutput": "0 -1\n1 0\n2 1",
+            "isHidden": false
+          },
+          {
+            "input": "4\n3",
+            "expectedOutput": "0 -1 -2\n1 0 -1\n2 1 0\n3 2 1",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-core-03",
+        "stepType": "CODE_PRACTICE",
+        "title": "Парные жетоны по порядку",
+        "content": "**Самостоятельная тренировка**\n\nИз чисел от 1 до N перечисли пары `i j`, где i строго меньше j и их сумма чётная. Перечисли по возрастанию i, затем j. Если пар нет, выведи `NONE`.\n\n#### Входные данные\nЦелое N от 1 до 8. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nПо паре на строку или `NONE`.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "1",
+            "expectedOutput": "NONE",
+            "isHidden": false
+          },
+          {
+            "input": "2",
+            "expectedOutput": "NONE",
+            "isHidden": false
+          },
+          {
+            "input": "4",
+            "expectedOutput": "1 3\n2 4",
+            "isHidden": false
+          },
+          {
+            "input": "7",
+            "expectedOutput": "1 3\n1 5\n1 7\n2 4\n2 6\n3 5\n3 7\n4 6\n5 7",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-core-04",
+        "stepType": "CODE_PRACTICE",
+        "title": "Ряды до маяка",
+        "content": "**Самостоятельная тренировка**\n\nВыведи N строк из N символов. На главной диагонали ставь `X`, левее неё `<`, правее `>`.\n\n#### Входные данные\nЦелое N от 1 до 8. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nПоле из N строк без пробелов.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "1",
+            "expectedOutput": "X",
+            "isHidden": false
+          },
+          {
+            "input": "2",
+            "expectedOutput": "X>\n<X",
+            "isHidden": false
+          },
+          {
+            "input": "4",
+            "expectedOutput": "X>>>\n<X>>\n<<X>\n<<<X",
+            "isHidden": false
+          },
+          {
+            "input": "7",
+            "expectedOutput": "X>>>>>>\n<X>>>>>\n<<X>>>>\n<<<X>>>\n<<<<X>>\n<<<<<X>\n<<<<<<X",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-core-05",
+        "stepType": "CODE_PRACTICE",
+        "title": "Пары с точным делением",
+        "content": "**Самостоятельная тренировка**\n\nСосчитай пары положительных чисел i и j, где i ≤ H, j ≤ W, i < j и j делится на i без остатка. Порядок пары имеет значение: i всегда относится к ряду.\n\n#### Входные данные\nH и W, целые от 1 до 15. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдно целое число.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "1\n4",
+            "expectedOutput": "3",
+            "isHidden": false
+          },
+          {
+            "input": "2\n2",
+            "expectedOutput": "1",
+            "isHidden": false
+          },
+          {
+            "input": "3\n5",
+            "expectedOutput": "5",
+            "isHidden": false
+          },
+          {
+            "input": "7\n1",
+            "expectedOutput": "0",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-applied-01",
+        "stepType": "CODE_PRACTICE",
+        "title": "Координаты выше порога",
+        "content": "**Применение навыка**\n\nВ прямоугольной сетке r × c переберите строки сверху вниз и столбцы слева направо. Координаты начинаются с 1. Напечатайте пару, только если сумма координат строго больше t. Если нет ни одной пары, напечатайте `NONE`.\n\n#### Входные данные\nЦелые r, c от 1 до 10 и t от 0 до 20, по одному на строку.\n\n#### Выходные данные\nПодходящие пары, координаты через пробел, либо `NONE`.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "2\n3\n4\n",
+            "expectedOutput": "2 3",
+            "isHidden": false,
+            "description": "Пример 1"
+          },
+          {
+            "input": "1\n1\n2\n",
+            "expectedOutput": "NONE",
+            "isHidden": false,
+            "description": "Пример 2"
+          },
+          {
+            "input": "1\n2\n0\n",
+            "expectedOutput": "1 1\n1 2",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "3\n2\n3\n",
+            "expectedOutput": "2 2\n3 1\n3 2",
+            "isHidden": true,
+            "description": "Граничный случай"
+          }
+        ]
+      },
+      {
+        "key": "self-study-applied-02",
+        "stepType": "CODE_PRACTICE",
+        "title": "Суммы на пересечениях",
+        "content": "**Применение навыка**\n\nПостройте таблицу h × w. Значение в ячейке равно сумме номера строки и удвоенного номера столбца. Нумерация с 1. Значения в каждой строке разделяйте одним пробелом.\n\n#### Входные данные\nДва целых h и w от 1 до 10.\n\n#### Выходные данные\nh строк без пробелов по краям.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
           {
             "input": "2\n3\n",
-            "expectedOutput": "1 1\n1 2\n1 3\n2 1\n2 2\n2 3",
-            "isHidden": true
-          }
-        ],
-        "key": "practice-1"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "Табло из звёзд",
-        "content": "Напечатайте прямоугольник из символов `*`. Используйте вложенный цикл.\n\n#### Входные данные\n\nДва целых r и c от 1 до 5 на отдельных строках.\n\n#### Выходные данные\n\nr строк по c звёздочек без пробелов.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "1\n2\n",
-            "expectedOutput": "**"
+            "expectedOutput": "3 5 7\n4 6 8",
+            "isHidden": false,
+            "description": "Пример 1"
           },
-          {
-            "input": "2\n1\n",
-            "expectedOutput": "*\n*"
-          },
-          {
-            "input": "3\n4\n",
-            "expectedOutput": "****\n****\n****",
-            "isHidden": true
-          }
-        ],
-        "key": "practice-2"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "Таблица произведений",
-        "content": "Выведите произведения номера ряда на номер колонки. Нумерация с единицы.\n\n#### Входные данные\n\nДва целых числа от 1 до 5 на отдельных строках.\n\n#### Выходные данные\n\nОдна строка на ряд, между числами ровно один пробел.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "1\n3\n",
-            "expectedOutput": "1 2 3"
-          },
-          {
-            "input": "2\n2\n",
-            "expectedOutput": "1 2\n2 4"
-          },
-          {
-            "input": "3\n2\n",
-            "expectedOutput": "1 2\n2 4\n3 6",
-            "isHidden": true
-          }
-        ],
-        "key": "practice-3"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "Диагональ",
-        "content": "Напечатайте квадрат: на главной диагонали `X`, в остальных ячейках `.`. Главная диагональ проходит через ячейки с равными номерами ряда и колонки.\n\n#### Входные данные\n\nОдно целое число от 1 до 5.\n\n#### Выходные данные\n\nn строк по n символов.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "1\n",
-            "expectedOutput": "X"
-          },
-          {
-            "input": "2\n",
-            "expectedOutput": "X.\n.X"
-          },
-          {
-            "input": "4\n",
-            "expectedOutput": "X...\n.X..\n..X.\n...X",
-            "isHidden": true
-          }
-        ],
-        "key": "practice-4"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "Пары на заданную сумму",
-        "content": "Переберите пары (x, y), где каждое число от 1 до n. Выведите пары, сумма которых равна s.\n\n#### Входные данные\n\nДва целых n от 1 до 5 и s от 1 до 11 на отдельных строках.\n\n#### Выходные данные\n\nПары `x y` по возрастанию x. Если пар нет, `Нет`.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "3\n4\n",
-            "expectedOutput": "1 3\n2 2\n3 1"
-          },
-          {
-            "input": "2\n1\n",
-            "expectedOutput": "Нет"
-          },
-          {
-            "input": "5\n10\n",
-            "expectedOutput": "5 5",
-            "isHidden": true
-          }
-        ],
-        "key": "practice-5"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Полосатые наклейки",
-        "content": "Напечатайте прямоугольник с чередующимися рядами из `+` и `-`. Первый ряд состоит из плюсов.\n\n#### Входные данные\n\nДва целых числа от 1 до 5 на отдельных строках.\n\n#### Выходные данные\n\nПрямоугольник без пробелов.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
           {
             "input": "1\n1\n",
-            "expectedOutput": "+"
-          },
-          {
-            "input": "2\n3\n",
-            "expectedOutput": "+++\n---"
-          },
-          {
-            "input": "3\n2\n",
-            "expectedOutput": "++\n--\n++",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-1"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Ступени",
-        "content": "На ступени номер i напечатайте i символов `#`. Начинайте нумерацию с 1.\n\n#### Входные данные\n\nОдно целое число от 1 до 5.\n\n#### Выходные данные\n\nn строк ступеней.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "1\n",
-            "expectedOutput": "#"
-          },
-          {
-            "input": "2\n",
-            "expectedOutput": "#\n##"
-          },
-          {
-            "input": "4\n",
-            "expectedOutput": "#\n##\n###\n####",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-2"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Оборотная таблица",
-        "content": "Для каждой пары (i, j) напечатайте разность i − j. Ряды идут по возрастанию, колонки в каждом ряду по убыванию. Нумерация с 1.\n\n#### Входные данные\n\nДва целых числа от 1 до 5 на отдельных строках.\n\n#### Выходные данные\n\nОдин ряд на строку с пробелами между числами.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "1\n3\n",
-            "expectedOutput": "-2 -1 0"
-          },
-          {
-            "input": "2\n2\n",
-            "expectedOutput": "-1 0\n0 1"
-          },
-          {
-            "input": "3\n2\n",
-            "expectedOutput": "-1 0\n0 1\n1 2",
-            "isHidden": true
-          }
-        ],
-        "key": "homework-3"
-      },
-      {
-        "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Шахматный рисунок",
-        "content": "Выведите прямоугольник с чередующимися `X` и `O`, включая по вертикали. Левая верхняя клетка — `X`.\n\n#### Входные данные\n\nДва целых числа от 1 до 5 на отдельных строках.\n\n#### Выходные данные\n\nn строк по m символов без пробелов.",
-        "starterCode": "# Напишите решение здесь\n",
-        "testCases": [
-          {
-            "input": "1\n4\n",
-            "expectedOutput": "XOXO"
+            "expectedOutput": "3",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
             "input": "3\n1\n",
-            "expectedOutput": "X\nO\nX"
+            "expectedOutput": "3\n4\n5",
+            "isHidden": false,
+            "description": "Пример 3"
           },
           {
-            "input": "3\n3\n",
-            "expectedOutput": "XOX\nOXO\nXOX",
-            "isHidden": true
+            "input": "1\n5\n",
+            "expectedOutput": "3 5 7 9 11",
+            "isHidden": true,
+            "description": "Граничный случай"
           }
-        ],
-        "key": "homework-4"
+        ]
       },
       {
+        "key": "self-study-applied-03",
         "stepType": "CODE_PRACTICE",
-        "title": "ДЗ · Делители по строкам",
-        "content": "Для каждого числа от 1 до n выведите все его положительные делители по возрастанию.\n\n#### Входные данные\n\nОдно целое n от 1 до 10.\n\n#### Выходные данные\n\nn строк. В строке номер i делители i через пробел.",
-        "starterCode": "# Напишите решение здесь\n",
+        "title": "Карта расстояний до стойки",
+        "content": "**Применение навыка**\n\nВ зале h × w отмечена стойка в строке a, столбце b. Для каждой ячейки выведите число шагов от неё до стойки, если можно идти только по горизонтали и вертикали. Нумерация с 1; числа в каждой строке разделяйте пробелом.\n\n#### Входные данные\nЧетыре целых числа h, w, a, b на отдельных строках: h и w от 1 до 10, 1 ≤ a ≤ h, 1 ≤ b ≤ w.\n\n#### Выходные данные\nh строк, в каждой w целых чисел.",
+        "starterCode": "# Напишите решение ниже.\n",
         "testCases": [
           {
-            "input": "1\n",
-            "expectedOutput": "1"
+            "input": "2\n3\n1\n2\n",
+            "expectedOutput": "1 0 1\n2 1 2",
+            "isHidden": false,
+            "description": "Пример 1"
           },
           {
-            "input": "3\n",
-            "expectedOutput": "1\n1 2\n1 3"
+            "input": "1\n1\n1\n1\n",
+            "expectedOutput": "0",
+            "isHidden": false,
+            "description": "Пример 2"
           },
           {
-            "input": "6\n",
-            "expectedOutput": "1\n1 2\n1 3\n1 2 4\n1 5\n1 2 3 6",
+            "input": "4\n1\n3\n1\n",
+            "expectedOutput": "2\n1\n0\n1",
+            "isHidden": false,
+            "description": "Пример 3"
+          },
+          {
+            "input": "3\n3\n3\n3\n",
+            "expectedOutput": "4 3 2\n3 2 1\n2 1 0",
+            "isHidden": true,
+            "description": "Граничный случай"
+          }
+        ]
+      },
+      {
+        "key": "self-study-challenge-01",
+        "stepType": "CODE_PRACTICE",
+        "title": "Расписание с пустой колонкой",
+        "content": "**Дополнительная задача**\n\nВ прямоугольной таблице выведи ноль в столбце C (нумерация с 1), а для остальных ячеек выведи сумму номера строки и номера столбца.\n\n#### Входные данные\nH и W от 1 до 6, C от 1 до W. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nH строк с целыми числами через пробел.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "1\n1\n1",
+            "expectedOutput": "0",
+            "isHidden": false
+          },
+          {
+            "input": "2\n3\n2",
+            "expectedOutput": "2 0 4\n3 0 5",
+            "isHidden": false
+          },
+          {
+            "input": "3\n1\n1",
+            "expectedOutput": "0\n0\n0",
+            "isHidden": false
+          },
+          {
+            "input": "2\n4\n4",
+            "expectedOutput": "2 3 4 0\n3 4 5 0",
             "isHidden": true
           }
-        ],
-        "key": "homework-5"
+        ]
+      },
+      {
+        "key": "self-study-challenge-02",
+        "stepType": "CODE_PRACTICE",
+        "title": "Разницы для упорядоченных пар",
+        "content": "**Дополнительная задача**\n\nПеребери пары чисел от 1 до N, сначала первое число i, затем второе j. Для каждой пары, где i > j, напечатай разницу i − j. При отсутствии таких пар выведи `NONE`.\n\n#### Входные данные\nЦелое N от 1 до 8. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nРазницы по одной на строку или `NONE`.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "1",
+            "expectedOutput": "NONE",
+            "isHidden": false
+          },
+          {
+            "input": "2",
+            "expectedOutput": "1",
+            "isHidden": false
+          },
+          {
+            "input": "3",
+            "expectedOutput": "1\n2\n1",
+            "isHidden": false
+          },
+          {
+            "input": "5",
+            "expectedOutput": "1\n2\n1\n3\n2\n1\n4\n3\n2\n1",
+            "isHidden": true
+          }
+        ]
+      },
+      {
+        "key": "self-study-challenge-03",
+        "stepType": "CODE_PRACTICE",
+        "title": "Двойной фильтр мест",
+        "content": "**Дополнительная задача**\n\nСосчитай клетки таблицы, для которых произведение номера строки на номер столбца делится на K и одновременно строго меньше L. Нумерация с единицы.\n\n#### Входные данные\nH и W от 1 до 8, K и L от 1 до 50. Если не сказано иначе, каждое значение дано на отдельной строке.\n\n#### Выходные данные\nОдно целое число.",
+        "starterCode": "# Напишите решение ниже.\n",
+        "testCases": [
+          {
+            "input": "1\n1\n1\n1",
+            "expectedOutput": "0",
+            "isHidden": false
+          },
+          {
+            "input": "2\n3\n2\n6",
+            "expectedOutput": "3",
+            "isHidden": false
+          },
+          {
+            "input": "2\n2\n1\n3",
+            "expectedOutput": "3",
+            "isHidden": false
+          },
+          {
+            "input": "5\n4\n50\n50",
+            "expectedOutput": "0",
+            "isHidden": true
+          }
+        ]
       }
+    ],
+    "archivedPracticeKeys": [
+      "practice-1",
+      "practice-2",
+      "practice-3",
+      "practice-4",
+      "practice-5",
+      "homework-1",
+      "homework-2",
+      "homework-3",
+      "homework-4",
+      "homework-5"
     ]
   }
 ]
