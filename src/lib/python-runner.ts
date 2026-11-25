@@ -10,7 +10,10 @@ export function pythonRunnerBusy(): boolean {
   return (runnerState.ilmhonaPythonRuns ?? 0) >= MAX_CONCURRENT;
 }
 
-export function runPythonCode(code: string, input: string, timeLimitMs = 2000): Promise<RunResult> {
+const executionStatuses = new Set(['SUCCESS', 'COMPILATION_ERROR', 'TIME_LIMIT_EXCEEDED', 'RUNTIME_ERROR']);
+type PythonRunResult = RunResult & { output: string; stderr: string };
+
+export function runPythonCode(code: string, input: string, timeLimitMs = 4500): Promise<PythonRunResult> {
   const start = Date.now();
   runnerState.ilmhonaPythonRuns = (runnerState.ilmhonaPythonRuns ?? 0) + 1;
   return new Promise((resolve) => {
@@ -22,21 +25,33 @@ export function runPythonCode(code: string, input: string, timeLimitMs = 2000): 
       env: { NODE_ENV: 'production' },
       timeout: timeLimitMs,
       killSignal: 'SIGKILL',
-      maxBuffer: 512 * 1024,
+      maxBuffer: 1024 * 1024,
       windowsHide: true,
     }, (error, stdout) => {
       runnerState.ilmhonaPythonRuns = (runnerState.ilmhonaPythonRuns ?? 1) - 1;
       const executionTimeMs = Date.now() - start;
       if (error) {
         resolve(error.killed && typeof error.code !== 'string'
-          ? { status: 'TIME_LIMIT_EXCEEDED', executionTimeMs }
-          : { status: 'RUNTIME_ERROR', error: 'Среда выполнения Python завершилась с ошибкой', executionTimeMs });
+          ? { status: 'TIME_LIMIT_EXCEEDED', output: '', stderr: '', executionTimeMs }
+          : { status: 'RUNTIME_ERROR', output: '', stderr: '', error: 'Среда выполнения Python завершилась с ошибкой.', executionTimeMs });
         return;
       }
       try {
-        resolve({ ...JSON.parse(stdout), executionTimeMs });
+        const payload = JSON.parse(stdout);
+        if (!payload || !executionStatuses.has(payload.status) ||
+            typeof payload.output !== 'string' || typeof payload.stderr !== 'string') {
+          throw new TypeError('Invalid Python execution response');
+        }
+        resolve({
+          status: payload.status,
+          output: payload.output,
+          stderr: payload.stderr,
+          ...(typeof payload.error === 'string' ? { error: payload.error } : {}),
+          ...(typeof payload.compilerOutput === 'string' ? { compilerOutput: payload.compilerOutput } : {}),
+          executionTimeMs,
+        });
       } catch {
-        resolve({ status: 'RUNTIME_ERROR', error: 'Не удалось прочитать результат Python', executionTimeMs });
+        resolve({ status: 'RUNTIME_ERROR', output: '', stderr: '', error: 'Не удалось прочитать результат Python.', executionTimeMs });
       }
     });
     child.stdin?.on('error', () => undefined);
@@ -73,7 +88,7 @@ export async function submitPythonCode(
       input: test.isHidden ? '' : test.input,
       expected: test.isHidden ? '' : test.expectedOutput,
       actual: test.isHidden ? '' : run.output ?? '',
-      error: test.isHidden ? undefined : run.error,
+      error: test.isHidden ? undefined : run.stderr || run.error,
       passed,
       executionTimeMs: run.executionTimeMs,
     });

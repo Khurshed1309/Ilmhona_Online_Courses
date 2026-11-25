@@ -119,7 +119,7 @@ export default function TeacherReviewPage() {
               options={{
                 readOnly: true,
                 fontSize: 14,
-                fontFamily: "'JetBrains Mono', Consolas, monospace",
+                fontFamily: "'JetBrains Mono Variable', Consolas, monospace",
                 minimap: { enabled: false },
                 scrollBeyondLastLine: false,
                 lineNumbers: 'on',
