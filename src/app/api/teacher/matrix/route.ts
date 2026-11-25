@@ -2,7 +2,9 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 
-export async function GET() {
+import { CPP_COURSE } from '@/lib/courses';
+
+export async function GET(req: Request) {
   try {
     const user = await getCurrentUser();
     if (!user || user.role !== 'TEACHER') {
@@ -28,8 +30,14 @@ export async function GET() {
     const students = teacherGroup?.students || [];
     const studentIds = students.map((s) => s.id);
 
-    // Fetch all 24 lessons grouped by modules
+    const slug = new URL(req.url).searchParams.get('course') || CPP_COURSE;
+    const courses = await db.course.findMany({
+      where: { isPublished: true },
+      select: { slug: true, title: true },
+      orderBy: { title: 'asc' },
+    });
     const modules = await db.module.findMany({
+      where: { course: { slug, isPublished: true } },
       orderBy: { orderIndex: 'asc' },
       include: {
         lessons: {
@@ -122,6 +130,7 @@ export async function GET() {
     });
 
     return NextResponse.json({
+      courses,
       group: teacherGroup ? { id: teacherGroup.id, name: teacherGroup.name, code: teacherGroup.code } : null,
       lessons: allLessons.map((l) => ({
         id: l.id,

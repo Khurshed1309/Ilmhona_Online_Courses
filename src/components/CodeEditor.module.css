@@ -184,3 +184,31 @@
   .actions { flex-direction: column-reverse; }
   .runBtn kbd { display: none; }
 }
+
+.indent { min-height: 44px; padding-inline: 10px; color: var(--text); font-size: 0.875rem; cursor: pointer; }
+.touchCode {
+  display: block;
+  width: 100%;
+  min-height: 260px;
+  padding: 16px;
+  border: none;
+  background: var(--code-bg);
+  color: var(--text);
+  font: 16px/1.55 var(--font-mono);
+  tab-size: 4;
+  resize: vertical;
+}
+.boxText, .testGrid pre, .compiler { overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .editor { min-height: auto; }
+  .toolbar { min-height: 48px; }
+  .actions { justify-content: flex-start; flex-wrap: wrap; }
+  .actions button { min-height: 44px; }
+  .actions .runBtn kbd { display: none; }
+}
+@media (max-width: 560px) {
+  .actions { flex-direction: row; gap: 8px; }
+  .actions button { flex: 1; font-size: 0.9rem; }
+  .ioHead { flex-wrap: wrap; padding-block: 4px; gap: 6px; }
+  .box textarea { font-size: 16px; }
+}

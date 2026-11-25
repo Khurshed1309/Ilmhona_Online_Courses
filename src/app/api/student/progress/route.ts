@@ -13,8 +13,10 @@ export async function GET() {
 
     // 1. All modules with lessons and student's progress
     const modules = await db.module.findMany({
-      orderBy: { weekNumber: 'asc' },
+      where: { course: { isPublished: true } },
+      orderBy: [{ course: { title: 'asc' } }, { orderIndex: 'asc' }],
       include: {
+        course: { select: { title: true } },
         lessons: {
           include: {
             steps: { select: { id: true } },
@@ -41,6 +43,8 @@ export async function GET() {
       const percent = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
 
       return {
+        moduleId: mod.id,
+        courseTitle: mod.course.title,
         weekNumber: mod.weekNumber,
         title: mod.title,
         totalLessons,
@@ -167,6 +171,7 @@ export async function GET() {
         id: s.id,
         title: s.step?.title || s.assignment?.title || 'Практическая задача',
         status: s.status,
+        language: s.language,
         score: s.score,
         executionTimeMs: s.executionTimeMs,
         createdAt: s.createdAt,

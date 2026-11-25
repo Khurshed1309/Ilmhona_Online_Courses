@@ -2,11 +2,20 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 
-export async function GET() {
+import { CPP_COURSE } from '@/lib/courses';
+
+export async function GET(req: Request) {
   try {
     const user = await getCurrentUser();
 
+    const requested = new URL(req.url).searchParams.get('course') || CPP_COURSE;
+    const courses = await db.course.findMany({
+      where: { isPublished: true },
+      select: { slug: true, title: true, description: true, modules: { select: { _count: { select: { lessons: true } } } } },
+      orderBy: { title: 'asc' },
+    });
     const course = await db.course.findFirst({
+      where: { slug: requested, isPublished: true },
       include: {
         modules: {
           orderBy: { orderIndex: 'asc' },
@@ -32,7 +41,7 @@ export async function GET() {
     });
 
     if (!course) {
-      return NextResponse.json({ error: 'Курс не найден' }, { status: 404 });
+      return NextResponse.json({ error: 'Курс не найден', courses }, { status: 404 });
     }
 
     // Format response with lesson completion info
@@ -77,8 +86,12 @@ export async function GET() {
     const totalPercent = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
 
     return NextResponse.json({
+      courses: courses.map(({ modules, ...item }) => ({
+        ...item, lessonCount: modules.reduce((total, module) => total + module._count.lessons, 0),
+      })),
       course: {
         id: course.id,
+        slug: course.slug,
         title: course.title,
         description: course.description,
         level: course.level,

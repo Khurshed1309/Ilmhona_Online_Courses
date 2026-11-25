@@ -55,7 +55,7 @@ export default function HomeworkMatrix({ lessons = [], assignments, matrix }: Ho
       return assignments.map((a) => ({
         id: a.id,
         weekNumber: a.weekNumber,
-        moduleTitle: `Неделя ${a.weekNumber}`,
+        moduleTitle: `Раздел ${a.weekNumber}`,
         title: a.title,
         totalSteps: 16,
       }));
@@ -104,7 +104,7 @@ export default function HomeworkMatrix({ lessons = [], assignments, matrix }: Ho
         <div className="segmented">
           {[1, 2, 3, 4, 5, 6, 7, 8].map((w) => (
             <button key={w} type="button" className={selectedWeek === w ? 'active' : ''} onClick={() => setSelectedWeek(w)}>
-              Неделя {w}
+              Раздел {w}
             </button>
           ))}
           <button type="button" className={selectedWeek === 0 ? 'active' : ''} onClick={() => setSelectedWeek(0)}>
@@ -131,7 +131,7 @@ export default function HomeworkMatrix({ lessons = [], assignments, matrix }: Ho
               <th className={s.stickyCol}>Студент</th>
               {filteredLessons.map((les) => (
                 <th key={les.id} className={s.lessonCol} title={les.title}>
-                  <small>Неделя {les.weekNumber}</small>
+                  <small>{les.moduleTitle}</small>
                   <span>{les.title}</span>
                 </th>
               ))}
@@ -157,7 +157,7 @@ export default function HomeworkMatrix({ lessons = [], assignments, matrix }: Ho
                     <td key={les.id} className={s.cellTd}>{renderCell(row.lessons[les.id], row.student.id, les.id)}</td>
                   ))}
                   <td className={s.totalCol}>
-                    <b className="num">{row.completedLessons}/{row.totalLessonsCount || 24}</b>
+                    <b className="num">{row.completedLessons}/{row.totalLessonsCount}</b>
                     <small>{row.overallPercent}%</small>
                   </td>
                 </tr>

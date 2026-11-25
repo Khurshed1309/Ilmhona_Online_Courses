@@ -4,8 +4,8 @@ import Navbar from '@/components/Navbar';
 import { ThemeProvider } from '@/components/ThemeProvider';
 
 export const metadata: Metadata = {
-  title: 'Ilmhona — C++ для начинающих',
-  description: 'Курс C++ для начинающих учебного центра Ilmhona: 24 урока за 8 недель, задачи с автоматической проверкой кода.',
+  title: 'Ilmhona — практика программирования',
+  description: 'Практические задачи по Python и C++ с автоматической проверкой кода.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -27,9 +27,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {/* Unbounded, Manrope и JetBrains Mono поддерживают кириллицу */}
+        {/* Manrope и JetBrains Mono поддерживают кириллицу */}
         <link
-          href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
           rel="stylesheet"
         />
       </head>

@@ -23,7 +23,7 @@ export default function StudentProgressPage() {
   }
 
   const stats = [
-    { label: 'Пройдено уроков', value: data?.completedLessons ?? 0, suffix: ` / ${data?.totalLessons || 24}`, icon: Award, tile: '' },
+    { label: 'Пройдено уроков', value: data?.completedLessons ?? 0, suffix: ` / ${data?.totalLessons ?? 0}`, icon: Award, tile: '' },
     { label: 'Решено задач', value: data?.solvedTasks ?? 0, icon: CheckCircle2, tile: 'tile-mint' },
     { label: 'Точность решений', value: data?.accuracyRate ?? 0, suffix: '%', hint: 'доля принятых отправок', icon: Target, tile: 'tile-violet' },
     { label: 'Отправок кода', value: data?.totalSubmissions ?? 0, icon: Send, tile: 'tile-sun' },
@@ -33,7 +33,7 @@ export default function StudentProgressPage() {
     <div className="page">
       <div className="page-head">
         <div>
-          <h1 className="h1">Мой прогресс по курсу C++</h1>
+          <h1 className="h1">Моя успеваемость</h1>
           <p>Пройденные уроки и результаты автоматической проверки кода.</p>
         </div>
       </div>
@@ -51,16 +51,17 @@ export default function StudentProgressPage() {
 
       <div className={s.grid}>
         <section className="card card-pad">
-          <h2 className="h2" style={{ marginBottom: 16 }}>По неделям</h2>
+          <h2 className="h2" style={{ marginBottom: 16 }}>По разделам</h2>
           <ul className={s.weeks}>
             {data?.weeklyProgress?.map((w: any) => {
               const complete = w.percent === 100;
               return (
-                <li key={w.weekNumber}>
+                <li key={w.moduleId}>
                   <span className={`${s.node} ${complete ? s.nodeDone : w.completedLessons > 0 ? s.nodeStarted : ''}`}>
                     {complete ? <Check size={16} strokeWidth={3} /> : w.weekNumber}
                   </span>
                   <span className={s.weekText}>
+                    <small className="muted">{w.courseTitle}</small>
                     <b>{w.title}</b>
                     <span className="progress progress-thin progress-success"><span style={{ width: `${w.percent}%` }} /></span>
                   </span>
@@ -87,7 +88,7 @@ export default function StudentProgressPage() {
                     return (
                       <tr key={sub.id}>
                         <td className={s.subTitle}>
-                          {sub.title}
+                          {sub.title} <small className="muted">· {sub.language === 'python' ? 'Python' : 'C++'}</small>
                           {sub.teacherFeedback && <span className={s.feedback}>{sub.teacherFeedback}</span>}
                         </td>
                         <td><span className={`tag ${st.tag}`}>{st.label}</span></td>

@@ -109,7 +109,7 @@ export default function StudentDetailModal({
 
                 {detail.modules?.map((mod: any) => (
                   <section key={mod.id} className={s.module}>
-                    <h3 className={s.moduleTitle}>Неделя {mod.weekNumber} · {mod.title}</h3>
+                    <h3 className={s.moduleTitle}>{mod.courseTitle} · {mod.title}</h3>
                     <div className={s.lessons}>
                       {mod.lessons.map((les: any) => {
                         const open = expandedLessonId === les.id;

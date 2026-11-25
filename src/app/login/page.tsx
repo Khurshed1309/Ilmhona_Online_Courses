@@ -68,7 +68,7 @@ function LoginForm() {
       <div className={`card ${s.card}`}>
         <div className={s.head}>
           <h1>Вход</h1>
-          <p>Курс «C++ для начинающих» · Ilmhona</p>
+          <p>Практика Python и C++</p>
         </div>
 
         <form onSubmit={handleSubmit} className={s.form}>

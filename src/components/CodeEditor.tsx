@@ -6,7 +6,6 @@ import {
   Play, Send, RotateCcw, CheckCircle2, XCircle, AlertTriangle,
   Copy, Check, Maximize2, Minimize2, Minus, Plus, ChevronDown, ChevronUp,
 } from 'lucide-react';
-import confetti from 'canvas-confetti';
 import { useTheme } from '@/components/ThemeProvider';
 import s from './CodeEditor.module.css';
 
@@ -32,6 +31,9 @@ interface CodeEditorProps {
   initialCode?: string;
   starterCode?: string;
   stepId?: string;
+  language?: 'cpp' | 'python';
+  draftOwner?: string;
+  touchEditor?: boolean;
   assignmentId?: string;
   taskIndex?: number;
   testCases?: TestCase[];
@@ -127,7 +129,10 @@ function DiffOutput({ actual, expected }: { actual: string; expected: string }) 
 
 export default function CodeEditor({
   initialCode = '',
-  starterCode = STARTER,
+  starterCode,
+  language = 'cpp',
+  draftOwner,
+  touchEditor = false,
   stepId,
   assignmentId,
   taskIndex,
@@ -138,8 +143,36 @@ export default function CodeEditor({
   const { theme } = useTheme();
   const monacoRef = useRef<any>(null);
 
-  const [code, setCode] = useState(initialCode || starterCode);
+  const template = starterCode ?? (language === 'python' ? '# Ваше решение\n' : STARTER);
+  const draftKey = draftOwner && stepId ? `ilmhona-draft:${draftOwner}:${stepId}` : null;
+  const [code, setCode] = useState(() => {
+    const fallback = initialCode || template;
+    if (!draftKey || typeof window === 'undefined') return fallback;
+    try {
+      return window.localStorage.getItem(draftKey) ?? fallback;
+    } catch {
+      return fallback;
+    }
+  });
   const [copied, setCopied] = useState(false);
+  const touchRef = useRef<HTMLTextAreaElement>(null);
+
+  const updateCode = (value: string) => {
+    setCode(value);
+    if (!draftKey) return;
+    try { window.localStorage.setItem(draftKey, value); } catch {}
+  };
+
+  const indentCode = () => {
+    const field = touchRef.current;
+    if (!field) return;
+    const { selectionStart, selectionEnd } = field;
+    updateCode(code.slice(0, selectionStart) + '    ' + code.slice(selectionEnd));
+    requestAnimationFrame(() => {
+      field.focus();
+      field.setSelectionRange(selectionStart + 4, selectionStart + 4);
+    });
+  };
 
   const sampleCases = testCases.filter(t => !t.isHidden);
   const [sampleIdx, setSampleIdx] = useState(0);
@@ -196,14 +229,16 @@ export default function CodeEditor({
       const res = await fetch('/api/code/run', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, input: testInput }),
+        body: JSON.stringify({ code, input: testInput, language }),
       });
       const data = await res.json();
 
-      if (data.status === 'COMPILATION_ERROR') {
+      if (!res.ok) {
+        setRunResult({ output: null, error: data.error || 'Не удалось запустить код', compilerError: null, timeMs: null, expected });
+      } else if (data.status === 'COMPILATION_ERROR') {
         setRunResult({ output: null, error: null, compilerError: data.compilerOutput || 'Ошибка компиляции', timeMs: 0, expected });
       } else if (data.status === 'TIME_LIMIT_EXCEEDED') {
-        setRunResult({ output: null, error: 'Программа работала дольше 1 секунды', compilerError: null, timeMs: null, expected });
+        setRunResult({ output: null, error: 'Превышено время выполнения', compilerError: null, timeMs: null, expected });
       } else if (data.status === 'RUNTIME_ERROR') {
         setRunResult({ output: data.output || null, error: data.error || 'Ошибка во время выполнения', compilerError: null, timeMs: data.executionTimeMs ?? 0, expected });
       } else {
@@ -223,6 +258,8 @@ export default function CodeEditor({
     setSubmitStatus(null);
     setSubmitCompiler(null);
     setTestResults([]);
+    setTestCounts(null);
+    setScoreAchieved(null);
     setResultsOpen(true);
     try {
       const res = await fetch('/api/code/submit', {
@@ -231,6 +268,11 @@ export default function CodeEditor({
         body: JSON.stringify({ code, stepId, assignmentId, taskIndex }),
       });
       const data = await res.json();
+      if (!res.ok) {
+        setSubmitStatus('NETWORK_ERROR');
+        setSubmitCompiler(data.error || 'Не удалось отправить решение');
+        return;
+      }
       setSubmitStatus(data.status);
       setSubmitCompiler(data.status === 'COMPILATION_ERROR' ? data.compilerOutput || 'Ошибка компиляции' : null);
       setTestResults(data.testResults || []);
@@ -238,11 +280,11 @@ export default function CodeEditor({
       setTestCounts({ passed: data.passedTests ?? 0, total: data.totalTests ?? 0 });
 
       if (data.status === 'ACCEPTED') {
-        confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
         onSubmissionSuccess?.(data.score ?? 10);
       }
-    } catch (e: any) {
+    } catch {
       setSubmitStatus('NETWORK_ERROR');
+      setSubmitCompiler('Не удалось отправить решение. Проверьте подключение.');
     } finally {
       setIsSubmitting(false);
     }
@@ -255,7 +297,7 @@ export default function CodeEditor({
   };
 
   const handleReset = () => {
-    if (confirm('Вернуть начальный шаблон кода?')) setCode(starterCode);
+    if (confirm('Вернуть начальный шаблон кода?')) updateCode(template);
   };
 
   const currentSample = sampleCases[sampleIdx];
@@ -271,8 +313,8 @@ export default function CodeEditor({
       {/* ── Панель инструментов ── */}
       <div className={s.toolbar}>
         <div className={s.file}>
-          <b>main.cpp</b>
-          <span>C++17 · ввод через stdin · лимит 1 с</span>
+          <b>{language === 'python' ? 'main.py' : 'main.cpp'}</b>
+          <span>{language === 'python' ? 'Python 3.11' : 'C++17'}</span>
         </div>
         <div className={s.tools}>
           <button onClick={handleCopy} className="icon-btn" title="Копировать код" aria-label="Копировать код">
@@ -281,30 +323,43 @@ export default function CodeEditor({
           <button onClick={handleReset} className="icon-btn" title="Вернуть шаблон" aria-label="Вернуть начальный шаблон кода">
             <RotateCcw />
           </button>
-          <span className={s.zoom} role="group" aria-label="Размер шрифта редактора">
+          {touchEditor && <button type="button" className={s.indent} onClick={indentCode}>Отступ</button>}
+          {!touchEditor && <span className={s.zoom} role="group" aria-label="Размер шрифта редактора">
             <button onClick={() => setFontSize(f => Math.max(12, f - 1))} aria-label="Уменьшить шрифт"><Minus size={14} /></button>
             <span className="num" aria-live="polite">{fontSize}</span>
             <button onClick={() => setFontSize(f => Math.min(22, f + 1))} aria-label="Увеличить шрифт"><Plus size={14} /></button>
-          </span>
-          <button
+          </span>}
+          {!touchEditor && <button
             onClick={() => setFullscreen(f => !f)}
             className="icon-btn"
             title={fullscreen ? 'Свернуть' : 'На весь экран'}
             aria-label={fullscreen ? 'Свернуть редактор' : 'Развернуть редактор на весь экран'}
           >
             {fullscreen ? <Minimize2 /> : <Maximize2 />}
-          </button>
+          </button>}
         </div>
       </div>
 
-      {/* ── Monaco ── */}
+      {/* ── Редактор кода ── */}
       <div className={s.monaco}>
-        <Editor
+        {touchEditor ? (
+          <textarea
+            ref={touchRef}
+            aria-label="Код программы"
+            className={s.touchCode}
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
+            wrap="off"
+            value={code}
+            onChange={event => updateCode(event.target.value)}
+          />
+        ) : <Editor
           height="100%"
-          language="cpp"
+          language={language}
           theme={monacoTheme}
           value={code}
-          onChange={val => setCode(val || '')}
+          onChange={val => updateCode(val || '')}
           beforeMount={defineIlmhonaThemes}
           onMount={handleEditorDidMount}
           loading={<div className="spinner" aria-label="Загрузка редактора" />}
@@ -325,7 +380,7 @@ export default function CodeEditor({
             folding: true,
             smoothScrolling: true,
           }}
-        />
+        />}
       </div>
 
       {/* ── Проверка на примере (сворачивается) ── */}
@@ -439,7 +494,7 @@ export default function CodeEditor({
           <kbd>{isMac ? '⌘' : 'Ctrl'}+Enter</kbd>
         </button>
         <button onClick={handleSubmit} disabled={busy} className="btn btn-primary">
-          <Send /> {isSubmitting ? 'Проверяем…' : 'Отправить на проверку'}
+          <Send /> {isSubmitting ? 'Проверяем…' : 'Проверить'}
         </button>
       </div>
     </div>

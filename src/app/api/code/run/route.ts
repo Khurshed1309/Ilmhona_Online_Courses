@@ -1,15 +1,30 @@
 import { NextResponse } from 'next/server';
 import { runCppCode } from '@/lib/cpp-runner';
+import { getCurrentUser } from '@/lib/auth';
+import { pythonRunnerBusy, runPythonCode } from '@/lib/python-runner';
 
 export async function POST(req: Request) {
   try {
-    const { code, input = '' } = await req.json();
+    const { code, input = '', language = 'cpp' } = await req.json();
 
     if (!code || typeof code !== 'string') {
       return NextResponse.json(
         { error: 'Код программы не передан' },
         { status: 400 }
       );
+    }
+
+    if (language === 'python') {
+      if (!await getCurrentUser()) {
+        return NextResponse.json({ error: 'Войдите, чтобы запустить Python' }, { status: 401 });
+      }
+      if (typeof input !== 'string' || Buffer.byteLength(input) > 16_384 || Buffer.byteLength(code) > 65_536) {
+        return NextResponse.json({ error: 'Слишком большой код или ввод' }, { status: 400 });
+      }
+      if (pythonRunnerBusy()) {
+        return NextResponse.json({ error: 'Редактор занят. Повторите запуск через несколько секунд.' }, { status: 429 });
+      }
+      return NextResponse.json(await runPythonCode(code, input));
     }
 
     // Safety checks against unsafe headers or dangerous commands

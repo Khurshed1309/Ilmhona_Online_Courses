@@ -7,10 +7,9 @@ export default function StudentAssignmentsPage() {
       <div className="card card-pad" style={{ padding: 32 }}>
         <h1 className="h2" style={{ marginBottom: 10 }}>Задания находятся внутри уроков</h1>
         <p className="muted" style={{ margin: '0 0 24px', fontSize: 15.5, lineHeight: 1.65 }}>
-          Отдельного раздела с домашними заданиями нет: задачи — это шаги урока с редактором C++
-          и автоматической проверкой. Прогресс сохраняется после каждого решения.
+          Откройте нужный урок и выберите задачу. В курсе Python домашние задачи собраны во вкладке «Домашнее задание».
         </p>
-        <Link href="/student/course" className="btn btn-primary">
+        <Link href="/student/dashboard" className="btn btn-primary">
           К списку уроков <ArrowRight />
         </Link>
       </div>

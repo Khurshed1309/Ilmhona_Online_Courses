@@ -8,17 +8,18 @@ import {
   Maximize2, Minimize2, PanelLeftClose, PanelLeftOpen, Sun, Moon,
   Columns2, FileText, Code2,
 } from 'lucide-react';
-import StepStepper, { StepTypeIcon, stepTypeLabel } from '@/components/StepStepper';
+import StepStepper from '@/components/StepStepper';
 import CodeEditor from '@/components/CodeEditor';
 import QuizStep from '@/components/QuizStep';
 import MarkdownView from '@/components/MarkdownView';
+import { courseHref } from '@/lib/courses';
 import { useTheme } from '@/components/ThemeProvider';
 import s from './lesson.module.css';
 
 type WorkspaceMode = 'split' | 'task-only' | 'editor-only';
 
 const workspaceModes: { id: WorkspaceMode; label: string; icon: typeof Columns2 }[] = [
-  { id: 'split', label: 'Сплит', icon: Columns2 },
+  { id: 'split', label: 'Рядом', icon: Columns2 },
   { id: 'task-only', label: 'Условие', icon: FileText },
   { id: 'editor-only', label: 'Код', icon: Code2 },
 ];
@@ -64,12 +65,35 @@ export default function LessonPlayerPage() {
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>('split');
   const [splitPercent, setSplitPercent] = useState(45);
   const [samplesExpanded, setSamplesExpanded] = useState(true);
-  const [xpToast, setXpToast] = useState<number | null>(null);
 
   const isDraggingRef = useRef(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { fetchLesson(); }, [lessonId]);
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setLesson(null);
+    setWorkspaceMode('split');
+
+    async function fetchLesson() {
+      try {
+        const res = await fetch(`/api/course/lesson/${lessonId}`, { signal: controller.signal });
+        const data = await res.json();
+        if (controller.signal.aborted || !data.lesson) return;
+        setLesson(data.lesson);
+        setSidebarData(data.sidebar);
+        setExpandedModules(prev => ({ ...prev, [data.lesson.module.id]: true }));
+        const firstIncomplete = data.lesson.steps.findIndex((step: any) => !step.isCompleted);
+        setCurrentStepIndex(Math.max(0, firstIncomplete));
+      } catch (error) {
+        if (!controller.signal.aborted) console.error(error);
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+    fetchLesson();
+    return () => controller.abort();
+  }, [lessonId]);
 
   // На узких экранах панели идут друг под другом с переключателем «Условие / Код»,
   // а содержание курса по умолчанию свёрнуто, чтобы не съедать ширину
@@ -81,23 +105,6 @@ export default function LessonPlayerPage() {
     mq.addEventListener('change', sync);
     return () => mq.removeEventListener('change', sync);
   }, []);
-
-  const fetchLesson = async () => {
-    try {
-      const res = await fetch(`/api/course/lesson/${lessonId}`);
-      const data = await res.json();
-      if (data.lesson) {
-        setLesson(data.lesson);
-        setSidebarData(data.sidebar);
-        if (data.lesson.module?.id) {
-          setExpandedModules(prev => ({ ...prev, [data.lesson.module.id]: true }));
-        }
-        const firstIncomplete = data.lesson.steps.findIndex((st: any) => !st.isCompleted);
-        setCurrentStepIndex(firstIncomplete !== -1 ? firstIncomplete : 0);
-      }
-    } catch (e) { console.error(e); }
-    finally { setLoading(false); }
-  };
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -117,6 +124,15 @@ export default function LessonPlayerPage() {
     window.addEventListener('mouseup', onMouseUp);
   }, []);
 
+  const markComplete = (stepId: string, score: number) => {
+    setLesson((previous: any) => previous && ({
+      ...previous,
+      steps: previous.steps.map((step: any) => step.id === stepId
+        ? { ...step, isCompleted: true, score: Math.max(step.score ?? 0, score) }
+        : step),
+    }));
+  };
+
   const handleCompleteStep = async (stepId: string, score = 10) => {
     try {
       const res = await fetch('/api/student/step-complete', {
@@ -124,23 +140,17 @@ export default function LessonPlayerPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ stepId, score }),
       });
-      const data = await res.json();
-      if (!lesson?.steps[currentStepIndex]?.isCompleted) {
-        setXpToast(score);
-        setTimeout(() => setXpToast(null), 1800);
-      }
-      setLesson((prev: any) => {
-        if (!prev) return prev;
-        const steps = [...prev.steps];
-        if (steps[currentStepIndex]) steps[currentStepIndex] = { ...steps[currentStepIndex], isCompleted: true, score };
-        return { ...prev, steps, completedSteps: data.completedSteps || (prev.completedSteps + 1) };
-      });
-    } catch (e) { console.error(e); }
+      if (res.ok) markComplete(stepId, score);
+    } catch (error) {
+      console.error(error);
+    }
   };
 
-  const goToStep = (idx: number) => {
-    setCurrentStepIndex(idx);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const goToStep = (index: number) => {
+    setCurrentStepIndex(index);
+    if (isNarrow) setWorkspaceMode('task-only');
+    setSamplesExpanded(true);
+    window.scrollTo({ top: 0 });
   };
 
   const handleNextStep = async () => {
@@ -151,8 +161,8 @@ export default function LessonPlayerPage() {
     }
     if (currentStepIndex < lesson.steps.length - 1) {
       goToStep(currentStepIndex + 1);
-    } else if (lesson?.nextLesson) {
-      router.push(`/student/lesson/${lesson.nextLesson.id}`);
+    } else {
+      router.push(lesson.nextLesson ? `/student/lesson/${lesson.nextLesson.id}` : courseHref(lesson.courseSlug));
     }
   };
 
@@ -190,6 +200,7 @@ export default function LessonPlayerPage() {
   const currentStep = lesson.steps[currentStepIndex];
   const isLastStep = currentStepIndex === lesson.steps.length - 1;
   const lessonDone = lesson.steps.filter((st: any) => st.isCompleted).length;
+  const firstHomework = lesson.steps.findIndex((step: any) => step.title.startsWith('ДЗ · '));
   const isCode = currentStep?.stepType === 'CODE_PRACTICE';
 
   // На узком экране «Сплит» недоступен: показываем одну панель
@@ -206,19 +217,12 @@ export default function LessonPlayerPage() {
   const sampleCases = parsedTestCases.filter((t) => !t.isHidden);
   const { difficulty, body: taskBody } = splitDifficulty(currentStep?.content || '');
 
-  const stepHeading = (
-    <>
-      <span className={s.kind}>
-        <StepTypeIcon step={currentStep} size={15} />
-        {stepTypeLabel(currentStep.stepType, currentStep.title)}
-      </span>
-      <h2 className={s.stepTitle}>{stripLeadingEmoji(currentStep.title)}</h2>
-    </>
+  const stepHeading = currentStep && (
+    <h2 className={s.stepTitle}>{stripLeadingEmoji(currentStep.title)}</h2>
   );
 
   return (
     <div className={s.player}>
-      {xpToast !== null && <div className={`${s.xpToast} animate-pop`} role="status">+{xpToast} XP</div>}
 
       {/* ── Шапка ── */}
       <header className={s.header}>
@@ -233,7 +237,7 @@ export default function LessonPlayerPage() {
           >
             {sidebarOpen ? <PanelLeftClose /> : <PanelLeftOpen />}
           </button>
-          <Link href="/student/course" className={s.back} aria-label="К списку уроков">
+          <Link href={courseHref(lesson.courseSlug)} className={s.back} aria-label="К списку уроков">
             <ArrowLeft size={16} /> <span>Уроки</span>
           </Link>
           <h1 className={s.lessonTitle}>{lesson.title}</h1>
@@ -241,12 +245,14 @@ export default function LessonPlayerPage() {
 
         <div className={s.headRight}>
           {isCode && (
-            <div className="segmented" role="group" aria-label="Режим рабочей области">
+            <div className={s.modes} role="group" aria-label="Режим рабочей области">
               {modes.map(({ id, label, icon: Icon }) => (
                 <button
                   key={id}
-                  className={mode === id ? 'active' : ''}
-                  onClick={() => setWorkspaceMode(id)}
+                  onClick={() => {
+                    setWorkspaceMode(id);
+                    if (isNarrow) window.scrollTo({ top: 0 });
+                  }}
                   aria-pressed={mode === id}
                   aria-label={label}
                 >
@@ -266,12 +272,13 @@ export default function LessonPlayerPage() {
 
       <div className={s.body}>
         {/* ── Содержание курса ── */}
+        {sidebarOpen && isNarrow && <button type="button" className={s.scrim} aria-label="Закрыть содержание" onClick={() => setSidebarOpen(false)} />}
         {sidebarOpen && (
           <aside className={s.sidebar} aria-label="Содержание курса">
             <div className={s.sideHead}>
-              <span className={s.sideLabel}>C++ для начинающих</span>
+              <span className={s.sideLabel}>{lesson.courseTitle}</span>
               <span className={s.sideCount}>
-                <b className="num">{sidebarData?.completedLessons || 0}</b> из {sidebarData?.totalLessons || 24} уроков
+                <b className="num">{sidebarData?.completedLessons || 0}</b> из {sidebarData?.totalLessons || 0} уроков
               </span>
             </div>
 
@@ -286,7 +293,6 @@ export default function LessonPlayerPage() {
                       aria-expanded={isExpanded}
                     >
                       <span>
-                        <small>Неделя {mod.weekNumber}</small>
                         {mod.title}
                       </span>
                       {isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
@@ -300,6 +306,7 @@ export default function LessonPlayerPage() {
                           href={`/student/lesson/${les.id}`}
                           className={`${s.outlineLesson} ${isCurrent ? s.outlineCurrent : ''}`}
                           title={les.title}
+                          onClick={() => { if (isNarrow) setSidebarOpen(false); }}
                           aria-current={isCurrent ? 'page' : undefined}
                         >
                           <span className={`${s.outlineMark} ${les.isCompleted ? s.outlineDone : ''}`}>
@@ -332,7 +339,14 @@ export default function LessonPlayerPage() {
         {/* ── Рабочая область ── */}
         <main className={s.main}>
           <div className={s.stepper}>
+            <h1 className={s.mobileLessonTitle}>{lesson.title}</h1>
             <StepStepper steps={lesson.steps} currentStepIndex={currentStepIndex} onSelectStep={goToStep} />
+            {firstHomework >= 0 && (
+              <div className={s.sections} aria-label="Разделы урока">
+                <button type="button" aria-pressed={currentStepIndex < firstHomework} onClick={() => goToStep(0)}>Урок</button>
+                <button type="button" aria-pressed={currentStepIndex >= firstHomework} onClick={() => goToStep(firstHomework)}>Домашнее задание</button>
+              </div>
+            )}
           </div>
 
           <div ref={containerRef} className={s.content}>
@@ -357,7 +371,7 @@ export default function LessonPlayerPage() {
             {isCode && (
               <div className={s.workspace}>
                 {mode !== 'editor-only' && (
-                  <div
+                  <article key={currentStep.id}
                     className={`${s.panel} ${s.task}`}
                     style={{ width: mode === 'task-only' ? '100%' : `${splitPercent}%` }}
                   >
@@ -368,6 +382,14 @@ export default function LessonPlayerPage() {
                       </span>
                     )}
 
+                    {isNarrow && (
+                      <button type="button" className="btn btn-secondary" onClick={() => {
+                        setWorkspaceMode('editor-only');
+                        window.scrollTo({ top: 0 });
+                      }}>
+                        <Code2 size={16} /> Открыть редактор
+                      </button>
+                    )}
                     <MarkdownView content={taskBody} className={s.taskText} />
 
                     {/* Примеры из тестов — только если в условии нет своей таблицы примеров */}
@@ -385,7 +407,7 @@ export default function LessonPlayerPage() {
                         ))}
                       </div>
                     )}
-                  </div>
+                  </article>
                 )}
 
                 {mode === 'split' && (
@@ -400,18 +422,19 @@ export default function LessonPlayerPage() {
                   />
                 )}
 
-                {mode !== 'task-only' && (
-                  <div className={s.editor} style={{ width: mode === 'editor-only' ? '100%' : `${100 - splitPercent}%` }}>
-                    <CodeEditor
-                      key={currentStep.id}
-                      stepId={currentStep.id}
-                      initialCode={currentStep.userCode || currentStep.starterCode}
-                      starterCode={currentStep.starterCode}
-                      testCases={parsedTestCases}
-                      onSubmissionSuccess={score => handleCompleteStep(currentStep.id, score)}
-                    />
-                  </div>
-                )}
+                <div className={s.editor} hidden={mode === 'task-only'} style={{ width: mode === 'editor-only' ? '100%' : `${100 - splitPercent}%` }}>
+                  <CodeEditor
+                    key={currentStep.id}
+                    stepId={currentStep.id}
+                    language={lesson.language}
+                    draftOwner={lesson.draftOwner}
+                    touchEditor={isNarrow}
+                    initialCode={currentStep.userCode || currentStep.starterCode}
+                    starterCode={currentStep.starterCode}
+                    testCases={parsedTestCases}
+                    onSubmissionSuccess={score => markComplete(currentStep.id, score)}
+                  />
+                </div>
               </div>
             )}
 

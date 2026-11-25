@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { submitCppCode, TestCase } from '@/lib/cpp-runner';
+import { courseLanguage } from '@/lib/courses';
+import { pythonRunnerBusy, submitPythonCode } from '@/lib/python-runner';
 
 export async function POST(req: Request) {
   try {
@@ -22,6 +24,11 @@ export async function POST(req: Request) {
       );
     }
 
+    if (!stepId && !assignmentId) {
+      return NextResponse.json({ error: 'Выберите задачу' }, { status: 400 });
+    }
+
+    let language: 'cpp' | 'python' = 'cpp';
     let testCases: TestCase[] = [];
     let maxScore = 10;
     let timeLimitMs = 2000;
@@ -30,13 +37,14 @@ export async function POST(req: Request) {
     if (stepId) {
       const step = await db.lessonStep.findUnique({
         where: { id: stepId },
-        include: { lesson: true },
+        include: { lesson: { include: { module: { include: { course: true } } } } },
       });
 
-      if (!step) {
+      if (!step?.lesson.module.course.isPublished || step.stepType !== 'CODE_PRACTICE') {
         return NextResponse.json({ error: 'Шаг урока не найден' }, { status: 404 });
       }
 
+      language = courseLanguage(step.lesson.module.course.slug);
       targetLessonId = step.lessonId;
       maxScore = step.maxScore;
       timeLimitMs = step.timeLimitMs;
@@ -57,13 +65,14 @@ export async function POST(req: Request) {
     } else if (assignmentId) {
       const assignment = await db.assignment.findUnique({
         where: { id: assignmentId },
-        include: { step: true },
+        include: { step: true, module: { include: { course: true } } },
       });
 
-      if (!assignment) {
+      if (!assignment?.module.course.isPublished) {
         return NextResponse.json({ error: 'Задание не найдено' }, { status: 404 });
       }
 
+      language = courseLanguage(assignment.module.course.slug);
       maxScore = assignment.maxScore;
       if (assignment.testCases) {
         try {
@@ -92,8 +101,16 @@ export async function POST(req: Request) {
       }
     }
 
-    // Run tests in sandbox
-    const result = await submitCppCode(code, testCases, maxScore, timeLimitMs);
+    if (!Array.isArray(testCases) || testCases.length === 0) {
+      return NextResponse.json({ error: 'Для задачи ещё нет проверочных тестов' }, { status: 422 });
+    }
+    if (language === 'python' && Buffer.byteLength(code) > 65_536) {
+      return NextResponse.json({ error: 'Код превышает 64 КБ' }, { status: 400 });
+    }
+    if (language === 'python' && pythonRunnerBusy()) {
+      return NextResponse.json({ error: 'Проверка занята. Повторите через несколько секунд.' }, { status: 429 });
+    }
+    const result = await (language === 'python' ? submitPythonCode : submitCppCode)(code, testCases, maxScore, timeLimitMs);
 
     // Save submission to database
     const submission = await db.submission.create({
@@ -102,6 +119,7 @@ export async function POST(req: Request) {
         stepId: stepId || undefined,
         assignmentId: assignmentId || undefined,
         code,
+        language,
         status: result.status,
         score: result.score || 0,
         executionTimeMs: result.executionTimeMs,

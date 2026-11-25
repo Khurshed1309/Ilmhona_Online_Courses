@@ -24,6 +24,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Шаг не найден' }, { status: 404 });
     }
 
+    if (step.stepType === 'CODE_PRACTICE') {
+      return NextResponse.json({ error: 'Отправьте решение на проверку' }, { status: 400 });
+    }
+
     // Mark step complete
     await db.stepProgress.upsert({
       where: {
