@@ -74,26 +74,33 @@ export default function HomeworkMatrix({ lessons = [], assignments, matrix }: Ho
   }, [matrix, searchQuery]);
 
   const renderCell = (cell: StudentLessonCell | undefined, studentId: string, lessonId: string) => {
-    const total = cell?.totalSteps || 16;
     const open = () => setProfile({ studentId, lessonId });
+    const lessonCompleted = cell?.isCompleted || cell?.status === 'COMPLETED';
 
-    if (!cell || cell.status === 'NOT_STARTED' || cell.completedSteps === 0) {
-      return <button onClick={open} className={`${s.cell} ${s.cellEmpty}`} title="Не начат">—</button>;
+    if (!cell || (!lessonCompleted && cell.completedSteps === 0)) {
+      return <button type="button" onClick={open} className={`${s.cell} ${s.cellEmpty}`} title="Не начат">—</button>;
     }
-    if (cell.status === 'COMPLETED' || cell.isCompleted || cell.completedSteps >= total) {
-      return (
-        <button onClick={open} className={`${s.cell} ${s.cellDone}`} title="Урок пройден">
-          <Check size={14} strokeWidth={3} /> {total}/{total}
-        </button>
-      );
-    }
+
+    const { completedSteps, totalSteps } = cell;
+    const allCurrentStepsDone = totalSteps > 0 && completedSteps === totalSteps;
+    const previousCompletion = lessonCompleted && !allCurrentStepsDone;
+    const currentProgress = `Текущие шаги: ${completedSteps} из ${totalSteps}`;
+    const description = allCurrentStepsDone
+      ? `Урок пройден. ${currentProgress}`
+      : previousCompletion
+        ? `Урок пройден ранее. ${currentProgress}`
+        : `${currentProgress}. Следующий шаг: ${cell.stoppedAt}`;
+
     return (
       <button
+        type="button"
         onClick={open}
-        className={`${s.cell} ${s.cellProgress}`}
-        title={`${cell.completedSteps} из ${cell.totalSteps} шагов. Остановился на: ${cell.stoppedAt}`}
+        className={`${s.cell} ${allCurrentStepsDone ? s.cellDone : s.cellProgress}`}
+        title={description}
+        aria-label={description}
       >
-        {cell.completedSteps}/{cell.totalSteps}
+        {(allCurrentStepsDone || previousCompletion) && <Check aria-hidden="true" size={14} strokeWidth={3} />}
+        {completedSteps}/{totalSteps}
       </button>
     );
   };
@@ -173,7 +180,8 @@ export default function HomeworkMatrix({ lessons = [], assignments, matrix }: Ho
 
       <div className={s.legend}>
         <span><i className={s.cellDone} /> урок пройден</span>
-        <span><i className={s.cellProgress} /> в процессе, шагов пройдено</span>
+        <span><i className={s.cellProgress} /> прогресс по текущим шагам</span>
+        <span><Check aria-hidden="true" size={14} /> урок уже засчитан, даже если добавились новые шаги</span>
         <span><i className={s.cellEmpty} /> не начат</span>
         <span className="subtle">Нажмите на ячейку, чтобы открыть шаги и код студента</span>
       </div>
