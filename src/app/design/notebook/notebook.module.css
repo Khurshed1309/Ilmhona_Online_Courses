@@ -487,3 +487,10 @@
   .tocState { margin-left: auto; }
   .note { right: 8px; }
 }
+
+
+@media (max-width: 860px) {
+  .hero, .cabinet, .lesson { grid-template-columns: minmax(0, 1fr); }
+  .hero > *, .cabinet > *, .lesson > * { min-width: 0; }
+  .tocTitle { overflow-wrap: anywhere; }
+}

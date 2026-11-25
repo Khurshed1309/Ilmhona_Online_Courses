@@ -2,10 +2,11 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { activeLessonStep } from '@/lib/lesson-steps';
+import { studentsOf } from '@/lib/teacher-scope';
 
 export async function GET(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const user = await getCurrentUser();
@@ -13,10 +14,10 @@ export async function GET(
       return NextResponse.json({ error: 'Доступ запрещен' }, { status: 403 });
     }
 
-    const studentId = params.id;
+    const { id: studentId } = await params;
 
-    const student = await db.user.findUnique({
-      where: { id: studentId },
+    const student = await db.user.findFirst({
+      where: { id: studentId, ...studentsOf(user.userId) },
       select: {
         id: true,
         name: true,
@@ -134,7 +135,7 @@ export async function GET(
         });
 
         const percent = totalSteps > 0 ? Math.round((completedSteps / totalSteps) * 100) : 0;
-        const isLessonDone = percent >= 100 || completedSteps === totalSteps;
+        const isLessonDone = Boolean(lessonProgressMap.get(les.id)?.isCompleted) || (totalSteps > 0 && completedSteps === totalSteps);
         if (isLessonDone) completedLessonsCount++;
 
         const status = isLessonDone ? 'COMPLETED' : completedSteps > 0 ? 'IN_PROGRESS' : 'NOT_STARTED';
@@ -178,11 +179,9 @@ export async function GET(
       },
       modules: detailedModules,
     });
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: error.message },
-      { status: 500 }
-    );
+  } catch (error) {
+    console.error('teacher/students/[id] failed', error);
+    return NextResponse.json({ error: 'Не удалось загрузить данные студента' }, { status: 500 });
   }
 }
 

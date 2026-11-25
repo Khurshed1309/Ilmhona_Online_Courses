@@ -1,6 +1,6 @@
 import { WASI } from '@runno/wasi';
 
-const MAX_IO = 64 * 1024;
+export const MAX_IO = 64 * 1024;
 const OUTPUT_LIMIT = new Error('Превышен объём вывода программы');
 
 // Runno's stdio string adapters decode/encode each iovec separately. WASI

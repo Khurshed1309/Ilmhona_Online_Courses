@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { activeLessonStep } from '@/lib/lesson-steps';
-import { submitCppCode, TestCase } from '@/lib/cpp-runner';
+import { cppRunnerBusy, submitCppCode, TestCase } from '@/lib/cpp-runner';
 import { courseLanguage } from '@/lib/courses';
 import { pythonRunnerBusy, submitPythonCode } from '@/lib/python-runner';
 
@@ -16,7 +16,16 @@ export async function POST(req: Request) {
       );
     }
 
-    const { code, stepId, assignmentId, taskIndex, taskId } = await req.json();
+    let request;
+    try {
+      request = await req.json();
+    } catch {
+      return NextResponse.json({ error: 'Не удалось прочитать решение' }, { status: 400 });
+    }
+    if (!request || typeof request !== 'object' || Array.isArray(request)) {
+      return NextResponse.json({ error: 'Некорректный запрос проверки' }, { status: 400 });
+    }
+    const { code, stepId, assignmentId, taskIndex } = request;
 
     if (!code || typeof code !== 'string') {
       return NextResponse.json(
@@ -25,7 +34,10 @@ export async function POST(req: Request) {
       );
     }
 
-    if (!stepId && !assignmentId) {
+    if ((typeof stepId === 'string' && !!stepId) === (typeof assignmentId === 'string' && !!assignmentId) ||
+        (stepId != null && typeof stepId !== 'string') ||
+        (assignmentId != null && typeof assignmentId !== 'string') ||
+        (taskIndex != null && (!Number.isInteger(taskIndex) || taskIndex < 0))) {
       return NextResponse.json({ error: 'Выберите задачу' }, { status: 400 });
     }
 
@@ -69,7 +81,8 @@ export async function POST(req: Request) {
         include: { step: true, module: { include: { course: true } } },
       });
 
-      if (!assignment?.module.course.isPublished) {
+      if (!assignment?.module.course.isPublished ||
+          (assignment.groupId && assignment.groupId !== user.groupId)) {
         return NextResponse.json({ error: 'Задание не найдено' }, { status: 404 });
       }
 
@@ -105,10 +118,10 @@ export async function POST(req: Request) {
     if (!Array.isArray(testCases) || testCases.length === 0) {
       return NextResponse.json({ error: 'Для задачи ещё нет проверочных тестов' }, { status: 422 });
     }
-    if (language === 'python' && Buffer.byteLength(code) > 65_536) {
+    if (Buffer.byteLength(code) > 65_536) {
       return NextResponse.json({ error: 'Код превышает 64 КБ' }, { status: 400 });
     }
-    if (language === 'python' && pythonRunnerBusy()) {
+    if (pythonRunnerBusy() || (language === 'cpp' && cppRunnerBusy())) {
       return NextResponse.json({ error: 'Проверка занята. Повторите через несколько секунд.' }, { status: 429 });
     }
     const result = await (language === 'python' ? submitPythonCode : submitCppCode)(code, testCases, maxScore, timeLimitMs);
@@ -271,9 +284,9 @@ export async function POST(req: Request) {
       lessonProgress: lessonProgressInfo,
       unlockedAchievements,
     });
-  } catch (error: any) {
+  } catch {
     return NextResponse.json(
-      { error: `Ошибка при отправке: ${error.message}` },
+      { error: 'Не удалось проверить решение. Повторите попытку.' },
       { status: 500 }
     );
   }

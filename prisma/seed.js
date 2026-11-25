@@ -7,6 +7,12 @@ const { seedPython } = require('./seed-python');
 const prisma = new PrismaClient();
 
 async function main() {
+  const rawDatabase = process.env.DATABASE_URL;
+  const database = rawDatabase ? new URL(rawDatabase) : null;
+  if (process.env.NODE_ENV === 'production' ||
+      !database || !['localhost', '127.0.0.1', '[::1]', 'db', 'postgres'].includes(database.hostname)) {
+    throw new Error('Общий демонстрационный seed разрешён только для локальной учебной базы.');
+  }
   console.log('--- Инициализация образовательной платформы Ilmhona ---');
   console.log(`Загружено ${curriculum.length} уроков из учебной программы.`);
 

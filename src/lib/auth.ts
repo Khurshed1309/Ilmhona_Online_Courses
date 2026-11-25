@@ -2,7 +2,6 @@ import jwt from 'jsonwebtoken';
 import { cookies } from 'next/headers';
 import { db } from './db';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'cpp_platform_fallback_secret_key_314159';
 const TOKEN_NAME = 'cpp_auth_token';
 
 export interface UserJwtPayload {
@@ -13,23 +12,51 @@ export interface UserJwtPayload {
   groupId?: string | null;
 }
 
+function sessionSecret(): string | undefined {
+  const secret = process.env.JWT_SECRET?.trim();
+  return secret && secret !== 'cpp_platform_fallback_secret_key_314159' ? secret : undefined;
+}
+
+export function sessionsConfigured(): boolean {
+  return Boolean(sessionSecret());
+}
+
+export function isUserRole(role: unknown): role is UserJwtPayload['role'] {
+  return role === 'STUDENT' || role === 'TEACHER' || role === 'ADMIN';
+}
+
 export function signToken(payload: UserJwtPayload): string {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' });
+  const secret = sessionSecret();
+  if (!secret) throw new Error('JWT_SECRET is required');
+  return jwt.sign(payload, secret, { algorithm: 'HS256', expiresIn: '7d' });
 }
 
 export function verifyToken(token: string): UserJwtPayload | null {
   try {
-    return jwt.verify(token, JWT_SECRET) as UserJwtPayload;
+    const secret = sessionSecret();
+    if (!secret) return null;
+    const payload = jwt.verify(token, secret, { algorithms: ['HS256'] });
+    if (typeof payload === 'string' || typeof payload.userId !== 'string' || !payload.userId
+      || typeof payload.email !== 'string' || typeof payload.name !== 'string'
+      || !isUserRole(payload.role)) return null;
+    return payload as UserJwtPayload;
   } catch {
     return null;
   }
 }
 
 export async function getCurrentUser(): Promise<UserJwtPayload | null> {
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const token = cookieStore.get(TOKEN_NAME)?.value;
   if (!token) return null;
-  return verifyToken(token);
+  const session = verifyToken(token);
+  if (!session) return null;
+  const user = await db.user.findUnique({
+    where: { id: session.userId },
+    select: { id: true, email: true, name: true, role: true, groupId: true },
+  });
+  if (!user || !isUserRole(user.role)) return null;
+  return { userId: user.id, email: user.email, name: user.name, role: user.role, groupId: user.groupId };
 }
 
 export async function getCurrentUserWithProfile() {

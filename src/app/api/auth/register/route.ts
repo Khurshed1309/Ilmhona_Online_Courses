@@ -1,99 +1,66 @@
+import { randomBytes } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { db } from '@/lib/db';
-import { signToken, AUTH_COOKIE_NAME } from '@/lib/auth';
+import { signToken, AUTH_COOKIE_NAME, sessionsConfigured } from '@/lib/auth';
 
 export async function POST(req: Request) {
   try {
-    const { name, email, password, role = 'STUDENT', inviteCode } = await req.json();
-
-    if (!name || !email || !password) {
-      return NextResponse.json(
-        { error: 'Заполните все обязательные поля' },
-        { status: 400 }
-      );
+    if (!sessionsConfigured()) {
+      return NextResponse.json({ error: 'Регистрация временно недоступна' }, { status: 503 });
+    }
+    const { name, email, password, role = 'STUDENT', inviteCode } = (await req.json().catch(() => null)) ?? {};
+    if (typeof name !== 'string' || !name.trim() || name.trim().length > 100
+      || typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+      || typeof password !== 'string' || password.length < 8 || Buffer.byteLength(password) > 72
+      || (role !== 'STUDENT' && role !== 'TEACHER')
+      || (inviteCode !== undefined && (typeof inviteCode !== 'string' || inviteCode.length > 80))) {
+      return NextResponse.json({ error: 'Укажите имя, действительный email и пароль (от 8 символов, до 72 байт)' }, { status: 400 });
     }
 
-    const normalizedEmail = email.toLowerCase().trim();
-    const existing = await db.user.findUnique({
-      where: { email: normalizedEmail },
-    });
-
-    if (existing) {
-      return NextResponse.json(
-        { error: 'Пользователь с таким email уже зарегистрирован' },
-        { status: 400 }
-      );
+    const normalizedEmail = email.trim().toLowerCase();
+    const invite = role === 'STUDENT' && inviteCode?.trim() ? inviteCode.trim().toUpperCase() : null;
+    const group = invite ? await db.group.findUnique({
+      where: { code: invite },
+      select: { id: true, code: true },
+    }) : null;
+    if (invite && !group) {
+      return NextResponse.json({ error: 'Код группы не найден. Проверьте его или оставьте поле пустым' }, { status: 400 });
     }
 
-    let targetGroupId: string | null = null;
-    let validGroupCode: string | null = null;
-
-    if (inviteCode && inviteCode.trim()) {
-      const group = await db.group.findUnique({
-        where: { code: inviteCode.trim().toUpperCase() },
-      });
-      if (group) {
-        targetGroupId = group.id;
-        validGroupCode = group.code;
-      }
-    }
-
-    // Default to the first group if no code was specified for student
-    if (!targetGroupId && role === 'STUDENT') {
-      const defaultGroup = await db.group.findFirst();
-      if (defaultGroup) {
-        targetGroupId = defaultGroup.id;
-        validGroupCode = defaultGroup.code;
-      }
-    }
-
-    const salt = await bcrypt.genSalt(10);
-    const passwordHash = await bcrypt.hash(password, salt);
-
-    const user = await db.user.create({
-      data: {
-        name: name.trim(),
-        email: normalizedEmail,
-        passwordHash,
-        role: role === 'TEACHER' ? 'TEACHER' : 'STUDENT',
-        groupId: targetGroupId,
-        groupCode: validGroupCode,
-      },
-      include: { group: true },
-    });
-
-    // If teacher registered, create a default group for them
-    if (user.role === 'TEACHER') {
-      const generatedCode = 'CPP' + Math.floor(1000 + Math.random() * 9000);
-      await db.group.create({
+    const passwordHash = await bcrypt.hash(password, 10);
+    const user = await db.$transaction(async (tx) => {
+      const registered = await tx.user.create({
         data: {
-          name: `Группа ${user.name}`,
-          code: generatedCode,
-          teacherId: user.id,
+          name: name.trim(),
+          email: normalizedEmail,
+          passwordHash,
+          role,
+          groupId: group?.id ?? null,
+          groupCode: group?.code ?? null,
         },
+        include: { group: true },
       });
-    }
-
-    const token = signToken({
-      userId: user.id,
-      email: user.email,
-      name: user.name,
-      role: user.role as any,
-      groupId: user.groupId,
+      if (role === 'TEACHER') {
+        await tx.group.create({
+          data: {
+            name: `Группа ${registered.name}`,
+            code: 'GRP-' + randomBytes(8).toString('hex').toUpperCase(),
+            teacherId: registered.id,
+          },
+        });
+      }
+      return registered;
     });
 
+    const token = signToken({ userId: user.id, email: user.email, name: user.name, role, groupId: user.groupId });
     const response = NextResponse.json({
       success: true,
       user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        role: user.role,
+        id: user.id, email: user.email, name: user.name, role,
         group: user.group ? { id: user.group.id, name: user.group.name, code: user.group.code } : null,
       },
     });
-
     response.cookies.set(AUTH_COOKIE_NAME, token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
@@ -101,13 +68,12 @@ export async function POST(req: Request) {
       path: '/',
       maxAge: 7 * 24 * 60 * 60,
     });
-
     return response;
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: `Ошибка при регистрации: ${error.message}` },
-      { status: 500 }
-    );
+  } catch (error) {
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002') {
+      return NextResponse.json({ error: 'Не удалось зарегистрировать аккаунт с этим адресом' }, { status: 409 });
+    }
+    console.error('Registration failed', error);
+    return NextResponse.json({ error: 'Не удалось зарегистрироваться' }, { status: 500 });
   }
 }
-

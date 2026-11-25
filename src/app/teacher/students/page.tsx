@@ -18,7 +18,7 @@ export default function TeacherStudentsPage() {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [newName, setNewName] = useState('');
   const [newEmail, setNewEmail] = useState('');
-  const [newPassword, setNewPassword] = useState('student123');
+  const [newPassword, setNewPassword] = useState('');
   const [isAdding, setIsAdding] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
 
@@ -70,6 +70,7 @@ export default function TeacherStudentsPage() {
 
       setNewName('');
       setNewEmail('');
+      setNewPassword('');
       setIsAddOpen(false);
       fetchStudents();
     } catch (err: any) {
@@ -80,10 +81,16 @@ export default function TeacherStudentsPage() {
   };
 
   const handleRemoveStudent = async (studentId: string, studentName: string) => {
+    setAddError(null);
     if (!confirm(`Исключить студента ${studentName} из группы?`)) return;
 
     try {
-      await fetch(`/api/teacher/students?id=${studentId}`, { method: 'DELETE' });
+      const res = await fetch(`/api/teacher/students?id=${encodeURIComponent(studentId)}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const data = await res.json();
+        setAddError(data.error || 'Не удалось исключить студента');
+        return;
+      }
       fetchStudents();
       if (profileId === studentId) setProfileId(null);
     } catch (e) {
@@ -102,23 +109,24 @@ export default function TeacherStudentsPage() {
           <h1 className="h1">Студенты</h1>
           <p>{group?.name || 'Группа'} · {students.length} в группе</p>
         </div>
-        <button onClick={() => setIsAddOpen(true)} className="btn btn-primary">
+        <button onClick={() => { setAddError(null); setIsAddOpen(true); }} disabled={!group} className="btn btn-primary">
           <UserPlus /> Добавить студента
         </button>
       </div>
 
-      <div className={`card ${s.invite}`}>
+      {addError && !isAddOpen && <p className="alert alert-danger" role="alert">{addError}</p>}
+      {group?.code && <div className={`card ${s.invite}`}>
         <div>
           <b>Код группы</b>
           <span className="muted">Студенты вводят его при регистрации и попадают в группу автоматически.</span>
         </div>
         <div className="row gap-8">
-          <span className={s.code}>{group?.code || 'CPP2026'}</span>
+          <span className={s.code}>{group.code}</span>
           <button onClick={handleCopyInvite} className="btn btn-secondary btn-sm">
             {copied ? <Check /> : <Copy />} {copied ? 'Скопировано' : 'Копировать'}
           </button>
         </div>
-      </div>
+      </div>}
 
       <div className={`input-icon ${s.search}`}>
         <Search />
@@ -133,7 +141,7 @@ export default function TeacherStudentsPage() {
             <thead>
               <tr>
                 <th>Студент</th>
-                <th>Прогресс</th>
+                <th>Прогресс по всем курсам</th>
                 <th style={{ textAlign: 'right' }}>Уроков</th>
                 <th style={{ textAlign: 'right' }}>Принято решений</th>
                 <th />
@@ -157,9 +165,9 @@ export default function TeacherStudentsPage() {
                         <span className="progress progress-thin progress-success"><span style={{ width: `${st.progressPercent}%` }} /></span>
                         <span className="num">{st.progressPercent}%</span>
                       </div>
-                      <small className="subtle">{st.completedSteps ?? 0} из {st.totalSteps ?? 384} шагов</small>
+                      <small className="subtle">{st.completedSteps ?? 0} из {st.totalSteps ?? 0} шагов</small>
                     </td>
-                    <td className="num" style={{ textAlign: 'right' }}>{st.completedLessons} / {st.totalLessons ?? 24}</td>
+                    <td className="num" style={{ textAlign: 'right' }}>{st.completedLessons} / {st.totalLessons ?? 0}</td>
                     <td style={{ textAlign: 'right' }}>
                       <span className="num">{st.acceptedSubmissions}</span>
                       <small className="subtle"> из {st.totalSubmissions}</small>
@@ -208,9 +216,9 @@ export default function TeacherStudentsPage() {
               </div>
               <div className="field">
                 <label htmlFor="new-pass">Пароль</label>
-                <input id="new-pass" className="input num" type="text" required
+                <input id="new-pass" className="input num" type="password" required minLength={8} maxLength={72} autoComplete="new-password"
                   value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
-                <small className="subtle">Студент сможет войти с этим паролем</small>
+                <small className="subtle">Укажите уникальный пароль, не короче 8 символов.</small>
               </div>
 
               <div className="row gap-8" style={{ justifyContent: 'flex-end', paddingTop: 4 }}>

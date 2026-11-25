@@ -3,11 +3,11 @@ import path from 'node:path';
 import type { RunResult, TestCase, TestResult } from './cpp-runner';
 
 const MAX_CONCURRENT = 2;
-const runnerState = globalThis as typeof globalThis & { ilmhonaPythonRuns?: number };
+const runnerState = globalThis as typeof globalThis & { ilmhonaPythonRuns?: number; ilmhonaCppActive?: boolean };
 runnerState.ilmhonaPythonRuns ??= 0;
 
 export function pythonRunnerBusy(): boolean {
-  return (runnerState.ilmhonaPythonRuns ?? 0) >= MAX_CONCURRENT;
+  return (runnerState.ilmhonaPythonRuns ?? 0) >= (runnerState.ilmhonaCppActive ? 1 : MAX_CONCURRENT);
 }
 
 const executionStatuses = new Set(['SUCCESS', 'COMPILATION_ERROR', 'TIME_LIMIT_EXCEEDED', 'RUNTIME_ERROR']);

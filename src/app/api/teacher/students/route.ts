@@ -3,6 +3,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { activeLessonStep } from '@/lib/lesson-steps';
 import bcrypt from 'bcryptjs';
+import { oldestGroupFirst, studentsOf } from '@/lib/teacher-scope';
 
 export async function GET() {
   try {
@@ -13,26 +14,29 @@ export async function GET() {
 
     const group = await db.group.findFirst({
       where: { teacherId: user.userId },
+      orderBy: oldestGroupFirst,
       include: {
         students: {
+          where: { role: 'STUDENT' },
           orderBy: { name: 'asc' },
           include: {
             submissions: {
               select: { id: true, status: true, score: true, createdAt: true },
             },
             lessonProgress: {
-              where: { isCompleted: true },
+              where: { isCompleted: true, lesson: { module: { course: { isPublished: true } } } },
             },
             stepProgress: {
-              where: { isCompleted: true, step: activeLessonStep },
+              where: { isCompleted: true, step: { ...activeLessonStep, lesson: { module: { course: { isPublished: true } } } } },
             },
           },
         },
       },
     });
 
-    const totalLessons = await db.lesson.count();
-    const totalCourseSteps = await db.lessonStep.count({ where: activeLessonStep });
+    const lesson = { module: { course: { isPublished: true } } };
+    const totalLessons = await db.lesson.count({ where: lesson });
+    const totalCourseSteps = await db.lessonStep.count({ where: { ...activeLessonStep, lesson } });
 
     const students = (group?.students || []).map((s) => {
       const completedLessons = s.lessonProgress.length;
@@ -63,11 +67,9 @@ export async function GET() {
       group: group ? { id: group.id, name: group.name, code: group.code } : null,
       students,
     });
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: error.message },
-      { status: 500 }
-    );
+  } catch (error) {
+    console.error('teacher/students failed', error);
+    return NextResponse.json({ error: 'Не удалось обработать данные студента' }, { status: 500 });
   }
 }
 
@@ -79,14 +81,17 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Доступ запрещен' }, { status: 403 });
     }
 
-    const { name, email, password = 'student123' } = await req.json();
+    const { name, email, password } = (await req.json().catch(() => null)) ?? {};
 
-    if (!name || !email) {
-      return NextResponse.json({ error: 'Укажите имя и email студента' }, { status: 400 });
+    if (typeof name !== 'string' || !name.trim() || name.trim().length > 100
+      || typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+      || typeof password !== 'string' || password.length < 8 || Buffer.byteLength(password) > 72) {
+      return NextResponse.json({ error: 'Укажите имя, действительный email и пароль (от 8 символов, до 72 байт)' }, { status: 400 });
     }
 
     const group = await db.group.findFirst({
       where: { teacherId: user.userId },
+      orderBy: oldestGroupFirst,
     });
 
     if (!group) {
@@ -94,18 +99,8 @@ export async function POST(req: Request) {
     }
 
     const normalizedEmail = email.toLowerCase().trim();
-    const existing = await db.user.findUnique({ where: { email: normalizedEmail } });
-    if (existing) {
-      // If user exists, attach to group
-      await db.user.update({
-        where: { id: existing.id },
-        data: { groupId: group.id, groupCode: group.code },
-      });
-      return NextResponse.json({ success: true, message: 'Студент добавлен в группу' });
-    }
-
-    const salt = await bcrypt.genSalt(10);
-    const passwordHash = await bcrypt.hash(password, salt);
+    // Existing accounts belong to their holders and must not be reassigned by email.
+    const passwordHash = await bcrypt.hash(password, 10);
 
     const newStudent = await db.user.create({
       data: {
@@ -116,14 +111,16 @@ export async function POST(req: Request) {
         groupId: group.id,
         groupCode: group.code,
       },
+      select: { id: true, name: true, email: true },
     });
 
     return NextResponse.json({ success: true, student: newStudent });
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: error.message },
-      { status: 500 }
-    );
+  } catch (error) {
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002') {
+      return NextResponse.json({ error: 'Этот email уже зарегистрирован. Существующий аккаунт нельзя переместить таким способом.' }, { status: 409 });
+    }
+    console.error('Student creation failed', error);
+    return NextResponse.json({ error: 'Не удалось добавить студента' }, { status: 500 });
   }
 }
 
@@ -142,17 +139,16 @@ export async function DELETE(req: Request) {
       return NextResponse.json({ error: 'ID студента не передан' }, { status: 400 });
     }
 
-    await db.user.update({
-      where: { id: studentId },
+    const removed = await db.user.updateMany({
+      where: { id: studentId, ...studentsOf(user.userId) },
       data: { groupId: null, groupCode: null },
     });
 
+    if (!removed.count) return NextResponse.json({ error: 'Студент не найден' }, { status: 404 });
     return NextResponse.json({ success: true });
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: error.message },
-      { status: 500 }
-    );
+  } catch (error) {
+    console.error('teacher/students failed', error);
+    return NextResponse.json({ error: 'Не удалось обработать данные студента' }, { status: 500 });
   }
 }
 

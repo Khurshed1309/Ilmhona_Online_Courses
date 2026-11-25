@@ -2,14 +2,15 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { activeLessonStep } from '@/lib/lesson-steps';
+import { readQuiz } from '@/lib/quizzes';
 import { courseLanguage } from '@/lib/courses';
 
 export async function GET(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const lessonId = params.id;
+    const { id: lessonId } = await params;
     const user = await getCurrentUser();
 
     const lesson = await db.lesson.findUnique({
@@ -98,7 +99,7 @@ export async function GET(
     }) : [];
     const progressMap = new Map(stepProgresses.map((progress) => [progress.stepId, progress]));
 
-    const stepsWithProgress = lesson.steps.map(({ solutionCode, testCases, ...step }) => {
+    const stepsWithProgress = lesson.steps.map(({ solutionCode, testCases, quizData, ...step }) => {
       const progress = progressMap.get(step.id);
       let publicTests: unknown[] = [];
       try {
@@ -113,6 +114,9 @@ export async function GET(
       return {
         ...step,
         testCases: JSON.stringify(publicTests),
+        quizData: step.stepType === 'QUIZ'
+          ? JSON.stringify(readQuiz(quizData).map(({ question, options }) => ({ question, options })))
+          : null,
         isCompleted: progress?.isCompleted ?? false,
         score: progress?.score ?? 0,
         userCode: progress?.lastCode ?? step.starterCode ?? '',

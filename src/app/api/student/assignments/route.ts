@@ -5,22 +5,15 @@ import { db } from '@/lib/db';
 export async function GET() {
   try {
     const session = await getCurrentUser();
-    if (!session) {
+    if (!session || session.role !== 'STUDENT') {
       return NextResponse.json({ error: 'Необходима авторизация' }, { status: 401 });
     }
 
     const studentId = session.userId;
-    const user = await db.user.findUnique({
-      where: { id: studentId },
-      select: { groupId: true },
-    });
-
     const assignments = await db.assignment.findMany({
       where: {
-        OR: [
-          { groupId: user?.groupId || undefined },
-          { groupId: null },
-        ],
+        OR: session.groupId ? [{ groupId: session.groupId }, { groupId: null }] : [{ groupId: null }],
+        module: { course: { isPublished: true } },
       },
       orderBy: { createdAt: 'desc' },
       include: {
@@ -90,11 +83,9 @@ export async function GET() {
     });
 
     return NextResponse.json({ assignments: formatted });
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: error.message },
-      { status: 500 }
-    );
+  } catch (error) {
+    console.error('student/assignments failed', error);
+    return NextResponse.json({ error: 'Не удалось загрузить задания' }, { status: 500 });
   }
 }
 

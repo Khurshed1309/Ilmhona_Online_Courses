@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { readQuiz, type QuizFeedback } from '@/lib/quizzes';
 import { activeLessonStep } from '@/lib/lesson-steps';
 
 export async function POST(req: Request) {
@@ -10,18 +11,19 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Необходима авторизация' }, { status: 401 });
     }
 
-    const { stepId, score = 10 } = await req.json();
+    const payload = await req.json().catch(() => null);
+    const stepId = payload?.stepId;
 
-    if (!stepId) {
+    if (typeof stepId !== 'string' || !stepId) {
       return NextResponse.json({ error: 'stepId не указан' }, { status: 400 });
     }
 
     const step = await db.lessonStep.findUnique({
       where: { id: stepId },
-      include: { lesson: true },
+      include: { lesson: { include: { module: { include: { course: true } } } } },
     });
 
-    if (!step || step.orderIndex < 0) {
+    if (!step?.lesson.module.course.isPublished || step.orderIndex < 0) {
       return NextResponse.json({ error: 'Шаг не найден' }, { status: 404 });
     }
 
@@ -29,18 +31,34 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Отправьте решение на проверку' }, { status: 400 });
     }
 
-    // Mark step complete
+    let score = step.maxScore;
+    let quiz: QuizFeedback | undefined;
+    if (step.stepType === 'QUIZ') {
+      const questions = readQuiz(step.quizData);
+      const answers = payload.answers;
+      if (!questions.length || !Array.isArray(answers) || answers.length !== questions.length ||
+          !answers.every((answer, index) => Number.isInteger(answer) && answer >= 0 && answer < questions[index].options.length)) {
+        return NextResponse.json({ error: 'Ответьте на все вопросы теста.' }, { status: 400 });
+      }
+      const correctCount = questions.reduce((sum, question, index) => sum + Number(question.correctIndex === answers[index]), 0);
+      score = Math.round(step.maxScore * correctCount / questions.length);
+      quiz = {
+        correctCount,
+        feedback: questions.map(({ correctIndex, explanation }) => ({ correctIndex, explanation })),
+      };
+      if (correctCount === 0) {
+        return NextResponse.json({ success: true, stepCompleted: false, score: 0, quiz });
+      }
+    }
+
+    const stepWhere = { studentId_stepId: { studentId: user.userId, stepId } };
+    const priorStep = await db.stepProgress.findUnique({ where: stepWhere });
     await db.stepProgress.upsert({
-      where: {
-        studentId_stepId: {
-          studentId: user.userId,
-          stepId,
-        },
-      },
+      where: stepWhere,
       update: {
         isCompleted: true,
-        score,
-        completedAt: new Date(),
+        score: Math.max(priorStep?.score ?? 0, score),
+        completedAt: priorStep?.completedAt ?? new Date(),
       },
       create: {
         studentId: user.userId,
@@ -100,14 +118,17 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
+      stepCompleted: true,
+      score,
+      quiz,
       percent,
       completedSteps,
       totalSteps,
       isLessonCompleted,
     });
-  } catch (error: any) {
+  } catch {
     return NextResponse.json(
-      { error: error.message },
+      { error: 'Не удалось сохранить результат шага.' },
       { status: 500 }
     );
   }

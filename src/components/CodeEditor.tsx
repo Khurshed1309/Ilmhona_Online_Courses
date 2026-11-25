@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import Editor, { type OnMount } from '@monaco-editor/react';
+import Editor, { loader, type OnMount } from '@monaco-editor/react';
 import {
   ChevronDown, Check, CheckCircle2, Code2, Copy, CornerDownRight,
   Maximize2, Minimize2, Minus, Play, Plus, RotateCcw, Send,
@@ -9,6 +9,9 @@ import {
 } from 'lucide-react';
 import { useTheme } from '@/components/ThemeProvider';
 import s from './CodeEditor.module.css';
+
+// Keep editor assets on the same origin; the plain editor remains available.
+if (typeof window !== 'undefined') loader.config({ paths: { vs: '/monaco/vs' } });
 
 export interface TestCase {
   input: string;

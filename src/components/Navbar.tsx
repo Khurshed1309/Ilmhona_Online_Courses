@@ -35,13 +35,13 @@ export default function Navbar() {
   const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
-    fetch('/api/auth/me')
-      .then(r => r.json())
-      .then(d => {
-        if (!d.user) return;
-        setUser(d.user);
+    const controller = new AbortController();
+    fetch('/api/auth/me', { cache: 'no-store', signal: controller.signal })
+      .then(async (response) => {
+        if (response.ok) setUser((await response.json()).user ?? null);
       })
       .catch(() => {});
+    return () => controller.abort();
   }, [pathname]);
 
   const handleLogout = async () => {
