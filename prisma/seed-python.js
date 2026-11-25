@@ -9,7 +9,11 @@ const modules = [
   ['Функции', require('../src/data/python/module-7.json')],
 ];
 
-async function seedPython(prisma, { ifMissing = false } = {}) {
+// This step first exists in the independent-practice revision. It is written in
+// the same transaction as the other steps, so it marks a completed import.
+const independentPracticeMarker = `${modules.at(-1)[1].at(-1).id}-self-study-challenge-03`;
+
+async function seedPython(prisma, { ifMissing = false, startup = false } = {}) {
   const courseData = {
     slug: 'python-lvl-0',
     title: 'Python LVL 0',
@@ -22,9 +26,14 @@ async function seedPython(prisma, { ifMissing = false } = {}) {
   return prisma.$transaction(async (db) => {
     // Serialize startup and manual imports during rolling deploys.
     await db.$queryRaw`SELECT pg_advisory_xact_lock(714128410362214051)::text`;
-    if (ifMissing && await db.course.findUnique({ where: { slug: courseData.slug }, select: { id: true } })) {
-      return false;
-    }
+    const existingCourse = (ifMissing || startup)
+      ? await db.course.findUnique({ where: { slug: courseData.slug }, select: { id: true } })
+      : null;
+    if (ifMissing && existingCourse) return false;
+    if (startup && existingCourse && await db.lessonStep.findFirst({
+      where: { id: independentPracticeMarker, orderIndex: { gte: 0 }, lesson: { module: { courseId: existingCourse.id } } },
+      select: { id: true },
+    })) return false;
     const course = await db.course.upsert({
       where: { slug: courseData.slug },
       create: courseData,
@@ -81,7 +90,7 @@ async function seedPython(prisma, { ifMissing = false } = {}) {
       }
     }
 
-    if (!ifMissing) {
+    if ((!startup && !ifMissing) || existingCourse) {
       // Refresh current progress counts in one statement, without revoking a
       // recorded lesson completion or deleting any previously submitted code.
       await db.$executeRaw`
@@ -124,7 +133,7 @@ module.exports = { seedPython };
 if (require.main === module) {
   const { PrismaClient } = require('@prisma/client');
   const prisma = new PrismaClient();
-  seedPython(prisma, { ifMissing: process.argv.includes('--if-missing') })
+  seedPython(prisma, { ifMissing: process.argv.includes('--if-missing'), startup: process.argv.includes('--startup') })
     .then((imported) => {
       if (imported) console.log('Курс Python LVL 0 загружен');
     })
