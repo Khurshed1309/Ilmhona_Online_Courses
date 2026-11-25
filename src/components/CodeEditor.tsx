@@ -508,9 +508,18 @@ export default function CodeEditor({
                 </details>
               </>
             ) : (
-              <textarea className={s.stdin} aria-label="Свои входные данные" value={customInput}
-                onChange={event => setCustomInput(event.target.value)} spellCheck={false} autoCapitalize="off"
-                placeholder="Введите данные по одной строке" rows={3} />
+              <>
+                <textarea className={s.stdin} aria-label="Свои входные данные" value={customInput}
+                  aria-describedby={language === 'python' ? `${uid}-input-hint` : undefined}
+                  onChange={event => setCustomInput(event.target.value)}
+                  spellCheck={false} autoCapitalize="off" autoCorrect="off"
+                  placeholder="Введите данные по одной строке" rows={3} />
+                {language === 'python' && (
+                  <p id={`${uid}-input-hint`} className={s.inputHint}>
+                    Чтобы передать пустую строку, нажмите Enter один раз. Если ввод не нужен, оставьте поле пустым.
+                  </p>
+                )}
+              </>
             )}
           </div>
         </section>
