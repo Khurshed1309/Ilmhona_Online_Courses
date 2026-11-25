@@ -37,8 +37,8 @@ export default function MarkdownView({ content, className = '' }: MarkdownViewPr
       if (/^```/.test(line)) {
         const lang = line.slice(3).trim().toLowerCase();
         const isCpp = ['cpp', 'c++', 'c'].includes(lang);
-        const isConsole = ['text', 'bash', 'sh', 'console', 'output'].includes(lang);
-        const label = isCpp ? 'C++' : isConsole ? 'Вывод' : (lang || 'Код');
+        const isConsole = ['txt', 'text', 'shell', 'bash', 'sh', 'console', 'output'].includes(lang);
+        const label = isCpp ? 'C++' : isConsole ? 'Вывод' : ['py', 'python'].includes(lang) ? 'Python' : escapeHtml(lang || 'Код');
 
         let code = '';
         i++;
@@ -195,10 +195,10 @@ function processInline(text: string): string {
     return `\u0000${codes.length - 1}\u0000`;
   });
 
-  return withoutCode
+  return escapeHtml(withoutCode)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\*([^*]+)\*/g, '<em>$1</em>')
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
     .replace(/~~([^~]+)~~/g, '<del>$1</del>')
     .replace(/\u0000(\d+)\u0000/g, (_, n) => codes[Number(n)]);
 }

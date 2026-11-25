@@ -112,7 +112,7 @@ export default function TeacherReviewPage() {
           <div className={s.monaco}>
             <Editor
               height="100%"
-              language="cpp"
+              language={sub.language === 'python' ? 'python' : 'cpp'}
               theme={theme === 'light' ? 'ilmhona-light' : 'ilmhona-dark'}
               beforeMount={defineIlmhonaThemes}
               value={sub.code}

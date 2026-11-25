@@ -40,7 +40,7 @@ export default function TeacherDashboardPage() {
       <div className="page-head">
         <div>
           <span className="eyebrow"><span className="tag tag-violet">Панель преподавателя</span></span>
-          <h1 className="h1">{data?.group?.name || 'Группа C++'}</h1>
+          <h1 className="h1">{data?.group?.name || 'Учебная группа'}</h1>
         </div>
         <div className={s.invite}>
           <span>
@@ -101,7 +101,7 @@ export default function TeacherDashboardPage() {
                   {st.isLagging && <span className="tag tag-warning">Отстаёт</span>}
                   <span className={s.progressCol}>
                     <span className="progress progress-thin progress-success"><span style={{ width: `${st.percent}%` }} /></span>
-                    <small><b className="num">{st.completedLessons}</b> из {data?.totalLessons || 24} уроков · {st.percent}%</small>
+                    <small><b className="num">{st.completedLessons}</b> из {data?.totalLessons ?? 0} уроков · {st.percent}%</small>
                   </span>
                 </button>
               </li>

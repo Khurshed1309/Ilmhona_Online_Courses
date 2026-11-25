@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const path = require('path');
 const curriculum = require('../src/data/curriculum-compiled.json');
 
+const { seedPython } = require('./seed-python');
 const prisma = new PrismaClient();
 
 async function main() {
@@ -487,6 +488,7 @@ async function main() {
 }
 
 main()
+  .then(() => seedPython(prisma))
   .catch((e) => {
     console.error('Ошибка сидирования:', e);
     process.exit(1);

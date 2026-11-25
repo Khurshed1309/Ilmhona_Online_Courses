@@ -35,8 +35,10 @@ export async function GET(
 
     // Fetch all modules with lessons and steps
     const modules = await db.module.findMany({
-      orderBy: { orderIndex: 'asc' },
+      where: { course: { isPublished: true } },
+      orderBy: [{ course: { title: 'asc' } }, { orderIndex: 'asc' }],
       include: {
+        course: { select: { title: true } },
         lessons: {
           orderBy: { orderIndex: 'asc' },
           include: {
@@ -154,6 +156,7 @@ export async function GET(
       return {
         id: mod.id,
         weekNumber: mod.weekNumber,
+        courseTitle: mod.course.title,
         title: mod.title,
         description: mod.description,
         lessons,

@@ -2,16 +2,18 @@
 
 import { useState, useEffect } from 'react';
 import { RefreshCw } from 'lucide-react';
+import { CPP_COURSE } from '@/lib/courses';
 import HomeworkMatrix from '@/components/HomeworkMatrix';
 
 export default function TeacherMatrixPage() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [slug, setSlug] = useState(CPP_COURSE);
 
   const loadMatrix = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/teacher/matrix');
+      const res = await fetch(`/api/teacher/matrix?course=${encodeURIComponent(slug)}`);
       const json = await res.json();
       setData(json);
     } catch (e) {
@@ -23,7 +25,7 @@ export default function TeacherMatrixPage() {
 
   useEffect(() => {
     loadMatrix();
-  }, []);
+  }, [slug]);
 
   return (
     <div className="page page-wide">
@@ -37,6 +39,16 @@ export default function TeacherMatrixPage() {
         </button>
       </div>
 
+      {data?.courses?.length > 0 && (
+        <label style={{ display: 'inline-grid', gap: 6, marginBottom: 16 }}>
+          Курс
+          <select className="input" value={slug} onChange={(event) => setSlug(event.target.value)}>
+            {data.courses.map((course: { slug: string; title: string }) => (
+              <option key={course.slug} value={course.slug}>{course.title}</option>
+            ))}
+          </select>
+        </label>
+      )}
       {loading ? (
         <div className="loading-screen" style={{ minHeight: '40vh' }}><div className="spinner" /></div>
       ) : data?.matrix ? (

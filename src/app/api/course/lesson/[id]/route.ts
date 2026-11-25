@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { courseLanguage } from '@/lib/courses';
 
 export async function GET(
   req: Request,
@@ -29,7 +30,7 @@ export async function GET(
       },
     });
 
-    if (!lesson) {
+    if (!lesson?.module.course.isPublished) {
       return NextResponse.json({ error: 'Урок не найден' }, { status: 404 });
     }
 
@@ -90,56 +91,31 @@ export async function GET(
         : null;
 
     // Fetch student's step progress and latest submissions
-    let stepsWithProgress = lesson.steps.map((step) => ({
-      ...step,
-      isCompleted: false,
-      score: 0,
-      userCode: step.starterCode || '',
-    }));
+    const stepProgresses = user ? await db.stepProgress.findMany({
+      where: { studentId: user.userId, stepId: { in: lesson.steps.map((step) => step.id) } },
+    }) : [];
+    const progressMap = new Map(stepProgresses.map((progress) => [progress.stepId, progress]));
 
-    if (user) {
-      const stepProgresses = await db.stepProgress.findMany({
-        where: {
-          studentId: user.userId,
-          stepId: { in: lesson.steps.map((s) => s.id) },
-        },
-      });
-
-      const submissions = await db.submission.findMany({
-        where: {
-          studentId: user.userId,
-          stepId: { in: lesson.steps.map((s) => s.id) },
-        },
-        orderBy: { createdAt: 'desc' },
-      });
-
-      const progressMap = new Map(stepProgresses.map((p) => [p.stepId, p]));
-
-      stepsWithProgress = lesson.steps.map((step) => {
-        const prog = progressMap.get(step.id);
-        const lastSub = submissions.find((s) => s.stepId === step.id);
-
-        let publicTestCases = '';
-        if (step.testCases) {
-          try {
-            const allTests = JSON.parse(step.testCases);
-            if (Array.isArray(allTests)) {
-              publicTestCases = JSON.stringify(allTests.filter((t: any) => !t.isHidden));
-            }
-          } catch {
-            publicTestCases = step.testCases;
-          }
+    const stepsWithProgress = lesson.steps.map(({ solutionCode, testCases, ...step }) => {
+      const progress = progressMap.get(step.id);
+      let publicTests: unknown[] = [];
+      try {
+        const parsed = JSON.parse(testCases ?? '[]');
+        if (Array.isArray(parsed)) {
+          publicTests = parsed
+            .filter((test) => test && !test.isHidden && !Array.isArray(test.testCases));
         }
-
-        return {
-          ...step,
-          testCases: publicTestCases || step.testCases,
-          isCompleted: prog?.isCompleted ?? false,
-          score: prog?.score ?? 0,
-          userCode: lastSub?.code || prog?.lastCode || step.starterCode || '',
-        };
-      });
-    }
+      } catch {
+        // Invalid test data is never sent to the client.
+      }
+      return {
+        ...step,
+        testCases: JSON.stringify(publicTests),
+        isCompleted: progress?.isCompleted ?? false,
+        score: progress?.score ?? 0,
+        userCode: progress?.lastCode ?? step.starterCode ?? '',
+      };
+    });
 
     return NextResponse.json({
       lesson: {
@@ -148,6 +124,10 @@ export async function GET(
         description: lesson.description,
         estimatedMinutes: lesson.estimatedMinutes,
         orderIndex: lesson.orderIndex,
+        courseSlug: lesson.module.course.slug,
+        courseTitle: lesson.module.course.title,
+        draftOwner: user?.userId,
+        language: courseLanguage(lesson.module.course.slug),
         module: {
           id: lesson.module.id,
           weekNumber: lesson.module.weekNumber,

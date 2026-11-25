@@ -1,5 +1,5 @@
-# Production Dockerfile for Ilmhona C++ Educational Platform
-FROM node:20-bookworm-slim
+# Production Dockerfile for Ilmhona
+FROM node:22-bookworm-slim
 
 # Install C++ GCC compiler (g++), make, and basic tools
 RUN apt-get update && apt-get install -y --no-install-recommends \

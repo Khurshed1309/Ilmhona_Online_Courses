@@ -5,20 +5,6 @@
   background: var(--bg);
 }
 
-.xpToast {
-  position: fixed;
-  top: 76px;
-  left: 50%;
-  z-index: 80;
-  transform: translateX(-50%);
-  padding: 10px 20px;
-  border-radius: var(--radius);
-  background: var(--sun);
-  color: #3d2c00;
-  font: 700 var(--fs-lg) var(--font-display);
-  box-shadow: 0 5px 0 var(--sun-edge);
-}
-
 /* ─── Шапка ─── */
 .header {
   height: 58px;
@@ -65,6 +51,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+.mobileLessonTitle { display: none; }
 
 .body { flex: 1; display: flex; min-height: 0; }
 
@@ -165,17 +153,6 @@
 .scroll { flex: 1; overflow-y: auto; }
 
 .reading { max-width: 760px; margin: 0 auto; padding: var(--space-8) var(--panel-pad) 48px; }
-.kind {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: var(--space-2);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-muted);
-}
 .stepTitle { margin: 0 0 var(--space-4); font: 700 var(--fs-2xl)/1.25 var(--font-display); letter-spacing: -0.02em; }
 .doneNote { display: flex; align-items: center; gap: 6px; margin: var(--space-8) 0 0; font-size: var(--fs-md); font-weight: 600; color: var(--success); }
 .markRead { margin-top: var(--space-8); }
@@ -186,17 +163,6 @@
   position: relative;
   overflow-y: auto;
   padding: var(--panel-pad);
-}
-/* затухание внизу прокручиваемого условия, чтобы обрезанный блок не выглядел как ошибка */
-.task::after {
-  content: '';
-  position: sticky;
-  bottom: calc(-1 * var(--panel-pad));
-  display: block;
-  height: 56px;
-  margin: -56px calc(-1 * var(--panel-pad)) calc(-1 * var(--panel-pad));
-  background: linear-gradient(to bottom, transparent, var(--surface));
-  pointer-events: none;
 }
 .task .stepTitle { margin-bottom: var(--space-3); }
 .taskText { margin-top: var(--space-5); padding-bottom: var(--space-8); }
@@ -273,4 +239,46 @@
   .back span { display: none; }
   .logo { display: none; }
   .sample { grid-template-columns: 1fr; }
+}
+
+.player { height: 100dvh; }
+.header, .stepper, .footer { background: var(--bg); }
+.main { background: var(--bg); }
+.panel { min-width: 0; }
+.reading { max-width: 73ch; padding-block: clamp(28px, 5vw, 64px); }
+.reading :global(.md-content), .task :global(.md-content) { font-size: 1.02rem; line-height: 1.72; overflow-wrap: anywhere; }
+.task { padding: clamp(20px, 3vw, 42px); }
+.taskText { margin-top: 22px; padding-bottom: 0; }
+.stepTitle { font-size: clamp(1.45rem, 3vw, 2.15rem); line-height: 1.2; overflow-wrap: anywhere; }
+.samples { margin-top: 24px; }
+.sample > div { min-width: 0; }
+.sample pre { overflow-wrap: anywhere; }
+.editor { overflow: auto; border-inline-start: 1px solid var(--border); }
+.editor[style*="100%"] { border-inline-start: 0; }
+.editor[hidden] { display: none; }
+.modes, .sections { display: flex; flex-wrap: wrap; gap: 4px; }
+.modes button, .sections button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 5px 10px; border-radius: var(--radius-xs); color: var(--text-muted); font-size: 0.875rem; cursor: pointer; }
+.modes button[aria-pressed="true"], .sections button[aria-pressed="true"] { background: var(--primary-dim); color: var(--primary-accessible); font-weight: 700; }
+.modes button svg { width: 15px; height: 15px; }
+.sections { margin-top: 8px; }
+
+@media (max-width: 900px) {
+  .player { height: auto; min-height: 100dvh; }
+  .header { position: sticky; top: 0; z-index: 45; }
+  .body, .content, .workspace { display: block; }
+  .sidebar { width: min(325px, 86vw); }
+  .scrim { position: fixed; inset: 58px 0 0; background: #0007; z-index: 39; }
+  .scroll, .task, .editor { overflow: visible; }
+  .footer { padding-bottom: max(12px, env(safe-area-inset-bottom)); flex-wrap: wrap; }
+  .footer button { min-height: 44px; }
+  .stepper { padding-block: 12px; }
+  .mobileLessonTitle { display: block; margin: 0 0 12px; font-size: 1rem; line-height: 1.4; }
+}
+
+@media (max-width: 420px) {
+  .header { gap: 7px; padding-inline: 8px; }
+  .headLeft, .headRight { gap: 3px; }
+  .back { padding: 0 8px; }
+  .modes button { min-height: 44px; padding-inline: 8px; }
+  .modes button svg { display: none; }
 }

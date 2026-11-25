@@ -8,7 +8,7 @@
 
 :root {
   --font-sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Unbounded', 'Manrope', system-ui, sans-serif;
+  --font-display: var(--font-sans);
   --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
 
   --radius-xs: 4px;
@@ -290,10 +290,9 @@ code, pre, kbd, .mono { font-family: var(--font-mono); }
 .btn-primary {
   background: var(--primary);
   color: #fff;
-  box-shadow: 0 3px 0 var(--primary-edge);
 }
 .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
-.btn-primary:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--primary-edge); }
+.btn-primary:active:not(:disabled) { background: var(--primary-hover); }
 
 .btn-success {
   background: var(--success);

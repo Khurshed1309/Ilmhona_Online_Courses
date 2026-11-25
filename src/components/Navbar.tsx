@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { LogOut, ArrowRightLeft, Sun, Moon, Flame, Zap } from 'lucide-react';
+import { LogOut, ArrowRightLeft, Sun, Moon } from 'lucide-react';
 import { useTheme } from '@/components/ThemeProvider';
 import { initials } from '@/lib/format';
 import s from './Navbar.module.css';
@@ -17,7 +17,7 @@ interface UserData {
 }
 
 const studentLinks = [
-  { href: '/student/dashboard', label: 'Мой путь' },
+  { href: '/student/dashboard', label: 'Мои курсы' },
   { href: '/student/course', label: 'Уроки' },
   { href: '/student/progress', label: 'Успеваемость' },
 ];
@@ -32,7 +32,6 @@ export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const [user, setUser] = useState<UserData | null>(null);
-  const [game, setGame] = useState<{ streak: number; xp: number; level: number; xpPerLevel: number } | null>(null);
   const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
@@ -41,13 +40,6 @@ export default function Navbar() {
       .then(d => {
         if (!d.user) return;
         setUser(d.user);
-        // Серия, XP и уровень показываем в шапке только студенту
-        if (d.user.role === 'STUDENT') {
-          fetch('/api/student/progress')
-            .then(r => r.json())
-            .then(p => setGame({ streak: p.streak ?? 0, xp: p.xp ?? 0, level: p.level ?? 1, xpPerLevel: p.xpPerLevel ?? 200 }))
-            .catch(() => {});
-        }
       })
       .catch(() => {});
   }, [pathname]);
@@ -76,7 +68,6 @@ export default function Navbar() {
         <Link href={user ? (isTeacher ? '/teacher/dashboard' : '/student/dashboard') : '/'} className={s.logo}>
           ilm<span>hona</span>
         </Link>
-        <span className={s.course}>C++ для начинающих</span>
 
         {links.length > 0 && (
           <nav className={s.nav}>
@@ -91,18 +82,6 @@ export default function Navbar() {
         <div className={s.right}>
           {user ? (
             <>
-              {game && (
-                <div className={s.game}>
-                  <span className="chip chip-streak" title="Дней подряд"><Flame /> {game.streak}</span>
-                  <span className="chip chip-xp" title="Опыт"><Zap /> {game.xp}</span>
-                  <span className={s.level} title={`Уровень ${game.level}`}>
-                    <b>{game.level}</b>
-                    <span className={s.levelBar}>
-                      <span style={{ width: `${((game.xp % game.xpPerLevel) / game.xpPerLevel) * 100}%` }} />
-                    </span>
-                  </span>
-                </div>
-              )}
               {themeButton}
               <div className={s.user}>
                 <span className="avatar">{initials(user.name)}</span>

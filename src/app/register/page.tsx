@@ -57,7 +57,7 @@ export default function RegisterPage() {
         <div className={`card ${s.card}`}>
           <div className={s.head}>
             <h1>Регистрация</h1>
-            <p>Курс «C++ для начинающих» · Ilmhona</p>
+            <p>Практика Python и C++</p>
           </div>
 
           <form onSubmit={handleRegister} className={s.form}>

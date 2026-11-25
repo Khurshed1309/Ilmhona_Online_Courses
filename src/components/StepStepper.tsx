@@ -21,7 +21,7 @@ interface StepStepperProps {
 }
 
 export function stepTypeLabel(type: string, title: string) {
-  if (type === 'CODE_PRACTICE') return 'Задача';
+  if (type === 'CODE_PRACTICE') return title?.startsWith('ДЗ · ') ? 'Домашнее задание' : 'Задача';
   if (type === 'QUIZ') return 'Тест';
   if (type === 'SUMMARY' || title?.includes('Итоги')) return 'Итоги';
   if (title?.includes('Пример')) return 'Пример';
@@ -49,7 +49,10 @@ export default function StepStepper({ steps, currentStepIndex, onSelectStep }: S
   // Текущий шаг всегда в поле зрения, даже если полоса шагов прокручивается (узкие экраны)
   useEffect(() => {
     const el = trackRef.current?.children[currentStepIndex] as HTMLElement | undefined;
-    el?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    const track = trackRef.current;
+    if (el && track) {
+      track.scrollLeft = el.offsetLeft - track.offsetLeft - (track.clientWidth - el.offsetWidth) / 2;
+    }
   }, [currentStepIndex]);
 
   const showTip = (idx: number, el: HTMLElement) => {
@@ -59,6 +62,14 @@ export default function StepStepper({ steps, currentStepIndex, onSelectStep }: S
 
   return (
     <div className={s.wrap}>
+      <label className={s.quickJump}>
+        <span>Шаг {currentStepIndex + 1} из {steps.length}</span>
+        <select value={currentStepIndex} onChange={(event) => onSelectStep(Number(event.target.value))}>
+          {steps.map((step, index) => (
+            <option key={step.id} value={index}>{index + 1}. {step.title}{step.isCompleted ? ' ✓' : ''}</option>
+          ))}
+        </select>
+      </label>
       <ol ref={trackRef} className={`${s.track} scrollbar-none`} aria-label="Шаги урока">
         {steps.map((step, idx) => {
           const isCurrent = idx === currentStepIndex;
