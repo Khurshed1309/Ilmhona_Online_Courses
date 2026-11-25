@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
-import Editor from '@monaco-editor/react';
+import { useEffect, useId, useRef, useState } from 'react';
+import Editor, { type OnMount } from '@monaco-editor/react';
 import {
-  Play, Send, RotateCcw, CheckCircle2, XCircle, AlertTriangle,
-  Copy, Check, Maximize2, Minimize2, Minus, Plus, ChevronDown, ChevronUp,
+  ChevronDown, Check, CheckCircle2, Code2, Copy, CornerDownRight,
+  Maximize2, Minimize2, Minus, Play, Plus, RotateCcw, Send,
+  Terminal, XCircle,
 } from 'lucide-react';
 import { useTheme } from '@/components/ThemeProvider';
 import s from './CodeEditor.module.css';
@@ -41,18 +42,64 @@ interface CodeEditorProps {
   className?: string;
 }
 
-interface RunResult {
-  output: string | null;
-  error: string | null;
-  compilerError: string | null;
-  timeMs: number | null;
-  expected: string;
-}
+type Source = { label: string; expected?: string };
+type RunState = {
+  source: Source;
+  headline: string;
+  output: string;
+  detail?: string;
+  stderr?: string;
+  ok: boolean;
+  elapsed?: number;
+};
+type Busy = 'run' | 'submit';
+type ActiveRequest = { kind: Busy; controller: AbortController; timeout: ReturnType<typeof setTimeout> };
 
 const STARTER = '#include <iostream>\nusing namespace std;\n\nint main() {\n    // Ваше решение\n    return 0;\n}\n';
+const text = (value: unknown) => typeof value === 'string' ? value : '';
+const readJson = async (res: Response) => {
+  const data: unknown = await res.json().catch(() => null);
+  return data && typeof data === 'object' && !Array.isArray(data)
+    ? data as Record<string, unknown>
+    : null;
+};
 
-const normalize = (text: string) => text.replace(/\r\n/g, '\n').replace(/\s+$/, '');
+function displayComparable(value: string, language: 'cpp' | 'python') {
+  const lines = value.replace(/\r\n?/g, '\n');
+  return language === 'python'
+    ? lines.replace(/\n$/, '')
+    : lines.split('\n').map(line => line.trimEnd()).join('\n').trim();
+}
 
+function asRunState(data: Record<string, unknown> | null, response: Response, source: Source): RunState {
+  const output = text(data?.output);
+  const error = text(data?.error);
+  const stderr = text(data?.stderr);
+  const compiler = text(data?.compilerOutput);
+  const elapsed = typeof data?.executionTimeMs === 'number' && Number.isFinite(data.executionTimeMs)
+    ? data.executionTimeMs : undefined;
+  const base = { source, output, elapsed };
+  if (!response.ok || !data) {
+    return { ...base, ok: false, headline: 'Запуск недоступен', detail: error || 'Сервер не вернул результат. Попробуйте ещё раз.', stderr: stderr || undefined };
+  }
+  if (data.status === 'SUCCESS') {
+    return { ...base, ok: true, headline: 'Выполнено', stderr: stderr || undefined };
+  }
+  const headline = data.status === 'COMPILATION_ERROR'
+    ? 'Ошибка в коде'
+    : data.status === 'TIME_LIMIT_EXCEEDED'
+      ? 'Превышено время выполнения'
+      : data.status === 'RUNTIME_ERROR'
+        ? 'Ошибка выполнения'
+        : 'Неизвестный результат запуска';
+  // Older runners include diagnostics in compilerOutput/error. Avoid printing them twice.
+  const detail = compiler || error;
+  return {
+    ...base, ok: false, headline,
+    detail: detail && detail.trimEnd() !== stderr.trimEnd() ? detail : undefined,
+    stderr: stderr || undefined,
+  };
+}
 // Темы Monaco под палитру платформы; регистрируются один раз и переиспользуются на странице проверки
 export function defineIlmhonaThemes(monaco: any) {
   monaco.editor.defineTheme('ilmhona-light', {
@@ -105,27 +152,6 @@ export function defineIlmhonaThemes(monaco: any) {
   });
 }
 
-// Построчное сравнение вывода с ожидаемым: совпавшие строки зелёные, отличающиеся красные
-function DiffOutput({ actual, expected }: { actual: string; expected: string }) {
-  if (normalize(actual) === '') {
-    return <pre className={`${s.boxText} ${s.lineBad}`}>(программа ничего не вывела)</pre>;
-  }
-  const got = normalize(actual).split('\n');
-  const want = normalize(expected).split('\n');
-  return (
-    <pre className={s.boxText}>
-      {got.map((line, i) => (
-        <span key={i} className={line === want[i] ? s.lineOk : s.lineBad}>
-          {line === '' ? ' ' : line}
-          {'\n'}
-        </span>
-      ))}
-      {want.length > got.length && (
-        <span className={s.lineMissing}>…ещё {want.length - got.length} строк(и) не хватает</span>
-      )}
-    </pre>
-  );
-}
 
 export default function CodeEditor({
   initialCode = '',
@@ -141,54 +167,56 @@ export default function CodeEditor({
   className = '',
 }: CodeEditorProps) {
   const { theme } = useTheme();
-  const monacoRef = useRef<any>(null);
-
+  const uid = useId();
   const template = starterCode ?? (language === 'python' ? '# Ваше решение\n' : STARTER);
   const draftKey = draftOwner && stepId ? `ilmhona-draft:${draftOwner}:${stepId}` : null;
-  const [code, setCode] = useState(() => {
-    const fallback = initialCode || template;
-    if (!draftKey || typeof window === 'undefined') return fallback;
-    try {
-      return window.localStorage.getItem(draftKey) ?? fallback;
-    } catch {
-      return fallback;
-    }
-  });
-  const [copied, setCopied] = useState(false);
-  const touchRef = useRef<HTMLTextAreaElement>(null);
-
-  const updateCode = (value: string) => {
-    setCode(value);
-    if (!draftKey) return;
-    try { window.localStorage.setItem(draftKey, value); } catch {}
-  };
-
-  const indentCode = () => {
-    const field = touchRef.current;
-    if (!field) return;
-    const { selectionStart, selectionEnd } = field;
-    updateCode(code.slice(0, selectionStart) + '    ' + code.slice(selectionEnd));
-    requestAnimationFrame(() => {
-      field.focus();
-      field.setSelectionRange(selectionStart + 4, selectionStart + 4);
-    });
-  };
-
-  const sampleCases = testCases.filter(t => !t.isHidden);
-  const [sampleIdx, setSampleIdx] = useState(0);
-  const [testInput, setTestInput] = useState('');
-  const [customInput, setCustomInput] = useState(false);
-  const [ioOpen, setIoOpen] = useState(true);
+  const [code, setCode] = useState(initialCode || template);
+  const [draftReady, setDraftReady] = useState(!draftKey);
+  const draftReadyRef = useRef(!draftKey);
 
   useEffect(() => {
-    setTestInput(sampleCases[sampleIdx]?.input ?? '');
-    setRunResult(null);
-  }, [sampleIdx, testCases.length]);
+    if (!draftKey) return;
+    try {
+      const saved = window.localStorage.getItem(draftKey);
+      if (saved !== null) setCode(saved);
+    } catch { /* Private browsing can disable local storage. */ }
+    draftReadyRef.current = true;
+    setDraftReady(true);
+  }, [draftKey]);
 
-  const [isRunning, setIsRunning] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [runResult, setRunResult] = useState<RunResult | null>(null);
+  const updateCode = (value: string) => {
+    if (!draftReadyRef.current) return;
+    setCode(value);
+    if (draftKey) {
+      try { window.localStorage.setItem(draftKey, value); } catch { /* Editing still works. */ }
+    }
+  };
 
+  const [copyState, setCopyState] = useState<'none' | 'copied' | 'failed'>('none');
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const plainRef = useRef<HTMLTextAreaElement>(null);
+  const fullscreenButton = useRef<HTMLButtonElement>(null);
+  const consolePanel = useRef<HTMLElement>(null);
+  const [plainEditor, setPlainEditor] = useState(false);
+  const [monacoReady, setMonacoReady] = useState(false);
+  const [fontSize, setFontSize] = useState(14);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [isMac, setIsMac] = useState(false);
+  const usePlain = touchEditor || plainEditor;
+  const monacoTheme = theme === 'light' ? 'ilmhona-light' : 'ilmhona-dark';
+
+  const sampleCases = testCases.filter(tc => !tc.isHidden);
+  const [sampleIdx, setSampleIdx] = useState(0);
+  const [inputMode, setInputMode] = useState<'sample' | 'custom'>(sampleCases.length ? 'sample' : 'custom');
+  const [customInput, setCustomInput] = useState('');
+  const currentSample = sampleCases[sampleIdx];
+  const usingSample = inputMode === 'sample' && Boolean(currentSample);
+  const stdin = usingSample ? currentSample.input : customInput;
+
+  const active = useRef<ActiveRequest | null>(null);
+  const [busy, setBusy] = useState<Busy | null>(null);
+  const [runSource, setRunSource] = useState<Source | null>(null);
+  const [runResult, setRunResult] = useState<RunState | null>(null);
   const [submitStatus, setSubmitStatus] = useState<string | null>(null);
   const [submitCompiler, setSubmitCompiler] = useState<string | null>(null);
   const [testResults, setTestResults] = useState<TestResult[]>([]);
@@ -196,65 +224,102 @@ export default function CodeEditor({
   const [testCounts, setTestCounts] = useState<{ passed: number; total: number } | null>(null);
   const [resultsOpen, setResultsOpen] = useState(true);
 
-  const [fontSize, setFontSize] = useState(14);
-  const [fullscreen, setFullscreen] = useState(false);
-  const [isMac, setIsMac] = useState(false);
-
   useEffect(() => {
     setIsMac(/Mac|iPhone|iPad/.test(navigator.platform));
+    return () => {
+      if (active.current) {
+        clearTimeout(active.current.timeout);
+        active.current.controller.abort();
+        active.current = null;
+      }
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+    };
   }, []);
 
-  const monacoTheme = theme === 'light' ? 'ilmhona-light' : 'ilmhona-dark';
+  useEffect(() => {
+    if (usePlain || monacoReady) return;
+    const timer = window.setTimeout(() => setPlainEditor(true), 6500);
+    return () => window.clearTimeout(timer);
+  }, [monacoReady, usePlain]);
 
-  // Ctrl/⌘+Enter внутри редактора запускает код; ref держит актуальную версию обработчика
+  useEffect(() => {
+    if (!fullscreen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      setFullscreen(false);
+      requestAnimationFrame(() => fullscreenButton.current?.focus());
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [fullscreen]);
+
   const runRef = useRef<() => void>(() => {});
-
-  const handleEditorDidMount = (editor: any, monaco: any) => {
-    monacoRef.current = monaco;
-    monaco.editor.setTheme(monacoTheme);
+  const handleEditorDidMount: OnMount = (editor, monaco) => {
+    setMonacoReady(true);
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => runRef.current());
   };
 
-  useEffect(() => {
-    monacoRef.current?.editor.setTheme(monacoTheme);
-  }, [monacoTheme]);
+  const start = (kind: Busy) => {
+    if (active.current || !draftReadyRef.current) return null;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), kind === 'run' ? 25_000 : 75_000);
+    const request = { kind, controller, timeout };
+    active.current = request;
+    setBusy(kind);
+    return request;
+  };
+  const finish = (request: ActiveRequest) => {
+    if (active.current !== request) return;
+    clearTimeout(request.timeout);
+    active.current = null;
+    setBusy(null);
+  };
 
-  // ── Run against sample ────────────────────────────────────
-  const handleRun = async () => {
-    if (isRunning || isSubmitting) return;
-    setIsRunning(true);
-    setIoOpen(true);
-    const expected = sampleCases[sampleIdx]?.expectedOutput ?? '';
+  const clearRun = () => {
+    const request = active.current;
+    if (request?.kind === 'run') { request.controller.abort(); finish(request); }
+    setRunSource(null);
+    setRunResult(null);
+  };
+
+  const handleRun = async (reveal = false) => {
+    const request = start('run');
+    if (!request) return;
+    const source: Source = usingSample
+      ? { label: `Пример ${sampleIdx + 1}`, expected: currentSample.expectedOutput }
+      : { label: 'Свой ввод' };
+    setRunSource(source);
+    setRunResult(null);
     try {
       const res = await fetch('/api/code/run', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, input: testInput, language }),
+        body: JSON.stringify({ code, input: stdin, language }),
+        signal: request.controller.signal,
       });
-      const data = await res.json();
-
-      if (!res.ok) {
-        setRunResult({ output: null, error: data.error || 'Не удалось запустить код', compilerError: null, timeMs: null, expected });
-      } else if (data.status === 'COMPILATION_ERROR') {
-        setRunResult({ output: null, error: null, compilerError: data.compilerOutput || 'Ошибка компиляции', timeMs: 0, expected });
-      } else if (data.status === 'TIME_LIMIT_EXCEEDED') {
-        setRunResult({ output: null, error: 'Превышено время выполнения', compilerError: null, timeMs: null, expected });
-      } else if (data.status === 'RUNTIME_ERROR') {
-        setRunResult({ output: data.output || null, error: data.error || 'Ошибка во время выполнения', compilerError: null, timeMs: data.executionTimeMs ?? 0, expected });
-      } else {
-        setRunResult({ output: String(data.output ?? ''), error: null, compilerError: null, timeMs: data.executionTimeMs ?? 0, expected });
+      const data = await readJson(res);
+      if (active.current === request) setRunResult(asRunState(data, res, source));
+    } catch {
+      if (active.current === request) {
+        const timedOut = request.controller.signal.aborted;
+        setRunResult({
+          source, ok: false, output: '',
+          headline: timedOut ? 'Сервер не ответил вовремя' : 'Ошибка соединения',
+          detail: timedOut ? 'Попробуйте запустить код ещё раз.' : 'Проверьте интернет и запустите код снова.',
+        });
       }
-    } catch (e: any) {
-      setRunResult({ output: null, error: `Ошибка сети: ${e.message}`, compilerError: null, timeMs: null, expected });
     } finally {
-      setIsRunning(false);
+      if (active.current === request && reveal && touchEditor) {
+        requestAnimationFrame(() => consolePanel.current?.scrollIntoView({ block: 'nearest' }));
+      }
+      finish(request);
     }
   };
-  runRef.current = handleRun;
+  runRef.current = () => { void handleRun(); };
 
-  // ── Submit against full test suite ────────────────────────
   const handleSubmit = async () => {
-    setIsSubmitting(true);
+    const request = start('submit');
+    if (!request) return;
     setSubmitStatus(null);
     setSubmitCompiler(null);
     setTestResults([]);
@@ -266,237 +331,256 @@ export default function CodeEditor({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code, stepId, assignmentId, taskIndex }),
+        signal: request.controller.signal,
       });
-      const data = await res.json();
-      if (!res.ok) {
+      const data = await readJson(res);
+      if (active.current !== request) return;
+      if (!res.ok || !data || !text(data.status)) {
         setSubmitStatus('NETWORK_ERROR');
-        setSubmitCompiler(data.error || 'Не удалось отправить решение');
+        setSubmitCompiler(text(data?.error) || 'Сервер не вернул результат проверки.');
         return;
       }
-      setSubmitStatus(data.status);
-      setSubmitCompiler(data.status === 'COMPILATION_ERROR' ? data.compilerOutput || 'Ошибка компиляции' : null);
-      setTestResults(data.testResults || []);
-      setScoreAchieved(data.score ?? null);
-      setTestCounts({ passed: data.passedTests ?? 0, total: data.totalTests ?? 0 });
-
-      if (data.status === 'ACCEPTED') {
-        onSubmissionSuccess?.(data.score ?? 10);
+      const status = text(data.status);
+      const score = typeof data.score === 'number' ? data.score : null;
+      setSubmitStatus(status);
+      setSubmitCompiler(text(data.compilerOutput) || text(data.error) || null);
+      setTestResults(Array.isArray(data.testResults) ? data.testResults as TestResult[] : []);
+      setScoreAchieved(score);
+      if (typeof data.passedTests === 'number' && typeof data.totalTests === 'number') {
+        setTestCounts({ passed: data.passedTests, total: data.totalTests });
       }
+      if (status === 'ACCEPTED') onSubmissionSuccess?.(score ?? 10);
     } catch {
+      if (active.current !== request) return;
       setSubmitStatus('NETWORK_ERROR');
-      setSubmitCompiler('Не удалось отправить решение. Проверьте подключение.');
+      setSubmitCompiler(request.controller.signal.aborted
+        ? 'Сервер не ответил вовремя. Проверьте решение позже.'
+        : 'Не удалось проверить решение. Проверьте подключение.');
     } finally {
-      setIsSubmitting(false);
+      finish(request);
     }
   };
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopyState('copied');
+    } catch {
+      setCopyState('failed');
+    }
+    if (copyTimer.current) clearTimeout(copyTimer.current);
+    copyTimer.current = setTimeout(() => setCopyState('none'), 2000);
   };
 
-  const handleReset = () => {
-    if (confirm('Вернуть начальный шаблон кода?')) updateCode(template);
+  const indentCode = () => {
+    const field = plainRef.current;
+    if (!field) return;
+    const { selectionStart: from, selectionEnd: to } = field;
+    updateCode(code.slice(0, from) + '    ' + code.slice(from));
+    requestAnimationFrame(() => {
+      field.focus();
+      field.setSelectionRange(from + 4, to + 4);
+    });
   };
 
-  const currentSample = sampleCases[sampleIdx];
-  const busy = isRunning || isSubmitting;
-  const showInput = customInput || (currentSample?.input ?? '') !== '';
-  const ranOk = runResult && !runResult.error && !runResult.compilerError && runResult.output !== null;
-  const matches = ranOk && normalize(runResult!.output!) === normalize(runResult!.expected);
-  const boxCount = (showInput ? 1 : 0) + 1 + (ranOk ? 1 : 0);
-  const hasSubmitResult = submitStatus !== null || isSubmitting;
+  const matches = runResult?.ok && runResult.source.expected !== undefined
+    ? displayComparable(runResult.output, language) === displayComparable(runResult.source.expected, language)
+    : null;
+  const shortcut = `${isMac ? '⌘' : 'Ctrl'}+Enter`;
 
   return (
-    <div className={`${s.editor} ${fullscreen ? s.fullscreen : ''} ${className}`}>
-      {/* ── Панель инструментов ── */}
+    <div className={`${s.editor} ${fullscreen ? s.fullscreen : ''} ${className}`}
+      aria-label="Рабочая область кода"
+      onKeyDown={event => {
+        if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && !event.repeat) {
+          event.preventDefault();
+          runRef.current();
+        }
+      }}
+    >
       <div className={s.toolbar}>
         <div className={s.file}>
+          <Code2 size={17} aria-hidden />
           <b>{language === 'python' ? 'main.py' : 'main.cpp'}</b>
           <span>{language === 'python' ? 'Python 3.11' : 'C++17'}</span>
         </div>
-        <div className={s.tools}>
-          <button onClick={handleCopy} className="icon-btn" title="Копировать код" aria-label="Копировать код">
-            {copied ? <Check style={{ color: 'var(--success)' }} /> : <Copy />}
+        <div className={s.tools} role="group" aria-label="Настройки редактора">
+          <button type="button" onClick={handleCopy} className={s.iconAction} title="Копировать код" aria-label="Копировать код">
+            {copyState === 'copied' ? <Check size={17} /> : <Copy size={17} />}
           </button>
-          <button onClick={handleReset} className="icon-btn" title="Вернуть шаблон" aria-label="Вернуть начальный шаблон кода">
-            <RotateCcw />
+          <button type="button" className={s.iconAction} title="Вернуть шаблон" aria-label="Вернуть начальный шаблон кода"
+            onClick={() => { if (window.confirm('Вернуть начальный шаблон кода?')) updateCode(template); }}>
+            <RotateCcw size={17} />
           </button>
-          {touchEditor && <button type="button" className={s.indent} onClick={indentCode}>Отступ</button>}
-          {!touchEditor && <span className={s.zoom} role="group" aria-label="Размер шрифта редактора">
-            <button onClick={() => setFontSize(f => Math.max(12, f - 1))} aria-label="Уменьшить шрифт"><Minus size={14} /></button>
-            <span className="num" aria-live="polite">{fontSize}</span>
-            <button onClick={() => setFontSize(f => Math.min(22, f + 1))} aria-label="Увеличить шрифт"><Plus size={14} /></button>
+          {!touchEditor && usePlain && <button type="button" className={s.smallAction} onClick={() => {
+            setMonacoReady(false);
+            setPlainEditor(false);
+          }}>Подсветка</button>}
+          {!usePlain && <span className={s.zoom} role="group" aria-label="Размер шрифта редактора">
+            <button type="button" onClick={() => setFontSize(f => Math.max(12, f - 1))} aria-label="Уменьшить шрифт"><Minus size={14} /></button>
+            <span aria-live="polite">{fontSize}</span>
+            <button type="button" onClick={() => setFontSize(f => Math.min(22, f + 1))} aria-label="Увеличить шрифт"><Plus size={14} /></button>
           </span>}
-          {!touchEditor && <button
-            onClick={() => setFullscreen(f => !f)}
-            className="icon-btn"
-            title={fullscreen ? 'Свернуть' : 'На весь экран'}
-            aria-label={fullscreen ? 'Свернуть редактор' : 'Развернуть редактор на весь экран'}
-          >
-            {fullscreen ? <Minimize2 /> : <Maximize2 />}
-          </button>}
-        </div>
-      </div>
-
-      {/* ── Редактор кода ── */}
-      <div className={s.monaco}>
-        {touchEditor ? (
-          <textarea
-            ref={touchRef}
-            aria-label="Код программы"
-            className={s.touchCode}
-            spellCheck={false}
-            autoCapitalize="off"
-            autoCorrect="off"
-            wrap="off"
-            value={code}
-            onChange={event => updateCode(event.target.value)}
-          />
-        ) : <Editor
-          height="100%"
-          language={language}
-          theme={monacoTheme}
-          value={code}
-          onChange={val => updateCode(val || '')}
-          beforeMount={defineIlmhonaThemes}
-          onMount={handleEditorDidMount}
-          loading={<div className="spinner" aria-label="Загрузка редактора" />}
-          options={{
-            fontSize,
-            fontFamily: 'JetBrains Mono, Fira Code, Consolas, monospace',
-            fontLigatures: true,
-            minimap: { enabled: false },
-            scrollBeyondLastLine: false,
-            automaticLayout: true,
-            tabSize: 4,
-            insertSpaces: true,
-            lineNumbers: 'on',
-            renderLineHighlight: 'line',
-            padding: { top: 16, bottom: 16 },
-            wordWrap: 'off',
-            glyphMargin: false,
-            folding: true,
-            smoothScrolling: true,
-          }}
-        />}
-      </div>
-
-      {/* ── Проверка на примере (сворачивается) ── */}
-      <section className={s.io}>
-        <div className={s.ioHead}>
-          <button className={s.collapse} onClick={() => setIoOpen(o => !o)} aria-expanded={ioOpen}>
-            {ioOpen ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
-            Проверка на примере
-            {runResult && !isRunning && (
-              matches
-                ? <span className="tag tag-success"><CheckCircle2 /> совпадает</span>
-                : <span className="tag tag-danger"><XCircle /> отличается</span>
-            )}
+          <button ref={fullscreenButton} type="button" className={s.iconAction} onClick={() => setFullscreen(f => !f)}
+            aria-pressed={fullscreen} title={fullscreen ? 'Выйти из полноэкранного режима' : 'На весь экран'}
+            aria-label={fullscreen ? 'Выйти из полноэкранного режима' : 'Развернуть редактор на весь экран'}>
+            {fullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
           </button>
-          {sampleCases.length > 1 && (
-            <div className="segmented" role="group" aria-label="Пример">
-              {sampleCases.map((_, idx) => (
-                <button key={idx} className={sampleIdx === idx ? 'active' : ''} onClick={() => setSampleIdx(idx)} aria-label={`Пример ${idx + 1}`}>
-                  {idx + 1}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
-
-        {ioOpen && (
-          <div className={s.ioBody}>
-            {runResult?.compilerError && (
-              <div className={s.noteWarn}>
-                <span><AlertTriangle size={16} /> Программа не скомпилировалась</span>
-                <pre>{runResult.compilerError}</pre>
-              </div>
-            )}
-            {runResult?.error && <div className={s.noteErr}><XCircle size={16} /> {runResult.error}</div>}
-
-            <div className={s.ioGrid} style={{ gridTemplateColumns: `repeat(${boxCount}, minmax(0, 1fr))` }}>
-              {showInput && (
-                <label className={s.box}>
-                  <span>Ввод</span>
-                  <textarea rows={2} value={testInput} onChange={e => setTestInput(e.target.value)} placeholder="Данные для stdin" />
-                </label>
-              )}
-              <div className={s.box}>
-                <span>Ожидаемый вывод</span>
-                <pre className={s.boxText}>{currentSample?.expectedOutput || <i className="subtle">(нет)</i>}</pre>
-              </div>
-              {ranOk && (
-                <div className={`${s.box} ${matches ? s.boxOk : s.boxBad}`}>
-                  <span>
-                    Ваш вывод
-                    {runResult!.timeMs !== null && <em className="num">{runResult!.timeMs} мс</em>}
-                  </span>
-                  <DiffOutput actual={runResult!.output!} expected={runResult!.expected} />
-                </div>
-              )}
-            </div>
-
-            {!showInput && (
-              <button className={s.addInput} onClick={() => setCustomInput(true)}>+ Добавить свой ввод</button>
-            )}
-          </div>
-        )}
-      </section>
-
-      {/* ── Результаты проверки на всех тестах ── */}
-      {hasSubmitResult && (
-        <section className={`${s.results} animate-fade-in`}>
-          <div className={s.ioHead}>
-            <button className={s.collapse} onClick={() => setResultsOpen(o => !o)} aria-expanded={resultsOpen}>
-              {resultsOpen ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
-              Проверка на тестах
-              {isSubmitting ? (
-                <span className="subtle">идёт…</span>
-              ) : submitStatus === 'ACCEPTED' ? (
-                <span className="tag tag-success"><CheckCircle2 /> принято{scoreAchieved !== null && ` · +${scoreAchieved}`}</span>
-              ) : (
-                <span className="tag tag-danger"><XCircle /> не прошло</span>
-              )}
-            </button>
-            {testCounts && !isSubmitting && <span className="subtle num">{testCounts.passed}/{testCounts.total}</span>}
-          </div>
-
-          {resultsOpen && (
-            <div className={s.resultBody}>
-              {submitCompiler && <pre className={s.compiler}>{submitCompiler}</pre>}
-              {testResults.map(tr => (
-                <div key={tr.testIndex} className={`${s.test} ${tr.passed ? '' : s.testErr}`}>
-                  <div className={s.testHead}>
-                    {tr.passed ? <CheckCircle2 size={15} className={s.ok} /> : <XCircle size={15} className={s.bad} />}
-                    <b>Тест {tr.testIndex}{tr.isHidden && ' · скрытый'}</b>
-                    <span className="subtle num">{tr.executionTimeMs} мс</span>
-                  </div>
-                  {!tr.isHidden && !tr.passed && (
-                    <div className={s.testGrid}>
-                      <div><span>Ввод</span><pre>{tr.input || '(пусто)'}</pre></div>
-                      <div><span>Ожидалось</span><pre>{tr.expected}</pre></div>
-                      <div><span>Получено</span><pre className={s.bad}>{tr.actual || tr.error || '(пусто)'}</pre></div>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
-
-      {/* ── Действия: всегда внизу панели ── */}
-      <div className={s.actions}>
-        <button onClick={handleRun} disabled={busy} className={`btn ${s.runBtn}`} title={`Запустить (${isMac ? '⌘' : 'Ctrl'}+Enter)`}>
-          <Play /> {isRunning ? 'Выполняется…' : 'Запустить'}
-          <kbd>{isMac ? '⌘' : 'Ctrl'}+Enter</kbd>
-        </button>
-        <button onClick={handleSubmit} disabled={busy} className="btn btn-primary">
-          <Send /> {isSubmitting ? 'Проверяем…' : 'Проверить'}
-        </button>
       </div>
+
+      <div className={s.actions}>
+        <span className={s.actionNote} aria-live="polite">
+          {copyState === 'copied' ? 'Код скопирован' : copyState === 'failed' ? 'Не удалось скопировать код' : 'Редактор кода'}
+        </span>
+        <div className={s.actionButtons}>
+          <button type="button" onClick={() => { void handleRun(true); }} disabled={Boolean(busy) || !draftReady}
+            className={`btn ${s.runBtn}`} title={`Запустить (${shortcut})`}>
+            <Play size={16} aria-hidden /> {busy === 'run' ? 'Запускаем…' : 'Запустить'}
+            <kbd aria-hidden>{shortcut}</kbd>
+          </button>
+          <button type="button" onClick={handleSubmit} disabled={Boolean(busy) || !draftReady}
+            className="btn btn-primary" title="Проверить решение на всех тестах">
+            <Send size={16} aria-hidden /> {busy === 'submit' ? 'Проверяем…' : 'Проверить'}
+          </button>
+        </div>
+      </div>
+
+      <div className={s.editorBody}>
+        {usePlain ? (
+          <>
+            <div className={s.plainActions}>
+              <button type="button" className={s.smallAction}
+                onPointerDown={event => event.preventDefault()} onClick={indentCode}>
+                <CornerDownRight size={15} aria-hidden /> Отступ
+              </button>
+              {!touchEditor && <span>Текстовый режим</span>}
+            </div>
+            <textarea ref={plainRef} aria-label="Код программы" className={s.touchCode}
+              spellCheck={false} autoCapitalize="off" autoCorrect="off" wrap="off"
+              disabled={!draftReady} value={code} onChange={event => updateCode(event.target.value)} />
+          </>
+        ) : (
+          <Editor height="100%" language={language} theme={monacoTheme} value={code}
+            onChange={value => updateCode(value ?? '')} beforeMount={defineIlmhonaThemes} onMount={handleEditorDidMount}
+            loading={<div className={s.loading}>
+              <span className="spinner" aria-hidden />
+              <button type="button" className={s.smallAction} onClick={() => setPlainEditor(true)}>Открыть текстовый редактор</button>
+            </div>}
+            options={{
+              ariaLabel: 'Код программы', fontSize,
+              fontFamily: '"JetBrains Mono Variable", "Fira Code", Consolas, monospace',
+              fontLigatures: true, minimap: { enabled: false }, scrollBeyondLastLine: false,
+              automaticLayout: true, tabSize: 4, insertSpaces: true, lineNumbers: 'on',
+              renderLineHighlight: 'line', padding: { top: 14, bottom: 14 }, wordWrap: 'off',
+              glyphMargin: false, folding: true, smoothScrolling: true, readOnly: !draftReady,
+            }} />
+        )}
+      </div>
+
+      <div className={s.panelGrid}>
+        <section className={s.panel} aria-labelledby={`${uid}-input-title`}>
+          <div className={s.panelHead}><h3 id={`${uid}-input-title`}>Ввод</h3><code>stdin</code></div>
+          <div className={s.panelBody}>
+            {sampleCases.length > 0 && <div className={s.inputChoice}>
+              <label htmlFor={`${uid}-input-mode`}>Данные для запуска</label>
+              <select id={`${uid}-input-mode`} value={usingSample ? String(sampleIdx) : 'custom'} onChange={event => {
+                const value = event.target.value;
+                clearRun();
+                if (value === 'custom') setInputMode('custom');
+                else { setSampleIdx(Number(value)); setInputMode('sample'); }
+              }}>
+                {sampleCases.map((sample, index) => <option key={index} value={index}>
+                  Пример {index + 1}{sample.description ? ` · ${sample.description}` : ''}
+                </option>)}
+                <option value="custom">Свой ввод</option>
+              </select>
+            </div>}
+            {usingSample ? (
+              <>
+                <pre className={s.ioText}>{currentSample.input || <span>Без входных данных</span>}</pre>
+                <details className={s.expected}>
+                  <summary>Ожидаемый вывод</summary>
+                  <pre className={s.ioText}>{currentSample.expectedOutput || <span>Пустая строка</span>}</pre>
+                </details>
+              </>
+            ) : (
+              <textarea className={s.stdin} aria-label="Свои входные данные" value={customInput}
+                onChange={event => setCustomInput(event.target.value)} spellCheck={false} autoCapitalize="off"
+                placeholder="Введите данные по одной строке" rows={3} />
+            )}
+          </div>
+        </section>
+
+        <section ref={consolePanel} className={s.panel} aria-labelledby={`${uid}-console-title`}>
+          <div className={s.panelHead}>
+            <h3 id={`${uid}-console-title`}><Terminal size={16} aria-hidden /> Консоль</h3>
+            {runResult && busy !== 'run' && <button type="button" className={s.clear} onClick={clearRun}>Очистить</button>}
+          </div>
+          <div className={s.panelBody} aria-busy={busy === 'run'}>
+            <div className={s.runStatus} role="status" aria-live="polite" aria-atomic="true">
+              {busy === 'run' ? <span>Запускаем… {runSource?.label}</span>
+                : runResult ? (
+                  <>
+                    <b data-tone={runResult.ok ? 'normal' : 'error'}>
+                      {runResult.ok ? <CheckCircle2 size={15} aria-hidden /> : <XCircle size={15} aria-hidden />}
+                      {runResult.headline}
+                    </b>
+                    <span>{runResult.source.label}{runResult.elapsed !== undefined && ` · ${runResult.elapsed} мс`}</span>
+                    {matches !== null && (
+                      <span data-tone={matches ? 'normal' : 'error'}>
+                        {matches ? 'Вывод совпадает с примером' : 'Вывод отличается от примера'}
+                      </span>
+                    )}
+                  </>
+                ) : <span>Запустите код, чтобы увидеть вывод и ошибки.</span>}
+            </div>
+            {runResult && (
+              <>
+                {(runResult.ok || runResult.output !== '') && <div className={s.consoleBlock}>
+                  <span>Вывод · stdout</span>
+                  <pre className={s.ioText}>{runResult.output || <span>Программа ничего не вывела.</span>}</pre>
+                </div>}
+                {runResult.detail && <div className={s.consoleBlock}>
+                  <span>Подробности</span><pre className={s.diagnostic}>{runResult.detail}</pre>
+                </div>}
+                {runResult.stderr && <div className={s.consoleBlock}>
+                  <span>Сообщения · stderr</span><pre className={s.diagnostic}>{runResult.stderr}</pre>
+                </div>}
+              </>
+            )}
+          </div>
+        </section>
+      </div>
+
+      {(busy === 'submit' || submitStatus !== null) && <section className={s.results}>
+        <button type="button" className={s.resultsHead} aria-expanded={resultsOpen}
+          aria-controls={`${uid}-submission`} onClick={() => setResultsOpen(value => !value)}>
+          <ChevronDown size={16} aria-hidden />
+          <span>Проверка на тестах</span>
+          <span className={s.resultTag} role="status" aria-live="polite">
+            {busy === 'submit' ? 'Идёт проверка…' : submitStatus === 'ACCEPTED'
+              ? `Принято${scoreAchieved !== null ? ` · +${scoreAchieved}` : ''}`
+              : submitStatus === 'NETWORK_ERROR' ? 'Проверка недоступна' : 'Не пройдено'}
+            {testCounts && ` · ${testCounts.passed}/${testCounts.total}`}
+          </span>
+        </button>
+        <div id={`${uid}-submission`} className={s.resultBody} hidden={!resultsOpen}>
+          {submitCompiler && <pre className={s.diagnostic}>{submitCompiler}</pre>}
+          {testResults.map(test => <div key={test.testIndex} className={s.test}>
+            <div className={s.testHead}>
+              {test.passed ? <CheckCircle2 size={15} aria-hidden /> : <XCircle size={15} aria-hidden />}
+              <b>Тест {test.testIndex}{test.isHidden && ' · скрытый'}</b>
+              <span>{test.passed ? 'Пройден' : 'Не пройден'} · {test.executionTimeMs} мс</span>
+            </div>
+            {!test.isHidden && !test.passed && <div className={s.testGrid}>
+              <div><span>Ввод</span><pre>{test.input || '(пусто)'}</pre></div>
+              <div><span>Ожидалось</span><pre>{test.expected || '(пусто)'}</pre></div>
+              <div><span>Получено</span><pre>{test.actual || test.error || '(пусто)'}</pre></div>
+            </div>}
+          </div>)}
+        </div>
+      </section>}
     </div>
   );
 }
