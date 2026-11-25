@@ -9,7 +9,7 @@ const modules = [
   ['Функции', require('../src/data/python/module-7.json')],
 ];
 
-async function seedPython(prisma) {
+async function seedPython(prisma, { ifMissing = false } = {}) {
   const courseData = {
     slug: 'python-lvl-0',
     title: 'Python LVL 0',
@@ -19,7 +19,12 @@ async function seedPython(prisma) {
     isPublished: true,
   };
 
-  await prisma.$transaction(async (db) => {
+  return prisma.$transaction(async (db) => {
+    // Serialize startup and manual imports during rolling deploys.
+    await db.$queryRaw`SELECT pg_advisory_xact_lock(714128410362214051)::text`;
+    if (ifMissing && await db.course.findUnique({ where: { slug: courseData.slug }, select: { id: true } })) {
+      return false;
+    }
     const course = await db.course.upsert({
       where: { slug: courseData.slug },
       create: courseData,
@@ -65,6 +70,8 @@ async function seedPython(prisma) {
         }
       }
     }
+
+    return true;
   }, { timeout: 180_000 });
 }
 
@@ -73,8 +80,10 @@ module.exports = { seedPython };
 if (require.main === module) {
   const { PrismaClient } = require('@prisma/client');
   const prisma = new PrismaClient();
-  seedPython(prisma)
-    .then(() => console.log('Курс Python LVL 0 загружен'))
+  seedPython(prisma, { ifMissing: process.argv.includes('--if-missing') })
+    .then((imported) => {
+      if (imported) console.log('Курс Python LVL 0 загружен');
+    })
     .catch((error) => {
       console.error(error);
       process.exitCode = 1;
