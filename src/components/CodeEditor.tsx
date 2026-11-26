@@ -74,7 +74,12 @@ function displayComparable(value: string, language: 'cpp' | 'python') {
     : lines.split('\n').map(line => line.trimEnd()).join('\n').trim();
 }
 
-function asRunState(data: Record<string, unknown> | null, response: Response, source: Source): RunState {
+function asRunState(
+  data: Record<string, unknown> | null,
+  response: Response,
+  source: Source,
+  language: 'python' | 'cpp',
+): RunState {
   const output = text(data?.output);
   const error = text(data?.error);
   const stderr = text(data?.stderr);
@@ -86,7 +91,15 @@ function asRunState(data: Record<string, unknown> | null, response: Response, so
     return { ...base, ok: false, headline: 'Запуск недоступен', detail: error || 'Сервер не вернул результат. Попробуйте ещё раз.', stderr: stderr || undefined };
   }
   if (data.status === 'SUCCESS') {
-    return { ...base, ok: true, headline: 'Выполнено', stderr: stderr || undefined };
+    if (language === 'python' && (typeof data.output !== 'string' || typeof data.stderr !== 'string')) {
+      return { ...base, ok: false, headline: 'Ошибка получения вывода', detail: 'Сервер вернул неполный результат. Запустите код ещё раз.', stderr: stderr || undefined };
+    }
+    return {
+      ...base,
+      ok: true,
+      headline: language === 'python' && output === '' && stderr === '' ? 'Выполнено без вывода' : 'Выполнено',
+      stderr: stderr || undefined,
+    };
   }
   const headline = data.status === 'COMPILATION_ERROR'
     ? 'Ошибка в коде'
@@ -265,7 +278,8 @@ export default function CodeEditor({
   const start = (kind: Busy) => {
     if (active.current || !draftReadyRef.current) return null;
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), kind === 'run' ? 25_000 : 75_000);
+    const runTimeoutMs = language === 'python' ? 32_000 : 25_000;
+    const timeout = setTimeout(() => controller.abort(), kind === 'run' ? runTimeoutMs : 75_000);
     const request = { kind, controller, timeout };
     active.current = request;
     setBusy(kind);
@@ -301,7 +315,7 @@ export default function CodeEditor({
         signal: request.controller.signal,
       });
       const data = await readJson(res);
-      if (active.current === request) setRunResult(asRunState(data, res, source));
+      if (active.current === request) setRunResult(asRunState(data, res, source, language));
     } catch {
       if (active.current === request) {
         const timedOut = request.controller.signal.aborted;
