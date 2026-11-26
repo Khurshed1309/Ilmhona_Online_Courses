@@ -1,6 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import PageSkeleton from '@/components/PageSkeleton';
+import LoadError from '@/components/LoadError';
+import { useState, useEffect, useRef } from 'react';
 import { Check, Copy, Search, Trash2, UserPlus, X } from 'lucide-react';
 import ModalDialog from '@/components/ModalDialog';
 import StudentDetailModal from '@/components/StudentDetailModal';
@@ -11,6 +13,8 @@ export default function TeacherStudentsPage() {
   const [students, setStudents] = useState<any[]>([]);
   const [group, setGroup] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [listError, setListError] = useState('');
+  const adding = useRef(false);
   const [search, setSearch] = useState('');
   const [copied, setCopied] = useState(false);
   const [profileId, setProfileId] = useState<string | null>(null);
@@ -24,15 +28,16 @@ export default function TeacherStudentsPage() {
   const [addError, setAddError] = useState<string | null>(null);
 
   const fetchStudents = async () => {
+    setLoading(true);
+    setListError('');
     try {
       const res = await fetch('/api/teacher/students');
       const data = await res.json();
-      if (data.students) {
-        setStudents(data.students);
-        setGroup(data.group);
-      }
-    } catch (e) {
-      console.error(e);
+      if (!res.ok || !data.students) throw new Error(data.error || 'Не удалось загрузить список студентов.');
+      setStudents(data.students);
+      setGroup(data.group);
+    } catch {
+      setListError('Не удалось загрузить список студентов.');
     } finally {
       setLoading(false);
     }
@@ -52,6 +57,8 @@ export default function TeacherStudentsPage() {
 
   const handleAddStudent = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (adding.current) return;
+    adding.current = true;
     setIsAdding(true);
     setAddError(null);
 
@@ -77,6 +84,7 @@ export default function TeacherStudentsPage() {
     } catch (err: any) {
       setAddError(err.message);
     } finally {
+      adding.current = false;
       setIsAdding(false);
     }
   };
@@ -94,8 +102,8 @@ export default function TeacherStudentsPage() {
       }
       fetchStudents();
       if (profileId === studentId) setProfileId(null);
-    } catch (e) {
-      console.error(e);
+    } catch {
+      setAddError('Не удалось исключить студента. Повторите попытку.');
     }
   };
 
@@ -136,8 +144,8 @@ export default function TeacherStudentsPage() {
 
       <div className="card table-wrap" role="region" aria-label="Список студентов" tabIndex={0}>
         {loading ? (
-          <div className="loading-screen" style={{ minHeight: 200 }}><div className="spinner" /></div>
-        ) : (
+          <PageSkeleton label="Загрузка списка студентов" variant="table" />
+        ) : listError ? <LoadError message={listError} onRetry={() => void fetchStudents()} /> : (
           <table className="table">
             <thead>
               <tr>
@@ -199,7 +207,7 @@ export default function TeacherStudentsPage() {
         <ModalDialog label="Новый студент" maxWidth={440} onClose={() => setIsAddOpen(false)}>
             <div className="modal-head">
               <h3 className="h2">Новый студент</h3>
-              <button className="icon-btn" onClick={() => setIsAddOpen(false)} title="Закрыть"><X /></button>
+              <button className="icon-btn" data-close-dialog title="Закрыть"><X /></button>
             </div>
             <form onSubmit={handleAddStudent} className="modal-body stack gap-16">
               {addError && <div className="alert alert-danger">{addError}</div>}
@@ -222,7 +230,7 @@ export default function TeacherStudentsPage() {
               </div>
 
               <div className="row gap-8" style={{ justifyContent: 'flex-end', paddingTop: 4 }}>
-                <button type="button" onClick={() => setIsAddOpen(false)} className="btn btn-ghost">Отмена</button>
+                <button type="button" data-close-dialog className="btn btn-ghost">Отмена</button>
                 <button type="submit" disabled={isAdding} className="btn btn-primary">
                   {isAdding ? 'Добавляем…' : 'Добавить'}
                 </button>

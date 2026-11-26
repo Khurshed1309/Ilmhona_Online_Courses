@@ -54,3 +54,5 @@
 .demoRow svg { width: 16px; height: 16px; color: var(--text-3); }
 
 .roleLabel { font-size: 13.5px; font-weight: 600; }
+.box { animation: motion-enter var(--motion-normal) var(--motion-ease); }
+.demoRow { transition: background-color var(--motion-fast), color var(--motion-fast); }

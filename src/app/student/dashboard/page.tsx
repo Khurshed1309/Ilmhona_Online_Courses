@@ -1,5 +1,7 @@
 'use client';
 
+import PageSkeleton from '@/components/PageSkeleton';
+import LoadError from '@/components/LoadError';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
@@ -30,9 +32,11 @@ export default function StudentDashboard() {
   const [courses, setCourses] = useState<CourseSummary[] | null>(null);
   const [recentCourse, setRecentCourse] = useState<string>();
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
+    setFailed(false);
     const { signal } = controller;
     async function readCourse(url: string): Promise<CourseResponse> {
       const response = await fetch(url, { signal });
@@ -79,7 +83,7 @@ export default function StudentDashboard() {
 
     load();
     return () => controller.abort();
-  }, []);
+  }, [attempt]);
 
   const active = courses?.find((course) => course.slug === recentCourse && course.nextLesson)
     ?? courses?.find((course) => course.nextLesson?.completedSteps)
@@ -91,8 +95,8 @@ export default function StudentDashboard() {
   return (
     <div className={`page ${s.dashboard}`}>
       <h1 className="h1">Мои курсы</h1>
-      {failed && <p role="alert">Не удалось загрузить курсы. Обновите страницу.</p>}
-      {!failed && !courses && <p role="status">Загрузка курсов…</p>}
+      {failed && <LoadError message="Не удалось загрузить курсы." onRetry={() => setAttempt(value => value + 1)} />}
+      {!failed && !courses && <PageSkeleton label="Загрузка курсов" />}
       {courses?.length === 0 && <p>Курсы пока не опубликованы.</p>}
       {active && lesson && (
         <section className={s.resume} aria-label="Следующий урок">

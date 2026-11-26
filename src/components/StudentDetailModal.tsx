@@ -1,5 +1,7 @@
 'use client';
 
+import PageSkeleton from '@/components/PageSkeleton';
+import LoadError from '@/components/LoadError';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import ModalDialog from '@/components/ModalDialog';
@@ -36,16 +38,22 @@ export default function StudentDetailModal({
 }) {
   const [detail, setDetail] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [attempt, setAttempt] = useState(0);
   const [expandedLessonId, setExpandedLessonId] = useState<string | null>(null);
   const [viewingCode, setViewingCode] = useState<ViewingCode | null>(null);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
+    const controller = new AbortController();
     setLoading(true);
-    fetch(`/api/teacher/students/${studentId}`)
-      .then((res) => res.json())
+    setDetail(null);
+    fetch(`/api/teacher/students/${studentId}`, { signal: controller.signal })
+      .then(res => {
+        if (!res.ok) throw new Error();
+        return res.json();
+      })
       .then((data) => {
-        if (!data.student) return;
+        if (!data.student || controller.signal.aborted) return;
         setDetail(data);
         if (initialLessonId) {
           setExpandedLessonId(initialLessonId);
@@ -55,9 +63,10 @@ export default function StudentDetailModal({
           if (active) setExpandedLessonId(active.id);
         }
       })
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, [studentId, initialLessonId]);
+      .catch(() => { if (!controller.signal.aborted) setDetail(null); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [studentId, initialLessonId, attempt]);
 
   const copyCode = (code: string) => {
     navigator.clipboard.writeText(code);
@@ -80,14 +89,14 @@ export default function StudentDetailModal({
                 {st && <span className="subtle mono" style={{ fontSize: 13.5 }}>{st.email}</span>}
               </div>
             </div>
-            <button className="icon-btn" onClick={onClose} title="Закрыть"><X /></button>
+            <button className="icon-btn" data-close-dialog title="Закрыть"><X /></button>
           </div>
 
           <div className="modal-body">
             {loading ? (
-              <div className="loading-screen" style={{ minHeight: 280 }}><div className="spinner" /></div>
+              <PageSkeleton label="Загрузка профиля" variant="list" />
             ) : !detail ? (
-              <div className="empty">Не удалось загрузить данные студента.</div>
+              <LoadError message="Не удалось загрузить данные студента." onRetry={() => setAttempt(value => value + 1)} />
             ) : (
               <>
                 <div className={s.stats}>
@@ -206,7 +215,7 @@ export default function StudentDetailModal({
                 <button className="btn btn-secondary btn-sm" onClick={() => copyCode(viewingCode.code)}>
                   {copied ? <Check /> : <Copy />} {copied ? 'Скопировано' : 'Копировать'}
                 </button>
-                <button className="icon-btn" onClick={() => setViewingCode(null)} title="Закрыть"><X /></button>
+                <button className="icon-btn" data-close-dialog title="Закрыть"><X /></button>
               </div>
             </div>
             <pre className={s.code} tabIndex={0}><code>{viewingCode.code}</code></pre>

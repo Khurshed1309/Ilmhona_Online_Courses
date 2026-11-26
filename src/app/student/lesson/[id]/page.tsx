@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Clipboard, Columns3, MoreHorizontal } from 'lucide-react';
+import { useDismissibleDetails } from '@/components/useDismissibleDetails';
+import PageSkeleton from '@/components/PageSkeleton';
 import StepStepper, { type StepItem } from '@/components/StepStepper';
 import CodeEditor, { type TestCase } from '@/components/CodeEditor';
 import QuizStep from '@/components/QuizStep';
@@ -31,7 +33,7 @@ interface Step extends StepItem {
   userCode?: string;
   starterCode?: string;
 }
-interface OutlineLesson { id: string; title: string; isCompleted: boolean }
+interface OutlineLesson { id: string; title: string; isCompleted: boolean; completedSteps?: number; totalSteps?: number }
 interface Outline {
   completedLessons: number;
   totalLessons: number;
@@ -92,6 +94,10 @@ function CopyText({ value, label }: { value: string; label: string }) {
 
 export default function LessonPlayerPage() {
   const lessonId = useParams().id as string;
+  return <LessonPlayer key={lessonId} lessonId={lessonId} />;
+}
+
+function LessonPlayer({ lessonId }: { lessonId: string }) {
   const router = useRouter();
   const { theme, toggleTheme } = useTheme();
   const [lesson, setLesson] = useState<Lesson | null>(null);
@@ -99,8 +105,9 @@ export default function LessonPlayerPage() {
   const [index, setIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [failure, setFailure] = useState('');
+  const [attempt, setAttempt] = useState(0);
   const [saveError, setSaveError] = useState('');
-  const [saving, setSaving] = useState(false);
+  const [pendingTheory, setPendingTheory] = useState<ReadonlySet<string>>(() => new Set());
   const [narrow, setNarrow] = useState(false);
   const [mobileView, setMobileView] = useState<MobileView>('task');
   const [split, setSplit] = useState(DEFAULT_SPLIT);
@@ -109,6 +116,11 @@ export default function LessonPlayerPage() {
   const region = useRef<HTMLDivElement>(null);
   const statement = useRef<HTMLElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
+  const navigation = useRef(0);
+  const drafts = useRef(new Map<string, string>());
+  const savePending = useRef(new Set<string>());
+  const settings = useDismissibleDetails();
+  useEffect(() => () => { navigation.current++; }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -139,7 +151,7 @@ export default function LessonPlayerPage() {
     }
     void load();
     return () => controller.abort();
-  }, [lessonId]);
+  }, [lessonId, attempt]);
 
   useEffect(() => {
     const query = window.matchMedia(NARROW_QUERY);
@@ -174,6 +186,7 @@ export default function LessonPlayerPage() {
 
   async function saveStep(stepId: string, answers?: QuizAnswer[]) {
     const res = await fetch('/api/student/step-complete', {
+      signal: AbortSignal.timeout(18_000),
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ stepId, answers }),
@@ -185,23 +198,27 @@ export default function LessonPlayerPage() {
   }
 
   function selectStep(next: number) {
+    if (next === index) return;
+    navigation.current++;
     setIndex(next);
     setSaveError('');
     setMobileView('task');
     statement.current?.scrollTo({ top: 0 });
     window.scrollTo({ top: 0 });
-    requestAnimationFrame(() => title.current?.focus({ preventScroll: true }));
+    const selected = navigation.current;
+    requestAnimationFrame(() => { if (selected === navigation.current) title.current?.focus({ preventScroll: true }); });
   }
 
-  if (loading) return <div className="loading-screen" role="status" aria-label="Загрузка урока"><div className="spinner" /></div>;
+  if (loading) return <PageSkeleton label="Загрузка урока" variant="lesson" />;
   if (!lesson || !lesson.steps[index]) {
     return <div className="page page-narrow">
       <h1 className="h1">{failure || 'Урок недоступен'}</h1>
-      <Link href="/student/course" className="card-link">К списку уроков</Link>
+      <div className="row gap-12"><button className="btn btn-primary" onClick={() => setAttempt(value => value + 1)}>Повторить</button><Link href="/student/course" className="card-link">К списку уроков</Link></div>
     </div>;
   }
 
   const step = lesson.steps[index];
+  const saving = pendingTheory.has(step.id);
   const code = step.stepType === 'CODE_PRACTICE';
   const quiz = step.stepType === 'QUIZ';
   const cases = code ? publicCases(step.testCases) : [];
@@ -210,15 +227,21 @@ export default function LessonPlayerPage() {
   const nextLabel = last ? (lesson.nextLesson ? 'Следующий урок' : 'К курсу') : 'Дальше';
 
   async function next() {
-    if (saving || !lesson) return;
+    if (savePending.current.has(step.id) || !lesson) return;
+    const selected = navigation.current;
     if (!code && !quiz && !step.isCompleted && lesson.draftOwner) {
-      setSaving(true);
+      savePending.current.add(step.id);
+      setPendingTheory(new Set(savePending.current));
       setSaveError('');
       try { await saveStep(step.id); }
       catch (reason) {
-        setSaveError(reason instanceof Error ? reason.message : 'Не удалось сохранить результат шага.');
+        if (selected === navigation.current) setSaveError(reason instanceof Error ? reason.message : 'Не удалось сохранить результат шага.');
         return;
-      } finally { setSaving(false); }
+      } finally {
+        savePending.current.delete(step.id);
+        setPendingTheory(new Set(savePending.current));
+      }
+      if (selected !== navigation.current) return;
     }
     if (last) router.push(lesson.nextLesson ? '/student/lesson/' + lesson.nextLesson.id : courseHref(lesson.courseSlug));
     else selectStep(index + 1);
@@ -233,49 +256,57 @@ export default function LessonPlayerPage() {
     <nav className={s.sequence} aria-label="Переходы между шагами">
       <button type="button" className="btn btn-ghost btn-sm" disabled={index === 0 && !lesson.prevLesson || saving}
         onClick={previous}><ArrowLeft size={16} /> Назад</button>
-      <button type="button" className="btn btn-primary btn-sm" disabled={saving} onClick={() => void next()}>
-        {saving ? 'Сохраняем…' : nextLabel} <ArrowRight size={16} />
+      <button type="button" className={`btn btn-sm ${quiz && !step.isCompleted ? 'btn-ghost' : 'btn-primary'}`} disabled={saving} onClick={() => void next()}>
+        {saving && <span className="button-spinner" aria-hidden />}{saving ? 'Сохраняем…' : nextLabel} <ArrowRight size={16} />
       </button>
     </nav>
   );
   const key = search.trim().toLocaleLowerCase('ru');
+  const finishedSteps = lesson.steps.filter(item => item.isCompleted).length;
+  const currentFinished = finishedSteps === lesson.steps.length;
+  const wasFinished = outline?.modules.some(module => module.lessons.some(item => item.id === lessonId && item.isCompleted));
+  const finishedLessons = (outline?.completedLessons ?? 0) + (currentFinished && !wasFinished ? 1 : 0);
 
   return (
-    <div className={`${s.player} ${code ? s.coding : ''}`}>
+    <div className={`study-surface ${s.player} ${code ? s.coding : ''}`}>
+      <div className={s.top}>
       <header className={s.header}>
         <Link className={s.back} href={courseHref(lesson.courseSlug)} prefetch={false} aria-label="Курс">
           <ArrowLeft size={17} /> <span>Курс</span>
         </Link>
         <span className={s.lessonTitle} title={lesson.title}>{lesson.title}</span>
         <div className={s.headerActions}>
-          <StepStepper steps={lesson.steps} currentStepIndex={index} onSelectStep={selectStep} />
           <button type="button" className={s.contents} aria-haspopup="dialog" aria-label="Содержание курса"
             onClick={() => contents.current?.showModal()}>
             <Columns3 size={17} aria-hidden /><span>Содержание курса</span>
           </button>
-          <details className={s.settings}>
+          <details ref={settings} className={`${s.settings} motion-popover`}>
             <summary className="icon-btn" aria-label="Настройки урока"><MoreHorizontal size={19} /></summary>
             <div>
-              <button type="button" onClick={toggleTheme}>{theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}</button>
+              <button type="button" onClick={() => { toggleTheme(); settings.current?.removeAttribute('open'); }}>{theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}</button>
               <Link href="/student/dashboard" prefetch={false}>Мои курсы</Link>
             </div>
           </details>
         </div>
       </header>
+      <StepStepper steps={lesson.steps} currentStepIndex={index} onSelectStep={selectStep} />
+      </div>
 
       <StudyDrawer ref={contents} title="Содержание курса">
-        <p className={s.drawerCourse}>{lesson.courseTitle} <span>{outline?.completedLessons ?? 0} из {outline?.totalLessons ?? 0}</span></p>
+        <p className={s.drawerCourse}>{lesson.courseTitle} <span>{finishedLessons} из {outline?.totalLessons ?? 0} уроков</span></p>
         <label className={s.find}>Найти урок<input type="search" className="input input-sm"
           value={search} onChange={event => setSearch(event.target.value)} /></label>
         {outline?.modules.map(module => {
           const items = module.lessons.filter(item => !key || item.title.toLocaleLowerCase('ru').includes(key));
           if (!items.length) return null;
-          return <details className={s.outlineModule} key={module.id} open={Boolean(key) || module.id === lesson.module.id}>
+          return <details className={`${s.outlineModule} motion-disclosure`} key={module.id} open={Boolean(key) || module.id === lesson.module.id}>
             <summary>{module.title} <ChevronDown size={15} /></summary>
             {items.map(item => <Link key={item.id} href={'/student/lesson/' + item.id} prefetch={false}
               aria-current={item.id === lessonId ? 'page' : undefined}
               onClick={() => contents.current?.close()}>
-              {item.title}{item.isCompleted && <Check size={15} aria-label="Пройден" />}
+              {item.title}{(item.isCompleted || item.id === lessonId && currentFinished)
+                ? <Check size={15} aria-label="Пройден" />
+                : item.id === lessonId && <small>{finishedSteps}/{lesson.steps.length}</small>}
             </Link>)}
           </details>;
         })}
@@ -291,7 +322,7 @@ export default function LessonPlayerPage() {
             )}
           </div>
           <div ref={region} className={s.workspace} style={{ '--statement': split + '%' } as CSSProperties}>
-            <article ref={statement} className={s.statement} hidden={narrow && mobileView !== 'task'}>
+            <article ref={statement} key={step.id} className={`${s.statement} motion-enter`} hidden={narrow && mobileView !== 'task'}>
               <h1 ref={title} tabIndex={-1}>{task.heading}</h1>
               {task.difficulty && <p className={s.difficulty}>{task.difficulty}</p>}
               <MarkdownView content={task.body} />
@@ -320,7 +351,8 @@ export default function LessonPlayerPage() {
               <CodeEditor key={step.id} stepId={step.id} language={lesson.language}
                 draftOwner={lesson.draftOwner} touchEditor={narrow}
                 mobileResult={narrow && mobileView === 'result'} onShowResults={() => setMobileView('result')}
-                initialCode={step.userCode || step.starterCode} starterCode={step.starterCode}
+                initialCode={drafts.current.get(step.id) ?? (step.userCode || step.starterCode)} starterCode={step.starterCode}
+                onDraftChange={code => drafts.current.set(step.id, code)}
                 testCases={cases} onSubmissionSuccess={score => markComplete(step.id, score)}
                 reference={step.hasSolution && step.isCompleted ? <PythonReference key={step.id} stepId={step.id} /> : null} />
             </div>
@@ -328,11 +360,11 @@ export default function LessonPlayerPage() {
           {nav}
         </>
       ) : (
-        <article className={`${s.reading} ${quiz ? s.question : ''}`}>
+        <article key={step.id} className={`${s.reading} ${quiz ? s.question : ''} motion-enter`}>
           <p className={s.context}>{lesson.module.title} <span aria-hidden> / </span> {step.title.startsWith('ДЗ · ') ? 'Домашнее задание' : quiz ? 'Практика' : 'Теория'}</p>
           {!quiz && <h1 ref={title} tabIndex={-1}>{cleanTitle(step.title)}</h1>}
           {quiz
-            ? <QuizStep key={step.id} quizDataJson={step.quizData ?? ''} isCompleted={step.isCompleted}
+            ? <QuizStep key={step.id} language={lesson.language} headingRef={title} quizDataJson={step.quizData ?? ''} isCompleted={step.isCompleted}
                 onCheck={async answers => {
                   const data = await saveStep(step.id, answers);
                   if (!data.quiz) throw new Error('Сервер не вернул ответы теста.');

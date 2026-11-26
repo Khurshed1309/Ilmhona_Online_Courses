@@ -76,8 +76,8 @@
 
 .divider { flex: 0 0 6px; background: var(--border); cursor: row-resize; touch-action: none; }
 .divider:hover, .divider:focus-visible { background: var(--primary-accessible); }
-.bottom { display: flex; flex-direction: column; flex: 0 0 auto; min-height: 0; border-top: 1px solid var(--border); background: var(--surface-2); }
-.bottom.expanded { flex-basis: var(--panel-height); min-height: 105px; border-top: 0; }
+.bottom { display: flex; flex-direction: column; flex: 0 0 39px; min-height: 0; border-top: 1px solid var(--border); background: var(--surface-2); }
+.bottom.expanded { flex-basis: max(105px, var(--panel-height)); border-top: 0; }
 .tabs { display: flex; align-items: center; justify-content: space-between; min-height: 38px; padding: 0 8px; border-bottom: 1px solid var(--border); }
 .tabs > div { display: flex; align-items: stretch; align-self: stretch; min-width: 0; }
 .tabs > div > button { padding: 0 9px; white-space: nowrap; font-size: 12px; color: var(--text-muted); border-bottom: 2px solid transparent; cursor: pointer; }
@@ -127,3 +127,13 @@
   .tabs { min-height: 44px; }
   .inputChoice select, .smallAction, .mobileInput, .clear { min-height: 44px; }
 }
+
+@media (min-width: 801px) {
+  .bottom { transition: flex-basis var(--motion-normal) var(--motion-ease); }
+  .editor:has(.divider:active) .bottom { transition: none; }
+}
+.panel:not([hidden]), .results:not([hidden]), .diagnostic { animation: motion-enter var(--motion-normal) var(--motion-ease) both; }
+.consoleBlock > small { color: var(--text-muted); font-size: 12px; }
+.resultsHead > span { display: flex; align-items: center; gap: 6px; }
+.resultsHead[data-accepted] { color: var(--success); }
+.resultsHead[data-accepted] svg { animation: motion-confirm var(--motion-normal) var(--motion-ease) both; }

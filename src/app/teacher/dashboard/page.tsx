@@ -1,5 +1,7 @@
 'use client';
 
+import PageSkeleton from '@/components/PageSkeleton';
+import LoadError from '@/components/LoadError';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check, Copy } from 'lucide-react';
@@ -11,6 +13,7 @@ export default function TeacherDashboardPage() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [course, setCourse] = useState('');
+  const [attempt, setAttempt] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [profileId, setProfileId] = useState<string | null>(null);
@@ -29,7 +32,7 @@ export default function TeacherDashboardPage() {
       .catch((error: Error) => { if (!controller.signal.aborted) setError(error.message); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [course]);
+  }, [course, attempt]);
 
   const code = data?.group?.code;
   const courses: { slug: string; title: string }[] = data?.courses ?? [];
@@ -74,8 +77,8 @@ export default function TeacherDashboardPage() {
           </select>
         </div>
       )}
-      {error && <div role="alert" className="alert alert-danger">{error}</div>}
-      {loading && <div className="loading-screen" role="status" aria-label="Загрузка успеваемости"><div className="spinner" /></div>}
+      {error && <LoadError message={error} onRetry={() => setAttempt(value => value + 1)} />}
+      {loading && <PageSkeleton label="Загрузка успеваемости" variant="table" />}
       {!loading && !error && <>
       <dl className="statistics">
         <div>

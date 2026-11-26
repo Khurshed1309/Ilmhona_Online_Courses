@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { ArrowRight, Check, ChevronDown, Search } from 'lucide-react';
 import { CPP_COURSE, courseHref } from '@/lib/courses';
+import PageSkeleton from '@/components/PageSkeleton';
 import s from './course.module.css';
 
 interface Lesson {
@@ -38,6 +39,7 @@ function CourseTree() {
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -67,7 +69,7 @@ function CourseTree() {
 
     load();
     return () => controller.abort();
-  }, [slug]);
+  }, [slug, attempt]);
 
   const term = query.trim().toLocaleLowerCase('ru');
   const current = course?.modules.find((module) => module.lessons.some((lesson) => !lesson.isCompleted));
@@ -87,7 +89,7 @@ function CourseTree() {
           </Link>
         ))}
       </nav>
-      {loading ? <p role="status">Загрузка уроков…</p> : !course ? <p role="alert">Курс недоступен.</p> : (
+      {loading ? <PageSkeleton label="Загрузка уроков" /> : !course ? <><p role="alert">Курс недоступен.</p><button className="btn btn-secondary" onClick={() => setAttempt(value => value + 1)}>Повторить</button></> : (
         <>
           <div className={s.heading}>
             <div>
@@ -117,10 +119,10 @@ function CourseTree() {
                       <ChevronDown size={16} aria-hidden />
                     </button>
                   </h2>
-                  <ul id={`lessons-${module.id}`} hidden={!open}>
+                  <div id={`lessons-${module.id}`} className={s.modulePanel} data-open={open || undefined} inert={!open}><div><ul>
                     {lessons.map((lesson) => (
                       <li key={lesson.id}>
-                        <Link href={`/student/lesson/${lesson.id}`}>
+                        <Link href={`/student/lesson/${lesson.id}`} prefetch={false}>
                           <strong>{lesson.title}</strong>
                           <span className={s.lessonStatus}>{lesson.isCompleted ? (
                             <><Check size={16} aria-hidden /><span className="sr-only">Пройден</span></>
@@ -132,7 +134,7 @@ function CourseTree() {
                         </Link>
                       </li>
                     ))}
-                  </ul>
+                  </ul></div></div>
                 </section>
               );
             })}
@@ -144,5 +146,5 @@ function CourseTree() {
 }
 
 export default function CourseTreePage() {
-  return <Suspense fallback={<div className="page" role="status">Загрузка уроков…</div>}><CourseTree /></Suspense>;
+  return <Suspense fallback={<PageSkeleton label="Загрузка уроков" />}><CourseTree /></Suspense>;
 }

@@ -735,3 +735,101 @@ html.dark :is(.code-block-python, .code-block-cpp, .code-block-c) .token.keyword
 html.dark :is(.code-block-python, .code-block-cpp, .code-block-c) .token.boolean { color: #c792ea; }
 html.dark :is(.code-block-python, .code-block-cpp, .code-block-c) .token.string { color: #a7e8a0; }
 html.dark :is(.code-block-python, .code-block-cpp, .code-block-c) .token.number { color: #ffc77d; }
+
+/* Shared motion and interaction states. */
+:root {
+  --motion-fast: 140ms;
+  --motion-normal: 210ms;
+  --motion-panel: 270ms;
+  --motion-progress: 360ms;
+  --motion-ease: cubic-bezier(.2, .75, .25, 1);
+}
+@keyframes motion-enter {
+  from { opacity: 0; translate: 0 4px; }
+  to { opacity: 1; translate: none; }
+}
+@keyframes motion-confirm {
+  from { opacity: 0; scale: .65; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes skeleton-pulse { 50% { opacity: .56; } }
+.motion-enter { animation: motion-enter var(--motion-normal) var(--motion-ease) both; }
+.btn, .icon-btn {
+  transition: background-color var(--motion-fast), border-color var(--motion-fast), color var(--motion-fast), scale var(--motion-fast);
+}
+.btn:not(:disabled):active, .icon-btn:not(:disabled):active { scale: .98; }
+.button-spinner {
+  display: inline-block; flex: none; width: 13px; height: 13px;
+  border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%;
+  animation: spin 650ms linear infinite;
+}
+input:is([type="checkbox"], [type="radio"]) {
+  accent-color: var(--primary);
+  width: 17px;
+  height: 17px;
+  cursor: inherit;
+}
+select:not([multiple]) {
+  appearance: none; color: var(--text); color-scheme: inherit; padding-inline-end: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23748090' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-position: right 8px center; background-repeat: no-repeat; background-size: 15px;
+}
+@media (forced-colors: active) { select:not([multiple]) { appearance: auto; background-image: none; } }
+progress {
+  appearance: none; display: inline-block; vertical-align: middle;
+  height: 5px; overflow: hidden; border: 0; border-radius: 999px;
+  background: var(--border); color: var(--primary);
+}
+progress::-webkit-progress-bar { background: var(--border); }
+progress::-webkit-progress-value { background: var(--primary); border-radius: 999px; transition: width var(--motion-progress) var(--motion-ease); }
+progress::-moz-progress-bar { background: var(--primary); border-radius: 999px; }
+.progress > span { transition: width var(--motion-progress) var(--motion-ease); }
+.motion-popover > summary svg, .motion-disclosure > summary svg { transition: rotate var(--motion-fast), transform var(--motion-fast); }
+.motion-popover[open] > summary svg[data-chevron] { rotate: 180deg; }
+.motion-popover[open] > :not(summary) { animation: motion-enter var(--motion-fast) var(--motion-ease) both; }
+@supports selector(details::details-content) {
+  .motion-popover::details-content, .motion-disclosure::details-content {
+    content-visibility: hidden; opacity: 0;
+    transition: opacity var(--motion-fast), content-visibility var(--motion-fast) allow-discrete;
+  }
+  .motion-popover[open]::details-content, .motion-disclosure[open]::details-content { content-visibility: visible; opacity: 1; }
+}
+@supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+  .motion-disclosure { interpolate-size: allow-keywords; }
+  .motion-disclosure::details-content {
+    block-size: 0; overflow: clip;
+    transition: block-size var(--motion-normal) var(--motion-ease), opacity var(--motion-normal), content-visibility var(--motion-normal) allow-discrete;
+  }
+  .motion-disclosure[open]::details-content { block-size: auto; }
+}
+.skeleton-heading, .skeleton-body { display: grid; gap: 12px; }
+.skeleton-heading { margin-bottom: 24px; }
+.skeleton span { display: block; min-height: 12px; border-radius: var(--radius-xs); background: var(--surface-hover); }
+.skeleton-heading > span:first-child { width: min(260px, 60%); height: 29px; }
+.skeleton-heading > span:last-child { width: min(400px, 75%); }
+.skeleton-body > span { height: 42px; border-radius: var(--radius-sm); }
+.skeleton-table .skeleton-body { gap: 1px; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.skeleton-table .skeleton-body > span { border-radius: 0; }
+.skeleton-lesson { max-width: 760px; padding-top: 78px; }
+.skeleton-lesson .skeleton-body span { height: 14px; }
+.skeleton-lesson .skeleton-body span:nth-child(3n) { width: 76%; }
+.skeleton-body { animation: skeleton-pulse 1450ms ease-in-out infinite; }
+[data-theme-shifting] :is(body, .card, .input, .btn, .site-nav, .study-surface, .study-surface header) {
+  transition: background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-fast: 0ms; --motion-normal: 0ms; --motion-panel: 0ms; --motion-progress: 0ms; }
+  .skeleton-body { animation: none; }
+  .spinner, .button-spinner { animation: none; }
+}
+.native-modal[open] { animation: motion-enter var(--motion-panel) var(--motion-ease) both; }
+.native-modal[open]::backdrop { animation: modal-backdrop-in var(--motion-panel) both; }
+.native-modal[data-closing] { animation: motion-exit var(--motion-panel) var(--motion-ease) both; pointer-events: none; }
+.native-modal[data-closing]::backdrop { animation: modal-backdrop-out var(--motion-panel) both; }
+@keyframes motion-exit { to { opacity: 0; translate: 0 4px; } }
+@keyframes modal-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modal-backdrop-out { to { opacity: 0; } }
+html:has(dialog[open]) { overflow: hidden; }
+html { scrollbar-gutter: stable; }
+.load-error { margin-block: 14px; display: grid; justify-items: start; gap: 8px; }
+.load-error p { margin: 0; }
