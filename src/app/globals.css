@@ -738,3 +738,15 @@ textarea.input { height: auto; padding: 12px 14px; line-height: 1.6; resize: ver
   .h1 { font-size: 25px; }
   .card-pad { padding: 18px; }
 }
+
+.code-block-python .token.keyword,
+.code-block-python .token.boolean { color: #673ab7; }
+.code-block-python .token.string { color: #137454; }
+.code-block-python .token.number { color: #a34608; }
+.code-block-python .token.function,
+.code-block-python .token.builtin { color: var(--primary-accessible); }
+.code-block-python .token.comment { color: var(--text-3); }
+html.dark .code-block-python .token.keyword,
+html.dark .code-block-python .token.boolean { color: #c792ea; }
+html.dark .code-block-python .token.string { color: #a7e8a0; }
+html.dark .code-block-python .token.number { color: #ffc77d; }

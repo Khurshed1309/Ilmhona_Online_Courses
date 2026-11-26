@@ -21,7 +21,8 @@ interface StepStepperProps {
 }
 
 export function stepTypeLabel(type: string, title: string) {
-  if (type === 'CODE_PRACTICE') return title?.startsWith('ДЗ · ') ? 'Домашнее задание' : 'Задача';
+  if (title?.startsWith('ДЗ · ')) return 'Домашнее задание';
+  if (type === 'CODE_PRACTICE') return 'Задача';
   if (type === 'QUIZ') return 'Тест';
   if (type === 'SUMMARY' || title?.includes('Итоги')) return 'Итоги';
   if (title?.includes('Пример')) return 'Пример';

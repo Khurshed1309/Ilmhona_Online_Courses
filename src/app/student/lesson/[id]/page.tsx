@@ -12,6 +12,8 @@ import StepStepper from '@/components/StepStepper';
 import CodeEditor from '@/components/CodeEditor';
 import QuizStep from '@/components/QuizStep';
 import MarkdownView from '@/components/MarkdownView';
+import type { QuizAnswer } from '@/lib/quizzes';
+import PythonReference from '@/components/PythonReference';
 import { courseHref } from '@/lib/courses';
 import { useTheme } from '@/components/ThemeProvider';
 import s from './lesson.module.css';
@@ -135,7 +137,7 @@ export default function LessonPlayerPage() {
     }));
   };
 
-  const saveStep = async (stepId: string, answers?: number[]) => {
+  const saveStep = async (stepId: string, answers?: QuizAnswer[]) => {
     const res = await fetch('/api/student/step-complete', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -212,6 +214,7 @@ export default function LessonPlayerPage() {
   const isLastStep = currentStepIndex === lesson.steps.length - 1;
   const lessonDone = lesson.steps.filter((st: any) => st.isCompleted).length;
   const firstHomework = lesson.steps.findIndex((step: any) => step.title.startsWith('ДЗ · '));
+  const firstCurriculumPractice = lesson.steps.findIndex((step: any) => step.id.includes('-il26-practice-question-'));
   const firstIndependentTask = lesson.steps.findIndex((step: any) => step.id.includes('-self-study-core-'));
   const firstExtraTask = lesson.steps.findIndex((step: any) => step.id.includes('-self-study-applied-'));
   const independentPractice = lesson.language === 'python' && firstIndependentTask >= 0;
@@ -355,7 +358,13 @@ export default function LessonPlayerPage() {
           <div className={s.stepper}>
             <h1 className={s.mobileLessonTitle}>{lesson.title}</h1>
             <StepStepper steps={lesson.steps} currentStepIndex={currentStepIndex} onSelectStep={goToStep} />
-            {independentPractice ? (
+            {firstCurriculumPractice >= 0 && firstHomework >= 0 ? (
+              <div className={s.sections} role="group" aria-label="Разделы урока">
+                <button type="button" aria-pressed={currentStepIndex < firstCurriculumPractice} onClick={() => goToStep(0)}>Теория</button>
+                <button type="button" aria-pressed={currentStepIndex >= firstCurriculumPractice && currentStepIndex < firstHomework} onClick={() => goToStep(firstCurriculumPractice)}>Практика</button>
+                <button type="button" aria-pressed={currentStepIndex >= firstHomework} onClick={() => goToStep(firstHomework)}>Домашнее задание</button>
+              </div>
+            ) : independentPractice ? (
               <div className={s.sections} role="group" aria-label="Самостоятельное занятие">
                 <button type="button" aria-pressed={currentStepIndex < firstIndependentTask} onClick={() => goToStep(0)}>Разбор</button>
                 <button type="button" aria-pressed={currentStepIndex >= firstIndependentTask && (firstExtraTask < 0 || currentStepIndex < firstExtraTask)} onClick={() => goToStep(firstIndependentTask)}>Тренировка</button>
@@ -368,6 +377,9 @@ export default function LessonPlayerPage() {
                 <button type="button" aria-pressed={currentStepIndex < firstHomework} onClick={() => goToStep(0)}>Урок</button>
                 <button type="button" aria-pressed={currentStepIndex >= firstHomework} onClick={() => goToStep(firstHomework)}>Домашнее задание</button>
               </div>
+            )}
+            {firstCurriculumPractice >= 0 && lesson.historicalProgress > 0 && (
+              <p className={s.historical}>Пройденные шаги прошлой версии сохранены: {lesson.historicalProgress}.</p>
             )}
           </div>
 
@@ -457,6 +469,9 @@ export default function LessonPlayerPage() {
                     testCases={parsedTestCases}
                     onSubmissionSuccess={score => markComplete(currentStep.id, score)}
                   />
+                  {currentStep.hasSolution && currentStep.isCompleted && (
+                    <PythonReference key={currentStep.id} stepId={currentStep.id} />
+                  )}
                 </div>
               </div>
             )}

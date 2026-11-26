@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { readQuiz, type QuizFeedback } from '@/lib/quizzes';
+import { correctQuizAnswer, readQuiz, validQuizAnswer, type QuizFeedback } from '@/lib/quizzes';
 import { activeLessonStep } from '@/lib/lesson-steps';
 
 export async function POST(req: Request) {
@@ -37,14 +37,14 @@ export async function POST(req: Request) {
       const questions = readQuiz(step.quizData);
       const answers = payload.answers;
       if (!questions.length || !Array.isArray(answers) || answers.length !== questions.length ||
-          !answers.every((answer, index) => Number.isInteger(answer) && answer >= 0 && answer < questions[index].options.length)) {
+          !answers.every((answer, index) => validQuizAnswer(answer, questions[index]))) {
         return NextResponse.json({ error: 'Ответьте на все вопросы теста.' }, { status: 400 });
       }
-      const correctCount = questions.reduce((sum, question, index) => sum + Number(question.correctIndex === answers[index]), 0);
+      const correctCount = questions.reduce((sum, question, index) => sum + Number(correctQuizAnswer(answers[index], question.correctIndexes)), 0);
       score = Math.round(step.maxScore * correctCount / questions.length);
       quiz = {
         correctCount,
-        feedback: questions.map(({ correctIndex, explanation }) => ({ correctIndex, explanation })),
+        feedback: questions.map(({ correctIndexes, explanation }) => ({ correctIndex: correctIndexes[0], correctIndexes, explanation })),
       };
       if (correctCount === 0) {
         return NextResponse.json({ success: true, stepCompleted: false, score: 0, quiz });

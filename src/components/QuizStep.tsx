@@ -5,17 +5,15 @@ import { ArrowRight, RotateCcw } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { plural } from '@/lib/format';
 import s from './QuizStep.module.css';
-import type { QuizFeedback } from '@/lib/quizzes';
+import { correctQuizAnswer, type QuizAnswer, type QuizFeedback, type QuizQuestion } from '@/lib/quizzes';
+import MarkdownView from './MarkdownView';
 
-interface QuizQuestion {
-  question: string;
-  options: string[];
-}
+type PublicQuestion = Pick<QuizQuestion, 'question' | 'options' | 'multiple' | 'code'>;
 
 interface QuizStepProps {
   quizDataJson: string;
   isCompleted?: boolean;
-  onCheck: (answers: number[]) => Promise<QuizFeedback & { score: number }>;
+  onCheck: (answers: QuizAnswer[]) => Promise<QuizFeedback & { score: number }>;
   onNextStep?: () => void;
 }
 
@@ -27,7 +25,7 @@ export default function QuizStep({
   onCheck,
   onNextStep,
 }: QuizStepProps) {
-  let questions: QuizQuestion[] = [];
+  let questions: PublicQuestion[] = [];
   try {
     const data = JSON.parse(quizDataJson);
     questions = Array.isArray(data) ? data : [];
@@ -35,7 +33,7 @@ export default function QuizStep({
     questions = [];
   }
 
-  const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
+  const [selectedAnswers, setSelectedAnswers] = useState<Record<number, QuizAnswer>>({});
   const [submitted, setSubmitted] = useState<boolean>(isCompleted);
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState('');
@@ -47,7 +45,16 @@ export default function QuizStep({
 
   const handleSelect = (questionIndex: number, optionIndex: number) => {
     if (submitted) return;
-    setSelectedAnswers((prev) => ({ ...prev, [questionIndex]: optionIndex }));
+    setSelectedAnswers(prev => {
+      if (!questions[questionIndex].multiple) return { ...prev, [questionIndex]: optionIndex };
+      const existing = prev[questionIndex];
+      const indices = Array.isArray(existing) ? existing : [];
+      const next = indices.includes(optionIndex) ? indices.filter(index => index !== optionIndex) : [...indices, optionIndex];
+      if (next.length) return { ...prev, [questionIndex]: next };
+      const answers = { ...prev };
+      delete answers[questionIndex];
+      return answers;
+    });
   };
 
   const handleCheck = async () => {
@@ -97,7 +104,8 @@ export default function QuizStep({
         questions.map((q, qIdx) => {
           const selected = selectedAnswers[qIdx];
           const feedback = result?.feedback[qIdx];
-          const isCorrect = feedback && selected === feedback.correctIndex;
+          const correctIndexes = feedback?.correctIndexes ?? (feedback ? [feedback.correctIndex] : []);
+          const isCorrect = feedback && selected !== undefined && correctQuizAnswer(selected, correctIndexes);
 
           return (
             <section key={qIdx} className={s.question}>
@@ -106,14 +114,19 @@ export default function QuizStep({
                 {q.question}
               </p>
 
+              {q.code && <MarkdownView content={`\`\`\`python
+${q.code}
+\`\`\``} />}
+              {q.multiple && <p className="subtle">Отметьте все верные варианты.</p>}
               <div className={s.options}>
                 {q.options.map((opt, optIdx) => {
                   let state = '';
+                  const chosen = Array.isArray(selected) ? selected.includes(optIdx) : optIdx === selected;
                   if (submitted && feedback) {
-                    if (optIdx === feedback.correctIndex) state = s.right;
-                    else if (optIdx === selected) state = s.wrong;
+                    if (correctIndexes.includes(optIdx)) state = s.right;
+                    else if (chosen) state = s.wrong;
                     else state = s.dim;
-                  } else if (optIdx === selected) {
+                  } else if (chosen) {
                     state = s.selected;
                   }
 
@@ -122,6 +135,7 @@ export default function QuizStep({
                       key={optIdx}
                       type="button"
                       disabled={submitted || checking}
+                      aria-pressed={chosen}
                       onClick={() => handleSelect(qIdx, optIdx)}
                       className={`${s.option} ${state}`}
                     >

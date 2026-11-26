@@ -79,3 +79,6 @@
 .footRight { display: flex; align-items: center; gap: 14px; }
 .scoreOk { font: 700 15px var(--font-display); color: var(--success); }
 .scoreWarn { font-weight: 600; color: var(--warning); }
+
+.option { white-space: pre-wrap; overflow-wrap: anywhere; }
+.option[aria-pressed="true"] .letter { font-weight: 800; }

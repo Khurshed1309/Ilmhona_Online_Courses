@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useMemo } from 'react';
+import Prism from 'prismjs';
+import 'prismjs/components/prism-python';
 
 interface MarkdownViewProps {
   content: string;
@@ -36,9 +38,10 @@ export default function MarkdownView({ content, className = '' }: MarkdownViewPr
       // Fenced code block ```lang
       if (/^```/.test(line)) {
         const lang = line.slice(3).trim().toLowerCase();
+        const isPython = ['py', 'python'].includes(lang);
         const isCpp = ['cpp', 'c++', 'c'].includes(lang);
         const isConsole = ['txt', 'text', 'shell', 'bash', 'sh', 'console', 'output'].includes(lang);
-        const label = isCpp ? 'C++' : isConsole ? 'Вывод' : ['py', 'python'].includes(lang) ? 'Python' : escapeHtml(lang || 'Код');
+        const label = isCpp ? 'C++' : isConsole ? 'Вывод' : isPython ? 'Python' : escapeHtml(lang || 'Код');
 
         let code = '';
         i++;
@@ -48,9 +51,13 @@ export default function MarkdownView({ content, className = '' }: MarkdownViewPr
         }
         i++; // skip closing ```
 
-        result += `<div class="code-block${isConsole ? ' code-block-output' : ''}">
+        const visibleCode = code.replace(/\n$/, '');
+        const highlighted = isPython
+          ? Prism.highlight(visibleCode, Prism.languages.python, 'python')
+          : escapeHtml(visibleCode);
+        result += `<div class="code-block${isConsole ? ' code-block-output' : ''}${isPython ? ' code-block-python' : ''}">
   <div class="code-block-header">${label}</div>
-  <div class="code-block-body"><pre style="margin:0;white-space:pre;"><code>${escapeHtml(code.trimEnd())}</code></pre></div>
+  <div class="code-block-body"><pre style="margin:0;white-space:pre;"><code>${highlighted}</code></pre></div>
 </div>`;
         continue;
       }
