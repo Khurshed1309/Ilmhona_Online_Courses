@@ -1,3 +1,4 @@
+import { publicStepik } from '@/lib/stepik';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
@@ -119,6 +120,7 @@ export async function GET(
       return {
         ...step,
         testCases: JSON.stringify(publicTests),
+        stepik: publicStepik(step.id, quizData),
         quizData: step.stepType === 'QUIZ'
           ? JSON.stringify(readQuiz(quizData).map(({ question, options, multiple, code }) => ({ question, options, multiple, code })))
           : null,

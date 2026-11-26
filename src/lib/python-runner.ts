@@ -1,3 +1,4 @@
+import { matchesPythonOutput } from './python-output.cjs';
 import { spawn, type ChildProcess } from 'node:child_process';
 import path from 'node:path';
 import type { RunResult, TestCase, TestResult } from './cpp-runner';
@@ -149,8 +150,6 @@ export function runPythonCode(code: string, input: string, timeLimitMs = 4500): 
   });
 }
 
-const normalize = (text: string) => text.replace(/\r\n?/g, '\n').replace(/\n$/, '');
-
 export async function submitPythonCode(
   code: string,
   tests: TestCase[],
@@ -167,7 +166,7 @@ export async function submitPythonCode(
     if (run.status === 'COMPILATION_ERROR') {
       return { ...run, totalTests: tests.length, passedTests: 0, score: 0, executionTimeMs };
     }
-    const passed = run.status === 'SUCCESS' && normalize(run.output ?? '') === normalize(test.expectedOutput);
+    const passed = run.status === 'SUCCESS' && matchesPythonOutput(run.output ?? '', test.expectedOutput, test.numericAbsoluteTolerance);
     if (passed) passedTests++;
     else if (status === 'ACCEPTED' || status === 'WRONG_ANSWER') {
       status = run.status === 'SUCCESS' ? 'WRONG_ANSWER' : run.status;

@@ -87,3 +87,14 @@
 }
 
 @media (max-width: 800px) and (max-height: 500px) { .coding .header { height: 38px; } .coding .sequence { display: none; } }
+
+.stepikFlow .top { position: sticky; top: 0; }
+.importedFlow { width: min(100% - 32px, 1100px); margin: 24px auto; display: grid; gap: 14px; min-width: 0; }
+.importedFlow .statement { padding: clamp(16px, 3vw, 40px); }
+.importedFlow .editorMount { border: 1px solid var(--border); border-radius: 14px; overflow: clip; }
+.importedLayout { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.importedNotice { padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); font-size: .92rem; }
+@media (max-width: 800px) {
+  .importedFlow { margin-top: 10px; width: calc(100% - 20px); }
+  .importedFlow .statement { padding-inline: 8px; }
+}

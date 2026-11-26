@@ -2,7 +2,7 @@ export const CPP_COURSE = 'cpp-for-beginners';
 export const PYTHON_COURSE = 'python-lvl-0';
 
 export function courseLanguage(slug: string): 'cpp' | 'python' {
-  return slug === PYTHON_COURSE ? 'python' : 'cpp';
+  return [PYTHON_COURSE, 'python-ilmhona-archive', 'python-stepik-58852-preview'].includes(slug) ? 'python' : 'cpp';
 }
 
 export function courseHref(slug: string) {

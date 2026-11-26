@@ -94,6 +94,7 @@ function CourseTree() {
           <div className={s.heading}>
             <div>
               <h1 className="h1">{course.title}</h1>
+              {course.modules[0]?.id.startsWith("stepik-58852-section-") && <Link className="card-link" href="/student/course/stepik-attribution">Об учебных материалах</Link>}
               <p>Пройдено {course.completedLessons} из {course.totalLessons} уроков</p>
               <progress max={Math.max(1, course.totalLessons)} value={course.completedLessons} aria-label="Прогресс курса" />
             </div>

@@ -137,3 +137,13 @@
 .resultsHead > span { display: flex; align-items: center; gap: 6px; }
 .resultsHead[data-accepted] { color: var(--success); }
 .resultsHead[data-accepted] svg { animation: motion-confirm var(--motion-normal) var(--motion-ease) both; }
+
+.inlineIO { height: auto; }
+.inlineIO .editorBody { flex: none; height: clamp(300px, 52vh, 580px); }
+.inlineIO .divider, .inlineIO .tabs { display: none; }
+.inlineIO .bottom { flex: none; height: auto; }
+.inlineIO .panelScroll { display: grid; overflow: visible; }
+.inlineIO .panel { min-height: 0; border-top: 1px solid var(--border); }
+.inlineIO .stdin { min-height: 84px; }
+.inlineIO .results { min-height: 0; }
+.inlineActions { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px; border-top: 1px solid var(--border); }

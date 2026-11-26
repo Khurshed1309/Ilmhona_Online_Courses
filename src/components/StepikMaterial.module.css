@@ -1,0 +1,24 @@
+.material { overflow-wrap: anywhere; line-height: 1.68; min-width: 0; }
+.material :is(img, video, svg) { max-width: 100%; height: auto; }
+.material video { width: 100%; border-radius: 12px; background: var(--surface-2); }
+.material details { margin-block: 14px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; }
+.material summary { cursor: pointer; color: var(--primary-accessible); }
+.material table, .tableScroll { display: block; overflow-x: auto; max-width: 100%; }
+.material :is(math, pre) { max-width: 100%; overflow-x: auto; }
+.material math[display="block"] { display: block; }
+.material td pre { margin: 0; }
+.material figure { margin-inline: 0; }
+.exercise { margin-block: 24px; }
+.exercise fieldset { padding: 16px; display: grid; gap: 10px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 12px; min-width: 0; }
+.exercise legend { font-weight: 650; padding-inline: 5px; }
+.option, .pair { display: flex; align-items: center; gap: 10px; padding: 8px; flex-wrap: wrap; }
+.pair { justify-content: space-between; }
+.pair input, .pair select { width: min(100%, 340px); }
+.exercise [role="status"]:not(:empty) { margin-top: 10px; }
+.blanks :is(select, input) { width: auto; max-width: 100%; margin: 3px; vertical-align: middle; }
+.sorting { display: grid; gap: 6px; padding-left: 24px; }
+.sorting li > span { margin-right: 8px; }
+.sorting button { margin-right: 4px; }
+.tableScroll td, .tableScroll th { padding: 8px; }
+
+.sourceNote { padding: 10px 14px; margin-bottom: 18px; border-left: 3px solid var(--primary); background: var(--surface-2); }

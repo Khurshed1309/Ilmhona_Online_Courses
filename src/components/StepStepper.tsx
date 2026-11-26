@@ -1,5 +1,7 @@
 'use client';
 
+import { stepikLabels } from '@/lib/stepik';
+
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BookOpen, Check, HelpCircle, List, Terminal, Trophy } from 'lucide-react';
@@ -16,7 +18,7 @@ export interface StepItem {
 function stepGroup(step: StepItem) {
   if (step.title.startsWith('ДЗ · ')) return 'Домашнее задание';
   if (step.id.includes('-self-study-applied-') || step.id.includes('-self-study-challenge-')) return 'Ещё задачи';
-  if (step.stepType === 'CODE_PRACTICE' || step.stepType === 'QUIZ') return 'Практика';
+  if (step.stepType === 'CODE_PRACTICE' || step.stepType === 'QUIZ' || step.stepType.startsWith('STEPIK_')) return 'Практика';
   return 'Теория';
 }
 
@@ -25,6 +27,7 @@ function stepType(step: StepItem) {
   if (step.stepType === 'QUIZ') return 'Тест';
   if (step.stepType === 'CODE_PRACTICE') return 'Задача';
   if (step.stepType === 'SUMMARY') return 'Итоги';
+  if (stepikLabels[step.stepType]) return stepikLabels[step.stepType];
   return 'Теория';
 }
 

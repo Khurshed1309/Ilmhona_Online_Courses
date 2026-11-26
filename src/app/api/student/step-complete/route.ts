@@ -1,3 +1,4 @@
+import { checkStepik, isStepikStep, readStepik } from '@/lib/stepik';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
@@ -33,6 +34,11 @@ export async function POST(req: Request) {
 
     let score = step.maxScore;
     let quiz: QuizFeedback | undefined;
+    if (isStepikStep(step.id) && !['THEORY', 'VIDEO'].includes(step.stepType)) {
+      const result = checkStepik(readStepik(step.id, step.quizData), payload.answers);
+      if (result === null) return NextResponse.json({ error: 'Автопроверка этого шага недоступна' }, { status: 422 });
+      if (!result) return NextResponse.json({ success: true, stepCompleted: false, score: 0 });
+    }
     if (step.stepType === 'QUIZ') {
       const questions = readQuiz(step.quizData);
       const answers = payload.answers;

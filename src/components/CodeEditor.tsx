@@ -6,6 +6,7 @@ import {
   ChevronDown, ChevronUp, CheckCircle2, Copy, CornerDownRight,
   Maximize2, Minimize2, Minus, MoreHorizontal, Play, Plus, RotateCcw, XCircle,
 } from 'lucide-react';
+import { matchesPythonOutput } from '@/lib/python-output.cjs';
 import { useTheme } from '@/components/ThemeProvider';
 import { useDismissibleDetails } from './useDismissibleDetails';
 import ResizeHandle from './ResizeHandle';
@@ -19,6 +20,8 @@ export interface TestCase {
   expectedOutput: string;
   isHidden?: boolean;
   description?: string;
+  origin?: string;
+  numericAbsoluteTolerance?: number;
 }
 
 export interface TestResult {
@@ -45,12 +48,14 @@ interface CodeEditorProps {
   assignmentId?: string;
   taskIndex?: number;
   testCases?: TestCase[];
+  canSubmit?: boolean;
+  inlineIO?: boolean;
   onSubmissionSuccess?: (score: number) => void;
   onDraftChange?: (code: string) => void;
   className?: string;
 }
 
-type Source = { label: string; expected?: string };
+type Source = { label: string; expected?: string; tolerance?: number };
 type RunState = {
   source: Source;
   headline: string;
@@ -193,6 +198,8 @@ export default function CodeEditor({
   assignmentId,
   taskIndex,
   testCases = [],
+  canSubmit = true,
+  inlineIO = false,
   onSubmissionSuccess,
   onDraftChange,
   className = '',
@@ -335,7 +342,7 @@ export default function CodeEditor({
     if (!request) return;
     showPanel('console', true);
     const source: Source = usingSample
-      ? { label: `Пример ${sampleIdx + 1}`, expected: currentSample.expectedOutput }
+      ? { label: `Пример ${sampleIdx + 1}`, expected: currentSample.expectedOutput, tolerance: currentSample.numericAbsoluteTolerance }
       : { label: 'Свой ввод' };
     setRunSource(source);
     setRunResult(null);
@@ -364,6 +371,7 @@ export default function CodeEditor({
   runRef.current = () => { void handleRun(); };
 
   const handleSubmit = async () => {
+    if (!canSubmit) return;
     const request = start('submit');
     if (!request) return;
     setSubmitStatus(null);
@@ -431,15 +439,30 @@ export default function CodeEditor({
   };
 
   const matches = runResult?.ok && runResult.source.expected !== undefined
-    ? displayComparable(runResult.output, language) === displayComparable(runResult.source.expected, language)
+    ? language === 'python'
+      ? matchesPythonOutput(runResult.output, runResult.source.expected, runResult.source.tolerance)
+      : displayComparable(runResult.output, language) === displayComparable(runResult.source.expected, language)
     : null;
   const shortcut = `${isMac ? '⌘' : 'Ctrl'}+Enter`;
 
-  const visiblePanel = touchEditor ? mobileResult : panelOpen;
+  const visiblePanel = inlineIO || (touchEditor ? mobileResult : panelOpen);
   const closeSettings = () => { if (settings.current) settings.current.open = false; };
 
+  const actions = <>
+        <button type="button" onClick={() => void handleRun()} disabled={Boolean(busy) || !draftReady}
+          className="btn btn-secondary btn-sm" title={`Запустить (${shortcut})`}
+          aria-keyshortcuts="Control+Enter Meta+Enter">
+          {busy === 'run' ? <span className="button-spinner" aria-hidden /> : <Play size={15} aria-hidden />} {busy === 'run' ? 'Запуск…' : 'Запустить'}
+        </button>
+        <button type="button" onClick={handleSubmit} disabled={!canSubmit || Boolean(busy) || !draftReady}
+          title={!canSubmit ? 'Автопроверка пока недоступна' : undefined}
+          className="btn btn-primary btn-sm">
+          {busy === 'submit' && <span className="button-spinner" aria-hidden />}{busy === 'submit' ? 'Проверка…' : 'Проверить'}
+        </button>
+  </>;
+
   return (
-    <div ref={workspace} className={`${s.editor} ${fullscreen ? s.fullscreen : ''} ${className}`}
+    <div ref={workspace} className={`${s.editor} ${fullscreen ? s.fullscreen : ''} ${inlineIO && !fullscreen ? s.inlineIO : ''} ${className}`}
       style={{ '--panel-height': panelHeight + '%' } as CSSProperties}
       aria-label="Рабочая область кода"
       onKeyDown={event => {
@@ -451,15 +474,7 @@ export default function CodeEditor({
     >
       <div className={s.toolbar}>
         <span className={s.file}>{language === 'python' ? 'main.py' : 'main.cpp'}</span>
-        <button type="button" onClick={() => void handleRun()} disabled={Boolean(busy) || !draftReady}
-          className="btn btn-secondary btn-sm" title={`Запустить (${shortcut})`}
-          aria-keyshortcuts="Control+Enter Meta+Enter">
-          {busy === 'run' ? <span className="button-spinner" aria-hidden /> : <Play size={15} aria-hidden />} {busy === 'run' ? 'Запуск…' : 'Запустить'}
-        </button>
-        <button type="button" onClick={handleSubmit} disabled={Boolean(busy) || !draftReady}
-          className="btn btn-primary btn-sm">
-          {busy === 'submit' && <span className="button-spinner" aria-hidden />}{busy === 'submit' ? 'Проверка…' : 'Проверить'}
-        </button>
+        {(!inlineIO || fullscreen) && actions}
         <details ref={settings} className={`${s.settings} motion-popover`}>
           <summary className="icon-btn" aria-label="Настройки редактора"><MoreHorizontal size={18} /></summary>
           <div className={s.menu}>
@@ -490,7 +505,7 @@ export default function CodeEditor({
         </span>}
       </div>
 
-      <div className={s.editorBody} hidden={touchEditor && mobileResult}>
+      <div className={s.editorBody} hidden={!inlineIO && touchEditor && mobileResult}>
         {usePlain ? (
           <>
             <div className={s.plainActions}>
@@ -523,7 +538,7 @@ export default function CodeEditor({
         )}
       </div>
 
-      {touchEditor && !mobileResult && <button type="button" className={s.mobileInput}
+      {touchEditor && !inlineIO && !mobileResult && <button type="button" className={s.mobileInput}
         onClick={() => showPanel('input')}>Ввод <span>{usingSample ? `Пример ${sampleIdx + 1}` : 'Свой ввод'}</span></button>}
       {!touchEditor && panelOpen && <ResizeHandle orientation="horizontal" label="Высота нижней панели"
         className={s.divider} value={panelHeight} min={22} max={68} onChange={setPanelHeight}
@@ -531,7 +546,7 @@ export default function CodeEditor({
           const box = workspace.current?.getBoundingClientRect();
           return box ? (box.bottom - y) / box.height * 100 : panelHeight;
         }} />}
-      <div hidden={touchEditor && !mobileResult}
+      <div hidden={!inlineIO && touchEditor && !mobileResult}
         className={`${s.bottom} ${visiblePanel ? s.expanded : ''}`}>
         <div className={s.tabs}>
           <div role="group" aria-label="Нижняя панель">
@@ -545,7 +560,7 @@ export default function CodeEditor({
           </button>}
         </div>
         <div className={s.panelScroll} hidden={!visiblePanel}>
-        <section className={s.panel} aria-label="Ввод" hidden={panel !== 'input'}>
+        <section className={s.panel} aria-label="Ввод" hidden={!inlineIO && panel !== 'input'}>
           <div className={s.panelBody}>
             {sampleCases.length > 0 && <div className={s.inputChoice}>
               <label htmlFor={`${uid}-input-mode`}>Данные для запуска</label>
@@ -580,7 +595,7 @@ export default function CodeEditor({
           </div>
         </section>
 
-        <section className={s.panel} aria-label="Консоль" hidden={panel !== 'console'}>
+        <section className={s.panel} aria-label="Консоль" hidden={!inlineIO && panel !== 'console'}>
           <div className={s.panelHead}>
             {runResult && busy !== 'run' && <button type="button" className={s.clear} onClick={clearRun}>Очистить</button>}
           </div>
@@ -647,6 +662,7 @@ export default function CodeEditor({
         </div>
         {reference}
       </section>
+      {inlineIO && !fullscreen && <div className={s.inlineActions}>{actions}</div>}
       </div>
       </div>
     </div>

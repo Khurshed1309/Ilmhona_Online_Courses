@@ -7,6 +7,7 @@ export interface TestCase {
   input: string;
   expectedOutput: string;
   isHidden?: boolean;
+  numericAbsoluteTolerance?: number;
   description?: string;
 }
 

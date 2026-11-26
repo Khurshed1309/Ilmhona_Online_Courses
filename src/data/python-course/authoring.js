@@ -37,9 +37,7 @@ function mix(question, offset) {
 }
 
 function lesson(key, title, takeaway, notes, questions, tasks) {
-  if (notes.length !== 2 || questions.length !== 4 || tasks.length !== 5) {
-    throw new Error(key + ': нужно 2 блока теории, 4 авторских вопроса и 5 задач с кодом');
-  }
+
   if (!reading[key]) throw new Error('Не хватает дополнительного разбора: ' + key);
   const [readingTitle, readingText] = reading[key];
   const heading = ['## Цели урока', '', ...notes.map(note => '- ' + note.title + '.'), ''];

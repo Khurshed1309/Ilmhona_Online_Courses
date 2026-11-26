@@ -1,0 +1,202 @@
+const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
+const { readFileSync, writeFileSync } = require('node:fs');
+const { join } = require('node:path');
+const { gunzipSync } = require('node:zlib');
+const { normalizeHtml, originalTests, heading, safeUrl } = require('../scripts/stepik-html.cjs');
+const graders = require('../src/data/stepik-58852/ilmhona-graders.cjs');
+const authorInteraction = require('../scripts/stepik-interactions.cjs');
+const functionGrader = require('../src/data/stepik-58852/function-graders.cjs');
+const fixedOutputGrader = require('../src/data/stepik-58852/fixed-output-graders.cjs');
+
+const sourceDir = join(__dirname, '../src/data/stepik-58852');
+const sourceDigest = '0d0d27a825f3b2470b23a263801e10eaa6fe1e7d74fd60fc48dc8f73b67e7066';
+const hash = value => createHash('sha256').update(value).digest('hex');
+const courseId = 'stepik-58852-course';
+const liveSlug = 'python-lvl-0';
+const stageSlug = 'python-stepik-58852-preview';
+const archiveSlug = 'python-ilmhona-archive';
+const importedTitle = '«Поколение Python»: курс для начинающих';
+const types = {
+  text: 'THEORY', code: 'CODE_PRACTICE', video: 'VIDEO', choice: 'STEPIK_CHOICE', string: 'STEPIK_STRING',
+  number: 'STEPIK_NUMBER', matching: 'STEPIK_MATCHING', 'fill-blanks': 'STEPIK_FILL_BLANKS',
+  sorting: 'STEPIK_SORTING', table: 'STEPIK_TABLE',
+};
+const missingByType = {
+  choice: 'Оригинальные варианты и ключ ответов',
+  string: 'Допустимые текстовые ответы и правила сравнения',
+  number: 'Допустимые числа и точность',
+  matching: 'Оригинальные пары, подписи и ключ',
+  'fill-blanks': 'Шаблон пропусков, варианты и допустимые ответы',
+  sorting: 'Оригинальные элементы и порядок',
+  table: 'Оригинальные строки, колонки, режим выбора и ключ',
+};
+
+function indexById(rows) {
+  const index = new Map(rows.map(row => [row.id, row]));
+  assert.equal(index.size, rows.length, 'Уникальные идентификаторы Stepik');
+  return index;
+}
+
+function videoSource(block, source) {
+  const videos = (block.video?.urls ?? []).map(({ url, quality }) => ({ url: safeUrl(url, source), quality: Number(quality) }))
+    .filter(({ url }) => url && /^https:\/\/cdn\.stepik\.net\/video\//.test(url));
+  return videos.sort((a, b) => b.quality - a.quality)[0]?.url ?? null;
+}
+
+function buildRevision() {
+  const raw = gunzipSync(readFileSync(join(sourceDir, 'source.json.gz')));
+  assert.equal(hash(raw), sourceDigest, 'Исходная выгрузка должна быть побайтово неизменной');
+  const source = JSON.parse(raw);
+  assert.equal(source.course_id, 58852);
+  const sourcePack = process.env.STEPIK_AUTHOR_PACK;
+  const pack = sourcePack ? JSON.parse(readFileSync(sourcePack, 'utf8')) : null;
+  if (pack) assert.equal(pack.sourceDigest, sourceDigest);
+  const interactions = new Map(Object.entries(pack?.interactions ?? {}));
+  const modules = [], lessons = [], steps = [], audit = [], closed = [];
+  const declaredSections = indexById(source.sections);
+  const declaredUnits = indexById(source.units);
+  const declaredLessons = indexById(source.lessons);
+  const declaredSteps = indexById(source.steps);
+
+  for (const sectionId of source.course.sections) {
+    const section = declaredSections.get(sectionId);
+    assert.equal(section.course, source.course_id);
+    const moduleId = 'stepik-58852-section-' + sectionId;
+    modules.push({ id: moduleId, courseId, weekNumber: section.position, orderIndex: section.position - 1,
+      title: section.title, description: section.is_exam ? 'Проверочная работа' : '' });
+    for (const unitId of section.units) {
+      const unit = declaredUnits.get(unitId);
+      assert.equal(unit.section, sectionId);
+      const lesson = declaredLessons.get(unit.lesson);
+      if (!lesson.steps.length && !lesson.is_public) {
+        closed.push({ stepikId: lesson.id, section: section.title, title: lesson.title, sourceUrl: lesson.canonical_url });
+        continue;
+      }
+      const lessonId = 'stepik-58852-lesson-' + lesson.id;
+      lessons.push({ id: lessonId, moduleId, title: lesson.title, description: '', orderIndex: unit.position - 1 });
+      for (const [orderIndex, sourceId] of lesson.steps.entries()) {
+        const original = declaredSteps.get(sourceId);
+        assert.equal(original.lesson, lesson.id);
+        assert.equal(original.position, orderIndex + 1);
+        const id = 'stepik-58852-step-' + sourceId;
+        const block = original.block;
+        const kind = block.name;
+        const isCode = kind === 'code';
+        assert.ok(types[kind], 'Неподдерживаемый тип ' + kind);
+        const originalHtml = block.text ?? '';
+        const { html, changes } = normalizeHtml(originalHtml, original.source_url);
+        const structured = block.options?.samples ?? [];
+        const publicTests = isCode ? originalTests(block) : [];
+        assert.deepEqual(publicTests.filter(test => test.origin === 'stepik-sample').map(test => [test.input, test.expectedOutput]), structured);
+        // Ilmhona runs Python 3.11. Use the nearest lower original template when present.
+        const version = ['python3.10', 'python3.12', 'python3'].find(key => block.options?.code_templates?.[key]);
+        const starterCode = isCode ? block.options.code_templates?.[version] ?? '' : null;
+        const templateHeaderLines = block.options?.code_templates_header_lines_count?.[version] ?? 0;
+        const templateFooterLines = block.options?.code_templates_footer_lines_count?.[version] ?? 0;
+        const [solutionCode = null, extraTests = []] = graders[sourceId] ?? functionGrader(sourceId, starterCode) ??
+          (isCode && !structured.length ? fixedOutputGrader(sourceId, starterCode) : null) ?? [];
+        const checks = extraTests.map(([input, expectedOutput]) => ({ input, expectedOutput, isHidden: true, origin: 'ilmhona' }));
+        if (sourceId === 1210468) {
+          for (const test of [...publicTests, ...checks]) test.numericAbsoluteTolerance = 1e-9;
+          changes.push('Проверка Ilmhona допускает погрешность 0,000000001 при сравнении вещественного результата');
+        }
+        if (solutionCode) assert.ok(isCode && publicTests.length + checks.length > 0);
+        const authorRecord = interactions.get(String(sourceId));
+        const multiple = Boolean(block.options?.is_multiple_choice);
+        if (authorRecord) interactions.delete(String(sourceId));
+        const supplemental = authorRecord ? authorInteraction(kind, multiple, authorRecord) : null;
+        const grading = solutionCode || supplemental ? 'verified' : 'unavailable';
+        const video = kind === 'video' ? videoSource(block, original.source_url) : null;
+        const missing = missingByType[kind] && !supplemental ? [missingByType[kind]] : [];
+        if (isCode) {
+          if (!structured.length) missing.push(solutionCode
+            ? 'В выгрузке нет структурированных примеров; проверка Ilmhona по исходному условию'
+            : 'В выгрузке нет структурированных примеров');
+          if (!solutionCode) missing.push('Скрытые тесты Stepik и проверенный комплект Ilmhona недоступны');
+          if (sourceId === 1019986) missing.push('В открытой таблице есть лишний пробел в тесте с вводом 56');
+        }
+        if (kind === 'video' && !video) missing.push('Разрешённый адрес видеопотока');
+        if ([5652002, 1015801, 1015802, 5272807, 3915770, 5766211, 1015807, 1015808].includes(sourceId)) {
+          changes.push('Пояснение Ilmhona о служебных элементах оригинала');
+        }
+        const metadata = { sourceId, sourceUrl: original.source_url, kind, grading, video, missing,
+          multiple, ...supplemental };
+        if (isCode) Object.assign(metadata, { templateHeaderLines, templateFooterLines });
+        steps.push({ id, lessonId, orderIndex, stepType: types[kind], title: heading(originalHtml, lesson.title + ' · ' + (orderIndex + 1)),
+          content: html, starterCode, solutionCode, testCases: isCode ? JSON.stringify([...publicTests, ...checks]) : null,
+          quizData: JSON.stringify(metadata), maxScore: original.worth, timeLimitMs: 2500 });
+        audit.push({ sourceId, sourceUrl: original.source_url, id, lessonId, orderIndex, kind, status: 'imported', grading: ['text', 'video'].includes(kind) ? 'not-applicable' : grading,
+          structuredSamples: structured.length, openTableTests: publicTests.filter(test => test.origin === 'stepik-open-table').length,
+          localHiddenTests: checks.length, hasStarter: Boolean(starterCode), templateHeaderLines, templateFooterLines,
+          missing: missing.join('; '), originalHtmlSha256: hash(originalHtml), importedHtmlSha256: hash(html), changes: changes.join('; ') });
+      }
+    }
+  }
+  assert.equal(interactions.size, 0, 'В авторском пакете есть неизвестные шаги');
+  assert.equal(new Set(modules.map(row => row.id)).size, source.sections.length);
+  assert.equal(lessons.length + closed.length, source.units.length);
+  assert.equal(new Set(steps.map(row => row.id)).size, source.steps.length);
+  return { modules, lessons, steps, audit, closed };
+}
+
+async function seedStepik(prisma, { activate = false, rollback = false } = {}) {
+  const revision = rollback ? null : buildRevision();
+  return prisma.$transaction(async db => {
+    await db.$queryRaw`SELECT pg_advisory_xact_lock(714128410362214051)::text`;
+    const active = await db.course.findUnique({ where: { slug: liveSlug } });
+    if (rollback) {
+      if (active?.id !== courseId) return false;
+      const archive = await db.course.findUnique({ where: { slug: archiveSlug } });
+      assert.ok(archive, 'Для отката нужна архивная редакция Ilmhona');
+      await db.course.update({ where: { id: courseId }, data: { slug: stageSlug, isPublished: false } });
+      await db.course.update({ where: { id: archive.id }, data: { slug: liveSlug, title: 'Python LVL 0' } });
+      return true;
+    }
+    const isLive = active?.id === courseId;
+    const course = { title: importedTitle, duration: revision.lessons.length + ' уроков',
+      description: 'Оригинальные учебные материалы BEEGEEK. Предыдущая редакция курса доступна в архиве Ilmhona.' };
+    if (activate && active && !isLive) {
+      // Preserve the previous course and every related record under its archive address.
+      assert.equal(await db.course.count({ where: { slug: archiveSlug } }), 0, 'Адрес архива уже занят');
+      await db.course.update({ where: { id: active.id }, data: { slug: archiveSlug, title: 'Python LVL 0 · архив Ilmhona' } });
+    }
+    const published = activate || isLive;
+    const data = { ...course, slug: published ? liveSlug : stageSlug, isPublished: published };
+    await db.course.upsert({ where: { id: courseId }, create: { id: courseId, ...data }, update: data });
+    for (const [model, rows] of [[db.module, revision.modules], [db.lesson, revision.lessons], [db.lessonStep, revision.steps]]) {
+      const known = new Map((await model.findMany({ where: { id: { in: rows.map(row => row.id) } } })).map(row => [row.id, row]));
+      const newRows = rows.filter(row => !known.has(row.id));
+      for (let offset = 0; offset < newRows.length; offset += 100) {
+        await model.createMany({ data: newRows.slice(offset, offset + 100) });
+      }
+      for (const { id, ...row } of rows.filter(row => known.has(row.id))) {
+        if (Object.entries(row).some(([key, value]) => known.get(id)[key] !== value)) {
+          await model.update({ where: { id }, data: row });
+        }
+      }
+    }
+    return true;
+  }, { timeout: 180_000 });
+}
+
+if (require.main === module) {
+  const [action = '--stage', path] = process.argv.slice(2);
+  assert.ok(['--audit', '--stage', '--activate', '--rollback'].includes(action), 'Неизвестный режим импорта');
+  if (action === '--audit') {
+    const { audit, closed } = buildRevision();
+    if (path) writeFileSync(path, JSON.stringify({ sourceDigest, audit, closed }, null, 2) + '\n');
+    const counts = audit.reduce((out, row) => ({ ...out, [row.kind]: (out[row.kind] ?? 0) + 1 }), {});
+    console.log({ sourceDigest, counts, closed: closed.length, verifiedCode: audit.filter(row => row.grading === 'verified').length,
+      structured: audit.reduce((n, row) => n + row.structuredSamples, 0),
+      openTables: audit.reduce((n, row) => n + row.openTableTests, 0) });
+  } else {
+    const { PrismaClient } = require('@prisma/client');
+    const prisma = new PrismaClient();
+    seedStepik(prisma, { activate: action === '--activate', rollback: action === '--rollback' })
+      .then(changed => console.log(changed ? 'Операция с редакцией Stepik завершена' : 'Активная редакция не изменилась'))
+      .catch(error => { console.error(error); process.exitCode = 1; })
+      .finally(() => prisma.$disconnect());
+  }
+}
+module.exports = { buildRevision, seedStepik, courseId };

@@ -1,3 +1,4 @@
+import { isStepikStep, readStepik } from '@/lib/stepik';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
@@ -57,6 +58,9 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: 'Шаг урока не найден' }, { status: 404 });
       }
 
+      if (isStepikStep(step.id) && readStepik(step.id, step.quizData)?.grading !== 'verified') {
+        return NextResponse.json({ error: 'Для этого задания пока нет проверенного набора тестов' }, { status: 422 });
+      }
       language = courseLanguage(step.lesson.module.course.slug);
       targetLessonId = step.lessonId;
       maxScore = step.maxScore;
@@ -101,6 +105,9 @@ export async function POST(req: Request) {
           testCases = [];
         }
       } else if (assignment.step?.testCases) {
+        if (isStepikStep(assignment.step.id) && readStepik(assignment.step.id, assignment.step.quizData)?.grading !== 'verified') {
+          return NextResponse.json({ error: 'Для этого задания пока нет проверенного набора тестов' }, { status: 422 });
+        }
         try {
           const parsed = JSON.parse(assignment.step.testCases);
           if (Array.isArray(parsed) && parsed.length > 0 && parsed[0].testCases) {

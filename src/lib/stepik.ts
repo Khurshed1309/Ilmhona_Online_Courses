@@ -1,0 +1,67 @@
+export type StepikKind = 'text' | 'code' | 'choice' | 'string' | 'number' | 'matching' | 'fill-blanks' | 'sorting' | 'table' | 'video';
+
+export type StepikInteraction =
+  | { kind: 'choice'; options: string[]; multiple: boolean }
+  | { kind: 'string' | 'number' }
+  | { kind: 'matching'; prompts: string[]; options: string[] }
+  | { kind: 'fill-blanks'; segments: string[]; options: string[][] }
+  | { kind: 'sorting'; options: string[] }
+  | { kind: 'table'; rows: string[]; columns: string[]; multiple: boolean };
+
+export interface StepikData {
+  sourceId: number;
+  kind: StepikKind;
+  sourceUrl: string;
+  grading: 'verified' | 'unavailable';
+  video: string | null;
+  missing: string[];
+  interaction?: StepikInteraction;
+}
+
+type Key = string | (string | number | number[])[];
+type PrivateStepik = StepikData & { accepted?: Key[]; tolerance?: number };
+
+export const stepikLabels: Record<string, string> = {
+  THEORY: 'Теория', VIDEO: 'Видео', CODE_PRACTICE: 'Программирование',
+  STEPIK_CHOICE: 'Выбор ответа', STEPIK_STRING: 'Текстовый ответ', STEPIK_NUMBER: 'Числовой ответ',
+  STEPIK_MATCHING: 'Соответствие', STEPIK_FILL_BLANKS: 'Заполнение пропусков',
+  STEPIK_SORTING: 'Сортировка', STEPIK_TABLE: 'Таблица',
+};
+
+export const isStepikStep = (id: string) => /^stepik-58852-step-\d+$/.test(id);
+
+export function readStepik(id: string, raw: string | null): PrivateStepik | null {
+  if (!isStepikStep(id) || !raw) return null;
+  try {
+    const data: PrivateStepik = JSON.parse(raw);
+    return 'stepik-58852-step-' + data.sourceId === id ? data : null;
+  } catch { return null; }
+}
+
+export function publicStepik(id: string, raw: string | null): StepikData | null {
+  const data = readStepik(id, raw);
+  if (!data) return null;
+  const { sourceId, kind, sourceUrl, grading, video, missing, interaction } = data;
+  return { sourceId, kind, sourceUrl, grading, video, missing, interaction };
+}
+
+export function checkStepik(data: PrivateStepik | null, answer: unknown): boolean | null {
+  const { interaction, accepted } = data ?? {};
+  if (data?.grading !== 'verified' || !interaction || !accepted?.length) return null;
+  if (interaction.kind === 'number') {
+    if (typeof answer !== 'string' || !/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:e[+-]?\d+)?$/i.test(answer.trim())) return false;
+    const value = Number(answer.replace(',', '.'));
+    return Number.isFinite(value) && accepted.some(expected =>
+      typeof expected === 'string' && Math.abs(value - Number(expected)) <= (data.tolerance ?? 0));
+  }
+  function canonical(value: unknown): string | undefined {
+    if (interaction?.kind === 'choice' && Array.isArray(value) && value.every(Number.isInteger)) {
+      return JSON.stringify([...value].sort((a, b) => a - b));
+    }
+    if (interaction?.kind === 'table' && Array.isArray(value) && value.every(row => Array.isArray(row) && row.every(Number.isInteger))) {
+      return JSON.stringify(value.map(row => [...row].sort((a, b) => a - b)));
+    }
+    return JSON.stringify(value);
+  }
+  return accepted.some(expected => canonical(expected) === canonical(answer));
+}

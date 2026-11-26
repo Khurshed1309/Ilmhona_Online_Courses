@@ -10,7 +10,9 @@ import StepStepper, { type StepItem } from '@/components/StepStepper';
 import CodeEditor, { type TestCase } from '@/components/CodeEditor';
 import QuizStep from '@/components/QuizStep';
 import MarkdownView from '@/components/MarkdownView';
-import type { QuizAnswer } from '@/lib/quizzes';
+import StepikMaterial from '@/components/StepikMaterial';
+import StepikExercise from '@/components/StepikExercise';
+import { stepikLabels, type StepikData } from '@/lib/stepik';
 import PythonReference from '@/components/PythonReference';
 import ResizeHandle from '@/components/ResizeHandle';
 import StudyDrawer from '@/components/StudyDrawer';
@@ -32,6 +34,7 @@ interface Step extends StepItem {
   hasSolution?: boolean;
   userCode?: string;
   starterCode?: string;
+  stepik?: StepikData;
 }
 interface OutlineLesson { id: string; title: string; isCompleted: boolean; completedSteps?: number; totalSteps?: number }
 interface Outline {
@@ -111,6 +114,7 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
   const [narrow, setNarrow] = useState(false);
   const [mobileView, setMobileView] = useState<MobileView>('task');
   const [split, setSplit] = useState(DEFAULT_SPLIT);
+  const [splitStepik, setSplitStepik] = useState(false);
   const [search, setSearch] = useState('');
   const contents = useRef<HTMLDialogElement>(null);
   const region = useRef<HTMLDivElement>(null);
@@ -184,7 +188,7 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
     }));
   }
 
-  async function saveStep(stepId: string, answers?: QuizAnswer[]) {
+  async function saveStep(stepId: string, answers?: unknown) {
     const res = await fetch('/api/student/step-complete', {
       signal: AbortSignal.timeout(18_000),
       method: 'POST',
@@ -222,14 +226,20 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
   const code = step.stepType === 'CODE_PRACTICE';
   const quiz = step.stepType === 'QUIZ';
   const cases = code ? publicCases(step.testCases) : [];
-  const task = taskCopy(step);
+  const imported = step.stepik;
+  const isInteraction = Boolean(imported && step.stepType.startsWith('STEPIK_'));
+  const singleColumn = Boolean(imported && (!splitStepik || narrow));
+  const splitWorkspace = code && !singleColumn;
+  const canSubmit = !imported || imported.grading === 'verified';
+  const visibleExamples = imported ? cases.filter(sample => sample.origin === 'stepik-sample') : cases;
+  const task = imported ? { heading: step.title, difficulty: null, body: step.content } : taskCopy(step);
   const last = index === lesson.steps.length - 1;
   const nextLabel = last ? (lesson.nextLesson ? 'Следующий урок' : 'К курсу') : 'Дальше';
 
   async function next() {
     if (savePending.current.has(step.id) || !lesson) return;
     const selected = navigation.current;
-    if (!code && !quiz && !step.isCompleted && lesson.draftOwner) {
+    if ((!imported ? !code && !quiz : ['THEORY', 'VIDEO'].includes(step.stepType)) && !step.isCompleted && lesson.draftOwner) {
       savePending.current.add(step.id);
       setPendingTheory(new Set(savePending.current));
       setSaveError('');
@@ -268,7 +278,7 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
   const finishedLessons = (outline?.completedLessons ?? 0) + (currentFinished && !wasFinished ? 1 : 0);
 
   return (
-    <div className={`study-surface ${s.player} ${code ? s.coding : ''}`}>
+    <div className={`study-surface ${s.player} ${splitWorkspace ? s.coding : imported ? s.stepikFlow : ''}`}>
       <div className={s.top}>
       <header className={s.header}>
         <Link className={s.back} href={courseHref(lesson.courseSlug)} prefetch={false} aria-label="Курс">
@@ -316,41 +326,47 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
 
       {code ? (
         <>
-          <div className={s.mobileTabs} role="group" aria-label="Рабочая область">
+          {splitWorkspace && <div className={s.mobileTabs} role="group" aria-label="Рабочая область">
             {([['task', 'Условие'], ['code', 'Код'], ['result', 'Результат']] as const).map(([view, label]) =>
               <button key={view} type="button" aria-pressed={mobileView === view} onClick={() => setMobileView(view)}>{label}</button>
             )}
-          </div>
-          <div ref={region} className={s.workspace} style={{ '--statement': split + '%' } as CSSProperties}>
-            <article ref={statement} key={step.id} className={`${s.statement} motion-enter`} hidden={narrow && mobileView !== 'task'}>
-              <h1 ref={title} tabIndex={-1}>{task.heading}</h1>
+          </div>}
+          <div ref={region} className={singleColumn ? s.importedFlow : s.workspace} style={{ '--statement': split + '%' } as CSSProperties}>
+            <article ref={statement} key={step.id} className={`${s.statement} motion-enter`} hidden={splitWorkspace && narrow && mobileView !== 'task'}>
+              {imported && <div className={s.importedLayout}>
+                <p className={s.context}>Прогресс: {finishedSteps}/{lesson.steps.length}</p>
+                {!narrow && <button type="button" className="btn btn-ghost btn-sm" aria-pressed={splitStepik}
+                  onClick={() => setSplitStepik(value => !value)}>{splitStepik ? 'Вертикальный режим' : 'Разделённый экран'}</button>}
+              </div>}
+              <h1 ref={title} tabIndex={-1}>{imported ? lesson.title : task.heading}</h1>
               {task.difficulty && <p className={s.difficulty}>{task.difficulty}</p>}
-              <MarkdownView content={task.body} />
-              {cases.length > 0 && !/^\|.*Входные данные/m.test(task.body) &&
+              {imported ? <StepikMaterial html={step.content} data={imported} /> : <MarkdownView content={task.body} />}
+              {imported && !canSubmit && <p className={s.importedNotice}>Код можно запускать с открытыми или своими данными. Проверка с зачётом появится после проверки набора тестов Ilmhona.</p>}
+              {visibleExamples.length > 0 && !/^\|.*Входные данные/m.test(task.body) &&
                 <section className={s.examples} aria-label="Примеры">
                   <h2>Примеры</h2>
-                  {cases.map((sample, position) => <div className={s.example} key={position}>
+                  {visibleExamples.map((sample, position) => <div className={s.example} key={position}>
                     {([['Ввод', sample.input], ['Вывод', sample.expectedOutput]] as const).map(([label, value]) =>
                       <div key={label} className={s.exampleCell}>
-                        <div><span>{label} {cases.length > 1 && position + 1}</span>
+                        <div><span>{label} {visibleExamples.length > 1 && position + 1}</span>
                           {value !== '' && <CopyText value={value} label={'Копировать ' + label.toLowerCase() + ' примера ' + (position + 1)} />}
                         </div>
-                        <pre tabIndex={0}>{value === '' ? '—' : value.replace(/\n$/, '')}</pre>
+                        <pre tabIndex={0}>{value === '' ? '—' : imported ? value : value.replace(/\n$/, '')}</pre>
                       </div>
                     )}
                   </div>)}
                 </section>}
             </article>
-            <ResizeHandle orientation="vertical" label="Ширина условия" className={s.divider}
+            {splitWorkspace && <ResizeHandle orientation="vertical" label="Ширина условия" className={s.divider}
               value={split} min={30} max={60} onChange={setSplit} onReset={() => setSplit(DEFAULT_SPLIT)}
               valueAt={x => {
                 const box = region.current?.getBoundingClientRect();
                 return box ? (x - box.left) / box.width * 100 : split;
-              }} />
-            <div className={s.editorMount} hidden={narrow && mobileView === 'task'}>
+              }} />}
+            <div className={s.editorMount} hidden={splitWorkspace && narrow && mobileView === 'task'}>
               <CodeEditor key={step.id} stepId={step.id} language={lesson.language}
-                draftOwner={lesson.draftOwner} touchEditor={narrow}
-                mobileResult={narrow && mobileView === 'result'} onShowResults={() => setMobileView('result')}
+                draftOwner={lesson.draftOwner} touchEditor={narrow} inlineIO={singleColumn} canSubmit={canSubmit}
+                mobileResult={splitWorkspace && narrow && mobileView === 'result'} onShowResults={() => setMobileView('result')}
                 initialCode={drafts.current.get(step.id) ?? (step.userCode || step.starterCode)} starterCode={step.starterCode}
                 onDraftChange={code => drafts.current.set(step.id, code)}
                 testCases={cases} onSubmissionSuccess={score => markComplete(step.id, score)}
@@ -361,8 +377,8 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
         </>
       ) : (
         <article key={step.id} className={`${s.reading} ${quiz ? s.question : ''} motion-enter`}>
-          <p className={s.context}>{lesson.module.title} <span aria-hidden> / </span> {step.title.startsWith('ДЗ · ') ? 'Домашнее задание' : quiz ? 'Практика' : 'Теория'}</p>
-          {!quiz && <h1 ref={title} tabIndex={-1}>{cleanTitle(step.title)}</h1>}
+          <p className={s.context}>{lesson.module.title} <span aria-hidden> / </span> {imported ? (stepikLabels[step.stepType] ?? 'Практика') + ' · ' + finishedSteps + '/' + lesson.steps.length : step.title.startsWith('ДЗ · ') ? 'Домашнее задание' : quiz ? 'Практика' : 'Теория'}</p>
+          {!quiz && <h1 ref={title} tabIndex={-1}>{imported ? lesson.title : cleanTitle(step.title)}</h1>}
           {quiz
             ? <QuizStep key={step.id} language={lesson.language} headingRef={title} quizDataJson={step.quizData ?? ''} isCompleted={step.isCompleted}
                 onCheck={async answers => {
@@ -370,7 +386,12 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
                   if (!data.quiz) throw new Error('Сервер не вернул ответы теста.');
                   return { ...data.quiz, score: data.score };
                 }} />
-            : <MarkdownView content={step.content} />}
+            : imported ? <>
+                <StepikMaterial html={step.content} data={imported} />
+                {isInteraction && (imported.interaction ? <StepikExercise task={imported.interaction}
+                  onCheck={async answer => Boolean((await saveStep(step.id, answer)).stepCompleted)} />
+                  : <p className={s.importedNotice}>Автопроверка в Ilmhona недоступна. Пройдите этот шаг на Stepik по ссылке выше.</p>)}
+              </> : <MarkdownView content={step.content} />}
           {saveError && <p className="alert alert-danger" role="alert">{saveError}</p>}
           {lesson.historicalProgress ? <p className={s.history}>Пройденных шагов прошлой версии: {lesson.historicalProgress}.</p> : null}
           {nav}
