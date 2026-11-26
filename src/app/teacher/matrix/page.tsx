@@ -1,14 +1,20 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { Suspense, useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { RefreshCw } from 'lucide-react';
 import { CPP_COURSE } from '@/lib/courses';
 import HomeworkMatrix from '@/components/HomeworkMatrix';
 
 export default function TeacherMatrixPage() {
+  return <Suspense fallback={<div className="loading-screen"><div className="spinner" /></div>}><TeacherMatrix /></Suspense>;
+}
+
+function TeacherMatrix() {
+  const query = useSearchParams();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [slug, setSlug] = useState(CPP_COURSE);
+  const [slug, setSlug] = useState(() => query.get('course') || CPP_COURSE);
 
   const loadMatrix = async () => {
     setLoading(true);
@@ -40,14 +46,14 @@ export default function TeacherMatrixPage() {
       </div>
 
       {data?.courses?.length > 0 && (
-        <label style={{ display: 'inline-grid', gap: 6, marginBottom: 16 }}>
-          Курс
-          <select className="input" value={slug} onChange={(event) => setSlug(event.target.value)}>
+        <div style={{ display: 'inline-grid', gap: 6, marginBottom: 16 }}>
+          <label htmlFor="matrix-course">Курс</label>
+          <select id="matrix-course" className="input" value={slug} onChange={(event) => setSlug(event.target.value)}>
             {data.courses.map((course: { slug: string; title: string }) => (
               <option key={course.slug} value={course.slug}>{course.title}</option>
             ))}
           </select>
-        </label>
+        </div>
       )}
       {loading ? (
         <div className="loading-screen" style={{ minHeight: '40vh' }}><div className="spinner" /></div>

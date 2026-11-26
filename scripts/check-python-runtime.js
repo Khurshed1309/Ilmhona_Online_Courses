@@ -21,6 +21,11 @@ assert.deepEqual(run('print(input())', 'Привет 🌍\n'),
   { status: 'SUCCESS', output: 'Привет 🌍\n', stderr: '' });
 assert.deepEqual(run('import sys\nprint("answer")\nprint("notice", file=sys.stderr)'),
   { status: 'SUCCESS', output: 'answer\n', stderr: 'notice\n' });
+const noInput = run("print(repr(input()))");
+assert.equal(noInput.status, 'RUNTIME_ERROR');
+assert.match(noInput.stderr, /EOFError/);
+assert.deepEqual(run("print(repr(input()))", '\n'),
+  { status: 'SUCCESS', output: "''\n", stderr: '' });
 const runtimeError = run('print("before")\nraise ValueError("bad value")');
 assert.equal(runtimeError.status, 'RUNTIME_ERROR');
 assert.equal(runtimeError.output, 'before\n');

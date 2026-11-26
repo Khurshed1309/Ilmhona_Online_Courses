@@ -54,3 +54,12 @@ export function DesignSwitcher() {
     </nav>
   );
 }
+
+export function DesignPreviewNotice() {
+  return (
+    <aside className={sw.previewNotice} aria-label="Демонстрационный режим">
+      <span><strong>Демо дизайна.</strong> Результаты запуска показаны для примера. Код не выполняется, прогресс не сохраняется.</span>
+      <Link href="/student/course">К настоящим урокам</Link>
+    </aside>
+  );
+}

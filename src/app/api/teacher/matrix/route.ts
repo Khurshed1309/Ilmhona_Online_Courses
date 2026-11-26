@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { activeLessonStep } from '@/lib/lesson-steps';
+import { oldestGroupFirst } from '@/lib/teacher-scope';
 
 import { CPP_COURSE } from '@/lib/courses';
 
@@ -12,10 +13,12 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: 'Доступ запрещен' }, { status: 403 });
     }
 
-    const groups = await db.group.findMany({
+    const teacherGroup = await db.group.findFirst({
       where: { teacherId: user.userId },
+      orderBy: oldestGroupFirst,
       include: {
         students: {
+          where: { role: 'STUDENT' },
           orderBy: { name: 'asc' },
           select: {
             id: true,
@@ -27,7 +30,6 @@ export async function GET(req: Request) {
       },
     });
 
-    const teacherGroup = groups[0];
     const students = teacherGroup?.students || [];
     const studentIds = students.map((s) => s.id);
 
@@ -71,12 +73,19 @@ export async function GET(req: Request) {
       where: {
         studentId: { in: studentIds },
         isCompleted: true,
+        step: { ...activeLessonStep, lesson: { module: { course: { slug, isPublished: true } } } },
       },
       select: {
         studentId: true,
         stepId: true,
       },
     });
+
+    const lessonProgresses = await db.lessonProgress.findMany({
+      where: { studentId: { in: studentIds }, isCompleted: true, lesson: { module: { course: { slug, isPublished: true } } } },
+      select: { studentId: true, lessonId: true },
+    });
+    const completedLessonsSet = new Set(lessonProgresses.map(({ studentId, lessonId }) => `${studentId}:${lessonId}`));
 
     // Set of completed step keys: `${studentId}:${stepId}`
     const completedSet = new Set(stepProgresses.map((sp) => `${sp.studentId}:${sp.stepId}`));
@@ -100,9 +109,9 @@ export async function GET(req: Request) {
           }
         }
 
-        const totalSteps = les.totalSteps || 1;
-        const percent = Math.round((doneSteps / totalSteps) * 100);
-        const isCompleted = percent >= 100 || doneSteps === totalSteps;
+        const totalSteps = les.totalSteps;
+        const percent = totalSteps > 0 ? Math.round((doneSteps / totalSteps) * 100) : 0;
+        const isCompleted = completedLessonsSet.has(`${st.id}:${les.id}`) || (totalSteps > 0 && doneSteps === totalSteps);
         if (isCompleted) completedLessons++;
 
         const status = isCompleted ? 'COMPLETED' : doneSteps > 0 ? 'IN_PROGRESS' : 'NOT_STARTED';
@@ -143,10 +152,8 @@ export async function GET(req: Request) {
       })),
       matrix: finalMatrix,
     });
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: error.message },
-      { status: 500 }
-    );
+  } catch (error) {
+    console.error('teacher/matrix failed', error);
+    return NextResponse.json({ error: 'Не удалось загрузить матрицу' }, { status: 500 });
   }
 }

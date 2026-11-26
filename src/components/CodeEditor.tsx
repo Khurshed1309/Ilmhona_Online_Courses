@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import Editor, { type OnMount } from '@monaco-editor/react';
+import Editor, { loader, type OnMount } from '@monaco-editor/react';
 import {
   ChevronDown, Check, CheckCircle2, Code2, Copy, CornerDownRight,
   Maximize2, Minimize2, Minus, Play, Plus, RotateCcw, Send,
@@ -9,6 +9,9 @@ import {
 } from 'lucide-react';
 import { useTheme } from '@/components/ThemeProvider';
 import s from './CodeEditor.module.css';
+
+// Keep editor assets on the same origin; the plain editor remains available.
+if (typeof window !== 'undefined') loader.config({ paths: { vs: '/monaco/vs' } });
 
 export interface TestCase {
   input: string;
@@ -505,9 +508,18 @@ export default function CodeEditor({
                 </details>
               </>
             ) : (
-              <textarea className={s.stdin} aria-label="Свои входные данные" value={customInput}
-                onChange={event => setCustomInput(event.target.value)} spellCheck={false} autoCapitalize="off"
-                placeholder="Введите данные по одной строке" rows={3} />
+              <>
+                <textarea className={s.stdin} aria-label="Свои входные данные" value={customInput}
+                  aria-describedby={language === 'python' ? `${uid}-input-hint` : undefined}
+                  onChange={event => setCustomInput(event.target.value)}
+                  spellCheck={false} autoCapitalize="off" autoCorrect="off"
+                  placeholder="Введите данные по одной строке" rows={3} />
+                {language === 'python' && (
+                  <p id={`${uid}-input-hint`} className={s.inputHint}>
+                    Чтобы передать пустую строку, нажмите Enter один раз. Если ввод не нужен, оставьте поле пустым.
+                  </p>
+                )}
+              </>
             )}
           </div>
         </section>

@@ -1,13 +1,19 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { db } from '@/lib/db';
-import { signToken, AUTH_COOKIE_NAME } from '@/lib/auth';
+import { signToken, AUTH_COOKIE_NAME, isUserRole, sessionsConfigured } from '@/lib/auth';
+
+const INVALID_LOGIN = 'Неверный email или пароль';
 
 export async function POST(req: Request) {
   try {
-    const { email, password } = await req.json();
+    if (!sessionsConfigured()) {
+      return NextResponse.json({ error: 'Вход временно недоступен' }, { status: 503 });
+    }
+    const { email, password } = (await req.json().catch(() => null)) ?? {};
 
-    if (!email || !password) {
+    if (typeof email !== 'string' || !email.trim() || email.length > 254
+      || typeof password !== 'string' || !password || password.length > 256) {
       return NextResponse.json(
         { error: 'Укажите email и пароль' },
         { status: 400 }
@@ -19,9 +25,9 @@ export async function POST(req: Request) {
       include: { group: true },
     });
 
-    if (!user) {
+    if (!user || !isUserRole(user.role)) {
       return NextResponse.json(
-        { error: 'Пользователь с таким email не найден' },
+        { error: INVALID_LOGIN },
         { status: 401 }
       );
     }
@@ -29,7 +35,7 @@ export async function POST(req: Request) {
     const isMatch = await bcrypt.compare(password, user.passwordHash);
     if (!isMatch) {
       return NextResponse.json(
-        { error: 'Неверный пароль' },
+        { error: INVALID_LOGIN },
         { status: 401 }
       );
     }
@@ -38,7 +44,7 @@ export async function POST(req: Request) {
       userId: user.id,
       email: user.email,
       name: user.name,
-      role: user.role as any,
+      role: user.role,
       groupId: user.groupId,
     });
 
@@ -64,9 +70,10 @@ export async function POST(req: Request) {
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
+    console.error('Login failed', error);
     return NextResponse.json(
-      { error: `Ошибка сервера: ${error.message}` },
+      { error: 'Не удалось войти' },
       { status: 500 }
     );
   }

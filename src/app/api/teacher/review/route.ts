@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { submissionsOf } from '@/lib/teacher-scope';
 
 export async function GET(req: Request) {
   try {
@@ -16,8 +17,9 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: 'ID отправки не указан' }, { status: 400 });
     }
 
-    const submission = await db.submission.findUnique({
-      where: { id: submissionId },
+    const scope = submissionsOf(user.userId);
+    const submission = await db.submission.findFirst({
+      where: { id: submissionId, ...scope },
       include: {
         student: {
           select: { id: true, name: true, email: true, avatar: true },
@@ -35,10 +37,10 @@ export async function GET(req: Request) {
     const previousAttempts = await db.submission.findMany({
       where: {
         studentId: submission.studentId,
-        OR: [
-          { assignmentId: submission.assignmentId || undefined },
-          { stepId: submission.stepId || undefined },
-        ],
+        ...scope,
+        ...(submission.assignmentId
+          ? { assignmentId: submission.assignmentId }
+          : submission.stepId ? { assignmentId: null, stepId: submission.stepId } : { id: submission.id }),
       },
       orderBy: { createdAt: 'desc' },
       select: {
@@ -66,11 +68,9 @@ export async function GET(req: Request) {
       },
       previousAttempts,
     });
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: error.message },
-      { status: 500 }
-    );
+  } catch (error) {
+    console.error('teacher/review failed', error);
+    return NextResponse.json({ error: 'Не удалось обработать проверку' }, { status: 500 });
   }
 }
 
@@ -81,32 +81,30 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Доступ запрещен' }, { status: 403 });
     }
 
-    const { submissionId, grade, feedback, status } = await req.json();
-
-    if (!submissionId) {
-      return NextResponse.json({ error: 'submissionId не передан' }, { status: 400 });
+    const { submissionId, grade, feedback = '', status } = (await req.json().catch(() => null)) ?? {};
+    if (typeof submissionId !== 'string' || !submissionId
+      || typeof grade !== 'number' || !Number.isInteger(grade) || grade < 0 || grade > 100
+      || typeof feedback !== 'string' || feedback.length > 8000
+      || (status !== undefined && status !== 'ACCEPTED' && status !== 'NEEDS_REVISION')) {
+      return NextResponse.json({ error: 'Укажите отправку и целую оценку от 0 до 100' }, { status: 400 });
     }
 
-    const updated = await db.submission.update({
-      where: { id: submissionId },
+    const updated = await db.submission.updateMany({
+      where: { id: submissionId, ...submissionsOf(user.userId) },
       data: {
-        teacherGrade: grade !== undefined ? Number(grade) : undefined,
-        teacherFeedback: feedback || '',
-        status: status || (grade >= 60 ? 'ACCEPTED' : 'NEEDS_REVISION'),
+        teacherGrade: grade,
+        teacherFeedback: feedback,
+        status: status ?? (grade >= 60 ? 'ACCEPTED' : 'NEEDS_REVISION'),
         reviewedById: user.userId,
         reviewedAt: new Date(),
       },
-      include: {
-        student: { select: { id: true, name: true } },
-      },
     });
 
-    return NextResponse.json({ success: true, submission: updated });
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: error.message },
-      { status: 500 }
-    );
+    if (!updated.count) return NextResponse.json({ error: 'Отправка не найдена' }, { status: 404 });
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error('teacher/review failed', error);
+    return NextResponse.json({ error: 'Не удалось обработать проверку' }, { status: 500 });
   }
 }
 

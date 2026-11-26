@@ -10,26 +10,40 @@ import s from './teacher.module.css';
 export default function TeacherDashboardPage() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [course, setCourse] = useState('');
+  const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [profileId, setProfileId] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch('/api/teacher/stats')
-      .then((res) => res.json())
-      .then((json) => setData(json))
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, []);
+    const controller = new AbortController();
+    setLoading(true);
+    setError(null);
+    const query = course ? `?course=${encodeURIComponent(course)}` : '';
+    fetch(`/api/teacher/stats${query}`, { signal: controller.signal })
+      .then(async (res) => {
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || 'Не удалось загрузить успеваемость');
+        setData(json);
+      })
+      .catch((error: Error) => { if (!controller.signal.aborted) setError(error.message); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [course]);
 
-  if (loading) {
-    return <div className="loading-screen"><div className="spinner" /></div>;
-  }
-
-  const code = data?.group?.code || 'CPP2026';
-  const copyCode = () => {
-    navigator.clipboard.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const code = data?.group?.code;
+  const courses: { slug: string; title: string }[] = data?.courses ?? [];
+  const selectedCourse = course || data?.selectedCourse || '';
+  const matrixHref = selectedCourse ? `/teacher/matrix?course=${encodeURIComponent(selectedCourse)}` : '/teacher/matrix';
+  const copyCode = async () => {
+    if (!code || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
   };
 
   const students: any[] = data?.studentsProgress || [];
@@ -42,7 +56,7 @@ export default function TeacherDashboardPage() {
           <span className="eyebrow"><span className="tag tag-violet">Панель преподавателя</span></span>
           <h1 className="h1">{data?.group?.name || 'Учебная группа'}</h1>
         </div>
-        <div className={s.invite}>
+        {code && <div className={s.invite}>
           <span>
             <small>Код для регистрации студентов</small>
             <b className="num">{code}</b>
@@ -50,9 +64,20 @@ export default function TeacherDashboardPage() {
           <button onClick={copyCode} className="btn btn-secondary btn-sm">
             {copied ? <Check /> : <Copy />} {copied ? 'Скопировано' : 'Копировать'}
           </button>
-        </div>
+        </div>}
       </div>
 
+      {courses.length > 0 && (
+        <div style={{ display: 'inline-grid', gap: 6, marginBottom: 16 }}>
+          <label htmlFor="dashboard-course">Курс</label>
+          <select id="dashboard-course" className="input" value={selectedCourse} onChange={(event) => setCourse(event.target.value)}>
+            {courses.map((item) => <option key={item.slug} value={item.slug}>{item.title}</option>)}
+          </select>
+        </div>
+      )}
+      {error && <div role="alert" className="alert alert-danger">{error}</div>}
+      {loading && <div className="loading-screen" role="status" aria-label="Загрузка успеваемости"><div className="spinner" /></div>}
+      {!loading && !error && <>
       <div className={`card ${s.stats}`}>
         <div>
           <span className="icon-tile tile-violet"><Users /></span>
@@ -72,7 +97,7 @@ export default function TeacherDashboardPage() {
         <div>
           <span className="icon-tile tile-sun"><Layers /></span>
           <span className="stat-label">Пройдено этапов</span>
-          <span className="stat-value">{data?.totalCompletedSteps || 0}<small> / {data?.totalSteps || 0}</small></span>
+          <span className="stat-value">{data?.totalCompletedSteps || 0}<small> / {data?.totalStudentSteps || 0}</small></span>
         </div>
       </div>
 
@@ -83,7 +108,7 @@ export default function TeacherDashboardPage() {
             {lagging > 0 && <span className="muted">{lagging} отстают — прошли меньше 30% курса</span>}
           </div>
           <div className="row gap-8">
-            <Link href="/teacher/matrix" className="btn btn-secondary btn-sm">Матрица <ArrowRight /></Link>
+            <Link href={matrixHref} className="btn btn-secondary btn-sm">Матрица <ArrowRight /></Link>
             <Link href="/teacher/students" className="btn btn-ghost btn-sm">Управление</Link>
           </div>
         </div>
@@ -109,10 +134,11 @@ export default function TeacherDashboardPage() {
           </ul>
         ) : (
           <div className="empty">
-            В группе пока нет студентов. Передайте им код <b className="num">{code}</b> для регистрации.
+            {code ? <>В группе пока нет студентов. Передайте им код <b className="num">{code}</b> для регистрации.</> : 'Учебная группа пока не создана.'}
           </div>
         )}
       </section>
+      </>}
 
       {profileId && <StudentDetailModal studentId={profileId} onClose={() => setProfileId(null)} />}
     </div>

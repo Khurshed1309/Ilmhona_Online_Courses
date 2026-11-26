@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { runCppCode } from '@/lib/cpp-runner';
+import { cppRunnerBusy, runCppCode } from '@/lib/cpp-runner';
 import { getCurrentUser } from '@/lib/auth';
 import { pythonRunnerBusy, runPythonCode } from '@/lib/python-runner';
 
@@ -37,9 +37,8 @@ export async function POST(req: Request) {
       }
       return NextResponse.json(await runPythonCode(code, input));
     }
-    // Keep native C++ safeguards unchanged until the WASI runner rollout.
-    if (code.includes('#include <windows.h>') && (code.includes('system(') || code.includes('ShellExecute'))) {
-      return NextResponse.json({ status: 'RUNTIME_ERROR', error: 'Системные вызовы ОС недоступны.', executionTimeMs: 0 });
+    if (cppRunnerBusy() || pythonRunnerBusy()) {
+      return NextResponse.json({ error: 'Среда запуска занята. Повторите через несколько секунд.' }, { status: 429 });
     }
     return NextResponse.json(await runCppCode(code, input));
   } catch {

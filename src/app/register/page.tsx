@@ -13,7 +13,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<'STUDENT' | 'TEACHER'>('STUDENT');
-  const [inviteCode, setInviteCode] = useState('CPP2026');
+  const [inviteCode, setInviteCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -99,20 +99,20 @@ export default function RegisterPage() {
               <label htmlFor="password">Пароль</label>
               <div className="input-icon">
                 <Key />
-                <input id="password" className="input" type="password" required minLength={6} placeholder="Не меньше 6 символов"
+                <input id="password" className="input" type="password" required minLength={8} maxLength={72} autoComplete="new-password" placeholder="Не меньше 8 символов"
                   value={password} onChange={(e) => setPassword(e.target.value)} />
               </div>
             </div>
 
             {role === 'STUDENT' && (
               <div className="field">
-                <label htmlFor="invite">Код группы</label>
+                <label htmlFor="invite">Код группы (необязательно)</label>
                 <div className="input-icon">
                   <Users />
-                  <input id="invite" className="input num" type="text" placeholder="CPP2026"
+                  <input id="invite" className="input num" type="text" placeholder="Код от преподавателя"
                     value={inviteCode} onChange={(e) => setInviteCode(e.target.value)} />
                 </div>
-                <small className="subtle">Код выдаёт преподаватель</small>
+                <small className="subtle">Оставь поле пустым, чтобы заниматься самостоятельно.</small>
               </div>
             )}
 

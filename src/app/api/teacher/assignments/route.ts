@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { assignmentsOf, oldestGroupFirst, studentsOf } from '@/lib/teacher-scope';
 
 export async function GET() {
   try {
@@ -10,11 +11,13 @@ export async function GET() {
     }
 
     const assignments = await db.assignment.findMany({
+      where: assignmentsOf(user.userId),
       orderBy: { createdAt: 'desc' },
       include: {
         module: { select: { id: true, weekNumber: true, title: true } },
         lesson: { select: { id: true, title: true } },
         submissions: {
+          where: { student: studentsOf(user.userId) },
           select: {
             id: true,
             status: true,
@@ -50,11 +53,9 @@ export async function GET() {
     });
 
     return NextResponse.json({ assignments: formatted });
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: error.message },
-      { status: 500 }
-    );
+  } catch (error) {
+    console.error('teacher/assignments failed', error);
+    return NextResponse.json({ error: 'Не удалось обработать задание' }, { status: 500 });
   }
 }
 
@@ -77,13 +78,23 @@ export async function POST(req: Request) {
       testCases = '[]',
     } = await req.json();
 
-    if (!title || !moduleId) {
+    if (typeof title !== 'string' || !title.trim() || typeof moduleId !== 'string' || !moduleId
+      || (lessonId != null && lessonId !== '' && typeof lessonId !== 'string')
+      || (deadline != null && deadline !== '' && (typeof deadline !== 'string' || !Number.isFinite(Date.parse(deadline))))) {
       return NextResponse.json({ error: 'Укажите название и выберите модуль' }, { status: 400 });
     }
 
     const group = await db.group.findFirst({
       where: { teacherId: user.userId },
+      orderBy: oldestGroupFirst,
     });
+    if (!group) return NextResponse.json({ error: 'Группа не найдена' }, { status: 404 });
+
+    const module = await db.module.findFirst({
+      where: { id: moduleId, course: { isPublished: true }, ...(lessonId ? { lessons: { some: { id: lessonId } } } : {}) },
+      select: { id: true },
+    });
+    if (!module) return NextResponse.json({ error: 'Модуль или урок не найден' }, { status: 404 });
 
     const assignment = await db.assignment.create({
       data: {
@@ -91,7 +102,7 @@ export async function POST(req: Request) {
         description: description || '',
         moduleId,
         lessonId: lessonId || null,
-        groupId: group?.id || null,
+        groupId: group.id,
         deadline: deadline ? new Date(deadline) : null,
         maxScore: Number(maxScore) || 100,
         isAutoChecked: Boolean(isAutoChecked),
@@ -101,11 +112,9 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json({ success: true, assignment });
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: error.message },
-      { status: 500 }
-    );
+  } catch (error) {
+    console.error('teacher/assignments failed', error);
+    return NextResponse.json({ error: 'Не удалось обработать задание' }, { status: 500 });
   }
 }
 
@@ -123,13 +132,12 @@ export async function DELETE(req: Request) {
       return NextResponse.json({ error: 'ID задания не указан' }, { status: 400 });
     }
 
-    await db.assignment.delete({ where: { id: assignmentId } });
+    const removed = await db.assignment.deleteMany({ where: { id: assignmentId, ...assignmentsOf(user.userId) } });
+    if (!removed.count) return NextResponse.json({ error: 'Задание не найдено' }, { status: 404 });
     return NextResponse.json({ success: true });
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: error.message },
-      { status: 500 }
-    );
+  } catch (error) {
+    console.error('teacher/assignments failed', error);
+    return NextResponse.json({ error: 'Не удалось обработать задание' }, { status: 500 });
   }
 }
 

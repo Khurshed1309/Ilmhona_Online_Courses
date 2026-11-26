@@ -57,6 +57,7 @@ export default function LessonPlayerPage() {
   const [sidebarData, setSidebarData] = useState<any>(null);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [saveError, setSaveError] = useState('');
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isNarrow, setIsNarrow] = useState(false);
@@ -73,6 +74,7 @@ export default function LessonPlayerPage() {
     const controller = new AbortController();
     setLoading(true);
     setLesson(null);
+    setSaveError('');
     setWorkspaceMode('split');
 
     async function fetchLesson() {
@@ -133,21 +135,30 @@ export default function LessonPlayerPage() {
     }));
   };
 
-  const handleCompleteStep = async (stepId: string, score = 10) => {
+  const saveStep = async (stepId: string, answers?: number[]) => {
+    const res = await fetch('/api/student/step-complete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ stepId, answers }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.success) throw new Error(data?.error || 'Не удалось сохранить результат шага.');
+    if (data.stepCompleted) markComplete(stepId, data.score);
+    return data;
+  };
+
+  const handleCompleteStep = async (stepId: string) => {
+    setSaveError('');
     try {
-      const res = await fetch('/api/student/step-complete', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ stepId, score }),
-      });
-      if (res.ok) markComplete(stepId, score);
-    } catch (error) {
-      console.error(error);
+      await saveStep(stepId);
+    } catch (reason) {
+      setSaveError(reason instanceof Error ? reason.message : 'Не удалось сохранить результат шага.');
     }
   };
 
   const goToStep = (index: number) => {
     setCurrentStepIndex(index);
+    setSaveError('');
     if (isNarrow) setWorkspaceMode('task-only');
     setSamplesExpanded(true);
     window.scrollTo({ top: 0 });
@@ -157,7 +168,7 @@ export default function LessonPlayerPage() {
     if (!lesson) return;
     const cur = lesson.steps[currentStepIndex];
     if (cur && (cur.stepType === 'THEORY' || cur.stepType === 'SUMMARY') && !cur.isCompleted) {
-      await handleCompleteStep(cur.id, 10);
+      await handleCompleteStep(cur.id);
     }
     if (currentStepIndex < lesson.steps.length - 1) {
       goToStep(currentStepIndex + 1);
@@ -367,10 +378,11 @@ export default function LessonPlayerPage() {
                 <article className={s.reading}>
                   {stepHeading}
                   <MarkdownView content={currentStep.content} />
+                  {saveError && <p role="alert" className={s.doneNote}>{saveError}</p>}
                   {currentStep.isCompleted ? (
                     <p className={s.doneNote}><Check size={16} /> Шаг пройден</p>
                   ) : (
-                    <button onClick={() => handleCompleteStep(currentStep.id, 10)} className={`btn btn-ghost btn-sm ${s.markRead}`}>
+                    <button onClick={() => handleCompleteStep(currentStep.id)} className={`btn btn-ghost btn-sm ${s.markRead}`}>
                       <Check /> Отметить изученным
                     </button>
                   )}
@@ -457,7 +469,11 @@ export default function LessonPlayerPage() {
                     key={currentStep.id}
                     quizDataJson={currentStep.quizData}
                     isCompleted={currentStep.isCompleted}
-                    onComplete={score => handleCompleteStep(currentStep.id, score)}
+                    onCheck={async answers => {
+                      const data = await saveStep(currentStep.id, answers);
+                      if (!data.quiz) throw new Error('Сервер не вернул ответы теста.');
+                      return { ...data.quiz, score: data.score };
+                    }}
                     onNextStep={handleNextStep}
                   />
                 </div>

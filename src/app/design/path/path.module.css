@@ -281,3 +281,15 @@
   .node { width: 60px; height: 60px; }
   .label { width: 104px; }
 }
+
+
+@media (max-width: 900px) {
+  .hero, .mapGrid { grid-template-columns: minmax(0, 1fr); }
+  .hero > *, .mapGrid > * { min-width: 0; }
+}
+@media (max-width: 560px) {
+  .compare, .options { grid-template-columns: minmax(0, 1fr); }
+  .compare > *, .options > * { min-width: 0; }
+  .h1, .sectionH { overflow-wrap: anywhere; }
+  .map { overflow: hidden; }
+}

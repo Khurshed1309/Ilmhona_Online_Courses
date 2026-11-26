@@ -116,6 +116,7 @@ export default function TeacherReviewPage() {
               theme={theme === 'light' ? 'ilmhona-light' : 'ilmhona-dark'}
               beforeMount={defineIlmhonaThemes}
               value={sub.code}
+              loading={<pre tabIndex={0} aria-label="Код решения" style={{ margin: 0, padding: 16, maxHeight: '100%', overflow: 'auto' }}>{sub.code}</pre>}
               options={{
                 readOnly: true,
                 fontSize: 14,
