@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+
+node scripts/render-preview-database.cjs
+node node_modules/prisma/build/index.js db push --skip-generate
+node prisma/seed.js --render-preview
+node prisma/seed-stepik.js --activate
+exec node node_modules/next/dist/bin/next start -H 0.0.0.0

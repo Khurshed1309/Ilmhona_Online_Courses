@@ -1,39 +1,48 @@
 const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcryptjs');
 const path = require('path');
+const { randomBytes } = require('node:crypto');
+const { assertRenderPreviewDatabase } = require('../scripts/render-preview-database.cjs');
 const curriculum = require('../src/data/curriculum-compiled.json');
 
 const { seedPython } = require('./seed-python');
 const prisma = new PrismaClient();
 
-async function main() {
+const renderPreview = process.argv.includes('--render-preview');
+
+function assertLocalDatabase() {
   const rawDatabase = process.env.DATABASE_URL;
   const database = rawDatabase ? new URL(rawDatabase) : null;
   if (process.env.NODE_ENV === 'production' ||
       !database || !['localhost', '127.0.0.1', '[::1]', 'db', 'postgres'].includes(database.hostname)) {
     throw new Error('Общий демонстрационный seed разрешён только для локальной учебной базы.');
   }
+}
+
+async function seedDemo(prisma) {
   console.log('--- Инициализация образовательной платформы Ilmhona ---');
   console.log(`Загружено ${curriculum.length} уроков из учебной программы.`);
 
-  // Очистка таблиц
-  await prisma.feedback.deleteMany();
-  await prisma.submission.deleteMany();
-  await prisma.stepProgress.deleteMany();
-  await prisma.lessonProgress.deleteMany();
-  await prisma.userAchievement.deleteMany();
-  await prisma.achievement.deleteMany();
-  await prisma.assignment.deleteMany();
-  await prisma.lessonStep.deleteMany();
-  await prisma.lesson.deleteMany();
-  await prisma.module.deleteMany();
-  await prisma.course.deleteMany();
-  await prisma.user.deleteMany();
-  await prisma.group.deleteMany();
+  if (!renderPreview) {
+    // Очистка таблиц
+    await prisma.feedback.deleteMany();
+    await prisma.submission.deleteMany();
+    await prisma.stepProgress.deleteMany();
+    await prisma.lessonProgress.deleteMany();
+    await prisma.userAchievement.deleteMany();
+    await prisma.achievement.deleteMany();
+    await prisma.assignment.deleteMany();
+    await prisma.lessonStep.deleteMany();
+    await prisma.lesson.deleteMany();
+    await prisma.module.deleteMany();
+    await prisma.course.deleteMany();
+    await prisma.user.deleteMany();
+    await prisma.group.deleteMany();
+  }
 
   const salt = await bcrypt.genSalt(10);
-  const teacherPassword = await bcrypt.hash('teacher123', salt);
-  const studentPassword = await bcrypt.hash('student123', salt);
+  const teacherPassword = await bcrypt.hash(renderPreview ? randomBytes(32).toString('hex') : 'teacher123', salt);
+  const studentPassword = await bcrypt.hash(renderPreview ? randomBytes(32).toString('hex') : 'student123', salt);
 
   // 1. Преподаватель Ilmhona
   const teacher = await prisma.user.create({
@@ -493,8 +502,26 @@ async function main() {
   console.log(`--- Готово! Успешно создано: 8 модулей, ${createdLessons.length} уроков, ${totalStepsCount} интерактивных этапов (в среднем ${Math.round(totalStepsCount / createdLessons.length)} этапов на урок)! ---`);
 }
 
+async function main() {
+  if (!renderPreview) {
+    assertLocalDatabase();
+    await seedDemo(prisma);
+    await seedPython(prisma);
+    return;
+  }
+
+  assertRenderPreviewDatabase();
+  await prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(714128410362214052)::text`;
+    if (await tx.course.findUnique({ where: { slug: 'cpp-for-beginners' } })) return;
+    if (await tx.course.count() || await tx.user.count()) {
+      throw new Error('The dedicated preview database is not empty.');
+    }
+    await seedDemo(tx);
+  }, { timeout: 180_000 });
+}
+
 main()
-  .then(() => seedPython(prisma))
   .catch((e) => {
     console.error('Ошибка сидирования:', e);
     process.exit(1);
