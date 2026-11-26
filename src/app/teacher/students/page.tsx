@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Check, Copy, Search, Trash2, UserPlus, X } from 'lucide-react';
+import ModalDialog from '@/components/ModalDialog';
 import StudentDetailModal from '@/components/StudentDetailModal';
 import { initials } from '@/lib/format';
 import s from './students.module.css';
@@ -130,10 +131,10 @@ export default function TeacherStudentsPage() {
 
       <div className={`input-icon ${s.search}`}>
         <Search />
-        <input className="input" type="text" placeholder="Поиск по имени или почте" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input className="input" type="text" placeholder="Поиск по имени или почте" aria-label="Поиск по имени или почте" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
 
-      <div className="card table-wrap">
+      <div className="card table-wrap" role="region" aria-label="Список студентов" tabIndex={0}>
         {loading ? (
           <div className="loading-screen" style={{ minHeight: 200 }}><div className="spinner" /></div>
         ) : (
@@ -144,7 +145,7 @@ export default function TeacherStudentsPage() {
                 <th>Прогресс по всем курсам</th>
                 <th style={{ textAlign: 'right' }}>Уроков</th>
                 <th style={{ textAlign: 'right' }}>Принято решений</th>
-                <th />
+                <th scope="col"><span className="sr-only">Действия</span></th>
               </tr>
             </thead>
             <tbody>
@@ -153,7 +154,7 @@ export default function TeacherStudentsPage() {
                   <tr key={st.id}>
                     <td>
                       <button className={s.student} onClick={() => setProfileId(st.id)}>
-                        <span className="avatar">{st.avatar ? <img src={st.avatar} alt="" /> : initials(st.name)}</span>
+                        <span className="avatar" aria-hidden="true">{initials(st.name)}</span>
                         <span>
                           <b>{st.name}</b>
                           <small>{st.email}</small>
@@ -195,8 +196,7 @@ export default function TeacherStudentsPage() {
       {profileId && <StudentDetailModal studentId={profileId} onClose={() => setProfileId(null)} />}
 
       {isAddOpen && (
-        <div className="modal-backdrop" onClick={() => setIsAddOpen(false)}>
-          <div className="modal" style={{ maxWidth: 440 }} onClick={(e) => e.stopPropagation()}>
+        <ModalDialog label="Новый студент" maxWidth={440} onClose={() => setIsAddOpen(false)}>
             <div className="modal-head">
               <h3 className="h2">Новый студент</h3>
               <button className="icon-btn" onClick={() => setIsAddOpen(false)} title="Закрыть"><X /></button>
@@ -228,8 +228,7 @@ export default function TeacherStudentsPage() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+        </ModalDialog>
       )}
     </div>
   );

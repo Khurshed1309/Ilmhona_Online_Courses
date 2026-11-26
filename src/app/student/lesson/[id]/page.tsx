@@ -1,143 +1,178 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import {
-  ChevronRight, ChevronDown, Check, ArrowLeft, ArrowRight,
-  Maximize2, Minimize2, PanelLeftClose, PanelLeftOpen, Sun, Moon,
-  Columns2, FileText, Code2,
-} from 'lucide-react';
-import StepStepper from '@/components/StepStepper';
-import CodeEditor from '@/components/CodeEditor';
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Clipboard, Columns3, MoreHorizontal } from 'lucide-react';
+import StepStepper, { type StepItem } from '@/components/StepStepper';
+import CodeEditor, { type TestCase } from '@/components/CodeEditor';
 import QuizStep from '@/components/QuizStep';
 import MarkdownView from '@/components/MarkdownView';
 import type { QuizAnswer } from '@/lib/quizzes';
 import PythonReference from '@/components/PythonReference';
-import { courseHref } from '@/lib/courses';
+import ResizeHandle from '@/components/ResizeHandle';
+import StudyDrawer from '@/components/StudyDrawer';
+import { courseHref, lastLessonKey } from '@/lib/courses';
 import { useTheme } from '@/components/ThemeProvider';
 import s from './lesson.module.css';
 
-type WorkspaceMode = 'split' | 'task-only' | 'editor-only';
+const NARROW_QUERY = '(max-width: 800px)';
+const DEFAULT_SPLIT = 42;
+const DIFFICULTY = /^>\s*\*\*Сложность:\*\*\s*(.+)\n?/m;
+type MobileView = 'task' | 'code' | 'result';
 
-const workspaceModes: { id: WorkspaceMode; label: string; icon: typeof Columns2 }[] = [
-  { id: 'split', label: 'Рядом', icon: Columns2 },
-  { id: 'task-only', label: 'Условие', icon: FileText },
-  { id: 'editor-only', label: 'Код', icon: Code2 },
-];
-
-const NARROW_QUERY = '(max-width: 900px)';
-
-// Эмодзи в начале названия шага заменяется иконкой типа рядом с заголовком
-const stripLeadingEmoji = (title: string) => (title || '').replace(/^\p{Extended_Pictographic}️?\s*/u, '');
-
-// В условиях задач первая строка — «> **Сложность:** 🟡 Средний уровень».
-// Вынимаем её из текста и показываем компактным бейджем рядом с заголовком.
-const DIFFICULTY_RE = /^>\s*\*\*Сложность:\*\*\s*(.+)\n?/m;
-
-function splitDifficulty(content: string) {
-  const m = (content || '').match(DIFFICULTY_RE);
-  if (!m) return { difficulty: null, body: content };
-  const text = m[1];
-  const difficulty = /Лёгк|Легк/i.test(text)
-    ? { tone: 'easy', label: 'Лёгкий' }
-    : /Повыш|Сложн/i.test(text)
-      ? { tone: 'hard', label: 'Повышенный' }
-      : { tone: 'medium', label: 'Средний' };
-  return { difficulty, body: content.replace(m[0], '').replace(/^\s+/, '') };
+interface Step extends StepItem {
+  content: string;
+  maxScore: number;
+  score?: number;
+  testCases?: string;
+  quizData?: string;
+  hasSolution?: boolean;
+  userCode?: string;
+  starterCode?: string;
+}
+interface OutlineLesson { id: string; title: string; isCompleted: boolean }
+interface Outline {
+  completedLessons: number;
+  totalLessons: number;
+  modules: { id: string; title: string; lessons: OutlineLesson[] }[];
+}
+interface Lesson {
+  title: string;
+  courseSlug: string;
+  courseTitle: string;
+  module: { id: string; title: string };
+  language: 'python' | 'cpp';
+  draftOwner?: string;
+  historicalProgress?: number;
+  steps: Step[];
+  prevLesson?: OutlineLesson;
+  nextLesson?: OutlineLesson;
 }
 
-const hasExamplesTable = (content: string) => /^\|.*Входные данные/m.test(content || '');
+const cleanTitle = (value: string) => value.replace(/^\p{Extended_Pictographic}️?\s*/u, '');
+
+function taskCopy(step: Step) {
+  const heading = cleanTitle(step.title);
+  const parts = heading.split(' · ');
+  const homework = parts[0] === 'ДЗ';
+  const homeDifficulty = homework && parts.length > 2;
+  const difficulty = step.content.match(DIFFICULTY);
+  return {
+    heading: homework ? parts.slice(homeDifficulty ? 2 : 1).join(' · ') : heading,
+    difficulty: homeDifficulty ? parts[1] : difficulty ? cleanTitle(difficulty[1]) : null,
+    body: step.content.replace(DIFFICULTY, '').trimStart(),
+  };
+}
+
+function publicCases(value?: string): TestCase[] {
+  try {
+    const parsed = JSON.parse(value ?? '[]');
+    return Array.isArray(parsed) ? parsed.filter((test: TestCase) => !test.isHidden) : [];
+  } catch {
+    return [];
+  }
+}
+
+function CopyText({ value, label }: { value: string; label: string }) {
+  const [result, setResult] = useState('');
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value);
+      setResult('Скопировано');
+    } catch {
+      setResult('Выделите текст, чтобы скопировать');
+    }
+  }
+  return <button title={result || label} type="button" className={s.copy} onClick={copy} aria-label={label}>
+    {result === 'Скопировано' ? <Check size={14} /> : <Clipboard size={14} />}
+    {result && <span className="sr-only" role="status">{result}</span>}
+  </button>;
+}
 
 export default function LessonPlayerPage() {
-  const params = useParams();
+  const lessonId = useParams().id as string;
   const router = useRouter();
-  const lessonId = params.id as string;
   const { theme, toggleTheme } = useTheme();
-
-  const [lesson, setLesson] = useState<any>(null);
-  const [sidebarData, setSidebarData] = useState<any>(null);
-  const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [lesson, setLesson] = useState<Lesson | null>(null);
+  const [outline, setOutline] = useState<Outline | null>(null);
+  const [index, setIndex] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [failure, setFailure] = useState('');
   const [saveError, setSaveError] = useState('');
-
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [isNarrow, setIsNarrow] = useState(false);
-  const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>({});
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>('split');
-  const [splitPercent, setSplitPercent] = useState(45);
-  const [samplesExpanded, setSamplesExpanded] = useState(true);
-
-  const isDraggingRef = useRef(false);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [saving, setSaving] = useState(false);
+  const [narrow, setNarrow] = useState(false);
+  const [mobileView, setMobileView] = useState<MobileView>('task');
+  const [split, setSplit] = useState(DEFAULT_SPLIT);
+  const [search, setSearch] = useState('');
+  const contents = useRef<HTMLDialogElement>(null);
+  const region = useRef<HTMLDivElement>(null);
+  const statement = useRef<HTMLElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
     setLesson(null);
+    setFailure('');
     setSaveError('');
-    setWorkspaceMode('split');
+    setMobileView('task');
+    setSearch('');
 
-    async function fetchLesson() {
+    async function load() {
       try {
-        const res = await fetch(`/api/course/lesson/${lessonId}`, { signal: controller.signal });
+        const res = await fetch('/api/course/lesson/' + encodeURIComponent(lessonId), { signal: controller.signal });
         const data = await res.json();
-        if (controller.signal.aborted || !data.lesson) return;
+        if (!res.ok || !data.lesson) throw new Error(data.error || 'Не удалось открыть урок.');
+        if (controller.signal.aborted) return;
+        if (data.lesson.draftOwner) {
+          try { localStorage.setItem(lastLessonKey(data.lesson.draftOwner), lessonId); } catch {}
+        }
         setLesson(data.lesson);
-        setSidebarData(data.sidebar);
-        setExpandedModules(prev => ({ ...prev, [data.lesson.module.id]: true }));
-        const firstIncomplete = data.lesson.steps.findIndex((step: any) => !step.isCompleted);
-        setCurrentStepIndex(Math.max(0, firstIncomplete));
+        setOutline(data.sidebar);
+        setIndex(Math.max(0, data.lesson.steps.findIndex((step: Step) => !step.isCompleted)));
       } catch (error) {
-        if (!controller.signal.aborted) console.error(error);
+        if (!controller.signal.aborted) setFailure(error instanceof Error ? error.message : 'Не удалось открыть урок.');
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
     }
-    fetchLesson();
+    void load();
     return () => controller.abort();
   }, [lessonId]);
 
-  // На узких экранах панели идут друг под другом с переключателем «Условие / Код»,
-  // а содержание курса по умолчанию свёрнуто, чтобы не съедать ширину
   useEffect(() => {
-    const mq = window.matchMedia(NARROW_QUERY);
-    const sync = () => setIsNarrow(mq.matches);
+    const query = window.matchMedia(NARROW_QUERY);
+    const sync = () => setNarrow(query.matches);
     sync();
-    setSidebarOpen(window.innerWidth >= 1200);
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
   }, []);
 
-  const handleMouseDown = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    isDraggingRef.current = true;
-    const onMouseMove = (ev: MouseEvent) => {
-      if (!isDraggingRef.current || !containerRef.current) return;
-      const rect = containerRef.current.getBoundingClientRect();
-      const pct = Math.min(70, Math.max(25, ((ev.clientX - rect.left) / rect.width) * 100));
-      setSplitPercent(pct);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!narrow || !viewport) return;
+    const sync = () => {
+      if (viewport.scale === 1) document.documentElement.style.setProperty('--study-height', viewport.height + 'px');
     };
-    const onMouseUp = () => {
-      isDraggingRef.current = false;
-      window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('mouseup', onMouseUp);
+    sync();
+    viewport.addEventListener('resize', sync);
+    return () => {
+      viewport.removeEventListener('resize', sync);
+      document.documentElement.style.removeProperty('--study-height');
     };
-    window.addEventListener('mousemove', onMouseMove);
-    window.addEventListener('mouseup', onMouseUp);
-  }, []);
+  }, [narrow]);
 
-  const markComplete = (stepId: string, score: number) => {
-    setLesson((previous: any) => previous && ({
+  function markComplete(stepId: string, score: number) {
+    setLesson(previous => previous && ({
       ...previous,
-      steps: previous.steps.map((step: any) => step.id === stepId
+      steps: previous.steps.map(step => step.id === stepId
         ? { ...step, isCompleted: true, score: Math.max(step.score ?? 0, score) }
         : step),
     }));
-  };
+  }
 
-  const saveStep = async (stepId: string, answers?: QuizAnswer[]) => {
+  async function saveStep(stepId: string, answers?: QuizAnswer[]) {
     const res = await fetch('/api/student/step-complete', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -147,365 +182,168 @@ export default function LessonPlayerPage() {
     if (!res.ok || !data?.success) throw new Error(data?.error || 'Не удалось сохранить результат шага.');
     if (data.stepCompleted) markComplete(stepId, data.score);
     return data;
-  };
+  }
 
-  const handleCompleteStep = async (stepId: string) => {
+  function selectStep(next: number) {
+    setIndex(next);
     setSaveError('');
-    try {
-      await saveStep(stepId);
-    } catch (reason) {
-      setSaveError(reason instanceof Error ? reason.message : 'Не удалось сохранить результат шага.');
-    }
-  };
-
-  const goToStep = (index: number) => {
-    setCurrentStepIndex(index);
-    setSaveError('');
-    if (isNarrow) setWorkspaceMode('task-only');
-    setSamplesExpanded(true);
+    setMobileView('task');
+    statement.current?.scrollTo({ top: 0 });
     window.scrollTo({ top: 0 });
-  };
-
-  const handleNextStep = async () => {
-    if (!lesson) return;
-    const cur = lesson.steps[currentStepIndex];
-    if (cur && (cur.stepType === 'THEORY' || cur.stepType === 'SUMMARY') && !cur.isCompleted) {
-      await handleCompleteStep(cur.id);
-    }
-    if (currentStepIndex < lesson.steps.length - 1) {
-      goToStep(currentStepIndex + 1);
-    } else {
-      router.push(lesson.nextLesson ? `/student/lesson/${lesson.nextLesson.id}` : courseHref(lesson.courseSlug));
-    }
-  };
-
-  const handlePrevStep = () => {
-    if (currentStepIndex > 0) {
-      goToStep(currentStepIndex - 1);
-    } else if (lesson?.prevLesson) {
-      router.push(`/student/lesson/${lesson.prevLesson.id}`);
-    }
-  };
-
-  const toggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {});
-      setIsFullscreen(true);
-    } else {
-      document.exitFullscreen().catch(() => {});
-      setIsFullscreen(false);
-    }
-  };
-
-  if (loading) {
-    return <div className="loading-screen" style={{ minHeight: '100vh' }}><div className="spinner" /></div>;
+    requestAnimationFrame(() => title.current?.focus({ preventScroll: true }));
   }
 
-  if (!lesson) {
-    return (
-      <div className="empty" style={{ minHeight: '80vh', display: 'grid', placeContent: 'center', gap: 12 }}>
-        <h2 className="h2" style={{ color: 'var(--text)' }}>Урок не найден</h2>
-        <Link href="/student/course" className="card-link">← К списку уроков</Link>
-      </div>
-    );
+  if (loading) return <div className="loading-screen" role="status" aria-label="Загрузка урока"><div className="spinner" /></div>;
+  if (!lesson || !lesson.steps[index]) {
+    return <div className="page page-narrow">
+      <h1 className="h1">{failure || 'Урок недоступен'}</h1>
+      <Link href="/student/course" className="card-link">К списку уроков</Link>
+    </div>;
   }
 
-  const currentStep = lesson.steps[currentStepIndex];
-  const isLastStep = currentStepIndex === lesson.steps.length - 1;
-  const lessonDone = lesson.steps.filter((st: any) => st.isCompleted).length;
-  const firstHomework = lesson.steps.findIndex((step: any) => step.title.startsWith('ДЗ · '));
-  const firstCurriculumPractice = lesson.steps.findIndex((step: any) => step.id.includes('-il26-practice-question-'));
-  const firstIndependentTask = lesson.steps.findIndex((step: any) => step.id.includes('-self-study-core-'));
-  const firstExtraTask = lesson.steps.findIndex((step: any) => step.id.includes('-self-study-applied-'));
-  const independentPractice = lesson.language === 'python' && firstIndependentTask >= 0;
-  const isCode = currentStep?.stepType === 'CODE_PRACTICE';
+  const step = lesson.steps[index];
+  const code = step.stepType === 'CODE_PRACTICE';
+  const quiz = step.stepType === 'QUIZ';
+  const cases = code ? publicCases(step.testCases) : [];
+  const task = taskCopy(step);
+  const last = index === lesson.steps.length - 1;
+  const nextLabel = last ? (lesson.nextLesson ? 'Следующий урок' : 'К курсу') : 'Дальше';
 
-  // На узком экране «Сплит» недоступен: показываем одну панель
-  const mode: WorkspaceMode = isNarrow && workspaceMode === 'split' ? 'task-only' : workspaceMode;
-  const modes = isNarrow ? workspaceModes.filter((m) => m.id !== 'split') : workspaceModes;
-
-  let parsedTestCases: any[] = [];
-  if (isCode && currentStep?.testCases) {
-    try {
-      const p = JSON.parse(currentStep.testCases);
-      parsedTestCases = Array.isArray(p) ? p : [];
-    } catch { parsedTestCases = []; }
+  async function next() {
+    if (saving || !lesson) return;
+    if (!code && !quiz && !step.isCompleted && lesson.draftOwner) {
+      setSaving(true);
+      setSaveError('');
+      try { await saveStep(step.id); }
+      catch (reason) {
+        setSaveError(reason instanceof Error ? reason.message : 'Не удалось сохранить результат шага.');
+        return;
+      } finally { setSaving(false); }
+    }
+    if (last) router.push(lesson.nextLesson ? '/student/lesson/' + lesson.nextLesson.id : courseHref(lesson.courseSlug));
+    else selectStep(index + 1);
   }
-  const sampleCases = parsedTestCases.filter((t) => !t.isHidden);
-  const { difficulty, body: taskBody } = splitDifficulty(currentStep?.content || '');
 
-  const stepHeading = currentStep && (
-    <h2 className={s.stepTitle}>{stripLeadingEmoji(currentStep.title)}</h2>
+  function previous() {
+    if (index > 0) selectStep(index - 1);
+    else if (lesson?.prevLesson) router.push('/student/lesson/' + lesson.prevLesson.id);
+  }
+
+  const nav = (
+    <nav className={s.sequence} aria-label="Переходы между шагами">
+      <button type="button" className="btn btn-ghost btn-sm" disabled={index === 0 && !lesson.prevLesson || saving}
+        onClick={previous}><ArrowLeft size={16} /> Назад</button>
+      <button type="button" className="btn btn-primary btn-sm" disabled={saving} onClick={() => void next()}>
+        {saving ? 'Сохраняем…' : nextLabel} <ArrowRight size={16} />
+      </button>
+    </nav>
   );
+  const key = search.trim().toLocaleLowerCase('ru');
 
   return (
-    <div className={s.player}>
-
-      {/* ── Шапка ── */}
+    <div className={`${s.player} ${code ? s.coding : ''}`}>
       <header className={s.header}>
-        <div className={s.headLeft}>
-          <Link href="/student/dashboard" className={s.logo} aria-label="Ilmhona — на главную кабинета">ilm<span>hona</span></Link>
-          <button
-            onClick={() => setSidebarOpen(o => !o)}
-            className="icon-btn"
-            title="Содержание курса"
-            aria-label={sidebarOpen ? 'Скрыть содержание курса' : 'Показать содержание курса'}
-            aria-expanded={sidebarOpen}
-          >
-            {sidebarOpen ? <PanelLeftClose /> : <PanelLeftOpen />}
+        <Link className={s.back} href={courseHref(lesson.courseSlug)} prefetch={false} aria-label="Курс">
+          <ArrowLeft size={17} /> <span>Курс</span>
+        </Link>
+        <span className={s.lessonTitle} title={lesson.title}>{lesson.title}</span>
+        <div className={s.headerActions}>
+          <StepStepper steps={lesson.steps} currentStepIndex={index} onSelectStep={selectStep} />
+          <button type="button" className={s.contents} aria-haspopup="dialog" aria-label="Содержание курса"
+            onClick={() => contents.current?.showModal()}>
+            <Columns3 size={17} aria-hidden /><span>Содержание курса</span>
           </button>
-          <Link href={courseHref(lesson.courseSlug)} className={s.back} aria-label="К списку уроков">
-            <ArrowLeft size={16} /> <span>Уроки</span>
-          </Link>
-          <h1 className={s.lessonTitle}>{lesson.title}</h1>
-        </div>
-
-        <div className={s.headRight}>
-          {isCode && (
-            <div className={s.modes} role="group" aria-label="Режим рабочей области">
-              {modes.map(({ id, label, icon: Icon }) => (
-                <button
-                  key={id}
-                  onClick={() => {
-                    setWorkspaceMode(id);
-                    if (isNarrow) window.scrollTo({ top: 0 });
-                  }}
-                  aria-pressed={mode === id}
-                  aria-label={label}
-                >
-                  <Icon /><span className={s.modeLabel}>{label}</span>
-                </button>
-              ))}
+          <details className={s.settings}>
+            <summary className="icon-btn" aria-label="Настройки урока"><MoreHorizontal size={19} /></summary>
+            <div>
+              <button type="button" onClick={toggleTheme}>{theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}</button>
+              <Link href="/student/dashboard" prefetch={false}>Мои курсы</Link>
             </div>
-          )}
-          <button onClick={toggleTheme} className="icon-btn" title="Переключить тему" aria-label={theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему'}>
-            {theme === 'dark' ? <Sun /> : <Moon />}
-          </button>
-          <button onClick={toggleFullscreen} className={`icon-btn ${s.hideNarrow}`} title="На весь экран" aria-label={isFullscreen ? 'Выйти из полноэкранного режима' : 'На весь экран'}>
-            {isFullscreen ? <Minimize2 /> : <Maximize2 />}
-          </button>
+          </details>
         </div>
       </header>
 
-      <div className={s.body}>
-        {/* ── Содержание курса ── */}
-        {sidebarOpen && isNarrow && <button type="button" className={s.scrim} aria-label="Закрыть содержание" onClick={() => setSidebarOpen(false)} />}
-        {sidebarOpen && (
-          <aside className={s.sidebar} aria-label="Содержание курса">
-            <div className={s.sideHead}>
-              <span className={s.sideLabel}>{lesson.courseTitle}</span>
-              <span className={s.sideCount}>
-                <b className="num">{sidebarData?.completedLessons || 0}</b> из {sidebarData?.totalLessons || 0} уроков
-              </span>
-            </div>
+      <StudyDrawer ref={contents} title="Содержание курса">
+        <p className={s.drawerCourse}>{lesson.courseTitle} <span>{outline?.completedLessons ?? 0} из {outline?.totalLessons ?? 0}</span></p>
+        <label className={s.find}>Найти урок<input type="search" className="input input-sm"
+          value={search} onChange={event => setSearch(event.target.value)} /></label>
+        {outline?.modules.map(module => {
+          const items = module.lessons.filter(item => !key || item.title.toLocaleLowerCase('ru').includes(key));
+          if (!items.length) return null;
+          return <details className={s.outlineModule} key={module.id} open={Boolean(key) || module.id === lesson.module.id}>
+            <summary>{module.title} <ChevronDown size={15} /></summary>
+            {items.map(item => <Link key={item.id} href={'/student/lesson/' + item.id} prefetch={false}
+              aria-current={item.id === lessonId ? 'page' : undefined}
+              onClick={() => contents.current?.close()}>
+              {item.title}{item.isCompleted && <Check size={15} aria-label="Пройден" />}
+            </Link>)}
+          </details>;
+        })}
+        {key && !outline?.modules.some(module => module.lessons.some(item => item.title.toLocaleLowerCase('ru').includes(key))) &&
+          <p className="muted">Уроки не найдены.</p>}
+      </StudyDrawer>
 
-            <nav className={s.outline}>
-              {sidebarData?.modules?.map((mod: any) => {
-                const isExpanded = expandedModules[mod.id] ?? false;
-                return (
-                  <div key={mod.id} className={s.module}>
-                    <button
-                      onClick={() => setExpandedModules(p => ({ ...p, [mod.id]: !p[mod.id] }))}
-                      className={s.moduleHead}
-                      aria-expanded={isExpanded}
-                    >
-                      <span>
-                        {mod.title}
-                      </span>
-                      {isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-                    </button>
-
-                    {isExpanded && mod.lessons?.map((les: any) => {
-                      const isCurrent = les.id === lessonId;
-                      return (
-                        <Link
-                          key={les.id}
-                          href={`/student/lesson/${les.id}`}
-                          className={`${s.outlineLesson} ${isCurrent ? s.outlineCurrent : ''}`}
-                          title={les.title}
-                          onClick={() => { if (isNarrow) setSidebarOpen(false); }}
-                          aria-current={isCurrent ? 'page' : undefined}
-                        >
-                          <span className={`${s.outlineMark} ${les.isCompleted ? s.outlineDone : ''}`}>
-                            {les.isCompleted && <Check size={11} strokeWidth={3.5} />}
-                          </span>
-                          <span className={s.outlineText}>
-                            <span className={s.outlineTitle}>{les.title}</span>
-                            {isCurrent && (
-                              <span
-                                className="progress progress-thin progress-success"
-                                role="progressbar"
-                                aria-label="Прогресс урока"
-                                aria-valuenow={lessonDone}
-                                aria-valuemax={lesson.steps.length}
-                              >
-                                <span style={{ width: `${lesson.steps.length ? (lessonDone / lesson.steps.length) * 100 : 0}%` }} />
-                              </span>
-                            )}
-                          </span>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                );
-              })}
-            </nav>
-          </aside>
-        )}
-
-        {/* ── Рабочая область ── */}
-        <main className={s.main}>
-          <div className={s.stepper}>
-            <h1 className={s.mobileLessonTitle}>{lesson.title}</h1>
-            <StepStepper steps={lesson.steps} currentStepIndex={currentStepIndex} onSelectStep={goToStep} />
-            {firstCurriculumPractice >= 0 && firstHomework >= 0 ? (
-              <div className={s.sections} role="group" aria-label="Разделы урока">
-                <button type="button" aria-pressed={currentStepIndex < firstCurriculumPractice} onClick={() => goToStep(0)}>Теория</button>
-                <button type="button" aria-pressed={currentStepIndex >= firstCurriculumPractice && currentStepIndex < firstHomework} onClick={() => goToStep(firstCurriculumPractice)}>Практика</button>
-                <button type="button" aria-pressed={currentStepIndex >= firstHomework} onClick={() => goToStep(firstHomework)}>Домашнее задание</button>
-              </div>
-            ) : independentPractice ? (
-              <div className={s.sections} role="group" aria-label="Самостоятельное занятие">
-                <button type="button" aria-pressed={currentStepIndex < firstIndependentTask} onClick={() => goToStep(0)}>Разбор</button>
-                <button type="button" aria-pressed={currentStepIndex >= firstIndependentTask && (firstExtraTask < 0 || currentStepIndex < firstExtraTask)} onClick={() => goToStep(firstIndependentTask)}>Тренировка</button>
-                {firstExtraTask >= 0 && (
-                  <button type="button" aria-pressed={currentStepIndex >= firstExtraTask} onClick={() => goToStep(firstExtraTask)}>Ещё задачи</button>
-                )}
-              </div>
-            ) : firstHomework >= 0 && (
-              <div className={s.sections} aria-label="Разделы урока">
-                <button type="button" aria-pressed={currentStepIndex < firstHomework} onClick={() => goToStep(0)}>Урок</button>
-                <button type="button" aria-pressed={currentStepIndex >= firstHomework} onClick={() => goToStep(firstHomework)}>Домашнее задание</button>
-              </div>
-            )}
-            {firstCurriculumPractice >= 0 && lesson.historicalProgress > 0 && (
-              <p className={s.historical}>Пройденные шаги прошлой версии сохранены: {lesson.historicalProgress}.</p>
+      {code ? (
+        <>
+          <div className={s.mobileTabs} role="group" aria-label="Рабочая область">
+            {([['task', 'Условие'], ['code', 'Код'], ['result', 'Результат']] as const).map(([view, label]) =>
+              <button key={view} type="button" aria-pressed={mobileView === view} onClick={() => setMobileView(view)}>{label}</button>
             )}
           </div>
-
-          <div ref={containerRef} className={s.content}>
-            {/* Теория / итоги */}
-            {(currentStep?.stepType === 'THEORY' || currentStep?.stepType === 'SUMMARY') && (
-              <div className={`${s.panel} ${s.scroll}`}>
-                <article className={s.reading}>
-                  {stepHeading}
-                  <MarkdownView content={currentStep.content} />
-                  {saveError && <p role="alert" className={s.doneNote}>{saveError}</p>}
-                  {currentStep.isCompleted ? (
-                    <p className={s.doneNote}><Check size={16} /> Шаг пройден</p>
-                  ) : (
-                    <button onClick={() => handleCompleteStep(currentStep.id)} className={`btn btn-ghost btn-sm ${s.markRead}`}>
-                      <Check /> Отметить изученным
-                    </button>
-                  )}
-                </article>
-              </div>
-            )}
-
-            {/* Задача с кодом */}
-            {isCode && (
-              <div className={s.workspace}>
-                {mode !== 'editor-only' && (
-                  <article key={currentStep.id}
-                    className={`${s.panel} ${s.task}`}
-                    style={{ width: mode === 'task-only' ? '100%' : `${splitPercent}%` }}
-                  >
-                    {stepHeading}
-                    {difficulty && (
-                      <span className={`${s.difficulty} ${s[difficulty.tone]}`}>
-                        <i aria-hidden /> {difficulty.label} · {currentStep.maxScore || 10} баллов
-                      </span>
-                    )}
-
-                    {isNarrow && (
-                      <button type="button" className="btn btn-secondary" onClick={() => {
-                        setWorkspaceMode('editor-only');
-                        window.scrollTo({ top: 0 });
-                      }}>
-                        <Code2 size={16} /> Открыть редактор
-                      </button>
-                    )}
-                    <MarkdownView content={taskBody} className={s.taskText} />
-
-                    {/* Примеры из тестов — только если в условии нет своей таблицы примеров */}
-                    {sampleCases.length > 0 && !hasExamplesTable(taskBody) && (
-                      <div className={s.samples}>
-                        <button onClick={() => setSamplesExpanded(e => !e)} className={s.samplesHead} aria-expanded={samplesExpanded}>
-                          <span>Примеры ({sampleCases.length})</span>
-                          {samplesExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-                        </button>
-                        {samplesExpanded && sampleCases.map((tc: any, i: number) => (
-                          <div key={i} className={s.sample}>
-                            <div><span>Ввод</span><pre>{tc.input || '(пусто)'}</pre></div>
-                            <div><span>Вывод</span><pre>{tc.expectedOutput}</pre></div>
-                          </div>
-                        ))}
+          <div ref={region} className={s.workspace} style={{ '--statement': split + '%' } as CSSProperties}>
+            <article ref={statement} className={s.statement} hidden={narrow && mobileView !== 'task'}>
+              <h1 ref={title} tabIndex={-1}>{task.heading}</h1>
+              {task.difficulty && <p className={s.difficulty}>{task.difficulty}</p>}
+              <MarkdownView content={task.body} />
+              {cases.length > 0 && !/^\|.*Входные данные/m.test(task.body) &&
+                <section className={s.examples} aria-label="Примеры">
+                  <h2>Примеры</h2>
+                  {cases.map((sample, position) => <div className={s.example} key={position}>
+                    {([['Ввод', sample.input], ['Вывод', sample.expectedOutput]] as const).map(([label, value]) =>
+                      <div key={label} className={s.exampleCell}>
+                        <div><span>{label} {cases.length > 1 && position + 1}</span>
+                          {value !== '' && <CopyText value={value} label={'Копировать ' + label.toLowerCase() + ' примера ' + (position + 1)} />}
+                        </div>
+                        <pre tabIndex={0}>{value === '' ? '—' : value.replace(/\n$/, '')}</pre>
                       </div>
                     )}
-                  </article>
-                )}
-
-                {mode === 'split' && (
-                  <div
-                    className="resizer-handle"
-                    onMouseDown={handleMouseDown}
-                    onDoubleClick={() => setSplitPercent(50)}
-                    role="separator"
-                    aria-orientation="vertical"
-                    aria-label="Изменить ширину панелей"
-                    title="Потяните, чтобы изменить ширину. Двойной клик — поровну"
-                  />
-                )}
-
-                <div className={s.editor} hidden={mode === 'task-only'} style={{ width: mode === 'editor-only' ? '100%' : `${100 - splitPercent}%` }}>
-                  <CodeEditor
-                    key={currentStep.id}
-                    stepId={currentStep.id}
-                    language={lesson.language}
-                    draftOwner={lesson.draftOwner}
-                    touchEditor={isNarrow}
-                    initialCode={currentStep.userCode || currentStep.starterCode}
-                    starterCode={currentStep.starterCode}
-                    testCases={parsedTestCases}
-                    onSubmissionSuccess={score => markComplete(currentStep.id, score)}
-                  />
-                  {currentStep.hasSolution && currentStep.isCompleted && (
-                    <PythonReference key={currentStep.id} stepId={currentStep.id} />
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* Тест */}
-            {currentStep?.stepType === 'QUIZ' && (
-              <div className={`${s.panel} ${s.scroll}`}>
-                <div className={s.reading}>
-                  <QuizStep
-                    key={currentStep.id}
-                    quizDataJson={currentStep.quizData}
-                    isCompleted={currentStep.isCompleted}
-                    onCheck={async answers => {
-                      const data = await saveStep(currentStep.id, answers);
-                      if (!data.quiz) throw new Error('Сервер не вернул ответы теста.');
-                      return { ...data.quiz, score: data.score };
-                    }}
-                    onNextStep={handleNextStep}
-                  />
-                </div>
-              </div>
-            )}
+                  </div>)}
+                </section>}
+            </article>
+            <ResizeHandle orientation="vertical" label="Ширина условия" className={s.divider}
+              value={split} min={30} max={60} onChange={setSplit} onReset={() => setSplit(DEFAULT_SPLIT)}
+              valueAt={x => {
+                const box = region.current?.getBoundingClientRect();
+                return box ? (x - box.left) / box.width * 100 : split;
+              }} />
+            <div className={s.editorMount} hidden={narrow && mobileView === 'task'}>
+              <CodeEditor key={step.id} stepId={step.id} language={lesson.language}
+                draftOwner={lesson.draftOwner} touchEditor={narrow}
+                mobileResult={narrow && mobileView === 'result'} onShowResults={() => setMobileView('result')}
+                initialCode={step.userCode || step.starterCode} starterCode={step.starterCode}
+                testCases={cases} onSubmissionSuccess={score => markComplete(step.id, score)}
+                reference={step.hasSolution && step.isCompleted ? <PythonReference key={step.id} stepId={step.id} /> : null} />
+            </div>
           </div>
-
-          <footer className={s.footer}>
-            <button onClick={handlePrevStep} className="btn btn-ghost" disabled={currentStepIndex === 0 && !lesson.prevLesson}>
-              <ArrowLeft /> Назад
-            </button>
-            <button onClick={handleNextStep} className="btn btn-primary">
-              {isLastStep ? (lesson.nextLesson ? 'Следующий урок' : 'Завершить урок') : 'Дальше'} <ArrowRight />
-            </button>
-          </footer>
-        </main>
-      </div>
+          {nav}
+        </>
+      ) : (
+        <article className={`${s.reading} ${quiz ? s.question : ''}`}>
+          <p className={s.context}>{lesson.module.title} <span aria-hidden> / </span> {step.title.startsWith('ДЗ · ') ? 'Домашнее задание' : quiz ? 'Практика' : 'Теория'}</p>
+          {!quiz && <h1 ref={title} tabIndex={-1}>{cleanTitle(step.title)}</h1>}
+          {quiz
+            ? <QuizStep key={step.id} quizDataJson={step.quizData ?? ''} isCompleted={step.isCompleted}
+                onCheck={async answers => {
+                  const data = await saveStep(step.id, answers);
+                  if (!data.quiz) throw new Error('Сервер не вернул ответы теста.');
+                  return { ...data.quiz, score: data.score };
+                }} />
+            : <MarkdownView content={step.content} />}
+          {saveError && <p className="alert alert-danger" role="alert">{saveError}</p>}
+          {lesson.historicalProgress ? <p className={s.history}>Пройденных шагов прошлой версии: {lesson.historicalProgress}.</p> : null}
+          {nav}
+        </article>
+      )}
     </div>
   );
 }

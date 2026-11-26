@@ -29,7 +29,6 @@ interface StudentRow {
     id: string;
     name: string;
     email: string;
-    avatar: string | null;
   };
   completedLessons: number;
   totalLessonsCount: number;
@@ -63,9 +62,11 @@ export default function HomeworkMatrix({ lessons = [], assignments, matrix }: Ho
     return [];
   }, [lessons, assignments]);
 
+  const modules = Array.from(new Map(allLessons.map((lesson) => [lesson.weekNumber, lesson.moduleTitle])));
+  const currentWeek = modules.some(([week]) => week === selectedWeek) ? selectedWeek : 0;
   const filteredLessons = useMemo(
-    () => (selectedWeek === 0 ? allLessons : allLessons.filter((l) => l.weekNumber === selectedWeek)),
-    [allLessons, selectedWeek]
+    () => (currentWeek === 0 ? allLessons : allLessons.filter((lesson) => lesson.weekNumber === currentWeek)),
+    [allLessons, currentWeek]
   );
 
   const filteredMatrix = useMemo(() => {
@@ -78,7 +79,7 @@ export default function HomeworkMatrix({ lessons = [], assignments, matrix }: Ho
     const lessonCompleted = cell?.isCompleted || cell?.status === 'COMPLETED';
 
     if (!cell || (!lessonCompleted && cell.completedSteps === 0)) {
-      return <button type="button" onClick={open} className={`${s.cell} ${s.cellEmpty}`} title="Не начат">—</button>;
+      return <button type="button" onClick={open} className={`${s.cell} ${s.cellEmpty}`} title="Не начат" aria-label="Не начат">—</button>;
     }
 
     const { completedSteps, totalSteps } = cell;
@@ -108,16 +109,13 @@ export default function HomeworkMatrix({ lessons = [], assignments, matrix }: Ho
   return (
     <div className={s.wrap}>
       <div className={s.toolbar}>
-        <div className="segmented">
-          {[1, 2, 3, 4, 5, 6, 7, 8].map((w) => (
-            <button key={w} type="button" className={selectedWeek === w ? 'active' : ''} onClick={() => setSelectedWeek(w)}>
-              Раздел {w}
-            </button>
-          ))}
-          <button type="button" className={selectedWeek === 0 ? 'active' : ''} onClick={() => setSelectedWeek(0)}>
-            Все уроки
-          </button>
-        </div>
+        <label className={s.moduleFilter}>
+          <span>Раздел</span>
+          <select className="input input-sm" value={currentWeek} onChange={(event) => setSelectedWeek(Number(event.target.value))}>
+            {modules.map(([week, title]) => <option key={week} value={week}>{title}</option>)}
+            <option value={0}>Все уроки</option>
+          </select>
+        </label>
 
         <div className={`input-icon ${s.search}`}>
           <Search />
@@ -125,41 +123,42 @@ export default function HomeworkMatrix({ lessons = [], assignments, matrix }: Ho
             type="text"
             className="input input-sm"
             placeholder="Поиск студента"
+            aria-label="Поиск студента"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
       </div>
 
-      <div className="card table-wrap">
+      <div className="card table-wrap" role="region" aria-label="Матрица успеваемости" tabIndex={0}>
         <table className={s.table}>
           <thead>
             <tr>
-              <th className={s.stickyCol}>Студент</th>
+              <th scope="col" className={s.stickyCol}>Студент</th>
               {filteredLessons.map((les) => (
-                <th key={les.id} className={s.lessonCol} title={les.title}>
+                <th scope="col" key={les.id} className={s.lessonCol} title={les.title}>
                   <small>{les.moduleTitle}</small>
                   <span>{les.title}</span>
                 </th>
               ))}
-              <th className={s.totalCol}>Итого</th>
+              <th scope="col" className={s.totalCol}>Итого</th>
             </tr>
           </thead>
           <tbody>
             {filteredMatrix.length > 0 ? (
               filteredMatrix.map((row) => (
                 <tr key={row.student.id}>
-                  <td className={s.stickyCol}>
+                  <th scope="row" className={s.stickyCol}>
                     <button className={s.student} onClick={() => setProfile({ studentId: row.student.id })}>
-                      <span className="avatar">
-                        {row.student.avatar ? <img src={row.student.avatar} alt="" /> : initials(row.student.name)}
+                      <span className="avatar" aria-hidden="true">
+                        {initials(row.student.name)}
                       </span>
                       <span>
                         <b>{row.student.name}</b>
                         <small>{row.student.email}</small>
                       </span>
                     </button>
-                  </td>
+                  </th>
                   {filteredLessons.map((les) => (
                     <td key={les.id} className={s.cellTd}>{renderCell(row.lessons[les.id], row.student.id, les.id)}</td>
                   ))}

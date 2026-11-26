@@ -8,3 +8,7 @@ export function courseLanguage(slug: string): 'cpp' | 'python' {
 export function courseHref(slug: string) {
   return `/student/course?course=${encodeURIComponent(slug)}`;
 }
+
+export function lastLessonKey(userId: string) {
+  return `ilmhona-last-lesson:${userId}`;
+}

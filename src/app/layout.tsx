@@ -1,9 +1,13 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import '@fontsource-variable/manrope';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/literata';
 import '@fontsource-variable/jetbrains-mono';
 import './globals.css';
 import Navbar from '@/components/Navbar';
 import { ThemeProvider } from '@/components/ThemeProvider';
+
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, interactiveWidget: 'resizes-content' };
 
 export const metadata: Metadata = {
   title: 'Ilmhona — практика программирования',
@@ -19,7 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: `(function(){
               try {
                 var saved = localStorage.getItem('ilmhona-theme');
-                var theme = saved ? saved : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                var theme = saved === 'light' || saved === 'dark' ? saved : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
                 document.documentElement.classList.remove('dark', 'light');
                 document.documentElement.classList.add(theme);
                 document.documentElement.setAttribute('data-theme', theme);

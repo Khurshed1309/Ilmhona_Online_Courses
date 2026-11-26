@@ -23,6 +23,7 @@ export default function TeacherReviewPage() {
   const [feedback, setFeedback] = useState<string>('');
   const [isSaving, setIsSaving] = useState(false);
   const [successMsg, setSuccessMsg] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
   useEffect(() => {
     fetch(`/api/teacher/review?id=${submissionId}`)
@@ -41,6 +42,7 @@ export default function TeacherReviewPage() {
   const handleSaveReview = async (targetStatus: 'ACCEPTED' | 'NEEDS_REVISION') => {
     setIsSaving(true);
     setSuccessMsg(false);
+    setSaveError('');
 
     try {
       const res = await fetch('/api/teacher/review', {
@@ -50,16 +52,15 @@ export default function TeacherReviewPage() {
       });
 
       const json = await res.json();
-      if (json.success) {
-        setSuccessMsg(true);
-        setTimeout(() => setSuccessMsg(false), 3000);
-        setData((prev: any) => ({
-          ...prev,
-          submission: { ...prev.submission, teacherGrade: Number(grade), teacherFeedback: feedback, status: targetStatus },
-        }));
-      }
-    } catch (e) {
-      console.error(e);
+      if (!res.ok || !json.success) throw new Error(json.error || 'Не удалось сохранить рецензию.');
+      setSuccessMsg(true);
+      setTimeout(() => setSuccessMsg(false), 3000);
+      setData((prev: any) => ({
+        ...prev,
+        submission: { ...prev.submission, teacherGrade: Number(grade), teacherFeedback: feedback, status: targetStatus },
+      }));
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Не удалось сохранить рецензию.');
     } finally {
       setIsSaving(false);
     }
@@ -97,7 +98,7 @@ export default function TeacherReviewPage() {
         <section className={`card ${s.codeCard}`}>
           <div className={s.codeHead}>
             <div className="row gap-12">
-              <span className="avatar">{sub.student.avatar ? <img src={sub.student.avatar} alt="" /> : initials(sub.student.name)}</span>
+              <span className="avatar" aria-hidden="true">{initials(sub.student.name)}</span>
               <span className={s.who}>
                 <b>{sub.student.name}</b>
                 <small>{sub.student.email}</small>
@@ -158,8 +159,9 @@ export default function TeacherReviewPage() {
             Оценка и комментарий появятся у студента в разделе «Успеваемость».
           </p>
 
+          {saveError && <p className="alert alert-danger" role="alert">{saveError}</p>}
           {successMsg && (
-            <div className="alert alert-success" style={{ marginBottom: 16 }}>
+            <div className="alert alert-success" role="status" style={{ marginBottom: 16 }}>
               <CheckCircle2 /> Оценка и комментарий сохранены
             </div>
           )}

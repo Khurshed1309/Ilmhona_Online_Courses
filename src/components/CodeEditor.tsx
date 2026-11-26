@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import Editor, { loader, type OnMount } from '@monaco-editor/react';
 import {
-  ChevronDown, Check, CheckCircle2, Code2, Copy, CornerDownRight,
-  Maximize2, Minimize2, Minus, Play, Plus, RotateCcw, Send,
-  Terminal, XCircle,
+  ChevronDown, ChevronUp, CheckCircle2, Copy, CornerDownRight,
+  Maximize2, Minimize2, Minus, MoreHorizontal, Play, Plus, RotateCcw, XCircle,
 } from 'lucide-react';
 import { useTheme } from '@/components/ThemeProvider';
+import ResizeHandle from './ResizeHandle';
 import s from './CodeEditor.module.css';
 
 // Keep editor assets on the same origin; the plain editor remains available.
@@ -38,6 +38,9 @@ interface CodeEditorProps {
   language?: 'cpp' | 'python';
   draftOwner?: string;
   touchEditor?: boolean;
+  mobileResult?: boolean;
+  onShowResults?: () => void;
+  reference?: ReactNode;
   assignmentId?: string;
   taskIndex?: number;
   testCases?: TestCase[];
@@ -55,6 +58,12 @@ type RunState = {
   ok: boolean;
   elapsed?: number;
 };
+type Panel = 'input' | 'console' | 'tests';
+const PANELS: { id: Panel; label: string }[] = [
+  { id: 'input', label: 'Ввод' },
+  { id: 'console', label: 'Консоль' },
+  { id: 'tests', label: 'Результаты тестов' },
+];
 type Busy = 'run' | 'submit';
 type ActiveRequest = { kind: Busy; controller: AbortController; timeout: ReturnType<typeof setTimeout> };
 
@@ -122,9 +131,9 @@ export function defineIlmhonaThemes(monaco: any) {
     base: 'vs',
     inherit: true,
     rules: [
-      { token: 'keyword', foreground: '8A3FFC', fontStyle: 'bold' },
+      { token: 'keyword', foreground: '673AB7' },
       { token: 'type', foreground: '0274AD' },
-      { token: 'string', foreground: '1C8A5E' },
+      { token: 'string', foreground: '137454' },
       { token: 'number', foreground: 'B45309' },
       { token: 'comment', foreground: '6B7A90', fontStyle: 'italic' },
       { token: 'preprocessor', foreground: '9A4D1F' },
@@ -133,14 +142,14 @@ export function defineIlmhonaThemes(monaco: any) {
     ],
     colors: {
       'editor.background': '#FFFFFF',
-      'editor.foreground': '#102036',
-      'editorLineNumber.foreground': '#5F6E84',
-      'editorLineNumber.activeForeground': '#102036',
-      'editor.lineHighlightBackground': '#F3F6FA',
+      'editor.foreground': '#24272B',
+      'editorLineNumber.foreground': '#666B72',
+      'editorLineNumber.activeForeground': '#24272B',
+      'editor.lineHighlightBackground': '#F4F5F7',
       'editor.lineHighlightBorder': '#00000000',
-      'editorCursor.foreground': '#00A8E8',
+      'editorCursor.foreground': '#0967A4',
       'editor.selectionBackground': '#C7E9F8',
-      'editorIndentGuide.background': '#EAEFF5',
+      'editorIndentGuide.background1': '#E9EAED',
     },
   });
 
@@ -156,14 +165,14 @@ export function defineIlmhonaThemes(monaco: any) {
       { token: 'preprocessor', foreground: '89DDFF' },
     ],
     colors: {
-      'editor.background': '#101A2A',
-      'editor.foreground': '#E4EBF5',
-      'editorLineNumber.foreground': '#7F8EA8',
-      'editorLineNumber.activeForeground': '#E4EBF5',
-      'editor.lineHighlightBackground': '#16223A',
+      'editor.background': '#1B1E22',
+      'editor.foreground': '#ECEEF0',
+      'editorLineNumber.foreground': '#A3AAB2',
+      'editorLineNumber.activeForeground': '#ECEEF0',
+      'editor.lineHighlightBackground': '#252A32',
       'editor.lineHighlightBorder': '#00000000',
-      'editorCursor.foreground': '#12B0EE',
-      'editor.selectionBackground': '#1E3A5F',
+      'editorCursor.foreground': '#75BFF0',
+      'editor.selectionBackground': '#2B4860',
     },
   });
 }
@@ -175,6 +184,9 @@ export default function CodeEditor({
   language = 'cpp',
   draftOwner,
   touchEditor = false,
+  mobileResult = false,
+  onShowResults,
+  reference,
   stepId,
   assignmentId,
   taskIndex,
@@ -211,8 +223,11 @@ export default function CodeEditor({
   const [copyState, setCopyState] = useState<'none' | 'copied' | 'failed'>('none');
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const plainRef = useRef<HTMLTextAreaElement>(null);
-  const fullscreenButton = useRef<HTMLButtonElement>(null);
-  const consolePanel = useRef<HTMLElement>(null);
+  const settings = useRef<HTMLDetailsElement>(null);
+  const workspace = useRef<HTMLDivElement>(null);
+  const [panel, setPanel] = useState<Panel>('console');
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [panelHeight, setPanelHeight] = useState(32);
   const [plainEditor, setPlainEditor] = useState(false);
   const [monacoReady, setMonacoReady] = useState(false);
   const [fontSize, setFontSize] = useState(14);
@@ -238,7 +253,7 @@ export default function CodeEditor({
   const [testResults, setTestResults] = useState<TestResult[]>([]);
   const [scoreAchieved, setScoreAchieved] = useState<number | null>(null);
   const [testCounts, setTestCounts] = useState<{ passed: number; total: number } | null>(null);
-  const [resultsOpen, setResultsOpen] = useState(true);
+
 
   useEffect(() => {
     setIsMac(/Mac|iPhone|iPad/.test(navigator.platform));
@@ -263,7 +278,7 @@ export default function CodeEditor({
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
       setFullscreen(false);
-      requestAnimationFrame(() => fullscreenButton.current?.focus());
+      requestAnimationFrame(() => settings.current?.querySelector('summary')?.focus());
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -299,9 +314,19 @@ export default function CodeEditor({
     setRunResult(null);
   };
 
-  const handleRun = async (reveal = false) => {
+  function showPanel(target: Panel, focus = false) {
+    setPanel(target);
+    setPanelOpen(true);
+    if (touchEditor) {
+      if (focus && document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      onShowResults?.();
+    }
+  }
+
+  const handleRun = async () => {
     const request = start('run');
     if (!request) return;
+    showPanel('console', true);
     const source: Source = usingSample
       ? { label: `Пример ${sampleIdx + 1}`, expected: currentSample.expectedOutput }
       : { label: 'Свой ввод' };
@@ -326,9 +351,6 @@ export default function CodeEditor({
         });
       }
     } finally {
-      if (active.current === request && reveal && touchEditor) {
-        requestAnimationFrame(() => consolePanel.current?.scrollIntoView({ block: 'nearest' }));
-      }
       finish(request);
     }
   };
@@ -342,7 +364,7 @@ export default function CodeEditor({
     setTestResults([]);
     setTestCounts(null);
     setScoreAchieved(null);
-    setResultsOpen(true);
+    showPanel('tests', true);
     try {
       const res = await fetch('/api/code/submit', {
         method: 'POST',
@@ -405,8 +427,12 @@ export default function CodeEditor({
     : null;
   const shortcut = `${isMac ? '⌘' : 'Ctrl'}+Enter`;
 
+  const visiblePanel = touchEditor ? mobileResult : panelOpen;
+  const closeSettings = () => { if (settings.current) settings.current.open = false; };
+
   return (
-    <div className={`${s.editor} ${fullscreen ? s.fullscreen : ''} ${className}`}
+    <div ref={workspace} className={`${s.editor} ${fullscreen ? s.fullscreen : ''} ${className}`}
+      style={{ '--panel-height': panelHeight + '%' } as CSSProperties}
       aria-label="Рабочая область кода"
       onKeyDown={event => {
         if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && !event.repeat) {
@@ -416,54 +442,47 @@ export default function CodeEditor({
       }}
     >
       <div className={s.toolbar}>
-        <div className={s.file}>
-          <Code2 size={17} aria-hidden />
-          <b>{language === 'python' ? 'main.py' : 'main.cpp'}</b>
-          <span>{language === 'python' ? 'Python 3.11' : 'C++17'}</span>
-        </div>
-        <div className={s.tools} role="group" aria-label="Настройки редактора">
-          <button type="button" onClick={handleCopy} className={s.iconAction} title="Копировать код" aria-label="Копировать код">
-            {copyState === 'copied' ? <Check size={17} /> : <Copy size={17} />}
-          </button>
-          <button type="button" className={s.iconAction} title="Вернуть шаблон" aria-label="Вернуть начальный шаблон кода"
-            onClick={() => { if (window.confirm('Вернуть начальный шаблон кода?')) updateCode(template); }}>
-            <RotateCcw size={17} />
-          </button>
-          {!touchEditor && usePlain && <button type="button" className={s.smallAction} onClick={() => {
-            setMonacoReady(false);
-            setPlainEditor(false);
-          }}>Подсветка</button>}
-          {!usePlain && <span className={s.zoom} role="group" aria-label="Размер шрифта редактора">
-            <button type="button" onClick={() => setFontSize(f => Math.max(12, f - 1))} aria-label="Уменьшить шрифт"><Minus size={14} /></button>
-            <span aria-live="polite">{fontSize}</span>
-            <button type="button" onClick={() => setFontSize(f => Math.min(22, f + 1))} aria-label="Увеличить шрифт"><Plus size={14} /></button>
-          </span>}
-          <button ref={fullscreenButton} type="button" className={s.iconAction} onClick={() => setFullscreen(f => !f)}
-            aria-pressed={fullscreen} title={fullscreen ? 'Выйти из полноэкранного режима' : 'На весь экран'}
-            aria-label={fullscreen ? 'Выйти из полноэкранного режима' : 'Развернуть редактор на весь экран'}>
-            {fullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
-          </button>
-        </div>
+        <span className={s.file}>{language === 'python' ? 'main.py' : 'main.cpp'}</span>
+        <button type="button" onClick={() => void handleRun()} disabled={Boolean(busy) || !draftReady}
+          className="btn btn-secondary btn-sm" title={`Запустить (${shortcut})`}
+          aria-keyshortcuts="Control+Enter Meta+Enter">
+          <Play size={15} aria-hidden /> {busy === 'run' ? 'Запуск…' : 'Запустить'}
+        </button>
+        <button type="button" onClick={handleSubmit} disabled={Boolean(busy) || !draftReady}
+          className="btn btn-primary btn-sm">
+          {busy === 'submit' ? 'Проверка…' : 'Проверить'}
+        </button>
+        <details ref={settings} className={s.settings}>
+          <summary className="icon-btn" aria-label="Настройки редактора"><MoreHorizontal size={18} /></summary>
+          <div className={s.menu}>
+            <button type="button" onClick={() => { void handleCopy(); closeSettings(); }}><Copy size={15} /> Копировать код</button>
+            <button type="button" onClick={() => { closeSettings(); if (window.confirm('Вернуть начальный шаблон кода?')) updateCode(template); }}>
+              <RotateCcw size={15} /> Вернуть шаблон
+            </button>
+            <button type="button" onClick={() => { closeSettings(); showPanel('input'); }}>Входные данные</button>
+            {!touchEditor && <button type="button" onClick={() => { closeSettings(); setFullscreen(value => !value); }}>
+              {fullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />} {fullscreen ? 'Выйти из полноэкранного режима' : 'На весь экран'}
+            </button>}
+            {!touchEditor && <button type="button" onClick={() => {
+              closeSettings();
+              setMonacoReady(false);
+              setPlainEditor(value => !value);
+            }}>{usePlain ? 'Включить Monaco' : 'Текстовый редактор'}</button>}
+            <div className={s.zoom} role="group" aria-label="Размер шрифта редактора">
+              <button type="button" onClick={() => setFontSize(size => Math.max(touchEditor ? 16 : 12, size - 1))}
+                aria-label="Уменьшить шрифт"><Minus size={14} /></button>
+              <span aria-live="polite">{touchEditor ? Math.max(16, fontSize) : fontSize} px</span>
+              <button type="button" onClick={() => setFontSize(size => Math.min(22, Math.max(touchEditor ? 16 : 12, size) + 1))}
+                aria-label="Увеличить шрифт"><Plus size={14} /></button>
+            </div>
+          </div>
+        </details>
+        {copyState !== 'none' && <span className={s.feedback} role="status">
+          {copyState === 'copied' ? 'Код скопирован' : 'Не удалось скопировать код'}
+        </span>}
       </div>
 
-      <div className={s.actions}>
-        <span className={s.actionNote} aria-live="polite">
-          {copyState === 'copied' ? 'Код скопирован' : copyState === 'failed' ? 'Не удалось скопировать код' : 'Редактор кода'}
-        </span>
-        <div className={s.actionButtons}>
-          <button type="button" onClick={() => { void handleRun(true); }} disabled={Boolean(busy) || !draftReady}
-            className={`btn ${s.runBtn}`} title={`Запустить (${shortcut})`}>
-            <Play size={16} aria-hidden /> {busy === 'run' ? 'Запускаем…' : 'Запустить'}
-            <kbd aria-hidden>{shortcut}</kbd>
-          </button>
-          <button type="button" onClick={handleSubmit} disabled={Boolean(busy) || !draftReady}
-            className="btn btn-primary" title="Проверить решение на всех тестах">
-            <Send size={16} aria-hidden /> {busy === 'submit' ? 'Проверяем…' : 'Проверить'}
-          </button>
-        </div>
-      </div>
-
-      <div className={s.editorBody}>
+      <div className={s.editorBody} hidden={touchEditor && mobileResult}>
         {usePlain ? (
           <>
             <div className={s.plainActions}>
@@ -475,6 +494,7 @@ export default function CodeEditor({
             </div>
             <textarea ref={plainRef} aria-label="Код программы" className={s.touchCode}
               spellCheck={false} autoCapitalize="off" autoCorrect="off" wrap="off"
+              style={{ fontSize: touchEditor ? Math.max(16, fontSize) : fontSize }}
               disabled={!draftReady} value={code} onChange={event => updateCode(event.target.value)} />
           </>
         ) : (
@@ -495,9 +515,29 @@ export default function CodeEditor({
         )}
       </div>
 
-      <div className={s.panelGrid}>
-        <section className={s.panel} aria-labelledby={`${uid}-input-title`}>
-          <div className={s.panelHead}><h3 id={`${uid}-input-title`}>Ввод</h3><code>stdin</code></div>
+      {touchEditor && !mobileResult && <button type="button" className={s.mobileInput}
+        onClick={() => showPanel('input')}>Ввод <span>{usingSample ? `Пример ${sampleIdx + 1}` : 'Свой ввод'}</span></button>}
+      {!touchEditor && panelOpen && <ResizeHandle orientation="horizontal" label="Высота нижней панели"
+        className={s.divider} value={panelHeight} min={22} max={68} onChange={setPanelHeight}
+        onReset={() => setPanelHeight(32)} valueAt={(_x, y) => {
+          const box = workspace.current?.getBoundingClientRect();
+          return box ? (box.bottom - y) / box.height * 100 : panelHeight;
+        }} />}
+      <div hidden={touchEditor && !mobileResult}
+        className={`${s.bottom} ${visiblePanel ? s.expanded : ''}`}>
+        <div className={s.tabs}>
+          <div role="group" aria-label="Нижняя панель">
+            {PANELS.map(({ id, label }) => <button key={id} type="button" aria-pressed={visiblePanel && panel === id}
+              onClick={() => showPanel(id)}>{label}</button>)}
+          </div>
+          {!touchEditor && <button type="button" className="icon-btn" aria-expanded={panelOpen}
+            aria-label={panelOpen ? 'Свернуть нижнюю панель' : 'Развернуть нижнюю панель'}
+            onClick={() => setPanelOpen(value => !value)}>
+            {panelOpen ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
+          </button>}
+        </div>
+        <div className={s.panelScroll} hidden={!visiblePanel}>
+        <section className={s.panel} aria-label="Ввод" hidden={panel !== 'input'}>
           <div className={s.panelBody}>
             {sampleCases.length > 0 && <div className={s.inputChoice}>
               <label htmlFor={`${uid}-input-mode`}>Данные для запуска</label>
@@ -514,13 +554,7 @@ export default function CodeEditor({
               </select>
             </div>}
             {usingSample ? (
-              <>
-                <pre className={s.ioText}>{currentSample.input || <span>Без входных данных</span>}</pre>
-                <details className={s.expected}>
-                  <summary>Ожидаемый вывод</summary>
-                  <pre className={s.ioText}>{currentSample.expectedOutput || <span>Пустая строка</span>}</pre>
-                </details>
-              </>
+              <pre className={s.ioText}>{currentSample.input || <span>Без входных данных</span>}</pre>
             ) : (
               <>
                 <textarea className={s.stdin} aria-label="Свои входные данные" value={customInput}
@@ -538,9 +572,8 @@ export default function CodeEditor({
           </div>
         </section>
 
-        <section ref={consolePanel} className={s.panel} aria-labelledby={`${uid}-console-title`}>
+        <section className={s.panel} aria-label="Консоль" hidden={panel !== 'console'}>
           <div className={s.panelHead}>
-            <h3 id={`${uid}-console-title`}><Terminal size={16} aria-hidden /> Консоль</h3>
             {runResult && busy !== 'run' && <button type="button" className={s.clear} onClick={clearRun}>Очистить</button>}
           </div>
           <div className={s.panelBody} aria-busy={busy === 'run'}>
@@ -577,21 +610,17 @@ export default function CodeEditor({
             )}
           </div>
         </section>
-      </div>
-
-      {(busy === 'submit' || submitStatus !== null) && <section className={s.results}>
-        <button type="button" className={s.resultsHead} aria-expanded={resultsOpen}
-          aria-controls={`${uid}-submission`} onClick={() => setResultsOpen(value => !value)}>
-          <ChevronDown size={16} aria-hidden />
-          <span>Проверка на тестах</span>
-          <span className={s.resultTag} role="status" aria-live="polite">
+      <section className={s.results} aria-label="Результаты тестов" hidden={panel !== 'tests'}>
+        <div className={s.resultsHead}>
+          <span role="status" aria-live="polite">
             {busy === 'submit' ? 'Идёт проверка…' : submitStatus === 'ACCEPTED'
               ? `Принято${scoreAchieved !== null ? ` · +${scoreAchieved}` : ''}`
-              : submitStatus === 'NETWORK_ERROR' ? 'Проверка недоступна' : 'Не пройдено'}
+              : submitStatus === 'NETWORK_ERROR' ? 'Проверка недоступна'
+                : submitStatus ? 'Не пройдено' : 'Отправьте код, чтобы проверить решение.'}
             {testCounts && ` · ${testCounts.passed}/${testCounts.total}`}
           </span>
-        </button>
-        <div id={`${uid}-submission`} className={s.resultBody} hidden={!resultsOpen}>
+        </div>
+        <div className={s.resultBody}>
           {submitCompiler && <pre className={s.diagnostic}>{submitCompiler}</pre>}
           {testResults.map(test => <div key={test.testIndex} className={s.test}>
             <div className={s.testHead}>
@@ -606,7 +635,10 @@ export default function CodeEditor({
             </div>}
           </div>)}
         </div>
-      </section>}
+        {reference}
+      </section>
+      </div>
+      </div>
     </div>
   );
 }

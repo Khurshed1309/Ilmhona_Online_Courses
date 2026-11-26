@@ -1,18 +1,42 @@
-.page { max-width: 920px; }
-.switcher { display: flex; gap: 8px 20px; flex-wrap: wrap; margin-bottom: 22px; border-bottom: 1px solid var(--border); }
-.switcher a { padding: 9px 2px; color: var(--text-muted); text-decoration: none; border-bottom: 2px solid transparent; }
-.switcher a[aria-current] { color: var(--primary-accessible); border-bottom-color: currentColor; font-weight: 650; }
-.modules { border-top: 1px solid var(--border); }
-.module { border-bottom: 1px solid var(--border); scroll-margin-top: 112px; }
-.module h2 { margin: 0; font-size: 1rem; }
-.module button, .module li a { display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; min-height: 52px; padding: 12px; color: var(--text); background: none; }
-.module button { cursor: pointer; }
-.module button:hover, .module li a:hover { background: var(--surface-hover); }
-.module button > span, .module li a > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.module button small { flex-shrink: 0; }
-.module button[aria-expanded="true"] svg { rotate: 180deg; }
-.module ul { list-style: none; margin: 0; padding: 0 0 8px; }
-.module li a { text-decoration: none; border-top: 1px solid var(--border-subtle); padding-inline-start: clamp(14px, 3vw, 28px); }
-.module li small { display: block; margin-top: 3px; line-height: 1.45; }
-.module small, .lessonStatus { color: var(--text-muted); }
-.lessonStatus { white-space: nowrap; }
+.page { max-width: 940px; }
+.switcher { display: flex; flex-wrap: wrap; gap: 5px 20px; margin-bottom: 22px; }
+.switcher a { padding: 5px 1px; color: var(--text-muted); font-size: 14px; text-decoration: none; }
+.switcher a:hover { text-decoration: underline; }
+.switcher a[aria-current] { border-bottom: 2px solid var(--primary); color: var(--primary-accessible); font-weight: 650; }
+.heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.heading p { margin: 6px 0 4px; color: var(--text-muted); font-size: 14px; }
+.heading progress { width: min(100%, 240px); height: 5px; accent-color: var(--primary); vertical-align: middle; }
+.search { display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-muted); }
+.search:focus-within { outline: 2px solid var(--primary); outline-offset: 1px; }
+.search input { height: 38px; min-width: 0; width: min(100%, 230px); padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; outline: none; }
+.search input:focus-visible { outline: none; }
+.module { border-bottom: 1px solid var(--border); scroll-margin-top: 64px; }
+.module:first-child { border-top: 1px solid var(--border); }
+.module h2 { margin: 0; font-size: 16px; }
+.module h2 button {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 13px;
+  width: 100%; min-height: 51px; padding: 8px 12px; text-align: start;
+  border: 0; border-inline-start: 2px solid transparent; background: transparent; color: var(--text); font: inherit; font-weight: 630; cursor: pointer;
+}
+.module h2 button[disabled] { cursor: default; }
+.module h2 button:hover:not(:disabled), .module a:hover { background: var(--surface-hover); }
+.module h2 button small { color: var(--text-3); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.module h2 button svg { color: var(--text-3); }
+.module h2 button[aria-expanded='true'] svg { transform: rotate(180deg); }
+.module[data-current] h2 button { background: var(--primary-dim); border-inline-start-color: var(--primary); }
+.module h2 .current { margin-inline-start: 8px; color: var(--primary-accessible); font-weight: 500; }
+.module ul { margin: 0; padding: 0; list-style: none; }
+.module a {
+  display: flex; min-height: 45px; gap: 10px; justify-content: space-between; align-items: center;
+  padding: 8px 14px 8px 26px; border-top: 1px solid var(--border-subtle);
+  color: var(--text); font-size: 14px; text-decoration: none;
+}
+.module a strong { font-weight: 530; }
+.lessonStatus { display: grid; place-items: center; min-width: 40px; color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+.module a:has(.lessonStatus :global(.lucide-check)) .lessonStatus { color: var(--success); }
+@media (max-width: 500px) {
+  .search { width: 100%; }
+  .search input { width: 100%; height: 42px; }
+  .module h2 .current { display: block; margin-inline-start: 0; }
+  .module a { padding-inline-start: 18px; }
+}

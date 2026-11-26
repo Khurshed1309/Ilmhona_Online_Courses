@@ -2,26 +2,21 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { LogOut, ArrowRightLeft, Sun, Moon } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, Menu, Sun, Moon } from 'lucide-react';
 import { useTheme } from '@/components/ThemeProvider';
-import { initials } from '@/lib/format';
 import s from './Navbar.module.css';
 
-interface UserData {
+interface User {
   id: string;
   name: string;
-  email: string;
   role: 'STUDENT' | 'TEACHER' | 'ADMIN';
-  group?: { id: string; name: string; code: string } | null;
 }
-
 const studentLinks = [
   { href: '/student/dashboard', label: 'Мои курсы' },
   { href: '/student/course', label: 'Уроки' },
   { href: '/student/progress', label: 'Успеваемость' },
 ];
-
 const teacherLinks = [
   { href: '/teacher/dashboard', label: 'Группа' },
   { href: '/teacher/matrix', label: 'Матрица' },
@@ -31,73 +26,86 @@ const teacherLinks = [
 export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const [user, setUser] = useState<UserData | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [logoutError, setLogoutError] = useState(false);
+  const menu = useRef<HTMLDetailsElement>(null);
   const { theme, toggleTheme } = useTheme();
+  const embedded = pathname.startsWith('/student/lesson/') || pathname.startsWith('/design');
 
   useEffect(() => {
+    if (menu.current) menu.current.open = false;
+    if (embedded) return;
     const controller = new AbortController();
     fetch('/api/auth/me', { cache: 'no-store', signal: controller.signal })
       .then(async (response) => {
-        if (response.ok) setUser((await response.json()).user ?? null);
+        if (response.ok && !controller.signal.aborted) setUser((await response.json()).user ?? null);
       })
       .catch(() => {});
     return () => controller.abort();
-  }, [pathname]);
+  }, [embedded, pathname]);
 
-  const handleLogout = async () => {
-    await fetch('/api/auth/logout', { method: 'POST' });
-    setUser(null);
-    router.push('/login');
-    router.refresh();
-  };
+  useEffect(() => {
+    const close = (event: PointerEvent) => {
+      if (menu.current?.open && !menu.current.contains(event.target as Node)) menu.current.open = false;
+    };
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, []);
 
-  if (pathname.startsWith('/student/lesson/') || pathname.startsWith('/design')) return null;
+  async function logout() {
+    setLogoutError(false);
+    try {
+      const response = await fetch('/api/auth/logout', { method: 'POST' });
+      if (!response.ok) throw new Error();
+      setUser(null);
+      router.push('/login');
+      router.refresh();
+    } catch {
+      setLogoutError(true);
+    }
+  }
 
-  const isTeacher = user?.role === 'TEACHER';
-  const links = !user ? [] : isTeacher ? teacherLinks : studentLinks;
+  if (embedded) return null;
 
-  const themeButton = (
-    <button onClick={toggleTheme} className="icon-btn" title={theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}>
-      {theme === 'dark' ? <Sun /> : <Moon />}
-    </button>
-  );
+  const teacher = user?.role === 'TEACHER';
+  const links = teacher ? teacherLinks : studentLinks;
+  const themeLabel = theme === 'dark' ? 'Светлая тема' : 'Тёмная тема';
+  const ThemeIcon = theme === 'dark' ? Sun : Moon;
+  const navigation = links.map(({ href, label }) => (
+    <Link key={href} href={href} aria-current={pathname.startsWith(href) ? 'page' : undefined}
+      onClick={() => { if (menu.current) menu.current.open = false; }}>{label}</Link>
+  ));
 
   return (
     <header className={s.header}>
       <div className={s.inner}>
-        <Link href={user ? (isTeacher ? '/teacher/dashboard' : '/student/dashboard') : '/'} className={s.logo}>
-          ilm<span>hona</span>
-        </Link>
-
-        {links.length > 0 && (
-          <nav className={s.nav}>
-            {links.map((l) => (
-              <Link key={l.href} href={l.href} className={pathname.startsWith(l.href) ? s.linkActive : s.link}>
-                {l.label}
-              </Link>
-            ))}
-          </nav>
-        )}
-
-        <div className={s.right}>
+        <Link href={user ? links[0].href : '/'} className={s.logo}>ilm<span>hona</span></Link>
+        {user && <nav className={s.nav} aria-label="Основная навигация">{navigation}</nav>}
+        <div className={s.actions}>
           {user ? (
-            <>
-              {themeButton}
-              <div className={s.user}>
-                <span className="avatar">{initials(user.name)}</span>
-                <span className={s.userText}>
-                  <b>{user.name}</b>
-                  <small className={isTeacher ? s.roleTeacher : s.roleStudent}>{isTeacher ? 'Преподаватель' : 'Студент'}</small>
-                </span>
+            <details ref={menu} className={s.account} onKeyDown={(event) => {
+              if (event.key === 'Escape' && menu.current?.open) {
+                menu.current.open = false;
+                menu.current.querySelector('summary')?.focus();
+              }
+            }}>
+              <summary aria-label={`Меню аккаунта ${user.name}`}>
+                <span>{user.name}</span><ChevronDown className={s.chevron} size={15} aria-hidden />
+                <Menu className={s.mobileIcon} size={20} aria-hidden />
+              </summary>
+              <div className={s.accountPanel}>
+                <div className={s.identity}><strong>{user.name}</strong><small>{teacher ? 'Преподаватель' : 'Студент'}</small></div>
+                <nav className={s.mobileNav} aria-label="Основная навигация">{navigation}</nav>
+                <button type="button" onClick={toggleTheme}><ThemeIcon size={16} aria-hidden /> {themeLabel}</button>
+                <Link href="/login">Сменить аккаунт</Link>
+                <button type="button" onClick={logout}>Выйти</button>
+                {logoutError && <small role="alert">Не удалось выйти. Повторите попытку.</small>}
               </div>
-              <Link href="/login" className="icon-btn" title="Сменить аккаунт"><ArrowRightLeft /></Link>
-              <button onClick={handleLogout} className="icon-btn" title="Выйти"><LogOut /></button>
-            </>
+            </details>
           ) : (
             <>
-              {themeButton}
+              <button type="button" onClick={toggleTheme} className="icon-btn" aria-label={themeLabel} title={themeLabel}><ThemeIcon /></button>
               <Link href="/login" className="btn btn-ghost btn-sm">Войти</Link>
-              <Link href="/register" className="btn btn-primary btn-sm">Регистрация</Link>
             </>
           )}
         </div>

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Mail, Key, User, Users, ShieldAlert } from 'lucide-react';
+import { ShieldAlert } from 'lucide-react';
 import s from '../auth.module.css';
 
 export default function RegisterPage() {
@@ -62,16 +62,16 @@ export default function RegisterPage() {
 
           <form onSubmit={handleRegister} className={s.form}>
             {error && (
-              <div className="alert alert-danger"><ShieldAlert /><span>{error}</span></div>
+              <div className="alert alert-danger" role="alert"><ShieldAlert aria-hidden /><span>{error}</span></div>
             )}
 
             <div className="field">
-              <label>Я регистрируюсь как</label>
-              <div className="segmented" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
-                <button type="button" className={role === 'STUDENT' ? 'active' : ''} onClick={() => setRole('STUDENT')}>
+              <span className={s.roleLabel} id="role-label">Роль на платформе</span>
+              <div className="segmented" role="group" aria-labelledby="role-label" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
+                <button type="button" className={role === 'STUDENT' ? 'active' : ''} aria-pressed={role === 'STUDENT'} onClick={() => setRole('STUDENT')}>
                   Студент
                 </button>
-                <button type="button" className={role === 'TEACHER' ? 'active' : ''} onClick={() => setRole('TEACHER')}>
+                <button type="button" className={role === 'TEACHER' ? 'active' : ''} aria-pressed={role === 'TEACHER'} onClick={() => setRole('TEACHER')}>
                   Преподаватель
                 </button>
               </div>
@@ -79,40 +79,28 @@ export default function RegisterPage() {
 
             <div className="field">
               <label htmlFor="name">Имя и фамилия</label>
-              <div className="input-icon">
-                <User />
-                <input id="name" className="input" type="text" required placeholder="Фаридун Рахимов"
-                  value={name} onChange={(e) => setName(e.target.value)} />
-              </div>
+              <input id="name" className="input" type="text" autoComplete="name" required placeholder="Фаридун Рахимов"
+                value={name} onChange={(e) => setName(e.target.value)} />
             </div>
 
             <div className="field">
               <label htmlFor="email">Электронная почта</label>
-              <div className="input-icon">
-                <Mail />
-                <input id="email" className="input" type="email" required placeholder="name@example.com"
-                  value={email} onChange={(e) => setEmail(e.target.value)} />
-              </div>
+              <input id="email" className="input" type="email" autoComplete="email" required placeholder="name@example.com"
+                value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
 
             <div className="field">
               <label htmlFor="password">Пароль</label>
-              <div className="input-icon">
-                <Key />
-                <input id="password" className="input" type="password" required minLength={8} maxLength={72} autoComplete="new-password" placeholder="Не меньше 8 символов"
-                  value={password} onChange={(e) => setPassword(e.target.value)} />
-              </div>
+              <input id="password" className="input" type="password" required minLength={8} maxLength={72} autoComplete="new-password" placeholder="Не меньше 8 символов"
+                value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
 
             {role === 'STUDENT' && (
               <div className="field">
                 <label htmlFor="invite">Код группы (необязательно)</label>
-                <div className="input-icon">
-                  <Users />
-                  <input id="invite" className="input num" type="text" placeholder="Код от преподавателя"
-                    value={inviteCode} onChange={(e) => setInviteCode(e.target.value)} />
-                </div>
-                <small className="subtle">Оставь поле пустым, чтобы заниматься самостоятельно.</small>
+                <input id="invite" className="input num" type="text" placeholder="Код от преподавателя"
+                  value={inviteCode} onChange={(e) => setInviteCode(e.target.value)} />
+                <small className="subtle">Оставьте поле пустым, чтобы заниматься самостоятельно.</small>
               </div>
             )}
 

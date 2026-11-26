@@ -1,74 +1,38 @@
-.wrap { display: flex; flex-direction: column; gap: var(--space-2); }
-
-.track {
+.trigger {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 0;
-  padding: 6px 6px;
-  list-style: none;
-  overflow-x: auto;
-}
-.item { flex-shrink: 0; }
-
-.dot {
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--text-3);
+  gap: 9px;
+  white-space: nowrap;
+  height: 40px;
+  padding: 0 8px;
+  color: var(--text-muted);
+  border-radius: var(--radius-xs);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
-  transition: transform 0.1s, color 0.1s, border-color 0.1s;
 }
-.dot:hover { color: var(--text); border-color: var(--text-3); }
-
-.done { background: var(--success-dim); color: var(--success); }
-.done:hover { color: var(--success); border-color: var(--success); }
-
-/* текущий шаг: крупнее, залит акцентом, с внешним кольцом */
-.current {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #fff;
+.trigger:hover { background: var(--surface-hover); color: var(--text); }
+.trigger progress { width: 42px; height: 3px; accent-color: var(--primary); }
+.progress { color: var(--text-muted); font-size: 13px; margin: 0 8px 12px; }
+.group + .group { margin-top: 18px; }
+.group h3 { margin: 0 8px 4px; color: var(--text-muted); font-size: 13px; font-weight: 600; }
+.group ol { list-style: none; }
+.group button {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 17px;
+  gap: 6px;
+  align-items: center;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  border-radius: var(--radius-xs);
+  font-size: 14px;
 }
-.current:hover { color: #fff; border-color: var(--primary); }
-
-.caption { margin: 0; font-size: var(--fs-md); font-weight: 600; color: var(--text-muted); }
-
-.tip {
-  position: fixed;
-  z-index: 90;
-  transform: translateX(-50%);
-  max-width: 280px;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--ink);
-  color: #fff;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  line-height: 1.4;
-  box-shadow: var(--shadow-md);
-  pointer-events: none;
-}
-.tip small { display: block; font-size: var(--fs-xs); font-weight: 600; color: var(--ink-muted); }
-
-
-.quickJump { display: none; }
-@media (max-width: 900px) {
-  .track, .caption, .tip { display: none; }
-  .quickJump { display: grid; gap: 4px; color: var(--text-muted); font-size: 0.875rem; }
-  .quickJump select {
-    width: 100%;
-    min-height: 44px;
-    padding-inline: 8px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--surface);
-    color: var(--text);
-    font-size: 1rem;
-    text-overflow: ellipsis;
-  }
-}
+.group button:hover { background: var(--surface-hover); }
+.group button[aria-current="step"] { background: var(--primary-dim); color: var(--primary-accessible); }
+.group button svg { color: var(--success); }
+.index { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .trigger progress { display: none; } .trigger { height: 44px; gap: 4px; } }
