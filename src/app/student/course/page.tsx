@@ -28,6 +28,7 @@ interface Course {
   slug: string;
   title: string;
   totalLessons: number;
+  catalogLessonCount: number;
   completedLessons: number;
   modules: Module[];
 }
@@ -55,7 +56,7 @@ function CourseTree() {
         setCatalog(data.courses || []);
         if (!data.course) return;
         const modules: Module[] = data.course.modules;
-        const current = modules.find((m) => m.lessons.some((l) => !l.isCompleted));
+        const current = modules.find((m) => m.lessons.some((l) => l.totalSteps > 0 && !l.isCompleted));
         const anchor = Number(window.location.hash.replace('#week-', ''));
         setCourse(data.course);
         setExpanded({ [current?.weekNumber ?? 1]: true, ...(anchor ? { [anchor]: true } : {}) });
@@ -72,7 +73,7 @@ function CourseTree() {
   }, [slug, attempt]);
 
   const term = query.trim().toLocaleLowerCase('ru');
-  const current = course?.modules.find((module) => module.lessons.some((lesson) => !lesson.isCompleted));
+  const current = course?.modules.find((module) => module.lessons.some((lesson) => lesson.totalSteps > 0 && !lesson.isCompleted));
   const modules = course?.modules.flatMap((module) => {
     const matchesModule = module.title.toLocaleLowerCase('ru').includes(term);
     const lessons = matchesModule ? module.lessons : module.lessons.filter((lesson) =>
@@ -95,7 +96,8 @@ function CourseTree() {
             <div>
               <h1 className="h1">{course.title}</h1>
               {course.modules[0]?.id.startsWith("stepik-58852-section-") && <Link className="card-link" href="/student/course/stepik-attribution">Об учебных материалах</Link>}
-              <p>Пройдено {course.completedLessons} из {course.totalLessons} уроков</p>
+              <p>Пройдено {course.completedLessons} из {course.totalLessons} уроков
+                {course.catalogLessonCount > course.totalLessons && <> · {course.catalogLessonCount - course.totalLessons} пока без зачёта</>}</p>
               <progress max={Math.max(1, course.totalLessons)} value={course.completedLessons} aria-label="Прогресс курса" />
             </div>
             <label className={s.search}>
@@ -116,7 +118,7 @@ function CourseTree() {
                     <button type="button" aria-expanded={open} aria-controls={`lessons-${module.id}`}
                       disabled={!!term} onClick={() => setExpanded((prev) => ({ ...prev, [module.weekNumber]: !open }))}>
                       <span>{module.title}{active && <small className={s.current}>Текущий модуль</small>}</span>
-                      <small>{done} / {module.lessons.length}</small>
+                      <small>{done} / {module.lessons.filter(lesson => lesson.totalSteps > 0).length}</small>
                       <ChevronDown size={16} aria-hidden />
                     </button>
                   </h2>
@@ -125,7 +127,9 @@ function CourseTree() {
                       <li key={lesson.id}>
                         <Link href={`/student/lesson/${lesson.id}`} prefetch={false}>
                           <strong>{lesson.title}</strong>
-                          <span className={s.lessonStatus}>{lesson.isCompleted ? (
+                          <span className={s.lessonStatus}>{lesson.totalSteps === 0 ? (
+                            <small>Без зачёта</small>
+                          ) : lesson.isCompleted ? (
                             <><Check size={16} aria-hidden /><span className="sr-only">Пройден</span></>
                           ) : lesson.completedSteps > 0 ? (
                             <span aria-label={`Пройдено ${lesson.completedSteps} из ${lesson.totalSteps} шагов`}>{lesson.completedSteps} / {lesson.totalSteps}</span>

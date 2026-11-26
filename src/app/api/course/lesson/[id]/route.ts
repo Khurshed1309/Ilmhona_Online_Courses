@@ -2,7 +2,7 @@ import { publicStepik } from '@/lib/stepik';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { activeLessonStep } from '@/lib/lesson-steps';
+import { activeLessonStep, countsTowardLesson, summarizeTrackedLesson, trackedProgressStepSelect } from '@/lib/lesson-steps';
 import { readQuiz } from '@/lib/quizzes';
 import { courseLanguage } from '@/lib/courses';
 
@@ -46,7 +46,7 @@ export async function GET(
         lessons: {
           orderBy: { orderIndex: 'asc' },
           include: {
-            steps: { where: activeLessonStep, select: { id: true } },
+            steps: { where: activeLessonStep, select: trackedProgressStepSelect(user?.userId) },
             progress: user
               ? {
                   where: { studentId: user.userId },
@@ -67,20 +67,15 @@ export async function GET(
       title: m.title,
       description: m.description,
       lessons: m.lessons.map((les) => {
-        totalLessonsCount++;
-        const isDone = les.progress?.[0]?.isCompleted ?? false;
-        if (isDone) completedLessonsCount++;
-        const totalSteps = les.steps?.length || 1;
-        const compSteps = les.progress?.[0]?.completedSteps ?? (isDone ? totalSteps : 0);
+        const progress = summarizeTrackedLesson(les.steps, les.progress?.[0]?.isCompleted);
+        if (progress.totalSteps > 0) totalLessonsCount++;
+        if (progress.isCompleted) completedLessonsCount++;
 
         return {
           id: les.id,
           title: les.title,
           orderIndex: les.orderIndex,
-          isCompleted: isDone,
-          percent: les.progress?.[0]?.percent ?? 0,
-          completedSteps: compSteps,
-          totalSteps,
+          ...progress,
         };
       }),
     }));
@@ -121,6 +116,7 @@ export async function GET(
         ...step,
         testCases: JSON.stringify(publicTests),
         stepik: publicStepik(step.id, quizData),
+        progressEligible: countsTowardLesson({ ...step, quizData }),
         quizData: step.stepType === 'QUIZ'
           ? JSON.stringify(readQuiz(quizData).map(({ question, options, multiple, code }) => ({ question, options, multiple, code })))
           : null,

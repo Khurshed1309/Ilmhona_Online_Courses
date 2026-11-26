@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Clipboard, Columns3, MoreHorizontal } from 'lucide-react';
 import { useDismissibleDetails } from '@/components/useDismissibleDetails';
 import PageSkeleton from '@/components/PageSkeleton';
-import StepStepper, { type StepItem } from '@/components/StepStepper';
+import StepStepper, { noGrader, type StepItem } from '@/components/StepStepper';
 import CodeEditor, { type TestCase } from '@/components/CodeEditor';
 import QuizStep from '@/components/QuizStep';
 import MarkdownView from '@/components/MarkdownView';
@@ -148,8 +148,7 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
         setOutline(data.sidebar);
         const steps: Step[] = data.lesson.steps;
         const resume = steps.some(step => step.isCompleted)
-          ? steps.findIndex(step => !step.isCompleted && (!step.stepik ||
-              step.stepik.grading === 'verified' || ['text', 'video'].includes(step.stepik.kind)))
+          ? steps.findIndex(step => !step.isCompleted && !noGrader(step))
           : steps.findIndex(step => !step.isCompleted);
         setIndex(Math.max(0, resume));
       } catch (error) {
@@ -277,8 +276,12 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
     </nav>
   );
   const key = search.trim().toLocaleLowerCase('ru');
-  const finishedSteps = lesson.steps.filter(item => item.isCompleted).length;
-  const currentFinished = finishedSteps === lesson.steps.length;
+  const availableSteps = lesson.steps.filter(item => !noGrader(item));
+  const finishedSteps = availableSteps.filter(item => item.isCompleted).length;
+  const currentFinished = availableSteps.length > 0 && finishedSteps === availableSteps.length;
+  const stepProgressText = availableSteps.length > 0
+    ? `${finishedSteps}/${availableSteps.length} доступных шагов`
+    : 'Нет доступных для зачёта шагов';
   const wasFinished = outline?.modules.some(module => module.lessons.some(item => item.id === lessonId && item.isCompleted));
   const finishedLessons = (outline?.completedLessons ?? 0) + (currentFinished && !wasFinished ? 1 : 0);
 
@@ -308,7 +311,7 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
       </div>
 
       <StudyDrawer ref={contents} title="Содержание курса">
-        <p className={s.drawerCourse}>{lesson.courseTitle} <span>{finishedLessons} из {outline?.totalLessons ?? 0} уроков</span></p>
+        <p className={s.drawerCourse}>{lesson.courseTitle} <span>{finishedLessons} из {outline?.totalLessons ?? 0} доступных уроков</span></p>
         <label className={s.find}>Найти урок<input type="search" className="input input-sm"
           value={search} onChange={event => setSearch(event.target.value)} /></label>
         {outline?.modules.map(module => {
@@ -321,7 +324,8 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
               onClick={() => contents.current?.close()}>
               {item.title}{(item.isCompleted || item.id === lessonId && currentFinished)
                 ? <Check size={15} aria-label="Пройден" />
-                : item.id === lessonId && <small>{finishedSteps}/{lesson.steps.length}</small>}
+                : item.totalSteps === 0 ? <small>Без зачёта</small>
+                : item.id === lessonId && <small>{finishedSteps}/{availableSteps.length}</small>}
             </Link>)}
           </details>;
         })}
@@ -339,7 +343,7 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
           <div ref={region} className={singleColumn ? s.importedFlow : s.workspace} style={{ '--statement': split + '%' } as CSSProperties}>
             <article ref={statement} key={step.id} className={`${s.statement} motion-enter`} hidden={splitWorkspace && narrow && mobileView !== 'task'}>
               {imported && <div className={s.importedLayout}>
-                <p className={s.context}>Прогресс: {finishedSteps}/{lesson.steps.length}</p>
+                <p className={s.context}>{stepProgressText}</p>
                 {!narrow && <button type="button" className="btn btn-ghost btn-sm" aria-pressed={splitStepik}
                   onClick={() => setSplitStepik(value => !value)}>{splitStepik ? 'Вертикальный режим' : 'Разделённый экран'}</button>}
               </div>}
@@ -396,7 +400,7 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
         </>
       ) : (
         <article key={step.id} className={`${s.reading} ${quiz ? s.question : ''} motion-enter`}>
-          <p className={s.context}>{lesson.module.title} <span aria-hidden> / </span> {imported ? (stepikLabels[step.stepType] ?? 'Практика') + ' · ' + finishedSteps + '/' + lesson.steps.length : step.title.startsWith('ДЗ · ') ? 'Домашнее задание' : quiz ? 'Практика' : 'Теория'}</p>
+          <p className={s.context}>{lesson.module.title} <span aria-hidden> / </span> {imported ? (stepikLabels[step.stepType] ?? 'Практика') + ' · ' + stepProgressText : step.title.startsWith('ДЗ · ') ? 'Домашнее задание' : quiz ? 'Практика' : 'Теория'}</p>
           {!quiz && <h1 ref={title} tabIndex={-1}>{imported ? lesson.title : cleanTitle(step.title)}</h1>}
           {quiz
             ? <QuizStep key={step.id} language={lesson.language} headingRef={title} quizDataJson={step.quizData ?? ''} isCompleted={step.isCompleted}

@@ -130,7 +130,7 @@ export default function StudentDetailModal({
                               <span className={s.lessonMain}>
                                 <b>{les.title}</b>
                                 <span className="subtle">
-                                  {les.completedSteps} из {les.totalSteps} шагов
+                                  {les.totalSteps > 0 ? `${les.completedSteps} из ${les.totalSteps} шагов` : 'Нет доступных для зачёта шагов'}
                                   {les.stoppedAtStep && les.status === 'IN_PROGRESS' && <> · остановился на «{les.stoppedAtStep}»</>}
                                 </span>
                               </span>
@@ -146,6 +146,8 @@ export default function StudentDetailModal({
                                 <span className="tag tag-success">Пройден</span>
                               ) : les.status === 'IN_PROGRESS' ? (
                                 <span className="tag tag-warning">{les.percent}%</span>
+                              ) : les.status === 'UNAVAILABLE' ? (
+                                <span className="tag">Без зачёта</span>
                               ) : (
                                 <span className="tag">Не начат</span>
                               )}
@@ -163,7 +165,7 @@ export default function StudentDetailModal({
                                         {step.isCompleted ? <Check size={12} strokeWidth={3.5} /> : step.orderIndex}
                                       </span>
                                       <span className={s.stepText}>
-                                        <small>{STEP_KIND[step.stepType] || 'Шаг'}{stopped && ' · остановился здесь'}</small>
+                                        <small>{STEP_KIND[step.stepType] || 'Шаг'}{step.progressEligible === false && ' · без зачёта'}{stopped && ' · остановился здесь'}</small>
                                         {step.title}
                                       </span>
                                       {step.stepType === 'CODE_PRACTICE' && code && (

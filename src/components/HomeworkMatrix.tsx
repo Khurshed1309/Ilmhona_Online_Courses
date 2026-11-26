@@ -19,7 +19,7 @@ interface StudentLessonCell {
   completedSteps: number;
   totalSteps: number;
   percent: number;
-  status: 'COMPLETED' | 'IN_PROGRESS' | 'NOT_STARTED';
+  status: 'COMPLETED' | 'IN_PROGRESS' | 'NOT_STARTED' | 'UNAVAILABLE';
   isCompleted: boolean;
   stoppedAt: string;
 }
@@ -78,6 +78,10 @@ export default function HomeworkMatrix({ lessons = [], assignments, matrix }: Ho
     const open = () => setProfile({ studentId, lessonId });
     const lessonCompleted = cell?.isCompleted || cell?.status === 'COMPLETED';
 
+    if (cell?.status === 'UNAVAILABLE') {
+      const description = 'Нет доступных для зачёта шагов';
+      return <button type="button" onClick={open} className={`${s.cell} ${s.cellEmpty}`} title={description} aria-label={description}>Без зачёта</button>;
+    }
     if (!cell || (!lessonCompleted && cell.completedSteps === 0)) {
       return <button type="button" onClick={open} className={`${s.cell} ${s.cellEmpty}`} title="Не начат" aria-label="Не начат">—</button>;
     }

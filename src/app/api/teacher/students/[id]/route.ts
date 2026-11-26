@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { activeLessonStep } from '@/lib/lesson-steps';
+import { activeLessonStep, countsTowardLesson, summarizeLessonProgress } from '@/lib/lesson-steps';
 import { studentsOf } from '@/lib/teacher-scope';
 
 export async function GET(
@@ -97,9 +97,13 @@ export async function GET(
 
     const detailedModules = modules.map((mod) => {
       const lessons = mod.lessons.map((les) => {
-        totalLessonsCount++;
-        const totalSteps = les.steps.length;
-        let completedSteps = 0;
+        const available = les.steps.filter(countsTowardLesson);
+        const availableIds = new Set(available.map(step => step.id));
+        const progress = summarizeLessonProgress(available, id => stepProgressMap.get(id)?.isCompleted ?? false,
+          lessonProgressMap.get(les.id)?.isCompleted);
+        if (progress.totalSteps > 0) totalLessonsCount++;
+        if (progress.isCompleted) completedLessonsCount++;
+        totalStepsDone += progress.completedSteps;
         let firstIncompleteStepTitle: string | null = null;
         let firstIncompleteStepOrder: number | null = null;
 
@@ -108,13 +112,9 @@ export async function GET(
           const subs = submissionsByStep.get(st.id) || [];
           const isDone = !!prog?.isCompleted;
 
-          if (isDone) {
-            completedSteps++;
-            totalStepsDone++;
-            if (st.stepType === 'CODE_PRACTICE') {
-              totalSolvedTasksCount++;
-            }
-          } else if (!firstIncompleteStepTitle) {
+          const progressEligible = availableIds.has(st.id);
+          if (progressEligible && isDone && st.stepType === 'CODE_PRACTICE') totalSolvedTasksCount++;
+          if (progressEligible && !isDone && !firstIncompleteStepTitle) {
             firstIncompleteStepTitle = st.title;
             firstIncompleteStepOrder = st.orderIndex;
           }
@@ -126,6 +126,7 @@ export async function GET(
             title: st.title,
             maxScore: st.maxScore,
             isCompleted: isDone,
+            progressEligible,
             score: prog?.score || 0,
             completedAt: prog?.completedAt || null,
             lastCode: prog?.lastCode || subs[0]?.code || null,
@@ -134,23 +135,14 @@ export async function GET(
           };
         });
 
-        const percent = totalSteps > 0 ? Math.round((completedSteps / totalSteps) * 100) : 0;
-        const isLessonDone = Boolean(lessonProgressMap.get(les.id)?.isCompleted) || (totalSteps > 0 && completedSteps === totalSteps);
-        if (isLessonDone) completedLessonsCount++;
-
-        const status = isLessonDone ? 'COMPLETED' : completedSteps > 0 ? 'IN_PROGRESS' : 'NOT_STARTED';
 
         return {
           id: les.id,
           orderIndex: les.orderIndex,
           title: les.title,
           description: les.description,
-          totalSteps,
-          completedSteps,
-          percent,
-          status,
-          isCompleted: isLessonDone,
-          stoppedAtStep: isLessonDone ? null : firstIncompleteStepTitle || 'Не начат',
+          ...progress,
+          stoppedAtStep: progress.isCompleted || progress.status === 'UNAVAILABLE' ? null : firstIncompleteStepTitle || 'Не начат',
           stoppedAtOrder: firstIncompleteStepOrder,
           steps: stepsWithStatus,
         };

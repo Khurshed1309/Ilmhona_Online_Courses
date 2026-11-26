@@ -69,9 +69,9 @@ export default function StudentDashboard() {
           if (recent) lastCourse = course.slug;
           return [{
             ...summary,
-            nextLesson: (recent && !recent.isCompleted ? recent : undefined)
-              ?? lessons.find((lesson) => !lesson.isCompleted && lesson.completedSteps > 0)
-              ?? lessons.find((lesson) => !lesson.isCompleted),
+            nextLesson: (recent && recent.totalSteps > 0 && !recent.isCompleted ? recent : undefined)
+              ?? lessons.find((lesson) => lesson.totalSteps > 0 && !lesson.isCompleted && lesson.completedSteps > 0)
+              ?? lessons.find((lesson) => lesson.totalSteps > 0 && !lesson.isCompleted),
           }];
         });
         setRecentCourse(lastCourse);

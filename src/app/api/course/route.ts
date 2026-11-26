@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { activeLessonStep } from '@/lib/lesson-steps';
+import { activeLessonStep, summarizeTrackedLesson, trackedProgressStepSelect } from '@/lib/lesson-steps';
 
 import { CPP_COURSE } from '@/lib/courses';
 
@@ -26,7 +26,7 @@ export async function GET(req: Request) {
               include: {
                 steps: {
                   where: activeLessonStep,
-                  select: { id: true, stepType: true, title: true, maxScore: true },
+                  select: { ...trackedProgressStepSelect(user?.userId), title: true, maxScore: true },
                   orderBy: { orderIndex: 'asc' },
                 },
                 progress: user
@@ -53,24 +53,16 @@ export async function GET(req: Request) {
       title: mod.title,
       description: mod.description,
       lessons: mod.lessons.map((les) => {
-        const studentProgress = les.progress?.[0];
-        const totalSteps = les.steps.length;
-        const completedSteps = studentProgress?.completedSteps ?? (studentProgress?.isCompleted ? totalSteps : Math.round(((studentProgress?.percent ?? 0) / 100) * totalSteps));
-        const percent = totalSteps > 0 ? Math.round((completedSteps / totalSteps) * 100) : 0;
-        const status = studentProgress?.isCompleted || percent >= 100 ? 'COMPLETED' : completedSteps > 0 ? 'IN_PROGRESS' : 'NOT_STARTED';
+        const progress = summarizeTrackedLesson(les.steps, les.progress?.[0]?.isCompleted);
 
         return {
           id: les.id,
           title: les.title,
           description: les.description,
           estimatedMinutes: les.estimatedMinutes,
-          stepsCount: totalSteps,
-          totalSteps,
-          completedSteps,
-          percent,
-          status,
-          isCompleted: status === 'COMPLETED',
-          steps: les.steps,
+          stepsCount: les.steps.length,
+          ...progress,
+          steps: les.steps.map(({ id, stepType, title, maxScore }) => ({ id, stepType, title, maxScore })),
         };
       }),
     }));
@@ -80,7 +72,7 @@ export async function GET(req: Request) {
     let completedLessons = 0;
     formattedModules.forEach((m) => {
       m.lessons.forEach((l) => {
-        totalLessons++;
+        if (l.totalSteps > 0) totalLessons++;
         if (l.isCompleted) completedLessons++;
       });
     });
@@ -100,6 +92,7 @@ export async function GET(req: Request) {
         duration: course.duration,
         totalPercent,
         totalLessons,
+        catalogLessonCount: formattedModules.reduce((sum, mod) => sum + mod.lessons.length, 0),
         completedLessons,
         modules: formattedModules,
       },

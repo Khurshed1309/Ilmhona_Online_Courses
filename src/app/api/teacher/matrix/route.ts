@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { activeLessonStep } from '@/lib/lesson-steps';
+import { activeLessonStep, countsTowardLesson, progressStepSelect, summarizeLessonProgress } from '@/lib/lesson-steps';
 import { oldestGroupFirst } from '@/lib/teacher-scope';
 
 import { CPP_COURSE } from '@/lib/courses';
@@ -48,7 +48,7 @@ export async function GET(req: Request) {
           include: {
             steps: {
               where: activeLessonStep,
-              select: { id: true, title: true, stepType: true, orderIndex: true },
+              select: { ...progressStepSelect, title: true },
               orderBy: { orderIndex: 'asc' },
             },
           },
@@ -63,8 +63,7 @@ export async function GET(req: Request) {
         moduleTitle: m.title,
         title: les.title,
         orderIndex: les.orderIndex,
-        totalSteps: les.steps.length,
-        steps: les.steps,
+        steps: les.steps.filter(countsTowardLesson),
       }))
     );
 
@@ -97,37 +96,21 @@ export async function GET(req: Request) {
       const lessonsMap: Record<string, any> = {};
 
       allLessons.forEach((les) => {
-        let doneSteps = 0;
-        let stoppedAt: string | null = null;
-
-        for (const stp of les.steps) {
-          if (completedSet.has(`${st.id}:${stp.id}`)) {
-            doneSteps++;
-            totalCompletedSteps++;
-          } else if (!stoppedAt) {
-            stoppedAt = stp.title;
-          }
-        }
-
-        const totalSteps = les.totalSteps;
-        const percent = totalSteps > 0 ? Math.round((doneSteps / totalSteps) * 100) : 0;
-        const isCompleted = completedLessonsSet.has(`${st.id}:${les.id}`) || (totalSteps > 0 && doneSteps === totalSteps);
-        if (isCompleted) completedLessons++;
-
-        const status = isCompleted ? 'COMPLETED' : doneSteps > 0 ? 'IN_PROGRESS' : 'NOT_STARTED';
+        const isDone = (id: string) => completedSet.has(`${st.id}:${id}`);
+        const progress = summarizeLessonProgress(les.steps, isDone, completedLessonsSet.has(`${st.id}:${les.id}`));
+        if (progress.isCompleted) completedLessons++;
+        totalCompletedSteps += progress.completedSteps;
+        const stoppedAt = les.steps.find(step => !isDone(step.id))?.title;
 
         lessonsMap[les.id] = {
           lessonId: les.id,
-          completedSteps: doneSteps,
-          totalSteps,
-          percent,
-          status,
-          isCompleted,
-          stoppedAt: isCompleted ? 'Завершён' : stoppedAt || 'Не начат',
+          ...progress,
+          stoppedAt: progress.status === 'UNAVAILABLE' ? 'Нет доступных для зачёта шагов'
+            : progress.isCompleted ? 'Завершён' : stoppedAt || 'Не начат',
         };
       });
 
-      const totalLessonsCount = allLessons.length;
+      const totalLessonsCount = allLessons.filter(lesson => lesson.steps.length > 0).length;
       const overallPercent = totalLessonsCount > 0 ? Math.round((completedLessons / totalLessonsCount) * 100) : 0;
 
       return {
@@ -148,7 +131,7 @@ export async function GET(req: Request) {
         weekNumber: l.weekNumber,
         moduleTitle: l.moduleTitle,
         title: l.title,
-        totalSteps: l.totalSteps,
+        totalSteps: l.steps.length,
       })),
       matrix: finalMatrix,
     });

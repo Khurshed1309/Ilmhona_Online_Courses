@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { activeLessonStep } from '@/lib/lesson-steps';
+import { activeLessonStep, summarizeTrackedLesson, trackedProgressStepSelect } from '@/lib/lesson-steps';
 
 export async function GET() {
   try {
@@ -20,7 +20,7 @@ export async function GET() {
         course: { select: { title: true } },
         lessons: {
           include: {
-            steps: { where: activeLessonStep, select: { id: true } },
+            steps: { where: activeLessonStep, select: trackedProgressStepSelect(studentId) },
             progress: {
               where: { studentId },
             },
@@ -30,17 +30,11 @@ export async function GET() {
     });
 
     const weeklyProgress = modules.map((mod) => {
-      let totalSteps = 0;
-      let completedLessons = 0;
-
-      mod.lessons.forEach((les) => {
-        totalSteps += les.steps.length;
-        if (les.progress[0]?.isCompleted) {
-          completedLessons++;
-        }
-      });
-
-      const totalLessons = mod.lessons.length;
+      const availableLessons = mod.lessons
+        .map(les => summarizeTrackedLesson(les.steps, les.progress[0]?.isCompleted))
+        .filter(lesson => lesson.totalSteps > 0);
+      const completedLessons = availableLessons.filter(lesson => lesson.isCompleted).length;
+      const totalLessons = availableLessons.length;
       const percent = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
 
       return {
