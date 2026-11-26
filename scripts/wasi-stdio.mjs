@@ -5,7 +5,7 @@ const OUTPUT_LIMIT = new Error('Превышен объём вывода про�
 
 // Runno's stdio string adapters decode/encode each iovec separately. WASI
 // reads/writes bytes; a single UTF-8 character may span several iovecs.
-export async function startWasi(binary, args, fs, input = '') {
+export async function startWasi(binary, args, fs, input = '', onReady) {
   const wasi = new WASI({ args, fs, env: {} });
   const imports = wasi.getImportObject();
   const inputBytes = Buffer.from(input, 'utf8');
@@ -58,8 +58,11 @@ export async function startWasi(binary, args, fs, input = '') {
       });
   }
 
-  const bytes = await WebAssembly.instantiate(binary, imports);
+  const bytes = binary instanceof WebAssembly.Module
+    ? { module: binary, instance: await WebAssembly.instantiate(binary, imports) }
+    : await WebAssembly.instantiate(binary, imports);
   memory = bytes.instance.exports.memory;
+  onReady?.();
   let result;
   let overflow = false;
   try {
