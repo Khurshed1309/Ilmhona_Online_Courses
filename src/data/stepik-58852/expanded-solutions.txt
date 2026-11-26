@@ -1,0 +1,894 @@
+@1019986 ["1","12"]
+a=int(input())
+print('Объем =',a**3)
+print('Площадь полной поверхности =',6*a*a)
+@1094359 ["1\n2","2\n2","3\n1"]
+n,k=int(input()),int(input())
+print('YES' if k>n else 'NO' if k<n else "Don't know")
+@1000458 ["7\n7\n7","4\n5\n6","7\n6\n7"]
+s=set(map(int,[input(),input(),input()]))
+print({1:'Равносторонний',2:'Равнобедренный',3:'Разносторонний'}[len(s)])
+@1018276 ["0\n8\n-11","7\n3\n5"]
+print(sorted(int(input()) for _ in range(3))[1])
+@1000460 ["2","11","8"]
+month=int(input())
+print(28 if month==2 else 30 if month in (4,6,9,11) else 31)
+@1007308 ["59","60","64","68"]
+n=int(input())
+print('Легкий вес' if n<60 else 'Первый полусредний вес' if n<64 else 'Полусредний вес')
+@1007306 ["1\n2\n/","9\n0\n/","2\n3\n%","2\n8\n-"]
+a,b,op=int(input()),int(input()),input()
+if op=='+': print(a+b)
+elif op=='-': print(a-b)
+elif op=='*': print(a*b)
+elif op=='/': print(a/b if b else 'На ноль делить нельзя!')
+else: print('Неверная операция')
+@1018051 ["желтый\nжелтый","синий\nжелтый","синий\nкрасный","Красный\nсиний"]
+a,b=input(),input()
+colors={'красный','желтый','синий'}
+mixtures={frozenset(('красный','синий')):'фиолетовый',frozenset(('красный','желтый')):'оранжевый',frozenset(('синий','желтый')):'зеленый'}
+print('ошибка цвета' if a not in colors or b not in colors else a if a==b else mixtures[frozenset((a,b))])
+@1018052 ["-1","10","11","18","19","28","29","36","37"]
+a=int(input())
+print('ошибка ввода' if not 0<=a<=36 else 'зеленый' if a==0 else 'красный' if (a%2==1)==(a<=10 or 19<=a<=28) else 'черный')
+@1018277 ["0\n1\n1\n2","-9\n0\n1\n2","-2\n3\n-1\n2"]
+a,b,c,d=(int(input()) for _ in range(4))
+lo,hi=max(a,c),min(b,d)
+if lo<hi: print(lo,hi)
+elif lo==hi: print(lo)
+else: print('пустое множество')
+@1007288 ["100","101","9001"]
+print('YES' if int(input())%100==0 else 'NO')
+@1006386 ["1\n1\n8\n8","1\n1\n1\n2"]
+a,b,c,d=(int(input()) for _ in range(4))
+print('YES' if (a+b-c-d)%2==0 else 'NO')
+@1006504 ["9\nf","10\nf","15\nf","16\nf","12\nm"]
+n=int(input())
+print('YES' if input()=='f' and 10<=n<=15 else 'NO')
+@1018275 ["0","4","9","10","11"]
+n=int(input())
+print(('I II III IV V VI VII VIII IX X'.split())[n-1] if 1<=n<=10 else 'ошибка')
+@1007890 ["5","6","20","22"]
+n=int(input())
+print('YES' if n%2 or 6<=n<=20 else 'NO')
+@1006515 ["1\n8\n8\n1","1\n8\n7\n1"]
+a,b,c,d=(int(input()) for _ in range(4))
+print('YES' if abs(a-c)==abs(b-d) else 'NO')
+@1017827 ["1\n1\n3\n2","1\n1\n2\n3","1\n1\n2\n2"]
+a,b,c,d=(int(input()) for _ in range(4))
+print('YES' if sorted((abs(a-c),abs(b-d)))==[1,2] else 'NO')
+@1006513 ["1\n1\n8\n1","1\n1\n8\n8","1\n1\n2\n3"]
+a,b,c,d=(int(input()) for _ in range(4))
+print('YES' if a==c or b==d or abs(a-c)==abs(b-d) else 'NO')
+@1009126 ["1.25\n4","7\n3"] numeric
+print(float(input())*float(input())/2)
+@1009125 ["1\n0.5\n0.5","120\n24\n36"] numeric
+s,v,w=(float(input()) for _ in range(3))
+print(s/(v+w))
+@1009263 ["0","-0.125","1.25"] numeric
+n=float(input())
+print(1/n if n else 'Обратного числа не существует')
+@1009214 ["32","-40","212"] numeric
+print((float(input())-32)*5/9)
+@1040086 ["2","3","12"] numeric
+n=int(input())
+print(n*10.5 if n<=2 else 21+4*(n-2))
+@1009123 ["19.000001","99.999","4.0"] numeric
+from decimal import Decimal
+x=Decimal(input())
+print(x-int(x))
+@1009128 ["1.999999999","10.04004","2.3"]
+from decimal import Decimal
+print(int(Decimal(input())*10)%10)
+@1009252 ["-7\n14\n14\n0\n-8"]
+a=[int(input()) for _ in range(5)]
+print('Наименьшее число =',min(a))
+print('Наибольшее число =',max(a))
+@1009253 ["0\n-1.25\n1.25\n-10\n0.5"] numeric
+print(sum(abs(float(input())) for _ in range(5)))
+@1009271 ["202","111","321"]
+a,b,c=sorted(map(int,input()))
+print('Число интересное' if c-a==b else 'Число неинтересное')
+@1009270 ["-1\n0\n-1"]
+for n in sorted((int(input()) for _ in range(3)),reverse=True): print(n)
+@1018599 ["-3\n4\n-3\n4","-3\n4\n2\n-5"]
+a,b,c,d=(int(input()) for _ in range(4))
+print(abs(a-c)+abs(b-d))
+@1021126 [""] sample_exact
+@1009359 ["Ада\nЛавлейс","Mary Jane\nWatson"]
+a,b=input(),input()
+print(f'Hello {a} {b}! You have just delved into Python')
+@1009265 ["Реал Мадрид","A"]
+s=input()
+print(f'Футбольная команда {s} имеет длину {len(s)} символов')
+@1009281 ["Уфа\nПермь\nРио-де-Жанейро","Нижний Новгород\nОмск\nМосква"]
+a=[input() for _ in range(3)]
+print(min(a,key=len),max(a,key=len),sep='\n')
+@1009273 ["а\nбб\nввв","а\nбб\nвввв","да\nон\nмы"]
+a,b,c=sorted(len(input()) for _ in range(3))
+print('YES' if a+c==2*b else 'NO')
+@1019096 ["синийсиний","Синий","сини"]
+print('YES' if 'синий' in input() else 'NO')
+@1009295 ["сегодня воскресенье","суббота","Суббота"]
+s=input()
+print('YES' if 'суббота' in s or 'воскресенье' in s else 'NO')
+@1009305 ["@.","only@","only.dot"]
+s=input()
+print('YES' if '@' in s and '.' in s else 'NO')
+@1009118 ["0.125","4.25"] numeric
+from math import pi
+r=float(input())
+print(pi*r*r,2*pi*r,sep='\n')
+@1025580 ["-2.1","-2","0.1"]
+from math import floor,ceil
+n=float(input())
+print(floor(n)+ceil(n))
+@1009120 ["0\n0\n0\n0","-1\n-2\n2\n2"] numeric
+from math import hypot
+a,b,c,d=(float(input()) for _ in range(4))
+print(hypot(a-c,b-d))
+@1025540 ["0","-30","45"] numeric
+from math import cos,sin,tan,radians
+a=radians(float(input()))
+print(sin(a)+cos(a)+tan(a)**2)
+@1111059 ["4\n2.0","6\n0.5"] numeric
+from math import pi,tan
+n,a=int(input()),float(input())
+print(n*a*a/(4*tan(pi/n)))
+@1009119 ["1\n1","4\n9"] numeric
+from math import sqrt
+a,b=float(input()),float(input())
+print((a+b)/2,sqrt(a*b),2*a*b/(a+b),sqrt((a*a+b*b)/2),sep='\n')
+@1103842 ["1\n0\n1","-1\n0\n4","2\n0\n0"] numeric
+from math import sqrt
+a,b,c=(float(input()) for _ in range(3))
+d=b*b-4*a*c
+if d<0: print('Нет корней')
+elif d==0: print(-b/(2*a))
+else: print(*sorted(((-b-sqrt(d))/(2*a),(-b+sqrt(d))/(2*a))),sep='\n')
+@1016856 [""]
+for _ in range(10): print('Python is awesome!')
+@1016796 [""] for3
+for _ in range(6): print('AAA')
+for _ in range(5): print('BBBB')
+print('E')
+for _ in range(9): print('TTTTT')
+print('G')
+@1016799 ["Привет!\n1"," Два пробела  \n3"]
+s,n=input(),int(input())
+for _ in range(n): print(s)
+@1016795 ["2","20"]
+for _ in range(int(input())): print('*'*19)
+@1016804 ["Привет","  текст  "]
+s=input()
+for i in range(10): print(i,s)
+@1016800 ["1","11"]
+for i in range(int(input())+1): print(f'Квадрат числа {i} равен {i*i}')
+@1016802 ["2","8"]
+for i in range(int(input()),0,-1): print('*'*i)
+@1039692 ["3\n25\n1","8\n50\n4"] numeric
+m,p,n=(int(input()) for _ in range(3))
+size=float(m)
+for i in range(1,n+1):
+    print(i,size)
+    size+=size*p/100
+@1017270 ["8\n8","1\n3"]
+a,b=int(input()),int(input())
+for x in range(a,b+1): print(x)
+@1017261 ["1","12"]
+a=int(input())
+for x in range(1,11): print(f'{a} x {x} = {a*x}')
+@1017264 ["1\n2","15\n17","28\n30"]
+a,b=int(input()),int(input())
+for x in range(a,b+1):
+    if x%17==0 or x%10==9 or x%15==0: print(x)
+@1017273 ["1\n-2","4\n2","2\n1"]
+a,b=int(input()),int(input())
+for x in range(a,b-1,-1):
+    if x%2: print(x)
+@1017268 ["3\n3","1\n-2","-2\n1"]
+a,b=int(input()),int(input())
+step=1 if a<=b else -1
+for x in range(a,b+step,step): print(x)
+@1034477 ["0\n1","4\n4","1\n20"]
+a,b=int(input()),int(input())
+print(sum(abs(n**3)%10 in (4,9) for n in range(a,b+1)))
+@1037173 ["1\n-4","4\n5\n-9\n0\n4"]
+print(sum(int(input()) for _ in range(int(input()))))
+@1036596 ["4","5","25"]
+print(sum(n for n in range(1,int(input())+1) if n*n%10 in (2,5,8)))
+@1036519 ["1","10"]
+from math import factorial
+print(factorial(int(input())))
+@1036592 ["0\n3\n0\n0\n0\n0\n0\n0\n0\n0","0\n-5\n2\n0\n-2\n0\n3\n1\n0\n0"]
+from math import prod
+print(prod(n for n in (int(input()) for _ in range(10)) if n))
+@1034865 ["1","13","36"]
+n=int(input())
+print(sum(d for d in range(1,n+1) if n%d==0))
+@1093872 ["0\n-2\n4\n6\n8\n10\n12\n14\n16\n18","2\n4\n6\n8\n10\n12\n14\n16\n18\n3"]
+print('YES' if all(int(input())%2==0 for _ in range(10)) else 'NO')
+@1034864 ["2","11"]
+n=int(input())
+print(sum(i if i%2 else -i for i in range(1,n+1)))
+@1036520 ["2\n2\n1","4\n6\n4\n1\n5"]
+a=sorted((int(input()) for _ in range(int(input()))),reverse=True)
+print(a[0],a[1],sep='\n')
+@1039739 ["2","9"]
+n=int(input())
+a,b=1,1
+out=[]
+for _ in range(n):
+    out.append(a)
+    a,b=b,a+b
+print(*out)
+@1039636 ["КОНЕЦ","конец\nКОНЕЦ"]
+s=input()
+while s!='КОНЕЦ':
+    print(s)
+    s=input()
+@1040673 ["конец","Конец\nКОНЕЦ"]
+s=input()
+while s not in ('КОНЕЦ','конец'):
+    print(s)
+    s=input()
+@1039633 ["стоп","a\nb\nхватит"]
+n=0
+while input() not in ('стоп','хватит','достаточно'): n+=1
+print(n)
+@1039634 ["0\n1","14\n21\n8"]
+n=int(input())
+while n%7==0:
+    print(n)
+    n=int(input())
+@1039694 ["-1","0\n10\n-2"]
+total=0
+n=int(input())
+while n>=0:
+    total+=n
+    n=int(input())
+print(total)
+@1039700 ["0","2\n5\n5\n4\n6"]
+count=0
+n=int(input())
+while 1<=n<=5:
+    count+=n==5
+    n=int(input())
+print(count)
+@8864600 ["@без_пробелов\n@русский","@single"]
+while True:
+    s=input()
+    if '_' not in s:
+        print(s)
+        break
+@8864608 ["Александра\nЛевон","Лев\nАлександра\nАлёна\nСергей\nЛевон"]
+while input()!='Александра': pass
+count=0
+while input()!='Левон': count+=1
+print(count)
+@1098813 ["1","25","26","31"]
+n=int(input())
+answer=0
+for value in (25,10,5,1):
+    coins,n=divmod(n,value)
+    answer+=coins
+print(answer)
+@9096307 ["23\n58\n23\n59","0\n0\n0\n1"]
+a,b,c,d=(int(input()) for _ in range(4))
+for minutes in range(a*60+b,c*60+d+1): print(f'{minutes//60:02}:{minutes%60:02}')
+@1039722 ["10","70400"]
+print(*input()[::-1],sep='\n')
+@1039764 ["10","10400"]
+print(int(input()[::-1]))
+@1039735 ["11","901"]
+s=input()
+print('Максимальная цифра равна',max(s))
+print('Минимальная цифра равна',min(s))
+@1039736 ["1","1002"]
+from math import prod
+a=list(map(int,input()))
+print(sum(a),len(a),prod(a),sum(a)/len(a),a[0],a[0]+a[-1],sep='\n')
+@1039732 ["10","73","6055000"]
+print(input()[1])
+@1040060 ["1","100","777"]
+print('YES' if len(set(input()))==1 else 'NO')
+@1040059 ["1","100","122","9980"]
+s=input()
+print('YES' if all(a>=b for a,b in zip(s,s[1:])) else 'NO')
+@8863506 ["111","2020","8"]
+digits=[d for d in input() if d in '02468']
+if digits:
+    for i,d in enumerate(digits,1): print(f'{i}-я четная цифра равна {d}')
+else: print('Четных цифр в числе нет')
+@1039718 ["2","97","49"]
+n=int(input())
+d=2
+while n%d: d+=1
+print(d)
+@1043174 ["4","9","37","88"] continue
+for n in range(1,int(input())+1):
+    if 5<=n<=9 or 17<=n<=37 or 78<=n<=87: continue
+    print(n)
+@1109041 ["7","234","102"]
+from math import prod
+print(prod(map(int,input())))
+@1109049 ["7","700","123890"]
+print(input()[0])
+@1109023 ["1\n1\n1\n1\n1\n1\n1","-4\n0\n-2\n1\n7\n8\n9"]
+print(sum(n for n in (int(input()) for _ in range(7)) if n%2==0))
+@1103840 ["-1\n-2\n-3\n-4\n-5\n-6\n-7\n-8\n-9\n-10","-1\n-2\n-3\n-4\n-5\n-6\n-7\n-8\n7\n0"]
+from math import prod
+a=[n for n in (int(input()) for _ in range(10)) if n>=0]
+if a: print(len(a),prod(a),sep='\n')
+else: print('NO')
+@1109035 ["10","111","110","3690"]
+a=[d for d in input() if int(d)%3==0]
+print(max(a) if a else 'NO')
+@9096442 ["Женя","Карамелька","12345678901"]
+s=input()
+while len(s)<10:
+    if len(s)%4==0: s+='x'
+    elif len(s)%5==0: s+='y'
+    else: s='z'+s
+print('@'+s)
+@9096434 ["11","11111111","1234567\n12345678\n211"]
+total=long=0
+while True:
+    s=input()
+    total+=1
+    long+=len(s)>7
+    if s.endswith('11'): break
+print(f'{long}/{total}')
+@1109021 ["0\n1\n2\n3\n4\n5\n6\n7\n8\n9","-1000000\n-999999\n-1\n0\n1\n2\n3\n4\n5\n6"]
+a=[n for n in (int(input()) for _ in range(10)) if n<0]
+if a: print(sum(a),max(a),sep='\n')
+else: print('NO')
+@1046835 ["1","9"]
+n=int(input())
+for _ in range(n): print(n,n,n)
+@1047450 ["1","9"]
+for i in range(1,int(input())+1): print(i,i,i,i,i)
+@1047695 ["2","3"]
+n=int(input())
+for i in range(1,n+1):
+    for j in range(1,10): print(f'{i} + {j} = {i+j}')
+    if i!=n: print()
+@1040098 ["1","9"]
+for i in range(1,int(input())+1): print(str(i)*i)
+@1040097 ["1","7"]
+n=int(input())
+for i in range(n): print('*'*min(i+1,n-i))
+@1056217 ["1","9"]
+for i in range(1,int(input())+1): print(str(i)+'+'*sum(i%d==0 for d in range(1,i+1)))
+@1098955 ["1","6"] nested-for
+k=1
+for i in range(1,int(input())+1):
+    row=[]
+    for _ in range(i):
+        row.append(k)
+        k+=1
+    print(*row)
+@1101461 ["1\n2","14\n16","47\n49"]
+from math import isqrt
+a,b=int(input()),int(input())
+for x in range(max(a,2),b+1):
+    if all(x%d for d in range(2,isqrt(x)+1)): print(x)
+@1094777 ["1","7"]
+from math import factorial
+print(sum(factorial(i) for i in range(1,int(input())+1)))
+@9096464 ["2\n5","2\n6","4\n10"] unordered
+n,m=int(input()),int(input())
+found=False
+for a in range(1,n):
+    for b in range(1,n):
+        rest=m-a-3*b
+        c=rest//2
+        if rest%2==0 and 1<=c<n:
+            print(f'{a} + 3×{b} + 2×{c} = {m}')
+            found=True
+if not found: print('При заданных n и m решений не существует.')
+@1056213 ["1\n2","8\n9","12\n30"]
+from math import isqrt
+def divisors(n):
+    return sum(d+(n//d if d*d!=n else 0) for d in range(1,isqrt(n)+1) if n%d==0)
+a,b=int(input()),int(input())
+n=max(range(a,b+1),key=lambda n:(divisors(n),n))
+print(n,divisors(n))
+@1101420 ["1","6"]
+for i in range(1,int(input())+1): print(*range(1,i+1),*range(i-1,0,-1),sep='')
+@9272741 ["1","20"]
+n=int(input())
+for h in range(24):
+    if h**n<60: print(f'{h:02d}:{h**n:02d}')
+    else: break
+@1056216 ["9","999999","105"] nested-while
+n=int(input())
+while n>9:
+    digit_sum=0
+    while n:
+        digit_sum+=n%10
+        n//=10
+    n=digit_sum
+print(n)
+@1109825 ["135","280","108"]
+print(sum(int(d) for d in input() if int(d)%2==0))
+@1109826 ["1\n2\n3\n5\n6\n7\n9\n10","-8\n-4\n-16\n5\n6\n7\n8\n-20"]
+count=0
+maximum=None
+for _ in range(8):
+    x=int(input())
+    if x%4==0:
+        count+=1
+        if maximum is None or maximum<x: maximum=x
+if count: print(count,maximum,sep='\n')
+else: print('NO')
+@1109827 ["2\n4\n6\n8","-9\n-13\n-13\n0"]
+count=0
+maximum=None
+for _ in range(4):
+    x=int(input())
+    if x%2:
+        count+=1
+        if maximum is None or maximum<x: maximum=x
+if count: print(count,maximum,sep='\n')
+else: print('NO')
+@1016830 ["3","19"]
+n=int(input())
+print('*'*19)
+for _ in range(n-2): print('*'+' '*17+'*')
+print('*'*19)
+@1040706 ["100","123"]
+print(input()[2])
+@1040707 ["1","30355780","899000"]
+from math import prod
+a=list(map(int,input()))
+print(a.count(3),a.count(a[-1]),sum(n%2==0 for n in a),sum(n for n in a if n>5),prod(n for n in a if n>7),a.count(0)+a.count(5),sep='\n')
+@1056729 ["а","дом номер пять"]
+print(*input()[::2],sep='\n')
+@1056845 ["ё","Дом  Я"]
+print(*input()[::-1],sep='\n')
+@1111010 ["Анна\nИванова\nОлеговна","A\nB\nC"]
+a,b,c=input(),input(),input()
+print(b[0]+a[0]+c[0])
+@9096477 ["ёж","🙂"]
+for i,s in enumerate(input(),1): print(f'{i}) {s}')
+@1056713 ["908","0001"]
+print(sum(map(int,input())))
+@1056701 ["А1Б","hello world","0"]
+print('Цифра' if any(s.isdigit() for s in input()) else 'Цифр нет')
+@1056712 ["x","++*+"]
+s=input()
+print(f'Символ + встречается {s.count("+")} раз')
+print(f'Символ * встречается {s.count("*")} раз')
+@1056844 ["я","aaaa","ааббб"]
+s=input()
+print(sum(a==b for a,b in zip(s,s[1:])))
+@1056846 ["Ёж, Й, ь, ъ!","АЭОЮЯЙ"]
+s=input().lower()
+print('Количество гласных букв равно',sum(c in 'ауоыиэяюёе' for c in s))
+print('Количество согласных букв равно',sum(c in 'бвгджзйклмнпрстфхцчшщ' for c in s))
+@1111009 ["1","16","31"]
+print(bin(int(input()))[2:])
+@1109094 [""] slice
+s="In 2010, someone paid 10k Bitcoin for two pizzas."
+print(s[:12])
+@1109097 [""] slice
+s="In 2010, someone paid 10k Bitcoin for two pizzas."
+print(s[-9:])
+@1109095 [""] slice
+s="In 2010, someone paid 10k Bitcoin for two pizzas."
+print(s[::7])
+@1109096 [""] slice
+s="In 2010, someone paid 10k Bitcoin for two pizzas."
+print(s[::-1])
+@1111012 ["а","воров","топот"]
+s=input()
+print('YES' if s==s[::-1] else 'NO')
+@1113456 ["а","абвгд","аб"]
+s=input()
+m=(len(s)+1)//2
+print(s[m:]+s[:m])
+@1056705 ["Ёж Жук","Анна иванова","А Б","АННА ИВАНОВА"]
+print('YES' if all(w[0].isupper() for w in input().split()) else 'NO')
+@1056709 ["ЁжИК","@AB😀"]
+print(input().swapcase())
+@1066001 ["ХОРОШИЙ!","хорошее","очень хороший"]
+print('YES' if 'хорош' in input().lower() else 'NO')
+@1066059 ["ЁёabcЯ9","1234"]
+print(sum(c.islower() for c in input()))
+@1113459 ["одно","раз два три"]
+print(len(input().split(' ')))
+@1066069 ["аа","ГгЦцТтАа"]
+s=input().upper()
+for char,label in zip('АГЦТ',('Аденин','Гуанин','Цитозин','Тимин')): print(f'{label}: {s.count(char)}')
+@1111862 ["3\n111\n1111\n11abc11","1\n000"]
+print(sum(input().count('11')>=3 for _ in range(int(input()))))
+@1066056 ["abc","abc000","0123456789"]
+print(sum(c.isdigit() for c in input()))
+@1066068 ["x.ru","x.COM","x.com.ru@org"]
+print('YES' if input().endswith(('.com','.ru')) else 'NO')
+@1066058 ["baab","жжжя","aa bb"]
+s=input()
+print(max(reversed(s),key=s.count))
+@1121072 ["abc","f","f0f1f"]
+s=input()
+i,j=s.find('f'),s.rfind('f')
+if i<0: print('NO')
+elif i==j: print(i)
+else: print(i,j)
+@1121074 ["hh","ahbazhc"]
+s=input()
+print(s[:s.index('h')]+s[s.rindex('h')+1:])
+@1056955 ["ёж А","абвг"]
+s=input()
+print(len(s),s*3,s[0],s[:3],s[-3:],s[::-1],s[1:-1],sep='\n')
+@1056953 ["abcdef","дом - кота"]
+s=input()
+print(s[2],s[-2],s[:5],s[:-2],s[::2],s[1::2],s[::-1],s[::-2],sep='\n')
+@5297142 ["4\n\n \n  ёж \nконец","1\n  "]
+for i in range(1,int(input())+1):
+    s=input()
+    print(f'{i}: {s if s.strip() else "COMMENT SHOULD BE DELETED"}')
+@5297121 ["@abc","@abcd","@12345678901234","@123456789012345","@ЖУК1","abcd"]
+s=input()
+print('Correct' if s.startswith('@') and 5<=len(s)<=15 and all(c.islower() or c.isdigit() for c in s[1:]) else 'Incorrect')
+@5297174 ["А000АА_00","Х999УТ_123","A123BC_45","А123ВС-45"]
+import re
+print('YES' if re.fullmatch(r'[АВЕКМНОРСТУХ][0-9]{3}[АВЕКМНОРСТУХ]{2}_[0-9]{2,3}',input()) else 'NO')
+@5298069 [""] format
+year,count,currency=2010,'10k','Bitcoin'
+print('In {}, someone paid {} {} for two pizzas.'.format(year,count,currency))
+@5298070 [""] fstring
+year,count,currency=2010,'10K','Bitcoin'
+print(f'In {year}, someone paid {count} {currency} for two pizzas.')
+@5251764 ["01-01-2000\n1.0010\n0.0040"]
+date,euro,yuan=input(),input(),input()
+print(f'На {date}: 1€ = {euro}₽, 1¥ = {yuan}₽')
+@5653622 ["0\n-1","-2\n3"]
+a,b=int(input()),int(input())
+print(f'Для чисел {a} и {b}:')
+print(f'  Сумма кубов: {a}**3 + {b}**3 = {a**3+b**3}')
+print(f'  Куб суммы: ({a} + {b})**3 = {(a+b)**3}')
+@5261102 ["60\n88","60\n88.1","10\n98.0"]
+n,w=int(input()),float(input())
+target=100-n*0.2
+print('Все идет по плану' if w<=target else 'Что-то пошло не так')
+print(f'#{n} ДЕНЬ: ТЕКУЩИЙ ВЕС = {w} кг, ЦЕЛЬ по ВЕСУ = {target} кг')
+@5823878 ["Я","Е","Щ"]
+c=input()
+print('Дальше букв нет' if c=='Я' else chr(ord(c)+1))
+@1122612 ["32\n34","1040\n1043"]
+a,b=int(input()),int(input())
+print(*(chr(i) for i in range(a,b+1)))
+@1122537 ["Я!","é 🙂"]
+print(*map(ord,input()))
+@5823875 ["а\nя\nА\nЯ","bee\nBee\nBEe\nBEE"]
+print(max((input() for _ in range(4)),key=lambda w:sum(map(ord,w))))
+@5823877 ["Я🙂","a'b"]
+s=input()
+print(f"Текст сообщения: '{s}'")
+print(f'Стоимость сообщения: {3*sum(map(ord,s))}🐝')
+@5823873 ["exO A","ёж!"]
+s=input()
+t=s.translate(str.maketrans('eyopaxcETOPAHXCBM','еуорахсЕТОРАНХСВМ'))
+print(f'Старая стоимость: {3*sum(map(ord,s))}🐝')
+print(f'Новая стоимость: {3*sum(map(ord,t))}🐝')
+@5823874 ["я: [u-1103]!","[u-1040][u-1071]"]
+import re
+print(re.sub(r'\[u-(\d+)\]',lambda m:chr(int(m[1])),input()))
+@1111865 ["1\na","25\naz"]
+n=int(input())
+print(''.join(chr(97+(ord(c)-97-n)%26) for c in input()))
+@5821645 ["а\nб\nя\nг","a\naaa\na\na"]
+a=[input() for _ in range(4)]
+print((ord(min(a)[-1])*ord(max(a)[-1]))**2)
+@5821652 ["а\nКОНЕЦ","Ёж\nёж\nКОНЕЦ"]
+a=list(iter(input,'КОНЕЦ'))
+print('Минимальная строка ⬇️:',min(a))
+print('Максимальная строка ⬆️:',max(a))
+@5821650 ["Ёж-3!\nёж","a_я\nя a","АбВ\nА23бв"]
+def cleaned(s): return ''.join(c.lower() for c in s if c.isalpha())
+print('YES' if cleaned(input())==cleaned(input()) else 'NO')
+@5821649 ["ёж\nкот\nдом","alpha\nAlfa\nZulu"]
+print(*sorted(input() for _ in range(3)))
+@5821648 ["6\n0А\n9П\n9Р\n1Ё\n11А\n0а"]
+for _ in range(int(input())):
+    s=input()
+    print('YES' if len(s)==2 and '0'<=s[0]<='9' and 'А'<=s[1]<='П' else 'NO')
+@5821653 ["2\nПушкин А.С., «А»\nПушкин Б.В., «Б»","2\nТолстой А.А., «А»\nПушкин Б.Б., «Б»"]
+a=[]
+for _ in range(int(input())):
+    s=input()
+    a.append((s.split()[0],s.split(', «',1)[1].removesuffix('»')))
+print('YES' if a==sorted(a) else 'NO')
+@1121051 ["я","а б в г д"]
+s=input()
+print(''.join(c for i,c in enumerate(s) if i%3))
+@1121053 ["111","01100"]
+print(input().replace('1','one'))
+@1121081 ["@@@","123"]
+print(input().replace('@',''))
+@1121073 ["f","ff","abc"]
+s=input()
+i=s.find('f')
+print(-2 if i<0 else s.find('f',i+1))
+@1121076 ["hh","aһhабвhя"]
+s=input()
+i,j=s.index('h'),s.rindex('h')
+print(s[:i+1]+s[i+1:j][::-1]+s[j:])
+@1204813 ["2","10"]
+print(list(range(1,int(input())+1)))
+@1204815 ["2","26"]
+print([chr(i) for i in range(97,97+int(input()))])
+@7920711 ["2","8"]
+print(list(range(1,int(input())+1,2)))
+@7920712 ["🙂","😊🌍🤖🎉"]
+print(list(input()[::2]))
+@1169807 ["1\nёж","3\nодин\nдва слова\nтри"]
+print([input() for _ in range(int(input()))])
+@1177727 ["1\n0","3\n-2\n0\n4"]
+print([int(input())**3 for _ in range(int(input()))])
+@1183955 ["1","36"]
+n=int(input())
+print([i for i in range(1,n+1) if n%i==0])
+@1169806 ["2\n-10\n10","3\n-3\n3\n-2"]
+a=[int(input()) for _ in range(int(input()))]
+print([x+y for x,y in zip(a,a[1:])])
+@1169809 ["1\n-1","3\n0\n1\n-6"]
+print([int(input()) for _ in range(int(input()))][::2])
+@1180264 ["1\nUTF","2\nЯ\nЁж"]
+a=[]
+for _ in range(int(input())): a.extend(input())
+print(a)
+@1169812 ["2\nкот\nа\n3","1\nслово\n1"]
+a=[input() for _ in range(int(input()))]
+k=int(input())-1
+print(''.join(s[k] for s in a if len(s)>k))
+@1183984 ["1\n0","6\n1\n0\n-1\n1\n-1\n0"]
+a=[int(input()) for _ in range(int(input()))]
+for n in sorted(a,key=lambda n:(n>0)-(n<0)): print(n)
+@1183979 ["4\nя\nёж\nя\nёж","1\nработа"]
+for s in dict.fromkeys(input() for _ in range(int(input()))): print(s)
+@1183983 ["1\n-1","3\n-2\n0\n5"]
+a=[int(input()) for _ in range(int(input()))]
+print(*a,sep='\n')
+print()
+print(*((i+1)**2 for i in a),sep='\n')
+@1183980 ["3\n4\n8\n1","5\n5\n3\n8\n9\n2"]
+a=[int(input()) for _ in range(int(input()))]
+lo,hi=min(a),max(a)
+for n in a:
+    if n not in (lo,hi): print(n)
+@1183981 ["2\nЁЖ\nкот\nёж","1\nЯзык\nнет"]
+a=[input() for _ in range(int(input()))]
+q=input().lower()
+for s in a:
+    if q in s.lower(): print(s)
+@1179362 ["3\nЁЖ и кот\nПёс и кот\nЁж\n2\nёж\nКОТ","1\nЯзык\n1\nнет"]
+a=[input() for _ in range(int(input()))]
+q=[input().lower() for _ in range(int(input()))]
+for s in a:
+    if all(w in s.lower() for w in q): print(s)
+@1184161 ["слово","ёж кот пёс"]
+print(*input().split(),sep='\n')
+@1177734 ["Анна Иванова Сидоровна","A B C"]
+print(''.join(w[0]+'.' for w in input().split()))
+@1169308 ["C:\\a","C:\\Ёж\\file.txt"]
+print(*input().split('\\'),sep='\n')
+@1177772 ["1","2 1 5"]
+for n in map(int,input().split()): print('+'*n)
+@1177770 ["0.0.0.0","255.255.255.255","256.0.0.1"]
+a=list(map(int,input().split('.')))
+print('ДА' if all(0<=n<=255 for n in a) else 'НЕТ')
+@1184193 ["Яб\n🙂","а\n/"]
+a,b=input(),input()
+print(b.join(a))
+@1183986 ["5","2 2 2 2","1 2 3"]
+from collections import Counter
+print(sum(n*(n-1)//2 for n in Counter(input().split()).values()))
+@1191498 ["A AN THE ankh author","a an the a"]
+a=input().lower().split()
+print('Общее количество артиклей:',sum(a.count(s) for s in ['a','an','the']))
+@1199351 ["#3\n  print(0)   # e\n# this comment\n  x=1    ","#1\n  # only"]
+for _ in range(int(input()[1:])): print(input().split('#',1)[0].rstrip())
+@1183957 ["1 99","7 9 6 1"]
+a=list(map(int,input().split()))
+i,j=a.index(min(a)),a.index(max(a))
+a[i],a[j]=a[j],a[i]
+print(*a)
+@1247793 ["3","-9 5 -9 2 1"]
+a=sorted(map(int,input().split()))
+print(*a)
+print(*a[::-1])
+@7920672 ["1\nЁж – Ночь","3\nя\nа\nб"]
+print(*sorted(input() for _ in range(int(input()))),sep='\n')
+@1177780 ["я","a b"]
+print(*[s for s in input().split()],sep='\n')
+@1177784 ["1","7"] listcomp
+print(*[i*i for i in range(1,int(input())+1)],sep='\n')
+@1177783 ["-2 0 3","1"] listcomp
+print(*[int(i)**3 for i in input().split()])
+@1178760 ["abc","1-2 цифры 9"] listcomp
+print(*[c for c in input() if c.isdigit()],sep='')
+@1177782 ["2 -2 8 10 12","1 3"] listcomp
+print(*[n*n for n in map(int,input().split()) if n%2==0 and n*n%10!=4])
+@1169689 ["2","7"]
+print(list(range(2,int(input())+1,2)))
+@1184207 ["-1\n1","-1 8\n4 -5"]
+a,b=(list(map(int,input().split())) for _ in range(2))
+print(*(x+y for x,y in zip(a,b)))
+@1189990 ["1","2 1 99"]
+a=input().split()
+print('+'.join(a)+'='+str(sum(map(int,a))))
+@1184170 ["ёж!","короткое я среднее"]
+print(max(map(len,input().split())))
+@1184162 ["а б","дом окно"] listcomp
+print(*[w[1:]+w[0]+'ки' for w in input().split()])
+@1189991 ["000-000-0000","7-999-001-5100","8-000-000-0000","7-000-000-000"]
+import re
+print('YES' if re.fullmatch(r'(?:7-)?[0-9]{3}-[0-9]{3}-[0-9]{4}',input()) else 'NO')
+@1196112 [""] body for1
+print('*'*10)
+for _ in range(12): print('*'+' '*8+'*')
+print('*'*10)
+@1196343 [""] body for1
+for i in range(1,11): print('*'*i)
+@1200119 ["анна\nиванова\nолеговна","Я\nЁ\nЭ"] body
+print((surname[0]+name[0]+patronymic[0]).upper())
+@8034156 ["ёж И Ё\n","123_","XyЯяЁё🙂"] body
+print('Букв в верхнем регистре:',sum(c.isupper() for c in s))
+print('Букв в нижнем регистре:',sum(c.islower() for c in s))
+@1203113 ["1","700090"] body
+print(sum(map(int,str(num))))
+@8034159 ["д-ё-а","a","a-z-a"] body
+print('-'.join(sorted(s.split('-'))))
+@1203180 ["#\n1","Я\n5"] body
+for i in range(base): print(fill*min(i+1,base-i))
+@8034158 ["00:00","21:59"] body
+a,b=msc_time.split(':')
+print(f'Созвон будет в {int(a)+2:02}:{b}.')
+@8034160 ["z","zazaa","abb"] body
+s=s.lower()
+for c in sorted(set(s)): print(f'{c}: {s.count(c)}')
+@8101235 ["ёж","<hi>","\n"] body
+return '<code>'+text+'</code>'
+@1210450 ["2","4","12"] body
+return 28 if month==2 else 30 if month in (4,6,9,11) else 31
+@8101237 ["0.5","2.5","9.4999"] body
+return int(num)+(num-int(num)>=0.5)
+@1198245 ["36","97"] body
+return [i for i in range(1,num+1) if num%i==0]
+@1211366 ["36","97"] body
+return sum(num%i==0 for i in range(1,num+1))
+@8101238 ["[]","[0, -1, 0, 1, -1]"] body
+return list(dict.fromkeys(numbers))
+@8101240 ["[]\n2","[0, 5, 0]\n0","[1, 2]\n3"] body
+for pos in range(len(data)-1,-1,-1):
+    if data[pos]==value: return pos
+return 'ERROR!'
+@1196606 ["ЯяЯ\nЯ","abc\nz"] body
+return [i for i,c in enumerate(target) if c==symbol]
+@1196605 ["-4 0 9\n-4 1 3","0\n1"] body
+result=[]
+i=j=0
+while i<len(list1) and j<len(list2):
+    if list1[i]<=list2[j]:
+        result.append(list1[i])
+        i+=1
+    else:
+        result.append(list2[j])
+        j+=1
+return result+list1[i:]+list2[j:]
+@1249273 ["1\n2 8","3\n-5 0\n-1 10\n-5 2"] function:quick_merge
+def quick_merge(a,b):
+    out=[]
+    i=j=0
+    while i<len(a) and j<len(b):
+        if a[i]<=b[j]:
+            out.append(a[i])
+            i+=1
+        else:
+            out.append(b[j])
+            j+=1
+    return out+a[i:]+b[j:]
+merged=[]
+for _ in range(int(input())):
+    merged=quick_merge(merged,list(map(int,input().split())))
+print(*merged)
+@1221799 ["1\n3\n4","1\n1\n1","3\n1\n3"] body
+a,b,c=sorted((side1,side2,side3))
+return a+b>c
+@1221991 ["А роза упала на лапу Азора.","ДОМ?","а1а"] body
+s=''.join(c.lower() for c in text if c not in ' ,.!?-')
+return s==s[::-1]
+@1210456 ["ab\nab","а\nб","q\nqq"] body
+return len(word1)==len(word2) and sum(a!=b for a,b in zip(word1,word2))==1
+@1221923 ["IOError","One","OneTwoThree"] body
+return ''.join(('_' if i and c.isupper() else '')+c.lower() for i,c in enumerate(text))
+@1221883 ["2","49","97"] body
+from math import isqrt
+return num>=2 and all(num%k for k in range(2,isqrt(num)+1))
+@1221884 ["1","47","97"] body
+from math import isqrt
+x=num+1
+while x<2 or any(x%k==0 for k in range(2,isqrt(x)+1)): x+=1
+return x
+@1221891 ["A123456a","A1234567","a1234567","Абвгдеёж"] body
+return len(password)>=8 and any(c.isupper() for c in password) and any(c.islower() for c in password) and any(c.isdigit() for c in password)
+@1221797 [")(","(()","()()"] body
+balance=0
+for c in text:
+    balance+=1 if c=='(' else -1
+    if balance<0: return False
+return balance==0
+@1222004 ["101:2:2","11:1:2","11:13:3","11:13:2:2"] body
+from math import isqrt
+parts=password.split(':')
+if len(parts)!=3 or not all(s.isdecimal() and int(s)>0 for s in parts): return False
+a,b,c=map(int,parts)
+return str(a)==str(a)[::-1] and b>=2 and all(b%k for k in range(2,isqrt(b)+1)) and c%2==0
+@1222129 ["0.5","8.5"] body numeric
+from math import pi
+return 2*pi*radius,pi*radius*radius
+@1223117 ["1\n2\n1","-1\n0\n4","2\n-7\n3"] body numeric
+from math import sqrt
+d=sqrt(b*b-4*a*c)
+return tuple(sorted(((-b-d)/(2*a),(-b+d)/(2*a))))
+@1211893 ["1","7","20"] body
+return 1000+(quantity-1)*120
+@1211369 ["4\n0","8\n8","10\n3"] body
+from math import comb
+return comb(n,k)
+@1224440 ["11","20","42","99"] body
+units='ноль один два три четыре пять шесть семь восемь девять'.split()
+teens='десять одиннадцать двенадцать тринадцать четырнадцать пятнадцать шестнадцать семнадцать восемнадцать девятнадцать'.split()
+tens='ноль десять двадцать тридцать сорок пятьдесят шестьдесят семьдесят восемьдесят девяносто'.split()
+if num<10: return units[num]
+if num<20: return teens[num-10]
+a,b=divmod(num,10)
+return tens[a]+(' '+units[b] if b else '')
+@1243797 ["ru\n12","en\n9","en\n1"] body
+ru='январь февраль март апрель май июнь июль август сентябрь октябрь ноябрь декабрь'.split()
+en='january february march april may june july august september october november december'.split()
+return (ru if language=='ru' else en)[number-1]
+@1243794 ["01.01.2001","31.12.2031","01.10.2010"] body
+d,m,y=map(int,date.split('.'))
+return d*m==y%100
+@1243795 ["abcdefghijklmnopqrstuvwxyz","BCDEFGHIJKLMNOPQRSTUVWXYZ","Ё ABCDEFGHIJKLMNOPQRSTUVWXYZ"] body
+from string import ascii_lowercase
+return set(ascii_lowercase)<=set(text.lower())
+@1311758 ["7","8","1024"]
+print(int(input()).bit_length())
+@1339420 ["Z, a!","AbC de","... Xyz"]
+def encrypted(word):
+    size=sum(c.isascii() and c.isalpha() for c in word)
+    result=[]
+    for c in word:
+        if 'a'<=c<='z': offset=97
+        elif 'A'<=c<='Z': offset=65
+        else:
+            result.append(c)
+            continue
+        result.append(chr(offset+(ord(c)-offset+size)%26))
+    return ''.join(result)
+print(' '.join(encrypted(w) for w in input().split(' ')))
+@1402986 ["1","15","255"] base
+n=int(input())
+print(bin(n)[2:],oct(n)[2:],hex(n)[2:].upper(),sep='\n')
+@1034478 ["1","2","100"] numeric
+from math import log
+n=int(input())
+print(sum(1/i for i in range(1,n+1))-log(n))
+@969000 ["0\n0","-1\n1","-10\n-3","100\n0"]
+a,b=int(input()),int(input())
+s=a+b
+print(3*s*s*s+275*b*b-127*a-41)
+@984110 ["-2","-1","0","16","17"]
+n=int(input())
+print('Принадлежит' if -1<n<17 else 'Не принадлежит')
+@1006307 ["-4","-3","-2","6","7","8"]
+n=int(input())
+print('Принадлежит' if n<=-3 or n>=7 else 'Не принадлежит')
+@1006309 ["-31","-30","-29","-2","-1","7","8","25","26"]
+n=int(input())
+print('Принадлежит' if -30<n<=-2 or 7<n<=25 else 'Не принадлежит')

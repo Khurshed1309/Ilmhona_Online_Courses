@@ -1,12 +1,28 @@
 const normalize = text => text.replace(/\r\n?/g, '\n').replace(/\n$/, '');
 const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 
-function matchesPythonOutput(actual, expected, tolerance) {
-  const left = normalize(actual);
-  const right = normalize(expected);
+function matchesPythonOutput(actual, expected, tolerance, unorderedLines = false, ignoreFinalSpace = false, ignoreEmptyArtifact = false, relativeTolerance = 0) {
+  let left = normalize(actual);
+  let right = normalize(expected);
+  if (ignoreFinalSpace) {
+    left = left.replace(/[ \t]+$/gm, '');
+    right = right.replace(/[ \t]+$/gm, '');
+  }
+  if (ignoreEmptyArtifact && left === '' && /^[\s\u00a0]*$/.test(right)) return true;
   if (left === right) return true;
-  if (!Number.isFinite(tolerance) || tolerance <= 0 || !decimal.test(left) || !decimal.test(right)) return false;
-  const [x, y] = [Number(left), Number(right)];
-  return Number.isFinite(x) && Number.isFinite(y) && Math.abs(x - y) <= tolerance;
+  if (unorderedLines) return JSON.stringify(left.split('\n').sort()) === JSON.stringify(right.split('\n').sort());
+  if (!Number.isFinite(tolerance) || tolerance <= 0) return false;
+
+  const fields = value => value.split(/([ \n\t]+)/);
+  const observed = fields(left);
+  const wanted = fields(right);
+  return observed.length === wanted.length && observed.every((value, index) => {
+    const reference = wanted[index];
+    if (value === reference) return true;
+    if (!decimal.test(value) || !decimal.test(reference)) return false;
+    const [x, y] = [Number(value), Number(reference)];
+    return Number.isFinite(x) && Number.isFinite(y) &&
+      Math.abs(x - y) <= Math.max(tolerance, Math.max(relativeTolerance, Number.EPSILON * 4) * Math.abs(y));
+  });
 }
 module.exports = { matchesPythonOutput };

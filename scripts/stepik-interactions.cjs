@@ -6,9 +6,9 @@ const indices = (value, size) => Array.isArray(value) &&
 
 module.exports = function authorInteraction(kind, multiple, record) {
   const task = record.interaction;
-  const accepted = record.accepted;
+  const accepted = record.accepted ?? [];
   assert.equal(task.kind, kind);
-  assert.ok(Array.isArray(accepted) && accepted.length, 'Нужен оригинальный ключ');
+  assert.ok(Array.isArray(accepted), 'Ключ должен быть массивом');
   let interaction;
   let valid;
   switch (kind) {
@@ -49,5 +49,8 @@ module.exports = function authorInteraction(kind, multiple, record) {
   }
   assert.ok(accepted.every(valid), 'Некорректный оригинальный ключ');
   if (kind === 'number') assert.ok(record.tolerance === undefined || (Number.isFinite(record.tolerance) && record.tolerance >= 0));
-  return { interaction, accepted, tolerance: kind === 'number' ? record.tolerance : undefined };
+  assert.ok(record.comparison === undefined ||
+    (kind === 'number' && record.comparison === 'literal') ||
+    (kind === 'string' && record.comparison === 'hexadecimal'));
+  return { interaction, accepted, comparison: record.comparison, tolerance: kind === 'number' ? record.tolerance : undefined };
 };

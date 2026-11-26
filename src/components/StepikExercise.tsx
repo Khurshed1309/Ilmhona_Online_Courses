@@ -17,9 +17,10 @@ function initial(task: StepikInteraction): Answer {
   }
 }
 
-export default function StepikExercise({ task, onCheck }: {
+export default function StepikExercise({ task, onCheck, checkedLocally = false }: {
   task: StepikInteraction;
-  onCheck: (answer: Answer) => Promise<boolean>;
+  onCheck?: (answer: Answer) => Promise<boolean>;
+  checkedLocally?: boolean;
 }) {
   const [answer, setAnswer] = useState(() => initial(task));
   const [pending, setPending] = useState(false);
@@ -85,13 +86,19 @@ export default function StepikExercise({ task, onCheck }: {
             onChange={() => setAnswer((answer as number[][]).map((items, r) => r === row ? toggle(items, index, task.multiple) : items))} />
         </td>)}</tr>)}</tbody></table></div>;
       break;
-    default:
-      fields = <label className={s.pair}>Ответ<input className="input" required inputMode={task.kind === 'number' ? 'decimal' : 'text'}
-        value={answer as string} onChange={event => setAnswer(event.target.value)} /></label>;
+    default: {
+      const update = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setAnswer(event.target.value);
+      fields = <label className={s.shortAnswer}>Ответ
+        {task.kind === 'number'
+          ? <input className="input" required inputMode="decimal" value={answer as string} onChange={update} />
+          : <textarea className="input" rows={3} spellCheck={false} autoCapitalize="off"
+              value={answer as string} onChange={update} />}
+      </label>;
+    }
   }
   return <form className={s.exercise} onSubmit={async event => {
     event.preventDefault();
-    if (pending) return;
+    if (pending || !onCheck) return;
     if (task.kind === 'matching' && (answer as number[]).includes(-1)) { setResult('Установите все соответствия.'); return; }
     if (task.kind === 'choice' && !(answer as number[]).length) { setResult('Выберите ответ.'); return; }
     if (task.kind === 'table' && !task.multiple && (answer as number[][]).some(row => row.length === 0)) { setResult('Ответьте в каждой строке.'); return; }
@@ -101,7 +108,8 @@ export default function StepikExercise({ task, onCheck }: {
     finally { setPending(false); }
   }}>
     <fieldset disabled={pending}><legend>Ваш ответ</legend>{fields}</fieldset>
-    <button className="btn btn-primary btn-sm" disabled={pending}>{pending ? 'Проверяем…' : 'Проверить'}</button>
+    {onCheck && <button className="btn btn-primary btn-sm" disabled={pending}>{pending ? 'Проверяем…' : 'Проверить'}</button>}
+    {checkedLocally && <small className={s.checkSource}>Проверочные данные Ilmhona</small>}
     <div role="status">{result}</div>
   </form>;
 }

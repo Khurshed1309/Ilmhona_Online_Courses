@@ -150,12 +150,64 @@ export function runPythonCode(code: string, input: string, timeLimitMs = 4500): 
   });
 }
 
+async function meetsExerciseRules(code: string, rules: string[], timeLimitMs: number) {
+  const encoded = Buffer.from(code).toString('hex');
+  const ruleList = JSON.stringify(rules);
+  const checked = await runPythonCode(`import ast
+nodes = list(ast.walk(ast.parse(bytes.fromhex("${encoded}").decode("utf-8"))))
+loops = sum(isinstance(n, ast.For) for n in nodes)
+for rule in ${ruleList}:
+    if rule.startswith("function:"):
+        ok = any(isinstance(n, ast.FunctionDef) and n.name == rule[9:] for n in nodes)
+    elif rule == "for1":
+        ok = loops >= 1
+    elif rule == "for3":
+        ok = loops == 3
+    elif rule in ("nested-for", "nested-while"):
+        kind = ast.For if rule == "nested-for" else ast.While
+        ok = any(any(isinstance(child, kind) and child is not node for child in ast.walk(node))
+                 for node in nodes if isinstance(node, kind))
+    elif rule == "sequence-print":
+        ok = not any(isinstance(n, ast.Constant) and n.value == "4 8 15 16 23 42" for n in nodes)
+        ok = ok and any(isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "print"
+                        and (len(n.args) > 1 or any(isinstance(arg, ast.Starred) for arg in n.args)) for n in nodes)
+    elif rule == "continue":
+        ok = any(isinstance(n, ast.Continue) for n in nodes)
+    elif rule == "listcomp":
+        ok = any(isinstance(n, ast.ListComp) for n in nodes)
+    elif rule == "slice":
+        ok = any(isinstance(n, ast.Slice) for n in nodes)
+    elif rule == "format":
+        ok = any(isinstance(n, ast.Attribute) and n.attr == "format" for n in nodes)
+    elif rule == "fstring":
+        ok = any(isinstance(n, ast.JoinedStr) for n in nodes)
+    elif rule == "base":
+        calls = {n.func.id for n in nodes if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
+        ok = {"bin", "oct", "hex"} <= calls
+    else:
+        ok = False
+    if not ok:
+        print("invalid")
+        break
+else:
+    print("valid")
+`, '', timeLimitMs);
+  if (checked.status !== 'SUCCESS' && /(?:Syntax|Indentation|Tab)Error:/.test(checked.stderr)) return null;
+  return checked.status === 'SUCCESS' && checked.output === 'valid\n';
+}
+
 export async function submitPythonCode(
   code: string,
   tests: TestCase[],
   maxScore: number,
   timeLimitMs: number,
 ): Promise<RunResult> {
+  const rules = tests.flatMap(test => test.codeRules ?? []);
+  if (rules.length && (await meetsExerciseRules(code, rules, timeLimitMs)) === false) {
+    return { status: 'WRONG_ANSWER', executionTimeMs: 0, score: 0, passedTests: 0,
+      totalTests: tests.length, testResults: [],
+      compilerOutput: 'Проверьте, что решение использует конструкции или объявляет функцию, которые указаны в оригинальном условии.' };
+  }
   const testResults: TestResult[] = [];
   let executionTimeMs = 0;
   let passedTests = 0;
@@ -166,7 +218,7 @@ export async function submitPythonCode(
     if (run.status === 'COMPILATION_ERROR') {
       return { ...run, totalTests: tests.length, passedTests: 0, score: 0, executionTimeMs };
     }
-    const passed = run.status === 'SUCCESS' && matchesPythonOutput(run.output ?? '', test.expectedOutput, test.numericAbsoluteTolerance);
+    const passed = run.status === 'SUCCESS' && matchesPythonOutput(run.output ?? '', test.expectedOutput, test.numericAbsoluteTolerance, test.unorderedLines, test.ignoreFinalSpace, test.ignoreEmptyArtifact, test.numericRelativeTolerance);
     if (passed) passedTests++;
     else if (status === 'ACCEPTED' || status === 'WRONG_ANSWER') {
       status = run.status === 'SUCCESS' ? 'WRONG_ANSWER' : run.status;

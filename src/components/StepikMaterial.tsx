@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Link from 'next/link';
 import type { StepikData } from '@/lib/stepik';
 import s from './StepikMaterial.module.css';
@@ -14,12 +15,15 @@ const interfaceNotes: Record<number, string> = {
 };
 
 export default function StepikMaterial({ html, data }: { html: string; data: StepikData }) {
+  const [failed, setFailed] = useState(false);
   return <div className={`md-content ${s.material}`}>
     {interfaceNotes[data.sourceId] && <aside className={s.sourceNote}>{interfaceNotes[data.sourceId]}</aside>}
     {/* Imported HTML is sanitized by seed-stepik.js before storage. */}
-    <div dangerouslySetInnerHTML={{ __html: html }} />
-    {data.video && <video controls preload="none" playsInline src={data.video} aria-label="Оригинальное видео Stepik" />}
-    <p><a href={data.sourceUrl} target="_blank" rel="noreferrer">Оригинал на Stepik ↗</a>
+    <div onErrorCapture={event => { if (event.target instanceof HTMLImageElement) setFailed(true); }}
+      dangerouslySetInnerHTML={{ __html: html }} />
+    {data.video && <video controls preload="none" playsInline onError={() => setFailed(true)} src={data.video} aria-label="Оригинальное видео Stepik" />}
+    {failed && <p className={s.mediaNotice} role="status">Часть медиа не загрузилась. Откройте исходный шаг на Stepik.</p>}
+    <p className={s.sourceLinks}><a href={data.sourceUrl} target="_blank" rel="noreferrer">Оригинал на Stepik ↗</a>
       {' · '}<Link href="/student/course/stepik-attribution">Об учебных материалах</Link></p>
   </div>;
 }

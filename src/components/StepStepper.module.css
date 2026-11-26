@@ -62,3 +62,6 @@
   .meta progress { margin-inline-start: auto; }
   .trigger { width: 36px; height: 30px; }
 }
+
+.step[data-unavailable]:not([aria-current]) { border-style: dashed; }
+.group button .unavailable { color: var(--text-muted); }

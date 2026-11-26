@@ -8,6 +8,11 @@ export interface TestCase {
   expectedOutput: string;
   isHidden?: boolean;
   numericAbsoluteTolerance?: number;
+  unorderedLines?: boolean;
+  ignoreFinalSpace?: boolean;
+  ignoreEmptyArtifact?: boolean;
+  numericRelativeTolerance?: number;
+  codeRules?: string[];
   description?: string;
 }
 

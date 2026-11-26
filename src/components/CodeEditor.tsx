@@ -22,6 +22,10 @@ export interface TestCase {
   description?: string;
   origin?: string;
   numericAbsoluteTolerance?: number;
+  numericRelativeTolerance?: number;
+  unorderedLines?: boolean;
+  ignoreFinalSpace?: boolean;
+  ignoreEmptyArtifact?: boolean;
 }
 
 export interface TestResult {
@@ -55,7 +59,7 @@ interface CodeEditorProps {
   className?: string;
 }
 
-type Source = { label: string; expected?: string; tolerance?: number };
+type Source = { label: string; sample?: TestCase };
 type RunState = {
   source: Source;
   headline: string;
@@ -342,7 +346,7 @@ export default function CodeEditor({
     if (!request) return;
     showPanel('console', true);
     const source: Source = usingSample
-      ? { label: `Пример ${sampleIdx + 1}`, expected: currentSample.expectedOutput, tolerance: currentSample.numericAbsoluteTolerance }
+      ? { label: `Пример ${sampleIdx + 1}`, sample: currentSample }
       : { label: 'Свой ввод' };
     setRunSource(source);
     setRunResult(null);
@@ -438,10 +442,12 @@ export default function CodeEditor({
     });
   };
 
-  const matches = runResult?.ok && runResult.source.expected !== undefined
+  const sample = runResult?.source.sample;
+  const matches = runResult?.ok && sample
     ? language === 'python'
-      ? matchesPythonOutput(runResult.output, runResult.source.expected, runResult.source.tolerance)
-      : displayComparable(runResult.output, language) === displayComparable(runResult.source.expected, language)
+      ? matchesPythonOutput(runResult.output, sample.expectedOutput, sample.numericAbsoluteTolerance,
+          sample.unorderedLines, sample.ignoreFinalSpace, sample.ignoreEmptyArtifact, sample.numericRelativeTolerance)
+      : displayComparable(runResult.output, language) === displayComparable(sample.expectedOutput, language)
     : null;
   const shortcut = `${isMac ? '⌘' : 'Ctrl'}+Enter`;
 

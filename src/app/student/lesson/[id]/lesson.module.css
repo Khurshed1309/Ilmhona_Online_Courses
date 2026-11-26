@@ -98,3 +98,16 @@
   .importedFlow { margin-top: 10px; width: calc(100% - 20px); }
   .importedFlow .statement { padding-inline: 8px; }
 }
+
+.importedFlow .statement { border: 1px solid var(--border); border-top: 3px solid var(--primary); border-radius: 16px; background: var(--surface); }
+.importedFlow .editorMount { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+.importedNotice strong { display: block; margin-bottom: .35rem; }
+.importedNotice p { margin: 0; }
+.sampleScroll { overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-md); }
+.sampleTable { width: 100%; border-collapse: collapse; text-align: left; }
+.sampleTable thead { background: var(--surface-2); color: var(--text-muted); }
+.sampleTable td, .sampleTable th { padding: .6rem .7rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+.sampleTable tbody tr:last-child > * { border-bottom: none; }
+.sampleTable td { position: relative; min-width: 8rem; }
+.sampleTable td pre { margin: 0; padding-inline-end: 2rem; font-family: var(--font-mono); font-size: .875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sampleTable td button { position: absolute; top: .4rem; right: .4rem; }

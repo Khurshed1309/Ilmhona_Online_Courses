@@ -1,0 +1,547 @@
+{
+  "968115": {
+    "kind": "string",
+    "code": "print('31', '12', '2019', sep='/')\n",
+    "stdin": ""
+  },
+  "5448833": {
+    "kind": "string",
+    "code": "sep1 = '#'\nend2 = '?'\nprint('YES', 'NO', sep=sep1, end='+')\nprint('MAYBE', 'NEVER', sep='*', end=end2)",
+    "stdin": ""
+  },
+  "968116": {
+    "kind": "string",
+    "code": "print('Mercury', 'Venus', sep='*', end='!')\nprint('Mars', 'Jupiter', sep='**', end='?')\n",
+    "stdin": ""
+  },
+  "968125": {
+    "kind": "number",
+    "code": "print('a', 'b', 'c', sep='*')\nprint('d', 'e', 'f', sep='**', end='')\nprint('g', 'h', 'i', sep='+', end='%')\nprint('j', 'k', 'l', sep='-', end='\\n')\nprint('m', 'n', 'o', sep='/', end='!')\nprint('p', 'q', 'r', sep='1', end='%')\nprint('s', 't', 'u', sep='&', end='\\n')\nprint('v', 'w', 'x', sep='%')\nprint('y', 'z', sep='/', end='!')\n",
+    "stdin": "",
+    "operation": "splitlines",
+    "needle": ""
+  },
+  "1017752": {
+    "kind": "string",
+    "code": "language = 'Python'\nlanguage = 'Pascal'\nprint(language)",
+    "stdin": ""
+  },
+  "979631": {
+    "kind": "string",
+    "code": "s1 = 'C++'\ns2 = 'Python'\ns3 = 'Java'\ns3 = s2\ns1 = s3\n\nprint(s1)",
+    "stdin": ""
+  },
+  "980371": {
+    "kind": "string",
+    "code": "# print('Java')\n# print('Ruby')\n# print('Scala')\nprint('Python', end='+')  # print('C++')\n# print('GO')\nprint('C#', end='=')  # print('C')\nprint('awesome')\n# finish",
+    "stdin": ""
+  },
+  "981005": {
+    "kind": "number",
+    "code": "s = 0\nk = 30\nd = k - 5\nk = 2 * d\ns = k - 100\n\nprint(s)",
+    "stdin": ""
+  },
+  "981004": {
+    "kind": "number",
+    "code": "x = 3 \ny = 4 \nz = x + y \nz = z + 1 \nx = y \ny = 5\nx = z + y + 7\n\nprint(x)",
+    "stdin": ""
+  },
+  "981264": {
+    "kind": "number",
+    "code": "a = 15 // (16 % 7)\nb = 34 % a * 5 - 29 % 5 * 2\nprint(a + b)",
+    "stdin": ""
+  },
+  "1020396": {
+    "kind": "number",
+    "code": "a = 82 // 3**2 % 7\nprint(a)",
+    "stdin": ""
+  },
+  "1017615": {
+    "kind": "number",
+    "code": "s = 13\nk = -5\nd = s + 2\ns = d\nk = 2 * s\nprint(s + k + d)",
+    "stdin": ""
+  },
+  "1017616": {
+    "kind": "number",
+    "code": "a = 17 // (23 % 7)\nb = 34 % a * 5 - 29 % 4 * 3\nprint(a * b)",
+    "stdin": ""
+  },
+  "1006266": {
+    "kind": "number",
+    "code": "a = int(input())\n\nif a >= 2 and a <= 17:\n    b = 3\n    p = a * a + b * b\nelse:\n    b = 5\n\np = (a + b) * (a + b)\nprint(p)",
+    "stdin": "7"
+  },
+  "8335927": {
+    "kind": "number",
+    "code": "print(min(4, 7, 1, 3) + min(1, 2, 0, -4))",
+    "stdin": ""
+  },
+  "8335929": {
+    "kind": "number",
+    "code": "print(max(0, 2, 6, 1) + max(-2, -4, -5, -2))",
+    "stdin": ""
+  },
+  "8335931": {
+    "kind": "number",
+    "code": "print(abs(1 - 3) + abs(4 - 4))",
+    "stdin": ""
+  },
+  "1018607": {
+    "kind": "number",
+    "code": "print(max(1, 3, -5, 7) + min(-3, 6, -8, -1) + abs(-17))",
+    "stdin": ""
+  },
+  "8339715": {
+    "kind": "string",
+    "code": "print('ква' * 2 + 'хрю' * 2)",
+    "stdin": ""
+  },
+  "8339716": {
+    "kind": "string",
+    "code": "print(('ка' + 'р' * 3) * 2)",
+    "stdin": ""
+  },
+  "1021120": {
+    "kind": "string",
+    "code": "print('123' * 3 + '456' * 2 + '789' * 1)",
+    "stdin": ""
+  },
+  "1021121": {
+    "kind": "string",
+    "code": "mystr = 'да'\nmystr = mystr + 'нет'\nmystr = mystr + 'да'\nprint(mystr)",
+    "stdin": ""
+  },
+  "1021122": {
+    "kind": "string",
+    "code": "str1 = '1'\nstr2 = str1 + '2' + str1\nstr3 = str2 + '3' + str2\nstr4 = str3 + '4' + str3\nprint(str4)",
+    "stdin": ""
+  },
+  "8360465": {
+    "kind": "number",
+    "code": "for i in range(6):\n    print('Python🐍')",
+    "stdin": "",
+    "operation": "exact-lines",
+    "needle": "Python🐍"
+  },
+  "8360466": {
+    "kind": "number",
+    "code": "print('Go')\n\nfor i in range(51):\n    print('Go')\n\nprint('Go')\n",
+    "stdin": "",
+    "operation": "exact-lines",
+    "needle": "Go"
+  },
+  "8360468": {
+    "kind": "string",
+    "code": "for i in range(3):\n    print(0, end='+')",
+    "stdin": ""
+  },
+  "8360490": {
+    "kind": "string",
+    "code": "for i in range(2):\n    print('we will')\n\nprint('rock you')",
+    "stdin": ""
+  },
+  "8360469": {
+    "kind": "string",
+    "code": "for i in range(4):\n    print(i, end='*')",
+    "stdin": ""
+  },
+  "8360491": {
+    "kind": "string",
+    "code": "for i in range(4):\n    j = i + 1\n    print(i, j)",
+    "stdin": ""
+  },
+  "8360467": {
+    "kind": "number",
+    "code": "for i in range(27):\n    j = i + 1\n    print(i)\n\nprint(j)",
+    "stdin": "",
+    "operation": "occurrences",
+    "needle": "7"
+  },
+  "8360492": {
+    "kind": "string",
+    "code": "total = 0\nfor i in range(3):\n    total = total - i\n    print(total)",
+    "stdin": ""
+  },
+  "8360489": {
+    "kind": "number",
+    "code": "total = 0\nfor i in range(10):\n    total = total + i\n    if i == 9:\n        total = 1\n\nprint(total)",
+    "stdin": ""
+  },
+  "8360546": {
+    "kind": "string",
+    "code": "for i in range(4, 8, 2):\n    print(i)",
+    "stdin": ""
+  },
+  "8360547": {
+    "kind": "string",
+    "code": "for i in range(12, 8, -1):\n    print(i)",
+    "stdin": ""
+  },
+  "8360548": {
+    "kind": "string",
+    "code": "for i in range(3, 7):\n    print(i, end='/')",
+    "stdin": ""
+  },
+  "8360550": {
+    "kind": "string",
+    "code": "for i in range(1, 10, 3):\n    print(i, sep='?')",
+    "stdin": ""
+  },
+  "8360551": {
+    "kind": "string",
+    "code": "for i in range(2, 6, 2):\n    print(i, end=',')",
+    "stdin": ""
+  },
+  "8360552": {
+    "kind": "string",
+    "code": "for i in range(4, 1, -1):\n    print(i, sep='#')",
+    "stdin": ""
+  },
+  "8363214": {
+    "kind": "number",
+    "code": "counter = 0\nfor i in range(1, 11):\n    if i % 2 == 1:\n        counter = counter + 1\n\nprint(counter)",
+    "stdin": ""
+  },
+  "8363216": {
+    "kind": "number",
+    "code": "counter = 0\nfor i in range(20, 26):\n    if i >= 10:\n        counter = counter + 1\n\nprint(counter)",
+    "stdin": ""
+  },
+  "8363254": {
+    "kind": "number",
+    "code": "prod = 1\nfor i in range(-7, -3, 1):\n    if i < -5:\n        prod = prod * i\n\nprint(prod)",
+    "stdin": ""
+  },
+  "8363242": {
+    "kind": "number",
+    "code": "total_len = 0\nfor _ in range(3):\n    word = input()\n    total_len = total_len + len(word)\n\nprint(total_len)",
+    "stdin": "Сириус\nКассиопея\nКаллисто"
+  },
+  "8363282": {
+    "kind": "number",
+    "code": "counter = 0\nfor _ in range(5):\n    word = input()\n    if 'р' in word:\n        counter = counter + 1\n\nprint(counter)",
+    "stdin": "Антарес\nСолнце\nАльтаир\nРегул\nСпика"
+  },
+  "8429113": {
+    "kind": "number",
+    "code": "total = 0\nfor i in range(1, 10):\n    if i % 2 == 1:\n        total += i\n\nprint(total)",
+    "stdin": ""
+  },
+  "8429635": {
+    "kind": "number",
+    "code": "num1 = 4\nnum2 = 6\nnum1 += num2\nnum1 *= num1\n\nprint(num1)",
+    "stdin": ""
+  },
+  "8429644": {
+    "kind": "number",
+    "code": "total = 0\nfor i in range(1, 6):\n    total += i\n\nprint(total)",
+    "stdin": ""
+  },
+  "8429646": {
+    "kind": "string",
+    "code": "total = 0\nfor i in range(1, 6):\n    total += i\n    print(total, end='')",
+    "stdin": ""
+  },
+  "1099180": {
+    "kind": "number",
+    "code": "i = 5\nhits = 0\nwhile i <= 11:\n    hits += 1\n    i += 1\nassert hits == 7\nprint(11)",
+    "stdin": ""
+  },
+  "1099179": {
+    "kind": "number",
+    "code": "i = 7\na = 5\nwhile i < 11:\n    a += i\n    i += 2\n\nprint(a)",
+    "stdin": ""
+  },
+  "8503333": {
+    "kind": "string",
+    "code": "total = 1\nwhile total < 10:\n    num = int(input())\n    total *= num\n    print(total)",
+    "stdin": "-2\n-4\n1\n5\n7"
+  },
+  "1039721": {
+    "kind": "number",
+    "code": "num = 12345\nproduct = 1\nwhile num != 0:\n    last_digit = num % 10\n    product = product * last_digit\n    num = num // 10\n\nprint(product)",
+    "stdin": ""
+  },
+  "1039720": {
+    "kind": "number",
+    "code": "num = 123456789\ntotal = 0\nwhile num != 0:\n    last_digit = num % 10\n    if last_digit > 4:\n        total += 1\n\n    num = num // 10\n\nprint(total)\n",
+    "stdin": ""
+  },
+  "8863496": {
+    "kind": "string",
+    "code": "num = 725\nwhile num != 0:\n    last_digit = num % 10\n    num //= 10\n    print(last_digit, sep='', end='$')",
+    "stdin": ""
+  },
+  "8863497": {
+    "kind": "string",
+    "code": "num = 586\nwhile num > 0:\n    last_digit = num % 10\n    print(last_digit, sep='*', end='#')\n    num //= 10\n    print()",
+    "stdin": ""
+  },
+  "1043171": {
+    "kind": "string",
+    "code": "for i in range(10):\n    print(i, end='*')\n    if i > 6:\n        break",
+    "stdin": ""
+  },
+  "1043173": {
+    "kind": "string",
+    "code": "i = 100\nwhile i > 0:\n    if i == 40:\n        break\n    print(i, end='*')\n    i -= 20",
+    "stdin": ""
+  },
+  "1043172": {
+    "kind": "string",
+    "code": "n = 10\nwhile n > 0:\n    n -= 1\n    if n == 2:\n        continue\n    print(n, end='*')",
+    "stdin": ""
+  },
+  "1099127": {
+    "kind": "string",
+    "code": "result = 0\nfor i in range(10):\n    if i % 2 == 0:\n        continue\n    result += i\n\nprint(result)",
+    "stdin": ""
+  },
+  "1099126": {
+    "kind": "string",
+    "code": "mult = 1\nfor i in range(1, 11):\n    if i % 2 == 0:\n        continue\n    if i % 9 == 0:\n        break\n    mult *= i\n\nprint(mult)\n",
+    "stdin": ""
+  },
+  "8915390": {
+    "kind": "string",
+    "code": "num = 3\nwhile num < 8:\n    num += 1\nelse:\n    print('Цикл завершен.')\n\nprint(num)",
+    "stdin": ""
+  },
+  "8915389": {
+    "kind": "string",
+    "code": "num = 3\ntotal = 0\nfor i in range(num):\n    if i % 2 == i:\n        total += 1\nelse:\n    print(total)\n\nprint(total + 1)",
+    "stdin": ""
+  },
+  "8915392": {
+    "kind": "string",
+    "code": "num = 4\nwhile num < 10:\n    num += 2\n    print(num)\nelse:\n    print('Цикл завершен.')",
+    "stdin": ""
+  },
+  "8915388": {
+    "kind": "string",
+    "code": "num = 7\nwhile num < 12:\n    num += 2\n    if num == 11:\n        break\n    print(num)\nelse:\n    print('Цикл завершен.')",
+    "stdin": ""
+  },
+  "8915391": {
+    "kind": "string",
+    "code": "num = 2\nwhile True:\n    num += 1\n    if num >= 5:\n        break\n    print(num)\nelse:\n    print('Цикл завершен.')\n",
+    "stdin": ""
+  },
+  "8915429": {
+    "kind": "string",
+    "code": "for i in range(5):\n    print(str(i) * 2)\n    if i >= 2:\n        break\n",
+    "stdin": ""
+  },
+  "8915453": {
+    "kind": "string",
+    "code": "for i in range(2):\n    print(i, end='*')\n    for j in range(2):\n        print('/', end='+')",
+    "stdin": ""
+  },
+  "8915454": {
+    "kind": "string",
+    "code": "for i in range(2):\n    for j in range(2):\n        print('*', end='#')\n\n    for k in range(3):\n        print('%', end='&')\n\n    print()",
+    "stdin": ""
+  },
+  "1099170": {
+    "kind": "string",
+    "code": "for i in range(1, 4):\n    for j in range(3, 5):\n        print(i + j, end='')",
+    "stdin": ""
+  },
+  "1099169": {
+    "kind": "string",
+    "code": "counter = 0\nfor i in range(99, 102):\n    temp = i\n    while temp > 0:\n        counter += 1\n        temp //= 10\n\nprint(counter)",
+    "stdin": ""
+  },
+  "1056433": {
+    "kind": "number",
+    "code": "from collections import defaultdict\nfrom itertools import combinations_with_replacement\npower = {n: n**5 for n in range(1, 151)}\npairs = defaultdict(list)\nfor a, b in combinations_with_replacement(power, 2):\n    pairs[power[a]+power[b]].append((a,b))\nsums = set()\nfor e in power:\n    for ab, small in pairs.items():\n        if ab * 2 > power[e]:\n            continue\n        for a, b in small:\n            for c, d in pairs.get(power[e]-ab, ()):\n                if b <= c < e and d < e:\n                    sums.add(a+b+c+d+e)\nassert sums == {498}\nprint(*sums)",
+    "stdin": ""
+  },
+  "1099181": {
+    "kind": "number",
+    "code": "i = 4\nhits = 0\nwhile i <= 10:\n    hits += 1\n    i += 1\nassert hits == 7\nprint(4)",
+    "stdin": ""
+  },
+  "1056784": {
+    "kind": "string",
+    "code": "s = 'abcdefg'\nprint(s[0] + s[2] + s[4] + s[6])",
+    "stdin": ""
+  },
+  "1056783": {
+    "kind": "string",
+    "code": "s = 'abcdefg'\nprint(s[0]*3 + s[-1]*3 + s[3]*2 + s[3]*2)",
+    "stdin": ""
+  },
+  "1056787": {
+    "kind": "string",
+    "code": "s = '01234567891011121314151617'\nfor i in range(0, len(s), 5):\n    print(s[i], end='')\n",
+    "stdin": ""
+  },
+  "1056956": {
+    "kind": "string",
+    "code": "s = 'abcdefg'\nprint(s[2:5])",
+    "stdin": ""
+  },
+  "1056959": {
+    "kind": "string",
+    "code": "s = 'abcdefg'\nprint(s[3:])",
+    "stdin": ""
+  },
+  "1056958": {
+    "kind": "string",
+    "code": "s = 'abcdefg'\nprint(s[:3])",
+    "stdin": ""
+  },
+  "1056960": {
+    "kind": "string",
+    "code": "s = 'abcdefg'\nprint(s[:])",
+    "stdin": ""
+  },
+  "1056952": {
+    "kind": "string",
+    "code": "s = 'abcdefg'\nprint(s[::-3])",
+    "stdin": ""
+  },
+  "1065953": {
+    "kind": "string",
+    "code": "s = 'i Learn Python language'\nprint(s.capitalize())",
+    "stdin": ""
+  },
+  "1065961": {
+    "kind": "string",
+    "code": "s = 'i LEARN Python LAnguaGE'\nprint(s.lower())",
+    "stdin": ""
+  },
+  "1066007": {
+    "kind": "string",
+    "code": "s = '$12344%^$#@!'\nprint(s.lower())",
+    "stdin": ""
+  },
+  "1065963": {
+    "kind": "string",
+    "code": "s = 'i LEARN Python LAnguaGE'\nprint(s.upper())",
+    "stdin": ""
+  },
+  "1065962": {
+    "kind": "string",
+    "code": "s = 'i LEARN Python LAnguaGE'\nprint(s.swapcase())",
+    "stdin": ""
+  },
+  "1066003": {
+    "kind": "string",
+    "code": "s1 = 'a'\ns2 = s1.upper()\n\nprint(s1, s2)",
+    "stdin": ""
+  },
+  "1066049": {
+    "kind": "string",
+    "code": "s = 'aabbAAccDDaa'\ns = s.lower()\nprint(s.count('a'))",
+    "stdin": ""
+  },
+  "1066051": {
+    "kind": "string",
+    "code": "s = 'www.stepik.org'\nprint(s.startswith('www'))",
+    "stdin": ""
+  },
+  "1066050": {
+    "kind": "string",
+    "code": "s = 'www.stepik.org'\nprint(s.endswith('.ru'))",
+    "stdin": ""
+  },
+  "1066054": {
+    "kind": "string",
+    "code": "s = 'I learn Python language. Python - awesome!'\nprint(s.find('Python'))",
+    "stdin": ""
+  },
+  "1066052": {
+    "kind": "string",
+    "code": "s = '     I learn Python language               '\nprint(s.strip())",
+    "stdin": ""
+  },
+  "1066053": {
+    "kind": "string",
+    "code": "s = 'abcdababa'\nprint(s.replace('ab', '123'))",
+    "stdin": ""
+  },
+  "7812435": {
+    "kind": "number",
+    "code": "numbers = [2, 0, 2, 5]\nletters = ['a', 'b']\n\nprint(len(numbers) + len(letters))",
+    "stdin": ""
+  },
+  "7812439": {
+    "kind": "string",
+    "code": "browsers = ['Firefox', 'Chrome', 'Safari', 'Yandex']\nprint(browsers[3] + ' + ' + browsers[1])\n",
+    "stdin": ""
+  },
+  "7812448": {
+    "kind": "number",
+    "code": "numbers = [1, 2, -4, 7]\nprint(min(numbers) + max(numbers))",
+    "stdin": ""
+  },
+  "1247389": {
+    "kind": "string",
+    "code": "s = 'BEEGEEK'\nchars = list(s)\ns = '**'.join(chars)\nprint(s)",
+    "stdin": ""
+  },
+  "7953053": {
+    "kind": "string",
+    "code": "team = ['Arthur', 'Timur', 'Anton', 'Valera', 'Arthur', 'Sveta']\nlengths = [len(name) for name in team]\n\nprint(*lengths)",
+    "stdin": ""
+  },
+  "1203061": {
+    "kind": "string",
+    "code": "def print_number(a, b, c):\n    d = (a + c) // b\n    print(d)\nprint_number(2, 3, 11)",
+    "stdin": ""
+  },
+  "1306985": {
+    "kind": "string",
+    "code": "print(input().translate(str.maketrans('абвгдежзийклмнопрстуфхцчшщъыьэюяАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ', 'клмнопрстуфхцчшщъыьэюяабвгдежзийКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯАБВГДЕЖЗИЙ')))",
+    "stdin": "Блажен, кто верует, тепло ему на свете!"
+  },
+  "1306986": {
+    "kind": "string",
+    "code": "print(input().translate(str.maketrans('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', 'rstuvwxyzabcdefghijklmnopqRSTUVWXYZABCDEFGHIJKLMNOPQ')))",
+    "stdin": "To be, or not to be, that is the question!"
+  },
+  "1306991": {
+    "kind": "string",
+    "code": "print(input().translate(str.maketrans('абвгдежзийклмнопрстуфхцчшщъыьэюяАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ', 'щъыьэюяабвгдежзийклмнопрстуфхцчшЩЪЫЬЭЮЯАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШ')))",
+    "stdin": "Шсъцхр щмчжмщ йшм, нмтзж йшм лхшщзщг."
+  },
+  "1306992": {
+    "kind": "string",
+    "code": "print(input().translate(str.maketrans('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', 'bcdefghijklmnopqrstuvwxyzaBCDEFGHIJKLMNOPQRSTUVWXYZA')))",
+    "stdin": "Sgd fqzrr hr zkvzxr fqddmdq nm sgd nsgdq rhcd ne sgd edmbd."
+  },
+  "1306990": {
+    "kind": "string",
+    "code": "print(input().translate(str.maketrans('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', 'efghijklmnopqrstuvwxyzabcdEFGHIJKLMNOPQRSTUVWXYZABCD')))",
+    "stdin": "Hawnj pk swhg xabkna ukq nqj."
+  },
+  "1309276": {
+    "kind": "number",
+    "code": "print(int(\"111111\",2))",
+    "stdin": ""
+  },
+  "1309275": {
+    "kind": "number",
+    "code": "print(int(\"1AF2\",16))",
+    "stdin": ""
+  },
+  "1309823": {
+    "kind": "number",
+    "code": "bases=[b for b in range(9,100) if 8*b+8==(3*b+2)+(2*b+2)+(b+6)+(b+7)]\nassert len(bases)==1\nprint(*bases)",
+    "stdin": ""
+  },
+  "1309656": {
+    "kind": "string",
+    "code": "print(hex(1000)[2:].upper())",
+    "stdin": "",
+    "comparison": "hexadecimal"
+  },
+  "1309658": {
+    "kind": "number",
+    "code": "print(bin(513)[2:])",
+    "stdin": "",
+    "comparison": "literal"
+  }
+}

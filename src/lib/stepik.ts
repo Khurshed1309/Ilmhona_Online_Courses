@@ -14,12 +14,13 @@ export interface StepikData {
   sourceUrl: string;
   grading: 'verified' | 'unavailable';
   video: string | null;
+  gradingOrigin?: 'ilmhona' | 'stepik' | null;
   missing: string[];
   interaction?: StepikInteraction;
 }
 
 type Key = string | (string | number | number[])[];
-type PrivateStepik = StepikData & { accepted?: Key[]; tolerance?: number };
+type PrivateStepik = StepikData & { accepted?: Key[]; tolerance?: number; comparison?: 'literal' | 'hexadecimal' };
 
 export const stepikLabels: Record<string, string> = {
   THEORY: 'Теория', VIDEO: 'Видео', CODE_PRACTICE: 'Программирование',
@@ -41,13 +42,22 @@ export function readStepik(id: string, raw: string | null): PrivateStepik | null
 export function publicStepik(id: string, raw: string | null): StepikData | null {
   const data = readStepik(id, raw);
   if (!data) return null;
-  const { sourceId, kind, sourceUrl, grading, video, missing, interaction } = data;
-  return { sourceId, kind, sourceUrl, grading, video, missing, interaction };
+  const { sourceId, kind, sourceUrl, grading, gradingOrigin, video, missing, interaction } = data;
+  return { sourceId, kind, sourceUrl, grading, gradingOrigin, video, missing, interaction };
 }
 
 export function checkStepik(data: PrivateStepik | null, answer: unknown): boolean | null {
   const { interaction, accepted } = data ?? {};
   if (data?.grading !== 'verified' || !interaction || !accepted?.length) return null;
+  if (data.comparison === 'literal') {
+    return typeof answer === 'string' && accepted.includes(answer.trim());
+  }
+  if (data.comparison === 'hexadecimal') {
+    return typeof answer === 'string' && /^[0-9a-f]+$/i.test(answer.trim()) && accepted.includes(answer.trim().toUpperCase());
+  }
+  if (interaction.kind === 'string') {
+    return typeof answer === 'string' && accepted.includes(answer.replace(/\r\n/g, '\n').replace(/\n$/, ''));
+  }
   if (interaction.kind === 'number') {
     if (typeof answer !== 'string' || !/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:e[+-]?\d+)?$/i.test(answer.trim())) return false;
     const value = Number(answer.replace(',', '.'));

@@ -9,6 +9,10 @@ const authorInteraction = require('../scripts/stepik-interactions.cjs');
 const functionGrader = require('../src/data/stepik-58852/function-graders.cjs');
 const fixedOutputGrader = require('../src/data/stepik-58852/fixed-output-graders.cjs');
 
+const expanded = require('../src/data/stepik-58852/expanded-graders.json');
+const verifiedExpanded = new Set(require('../src/data/stepik-58852/verified-expanded.json'));
+const shortAnswers = require('../src/data/stepik-58852/verified-short-answers.json');
+
 const sourceDir = join(__dirname, '../src/data/stepik-58852');
 const sourceDigest = '0d0d27a825f3b2470b23a263801e10eaa6fe1e7d74fd60fc48dc8f73b67e7066';
 const hash = value => createHash('sha256').update(value).digest('hex');
@@ -44,7 +48,7 @@ function videoSource(block, source) {
   return videos.sort((a, b) => b.quality - a.quality)[0]?.url ?? null;
 }
 
-function buildRevision() {
+function buildRevision({ verifyCandidates = false } = {}) {
   const raw = gunzipSync(readFileSync(join(sourceDir, 'source.json.gz')));
   assert.equal(hash(raw), sourceDigest, 'Исходная выгрузка должна быть побайтово неизменной');
   const source = JSON.parse(raw);
@@ -94,9 +98,41 @@ function buildRevision() {
         const starterCode = isCode ? block.options.code_templates?.[version] ?? '' : null;
         const templateHeaderLines = block.options?.code_templates_header_lines_count?.[version] ?? 0;
         const templateFooterLines = block.options?.code_templates_footer_lines_count?.[version] ?? 0;
-        const [solutionCode = null, extraTests = []] = graders[sourceId] ?? functionGrader(sourceId, starterCode) ??
+        const candidate = expanded[sourceId];
+        const verified = candidate && (verifiedExpanded.has(sourceId) || verifyCandidates);
+        const [solutionCode = null, extraTests = []] = (verified ? [candidate.solution, candidate.tests] : null) ?? graders[sourceId] ?? functionGrader(sourceId, starterCode) ??
           (isCode && !structured.length ? fixedOutputGrader(sourceId, starterCode) : null) ?? [];
         const checks = extraTests.map(([input, expectedOutput]) => ({ input, expectedOutput, isHidden: true, origin: 'ilmhona' }));
+        if (verified && candidate.numeric) {
+          for (const test of [...publicTests, ...checks]) test.numericAbsoluteTolerance = 1e-9;
+        }
+        if (verified && candidate.unordered) {
+          for (const test of [...publicTests, ...checks]) test.unorderedLines = true;
+        }
+        if (sourceId === 1019986) {
+          for (const test of publicTests) {
+            if (test.input === '56') test.ignoreFinalSpace = true;
+          }
+        }
+        if (sourceId === 1103842) {
+          for (const test of publicTests.filter(t => t.origin === 'stepik-open-table')) test.numericRelativeTolerance = 5e-6;
+        }
+        if (sourceId === 1098955) {
+          for (const test of publicTests.filter(t => t.input === '15')) test.ignoreFinalSpace = true;
+        }
+        if ([1017264, 1121051, 1179362, 1178760, 1177782].includes(sourceId)) {
+          for (const test of publicTests.filter(t => /^[\n \u00a0]+$/.test(t.expectedOutput))) test.ignoreEmptyArtifact = true;
+        }
+        const codeRules = new Set(verified ? candidate.rules ?? [] : []);
+        if (solutionCode && starterCode) {
+          const name = /^def (\w+)/m.exec(starterCode)?.[1];
+          if (name) codeRules.add('function:' + name);
+        }
+        if (sourceId === 966910) codeRules.add('sequence-print');
+        if (codeRules.size) {
+          const test = publicTests[0] ?? checks[0];
+          test.codeRules = [...codeRules];
+        }
         if (sourceId === 1210468) {
           for (const test of [...publicTests, ...checks]) test.numericAbsoluteTolerance = 1e-9;
           changes.push('Проверка Ilmhona допускает погрешность 0,000000001 при сравнении вещественного результата');
@@ -105,30 +141,33 @@ function buildRevision() {
         const authorRecord = interactions.get(String(sourceId));
         const multiple = Boolean(block.options?.is_multiple_choice);
         if (authorRecord) interactions.delete(String(sourceId));
-        const supplemental = authorRecord ? authorInteraction(kind, multiple, authorRecord) : null;
-        const grading = solutionCode || supplemental ? 'verified' : 'unavailable';
+        const record = authorRecord ?? shortAnswers[sourceId];
+        const supplemental = record ? authorInteraction(kind, multiple, record) : null;
+        const gradedInteraction = Boolean(supplemental?.accepted.length);
+        const grading = solutionCode || gradedInteraction ? 'verified' : 'unavailable';
         const video = kind === 'video' ? videoSource(block, original.source_url) : null;
-        const missing = missingByType[kind] && !supplemental ? [missingByType[kind]] : [];
+        const missing = missingByType[kind] && !gradedInteraction ? [missingByType[kind]] : [];
         if (isCode) {
           if (!structured.length) missing.push(solutionCode
             ? 'В выгрузке нет структурированных примеров; проверка Ilmhona по исходному условию'
             : 'В выгрузке нет структурированных примеров');
-          if (!solutionCode) missing.push('Скрытые тесты Stepik и проверенный комплект Ilmhona недоступны');
-          if (sourceId === 1019986) missing.push('В открытой таблице есть лишний пробел в тесте с вводом 56');
+          if (!solutionCode) missing.push('Комплект Ilmhona пока не прошёл проверку в WASI');
+          if (sourceId === 1019986) changes.push('Только в открытом тесте 56 допускается конечный пробел из данных Stepik');
         }
         if (kind === 'video' && !video) missing.push('Разрешённый адрес видеопотока');
         if ([5652002, 1015801, 1015802, 5272807, 3915770, 5766211, 1015807, 1015808].includes(sourceId)) {
           changes.push('Пояснение Ilmhona о служебных элементах оригинала');
         }
         const metadata = { sourceId, sourceUrl: original.source_url, kind, grading, video, missing,
-          multiple, ...supplemental };
+          multiple, gradingOrigin: authorRecord ? 'stepik' : solutionCode || gradedInteraction ? 'ilmhona' : null, ...supplemental };
         if (isCode) Object.assign(metadata, { templateHeaderLines, templateFooterLines });
         steps.push({ id, lessonId, orderIndex, stepType: types[kind], title: heading(originalHtml, lesson.title + ' · ' + (orderIndex + 1)),
           content: html, starterCode, solutionCode, testCases: isCode ? JSON.stringify([...publicTests, ...checks]) : null,
           quizData: JSON.stringify(metadata), maxScore: original.worth, timeLimitMs: 2500 });
         audit.push({ sourceId, sourceUrl: original.source_url, id, lessonId, orderIndex, kind, status: 'imported', grading: ['text', 'video'].includes(kind) ? 'not-applicable' : grading,
+          gradingOrigin: metadata.gradingOrigin ?? '',
           structuredSamples: structured.length, openTableTests: publicTests.filter(test => test.origin === 'stepik-open-table').length,
-          localHiddenTests: checks.length, hasStarter: Boolean(starterCode), templateHeaderLines, templateFooterLines,
+          localHiddenTests: checks.length, restrictions: [...codeRules].join(", "), hasStarter: Boolean(starterCode), templateHeaderLines, templateFooterLines,
           missing: missing.join('; '), originalHtmlSha256: hash(originalHtml), importedHtmlSha256: hash(html), changes: changes.join('; ') });
       }
     }
@@ -187,7 +226,8 @@ if (require.main === module) {
     const { audit, closed } = buildRevision();
     if (path) writeFileSync(path, JSON.stringify({ sourceDigest, audit, closed }, null, 2) + '\n');
     const counts = audit.reduce((out, row) => ({ ...out, [row.kind]: (out[row.kind] ?? 0) + 1 }), {});
-    console.log({ sourceDigest, counts, closed: closed.length, verifiedCode: audit.filter(row => row.grading === 'verified').length,
+    console.log({ sourceDigest, counts, closed: closed.length, verifiedCode: audit.filter(row => row.kind === 'code' && row.grading === 'verified').length,
+      verifiedShortAnswers: audit.filter(row => ['string', 'number'].includes(row.kind) && row.grading === 'verified').length,
       structured: audit.reduce((n, row) => n + row.structuredSamples, 0),
       openTables: audit.reduce((n, row) => n + row.openTableTests, 0) });
   } else {

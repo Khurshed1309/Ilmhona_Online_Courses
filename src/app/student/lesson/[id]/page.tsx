@@ -146,7 +146,12 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
         }
         setLesson(data.lesson);
         setOutline(data.sidebar);
-        setIndex(Math.max(0, data.lesson.steps.findIndex((step: Step) => !step.isCompleted)));
+        const steps: Step[] = data.lesson.steps;
+        const resume = steps.some(step => step.isCompleted)
+          ? steps.findIndex(step => !step.isCompleted && (!step.stepik ||
+              step.stepik.grading === 'verified' || ['text', 'video'].includes(step.stepik.kind)))
+          : steps.findIndex(step => !step.isCompleted);
+        setIndex(Math.max(0, resume));
       } catch (error) {
         if (!controller.signal.aborted) setFailure(error instanceof Error ? error.message : 'Не удалось открыть урок.');
       } finally {
@@ -341,11 +346,25 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
               <h1 ref={title} tabIndex={-1}>{imported ? lesson.title : task.heading}</h1>
               {task.difficulty && <p className={s.difficulty}>{task.difficulty}</p>}
               {imported ? <StepikMaterial html={step.content} data={imported} /> : <MarkdownView content={task.body} />}
-              {imported && !canSubmit && <p className={s.importedNotice}>Код можно запускать с открытыми или своими данными. Проверка с зачётом появится после проверки набора тестов Ilmhona.</p>}
+              {imported && !canSubmit && <aside className={s.importedNotice}>
+                <strong>Зачёт пока недоступен</strong>
+                <p>Запускайте код с открытыми или своими данными. Можно перейти к следующему шагу.</p>
+              </aside>}
               {visibleExamples.length > 0 && !/^\|.*Входные данные/m.test(task.body) &&
                 <section className={s.examples} aria-label="Примеры">
                   <h2>Примеры</h2>
-                  {visibleExamples.map((sample, position) => <div className={s.example} key={position}>
+                  {imported ? <div className={s.sampleScroll} tabIndex={0} aria-label="Таблица тестовых данных">
+                    <table className={s.sampleTable}>
+                      <thead><tr><th scope="col">№</th><th scope="col">Входные данные</th><th scope="col">Выходные данные</th></tr></thead>
+                      <tbody>{visibleExamples.map((sample, index) => <tr key={index}>
+                        <th scope="row">{index + 1}</th>
+                        {([['ввод', sample.input], ['вывод', sample.expectedOutput]] as const).map(([label, value]) => <td key={label}>
+                          <pre>{value || '—'}</pre>
+                          {value && <CopyText value={value} label={`Копировать ${label} примера ${index + 1}`} />}
+                        </td>)}
+                      </tr>)}</tbody>
+                    </table>
+                  </div> : visibleExamples.map((sample, position) => <div className={s.example} key={position}>
                     {([['Ввод', sample.input], ['Вывод', sample.expectedOutput]] as const).map(([label, value]) =>
                       <div key={label} className={s.exampleCell}>
                         <div><span>{label} {visibleExamples.length > 1 && position + 1}</span>
@@ -388,9 +407,13 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
                 }} />
             : imported ? <>
                 <StepikMaterial html={step.content} data={imported} />
-                {isInteraction && (imported.interaction ? <StepikExercise task={imported.interaction}
-                  onCheck={async answer => Boolean((await saveStep(step.id, answer)).stepCompleted)} />
-                  : <p className={s.importedNotice}>Автопроверка в Ilmhona недоступна. Пройдите этот шаг на Stepik по ссылке выше.</p>)}
+                {isInteraction && imported.interaction && <StepikExercise task={imported.interaction}
+                  checkedLocally={imported.gradingOrigin === 'ilmhona'}
+                  onCheck={canSubmit ? async answer => Boolean((await saveStep(step.id, answer)).stepCompleted) : undefined} />}
+                {isInteraction && !canSubmit && <aside className={s.importedNotice}>
+                  <strong>Автопроверка в Ilmhona недоступна.</strong>
+                  <p>Откройте оригинал по ссылке выше или перейдите к следующему шагу. Зачёт по этому заданию не начисляется.</p>
+                </aside>}
               </> : <MarkdownView content={step.content} />}
           {saveError && <p className="alert alert-danger" role="alert">{saveError}</p>}
           {lesson.historicalProgress ? <p className={s.history}>Пройденных шагов прошлой версии: {lesson.historicalProgress}.</p> : null}

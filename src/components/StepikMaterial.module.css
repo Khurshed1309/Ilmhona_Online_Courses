@@ -22,3 +22,17 @@
 .tableScroll td, .tableScroll th { padding: 8px; }
 
 .sourceNote { padding: 10px 14px; margin-bottom: 18px; border-left: 3px solid var(--primary); background: var(--surface-2); }
+
+.material { font-size: 1.02rem; }
+.material details { background: var(--surface-2); transition: border-color var(--motion-fast), background-color var(--motion-fast); }
+.material details[open] { border-color: var(--primary-accessible); }
+.material summary { padding-block: .4rem; font-weight: 650; }
+.material pre { tab-size: 4; }
+.sourceLinks { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem; font-size: .875rem; }
+.mediaNotice { border-left: 3px solid var(--primary); padding: .75rem 1rem; background: var(--surface-2); }
+.shortAnswer { display: grid; gap: .5rem; font-weight: 650; }
+.shortAnswer :global(.input), .shortAnswer textarea { font-family: var(--font-mono); font-weight: 400; }
+.shortAnswer textarea { min-height: 6rem; width: 100%; resize: vertical; white-space: pre; overflow: auto; }
+.checkSource { color: var(--text-muted); margin-inline-start: .75rem; }
+.option { border: 1px solid var(--border); border-radius: var(--radius-sm); transition: border-color var(--motion-fast), background-color var(--motion-fast); }
+.option:has(:checked) { background: var(--primary-dim); border-color: var(--primary-accessible); }
