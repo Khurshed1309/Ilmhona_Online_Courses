@@ -2,8 +2,9 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import s from './home.module.css';
 
+const legacyPython = process.env.PYTHON_CURRICULUM === 'legacy';
 const courses = [
-  { language: 'Python', title: 'Python LVL 0', lessons: 37, description: 'Ввод и вывод, условия, циклы, строки, списки и функции.' },
+  { language: 'Python', title: 'Python LVL 0', lessons: legacyPython ? 37 : 52, description: legacyPython ? 'Ввод и вывод, условия, циклы, строки, списки и функции.' : 'Ввод и вывод, условия, циклы, строки, списки, функции и мини-проекты.' },
   { language: 'C++', title: 'C++ для начинающих', lessons: 24, description: 'Основы C++, массивы, алгоритмы и итоговый консольный проект.' },
 ];
 
@@ -27,7 +28,7 @@ export default function HomePage() {
               <span className={s.language}>{course.language}</span>
               <h3>{course.title}</h3>
               <p>{course.description}</p>
-              <span className="muted">{course.lessons} {course.lessons === 24 ? 'урока' : 'уроков'}</span>
+              <span className="muted">{course.lessons} {[24, 52].includes(course.lessons) ? 'урока' : 'уроков'}</span>
             </article>
           ))}
         </div>

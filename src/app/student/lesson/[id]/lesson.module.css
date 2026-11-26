@@ -282,3 +282,5 @@
   .modes button { min-height: 44px; padding-inline: 8px; }
   .modes button svg { display: none; }
 }
+
+.historical { margin: 4px 0 0; font-size: var(--fs-xs); color: var(--text-muted); }

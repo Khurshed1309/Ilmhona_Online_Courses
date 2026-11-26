@@ -1,128 +1,129 @@
-const modules = [
-  ['Введение', require('../src/data/python/module-0.json')],
-  ['Ввод и вывод данных', require('../src/data/python/module-1.json')],
-  ['Условный оператор', require('../src/data/python/module-2.json')],
-  ['Типы данных', require('../src/data/python/module-3.json')],
-  ['Циклы for и while', require('../src/data/python/module-4.json')],
-  ['Строки', require('../src/data/python/module-5.json')],
-  ['Списки', require('../src/data/python/module-6.json')],
-  ['Функции', require('../src/data/python/module-7.json')],
-];
+const { modules, legacyModules, lessonCount } = require('../src/data/python-course');
 
-// This step first exists in the independent-practice revision. It is written in
-// the same transaction as the other steps, so it marks a completed import.
-const independentPracticeMarker = `${modules.at(-1)[1].at(-1).id}-self-study-challenge-03`;
+const slug = 'python-lvl-0';
+const archiveSlug = 'python-lvl-0-revision-archive';
+const archiveModuleId = 'python-lvl-0-revision-archive-module';
+const currentMarker = modules[0].lessons[0].id + '-il26-theory-1';
+const legacyMarker = legacyModules.at(-1).lessons.at(-1).id + '-self-study-challenge-03';
+const oldLessons = new Set(legacyModules.flatMap(module => module.lessons.map(lesson => lesson.id)));
+const additionalLessons = modules.flatMap(module => module.lessons.map(lesson => lesson.id)).filter(id => !oldLessons.has(id));
 
-async function seedPython(prisma, { ifMissing = false, startup = false } = {}) {
+async function seedPython(prisma, {
+  ifMissing = false, startup = false, legacy = process.env.PYTHON_CURRICULUM === 'legacy',
+} = {}) {
+  const revision = legacy ? legacyModules : modules;
   const courseData = {
-    slug: 'python-lvl-0',
+    slug,
     title: 'Python LVL 0',
-    description: 'Python после пары: самостоятельные объяснения, разобранные примеры и новые задачи с автоматической проверкой.',
+    description: legacy
+      ? 'Python после пары: самостоятельные объяснения, разобранные примеры и новые задачи с автоматической проверкой.'
+      : 'Python с нуля: объяснения, практика с автопроверкой, домашние задания и мини-проекты Ilmhona.',
     level: 'Начальный',
-    duration: '37 уроков',
+    duration: legacy ? '37 уроков' : lessonCount + ' урока',
     isPublished: true,
   };
 
-  return prisma.$transaction(async (db) => {
-    // Serialize startup and manual imports during rolling deploys.
+  return prisma.$transaction(async db => {
     await db.$queryRaw`SELECT pg_advisory_xact_lock(714128410362214051)::text`;
-    const existingCourse = (ifMissing || startup)
-      ? await db.course.findUnique({ where: { slug: courseData.slug }, select: { id: true } })
-      : null;
+    const existingCourse = await db.course.findUnique({ where: { slug }, select: { id: true } });
     if (ifMissing && existingCourse) return false;
+    const marker = legacy ? legacyMarker : currentMarker;
     if (startup && existingCourse && await db.lessonStep.findFirst({
-      where: { id: independentPracticeMarker, orderIndex: { gte: 0 }, lesson: { module: { courseId: existingCourse.id } } },
+      where: { id: marker, orderIndex: { gte: 0 }, lesson: { module: { courseId: existingCourse.id } } },
       select: { id: true },
     })) return false;
-    const course = await db.course.upsert({
-      where: { slug: courseData.slug },
-      create: courseData,
-      update: courseData,
-    });
+    const course = await db.course.upsert({ where: { slug }, create: courseData, update: courseData });
 
-    for (const [index, [title, lessons]] of modules.entries()) {
-      const moduleId = `python-lvl-0-module-${index}`;
-      const moduleData = { courseId: course.id, weekNumber: index + 1, orderIndex: index, title, description: '' };
-      await db.module.upsert({
-        where: { id: moduleId },
-        create: { id: moduleId, ...moduleData },
-        update: moduleData,
+    // The archive is needed only on rollback. The old version stays in its original rows.
+    if (legacy && await db.lesson.count({ where: { id: { in: additionalLessons } } })) {
+      const archive = await db.course.upsert({
+        where: { slug: archiveSlug },
+        create: { slug: archiveSlug, title: 'Архив редакции Python', description: '', isPublished: false },
+        update: { isPublished: false },
       });
+      await db.module.upsert({
+        where: { id: archiveModuleId },
+        create: { id: archiveModuleId, courseId: archive.id, title: 'Новые уроки', description: '', weekNumber: 1, orderIndex: 0 },
+        update: {},
+      });
+      await db.module.updateMany({ where: { id: 'python-lvl-0-module-8' }, data: { courseId: archive.id } });
+      await db.lesson.updateMany({ where: { id: { in: additionalLessons } }, data: { moduleId: archiveModuleId } });
+    }
 
-      for (const [orderIndex, lesson] of lessons.entries()) {
-        const lessonData = { moduleId, title: lesson.title, description: '', orderIndex };
-        await db.lesson.upsert({
-          where: { id: lesson.id },
-          create: { id: lesson.id, ...lessonData },
-          update: lessonData,
-        });
+    for (const [index, module] of revision.entries()) {
+      const moduleId = `python-lvl-0-module-${index}`;
+      const moduleData = { courseId: course.id, weekNumber: index + 1, orderIndex: index, title: module.title, description: '' };
+      await db.module.upsert({ where: { id: moduleId }, create: { id: moduleId, ...moduleData }, update: moduleData });
 
-        const steps = lesson.steps.map((step, index) => ({
+      for (const [orderIndex, lesson] of module.lessons.entries()) {
+        const lessonData = {
+          moduleId, title: lesson.title, description: lesson.description ?? '', orderIndex,
+          ...(legacy ? {} : { estimatedMinutes: index === 8 ? 60 : 45 }),
+        };
+        if (legacy) lessonData.estimatedMinutes = 30;
+        await db.lesson.upsert({ where: { id: lesson.id }, create: { id: lesson.id, ...lessonData }, update: lessonData });
+
+        const steps = lesson.steps.map((step, position) => ({
           id: `${lesson.id}-${step.key}`,
           lessonId: lesson.id,
-          orderIndex: index,
+          orderIndex: position,
           stepType: step.stepType,
           title: step.title,
           content: step.content,
           starterCode: step.starterCode ?? null,
+          solutionCode: step.solutionCode ?? null,
           testCases: step.testCases ? JSON.stringify(step.testCases) : null,
           quizData: step.quizData ? JSON.stringify(step.quizData) : null,
-          timeLimitMs: 2500,
+          maxScore: step.maxScore ?? 10,
+          timeLimitMs: index === 8 ? 3500 : 2500,
         }));
-        // Keep historical submissions, XP and teacher assignments attached to the
-        // original exercise IDs. New exercises get their own step IDs/drafts.
-        const legacyIds = (lesson.archivedPracticeKeys ?? []).map((key) => `${lesson.id}-${key}`);
-        if (legacyIds.length) {
-          await db.lessonStep.updateMany({
-            where: { lessonId: lesson.id, id: { in: legacyIds }, stepType: 'CODE_PRACTICE', orderIndex: { gte: 0 } },
-            data: { orderIndex: -1 },
-          });
-        }
+
+        const ids = steps.map(step => step.id);
+        await db.lessonStep.updateMany({
+          where: { lessonId: lesson.id, orderIndex: { gte: 0 }, id: { notIn: ids } },
+          data: { orderIndex: -1 },
+        });
 
         const existing = new Set((await db.lessonStep.findMany({
-          where: { lessonId: lesson.id },
-          select: { id: true },
+          where: { id: { in: ids } }, select: { id: true },
         })).map(({ id }) => id));
-        await db.lessonStep.createMany({ data: steps.filter((step) => !existing.has(step.id)), skipDuplicates: true });
-        for (const { id, ...data } of steps.filter((step) => existing.has(step.id))) {
-          await db.lessonStep.update({ where: { id }, data });
+        const pending = steps.filter(step => !existing.has(step.id));
+        if (pending.length) await db.lessonStep.createMany({ data: pending });
+        for (const { id, ...data } of steps.filter(step => existing.has(step.id))) {
+          if (legacy) {
+            // Reactivate rows in their original order and preserve legacy content and solutions from the database.
+            await db.lessonStep.update({ where: { id }, data: { orderIndex: data.orderIndex } });
+          } else {
+            await db.lessonStep.update({ where: { id }, data });
+          }
         }
       }
     }
 
-    if ((!startup && !ifMissing) || existingCourse) {
-      // Refresh current progress counts in one statement, without revoking a
-      // recorded lesson completion or deleting any previously submitted code.
-      await db.$executeRaw`
-        WITH active AS (
-          SELECT s."lessonId", COUNT(*)::int AS total
-          FROM "LessonStep" s
-          JOIN "Lesson" l ON l.id = s."lessonId"
-          JOIN "Module" m ON m.id = l."moduleId"
-          WHERE m."courseId" = ${course.id} AND s."orderIndex" >= 0
-          GROUP BY s."lessonId"
-        ), completions AS (
-          SELECT s."lessonId", sp."studentId", COUNT(*)::int AS completed
-          FROM "StepProgress" sp
-          JOIN "LessonStep" s ON s.id = sp."stepId"
-          JOIN active a ON a."lessonId" = s."lessonId"
-          WHERE sp."isCompleted" AND s."orderIndex" >= 0
-          GROUP BY s."lessonId", sp."studentId"
-        ), snapshot AS (
-          SELECT lp.id, a.total, COALESCE(c.completed, 0) AS completed
-          FROM "LessonProgress" lp
-          JOIN active a ON a."lessonId" = lp."lessonId"
-          LEFT JOIN completions c ON c."studentId" = lp."studentId" AND c."lessonId" = lp."lessonId"
-        )
-        UPDATE "LessonProgress" lp
-        SET "totalSteps" = snapshot.total,
-            "completedSteps" = snapshot.completed,
-            percent = ROUND(100.0 * snapshot.completed / snapshot.total)::int,
-            "isCompleted" = lp."isCompleted" OR snapshot.completed = snapshot.total,
-            "completedAt" = CASE WHEN snapshot.completed = snapshot.total THEN COALESCE(lp."completedAt", NOW()) ELSE lp."completedAt" END
-        FROM snapshot WHERE lp.id = snapshot.id
-      `;
-    }
+    // Update active counts without deleting recorded attempts, marks, drafts or lesson completions.
+    await db.$executeRaw`
+      WITH active AS (
+        SELECT s."lessonId", COUNT(*)::int AS total
+        FROM "LessonStep" s JOIN "Lesson" l ON l.id = s."lessonId"
+        JOIN "Module" m ON m.id = l."moduleId"
+        WHERE m."courseId" = ${course.id} AND s."orderIndex" >= 0 GROUP BY s."lessonId"
+      ), completions AS (
+        SELECT s."lessonId", sp."studentId", COUNT(*)::int AS completed
+        FROM "StepProgress" sp JOIN "LessonStep" s ON s.id = sp."stepId"
+        JOIN active a ON a."lessonId" = s."lessonId"
+        WHERE sp."isCompleted" AND s."orderIndex" >= 0 GROUP BY s."lessonId", sp."studentId"
+      ), snapshot AS (
+        SELECT lp.id, a.total, COALESCE(c.completed, 0) AS completed
+        FROM "LessonProgress" lp JOIN active a ON a."lessonId" = lp."lessonId"
+        LEFT JOIN completions c ON c."studentId" = lp."studentId" AND c."lessonId" = lp."lessonId"
+      )
+      UPDATE "LessonProgress" lp
+      SET "totalSteps" = snapshot.total, "completedSteps" = snapshot.completed,
+          percent = ROUND(100.0 * snapshot.completed / snapshot.total)::int,
+          "isCompleted" = lp."isCompleted" OR snapshot.completed = snapshot.total,
+          "completedAt" = CASE WHEN snapshot.completed = snapshot.total THEN COALESCE(lp."completedAt", NOW()) ELSE lp."completedAt" END
+      FROM snapshot WHERE lp.id = snapshot.id
+    `;
 
     return true;
   }, { timeout: 180_000 });
@@ -133,13 +134,13 @@ module.exports = { seedPython };
 if (require.main === module) {
   const { PrismaClient } = require('@prisma/client');
   const prisma = new PrismaClient();
-  seedPython(prisma, { ifMissing: process.argv.includes('--if-missing'), startup: process.argv.includes('--startup') })
-    .then((imported) => {
-      if (imported) console.log('Курс Python LVL 0 загружен');
-    })
-    .catch((error) => {
-      console.error(error);
-      process.exitCode = 1;
-    })
+  const args = process.argv.slice(2);
+  seedPython(prisma, {
+    ifMissing: args.includes('--if-missing'),
+    startup: args.includes('--startup'),
+    legacy: args.includes('--rollback') || process.env.PYTHON_CURRICULUM === 'legacy',
+  })
+    .then(imported => { if (imported) console.log('Курс Python LVL 0 загружен'); })
+    .catch(error => { console.error(error); process.exitCode = 1; })
     .finally(() => prisma.$disconnect());
 }

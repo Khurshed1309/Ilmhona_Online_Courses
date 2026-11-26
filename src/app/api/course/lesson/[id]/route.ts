@@ -97,6 +97,11 @@ export async function GET(
     const stepProgresses = user ? await db.stepProgress.findMany({
       where: { studentId: user.userId, stepId: { in: lesson.steps.map((step) => step.id) } },
     }) : [];
+    const historicalProgress = user && lesson.module.course.slug === 'python-lvl-0'
+      ? await db.stepProgress.count({
+          where: { studentId: user.userId, isCompleted: true, step: { lessonId, orderIndex: { lt: 0 } } },
+        })
+      : 0;
     const progressMap = new Map(stepProgresses.map((progress) => [progress.stepId, progress]));
 
     const stepsWithProgress = lesson.steps.map(({ solutionCode, testCases, quizData, ...step }) => {
@@ -115,8 +120,9 @@ export async function GET(
         ...step,
         testCases: JSON.stringify(publicTests),
         quizData: step.stepType === 'QUIZ'
-          ? JSON.stringify(readQuiz(quizData).map(({ question, options }) => ({ question, options })))
+          ? JSON.stringify(readQuiz(quizData).map(({ question, options, multiple, code }) => ({ question, options, multiple, code })))
           : null,
+        hasSolution: Boolean(solutionCode),
         isCompleted: progress?.isCompleted ?? false,
         score: progress?.score ?? 0,
         userCode: progress?.lastCode ?? step.starterCode ?? '',
@@ -133,6 +139,7 @@ export async function GET(
         courseSlug: lesson.module.course.slug,
         courseTitle: lesson.module.course.title,
         draftOwner: user?.userId,
+        historicalProgress,
         language: courseLanguage(lesson.module.course.slug),
         module: {
           id: lesson.module.id,
