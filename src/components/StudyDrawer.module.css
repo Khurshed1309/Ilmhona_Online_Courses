@@ -1,0 +1,20 @@
+.drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(100%, 420px);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--border);
+  color: var(--text);
+  background: var(--surface);
+  overscroll-behavior: contain;
+}
+.drawer::backdrop { background: rgb(18 22 30 / 40%); }
+.inner { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.inner header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 18px; border-bottom: 1px solid var(--border); }
+.inner h2 { font-size: 18px; font-weight: 650; margin: 0; }
+.content { overflow: auto; padding: 14px 14px 28px; }

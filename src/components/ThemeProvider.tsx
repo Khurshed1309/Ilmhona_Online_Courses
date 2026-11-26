@@ -18,11 +18,11 @@ const ThemeContext = createContext<ThemeContextType>({
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>('dark');
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     // Read from localStorage on mount; fallback to system preference
-    const savedTheme = localStorage.getItem('ilmhona-theme') as Theme | null;
+    let savedTheme: string | null = null;
+    try { savedTheme = localStorage.getItem('ilmhona-theme'); } catch { /* Follow the system. */ }
     let initialTheme: Theme = 'dark';
 
     if (savedTheme === 'light' || savedTheme === 'dark') {
@@ -33,7 +33,18 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
     setThemeState(initialTheme);
     applyTheme(initialTheme);
-    setMounted(true);
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const followSystem = (event: MediaQueryListEvent) => {
+      try {
+        const preferred = localStorage.getItem('ilmhona-theme');
+        if (preferred === 'dark' || preferred === 'light') return;
+      } catch { /* Follow the system. */ }
+      const next = event.matches ? 'dark' : 'light';
+      setThemeState(next);
+      applyTheme(next);
+    };
+    media.addEventListener('change', followSystem);
+    return () => media.removeEventListener('change', followSystem);
   }, []);
 
   const applyTheme = (t: Theme) => {

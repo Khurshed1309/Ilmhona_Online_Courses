@@ -1,9 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowRight, RotateCcw } from 'lucide-react';
-import confetti from 'canvas-confetti';
-import { plural } from '@/lib/format';
+import { RotateCcw } from 'lucide-react';
 import s from './QuizStep.module.css';
 import { correctQuizAnswer, type QuizAnswer, type QuizFeedback, type QuizQuestion } from '@/lib/quizzes';
 import MarkdownView from './MarkdownView';
@@ -14,7 +12,6 @@ interface QuizStepProps {
   quizDataJson: string;
   isCompleted?: boolean;
   onCheck: (answers: QuizAnswer[]) => Promise<QuizFeedback & { score: number }>;
-  onNextStep?: () => void;
 }
 
 const LETTERS = 'АБВГДЕЖЗ';
@@ -23,7 +20,6 @@ export default function QuizStep({
   quizDataJson,
   isCompleted = false,
   onCheck,
-  onNextStep,
 }: QuizStepProps) {
   let questions: PublicQuestion[] = [];
   try {
@@ -65,9 +61,6 @@ export default function QuizStep({
       const feedback = await onCheck(questions.map((_, index) => selectedAnswers[index]));
       setResult(feedback);
       setSubmitted(true);
-      if (feedback.correctCount === questions.length) {
-        confetti({ particleCount: 60, spread: 70, origin: { y: 0.6 } });
-      }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Не удалось проверить ответы.');
     } finally {
@@ -90,16 +83,10 @@ export default function QuizStep({
 
   return (
     <div className={s.quiz}>
-      <span className={s.kind}>Тест</span>
-      <h2 className={s.title}>Проверьте себя</h2>
-      <p className={s.sub}>
-        {questions.length === 1
-          ? 'Один вопрос по материалу урока.'
-          : `${questions.length} ${plural(questions.length, 'вопрос', 'вопроса', 'вопросов')} по материалу урока.`}
-      </p>
+      {questions.length > 1 && <h1 className={s.title}>Проверка знаний</h1>}
 
       {restoredFromProgress ? (
-        <div className={s.resultOk}>Тест уже пройден. Можно пройти его заново или идти дальше.</div>
+        <div><h1 className={s.title}>{questions.length === 1 ? questions[0].question : 'Тест пройден'}</h1><p className={s.resultOk}>Ответ сохранён.</p></div>
       ) : (
         questions.map((q, qIdx) => {
           const selected = selectedAnswers[qIdx];
@@ -109,10 +96,9 @@ export default function QuizStep({
 
           return (
             <section key={qIdx} className={s.question}>
-              <p className={s.questionText}>
-                {questions.length > 1 && <span className={s.qNum}>{qIdx + 1}.</span>}
-                {q.question}
-              </p>
+              {questions.length === 1
+                ? <h1 className={s.title}>{q.question}</h1>
+                : <h2 className={s.questionText}><span className={s.qNum}>{qIdx + 1}.</span>{q.question}</h2>}
 
               {q.code && <MarkdownView content={`\`\`\`python
 ${q.code}
@@ -175,14 +161,9 @@ ${q.code}
             {!restoredFromProgress && (
               <span className={correctTotal === questions.length ? s.scoreOk : s.scoreWarn}>
                 {correctTotal === questions.length
-                  ? `Отлично! +${result?.score ?? 0} XP`
-                  : `Почти! ${correctTotal} из ${questions.length} верно`}
+                  ? `Верно · ${result?.score ?? 0} балл.`
+                  : `${correctTotal} из ${questions.length} верно`}
               </span>
-            )}
-            {onNextStep && (
-              <button onClick={onNextStep} className="btn btn-primary">
-                Дальше <ArrowRight />
-              </button>
             )}
           </div>
         )}

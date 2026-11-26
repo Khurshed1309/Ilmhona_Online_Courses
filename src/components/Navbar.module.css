@@ -1,61 +1,30 @@
-.header {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+.header { position: sticky; top: 0; z-index: 15; background: var(--surface); border-bottom: 1px solid var(--border); }
+.inner { max-width: 1320px; margin: auto; padding-inline: clamp(14px, 4vw, 34px); min-height: 51px; display: flex; align-items: center; gap: clamp(16px, 4vw, 40px); }
+.logo { flex: none; color: var(--text); text-decoration: none; font-size: 23px; line-height: 1; letter-spacing: -.06em; font-weight: 790; }
+.logo span { color: var(--primary-accessible); }
+.nav { display: flex; align-self: stretch; align-items: stretch; gap: clamp(12px, 3vw, 24px); }
+.nav a { display: flex; align-items: center; border-bottom: 2px solid transparent; padding-top: 2px; color: var(--text-muted); font-size: 14px; text-decoration: none; }
+.nav a:hover, .nav a[aria-current] { color: var(--text); }
+.nav a[aria-current] { border-color: var(--primary); font-weight: 650; }
+.actions { margin-inline-start: auto; display: flex; gap: 6px; align-items: center; min-width: 0; }
+.account { position: relative; min-width: 0; }
+.account summary {
+  display: flex; align-items: center; gap: 6px; padding: 0 8px; min-height: 40px; color: var(--text-muted); font-size: 14px;
+  border-radius: var(--radius-sm); cursor: pointer; list-style: none;
 }
-
-.inner {
-  max-width: 1360px;
-  height: 64px;
-  margin: 0 auto;
-  padding: 0 24px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.logo {
-  font-family: var(--font-display);
-  font-size: 23px;
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  color: var(--text);
-  text-decoration: none;
-}
-.logo span { color: var(--primary); }
-
-.nav { display: flex; gap: 2px; margin-left: 12px; }
-.link,
-.linkActive {
-  height: 36px;
-  display: inline-flex;
-  align-items: center;
-  padding: 0 14px;
-  border-radius: 10px;
-  font-size: 14.5px;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.link { color: var(--text-muted); }
-.link:hover { color: var(--text); background: var(--surface-hover); }
-.linkActive { color: var(--primary-accessible); background: var(--primary-dim); }
-
-.right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
-
-.user { display: flex; align-items: center; gap: 10px; padding: 0 8px 0 6px; }
-.userText { display: flex; flex-direction: column; line-height: 1.2; }
-.userText b { font-size: 14px; font-weight: 600; }
-.userText small { font-size: 12px; font-weight: 700; align-self: flex-start; padding: 0 7px; border-radius: 6px; margin-top: 2px; }
-.roleStudent { background: var(--success-dim); color: var(--success); }
-.roleTeacher { background: var(--violet-dim); color: var(--violet); }
-
-@media (max-width: 960px) {
-  .userText { display: none; }
-}
-@media (max-width: 720px) {
-  .inner { padding: 0 12px; gap: 8px; height: auto; min-height: 60px; flex-wrap: wrap; }
-  .nav { order: 3; width: 100%; margin: 0 0 8px; overflow-x: auto; }
+.account summary span { max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account summary::-webkit-details-marker { display: none; }
+.account summary:hover, .account[open] summary { background: var(--surface-hover); color: var(--text); }
+.accountPanel { position: absolute; z-index: 18; right: 0; top: calc(100% + 6px); width: min(240px, 86vw); padding: 5px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-raised); box-shadow: var(--shadow-md); }
+.identity { display: grid; gap: 1px; padding: 8px 9px; border-bottom: 1px solid var(--border); margin-bottom: 4px; overflow-wrap: anywhere; }
+.identity small, .accountPanel > small { color: var(--text-muted); font-size: 12px; }
+.accountPanel a, .accountPanel button { display: flex; width: 100%; min-height: 39px; gap: 7px; align-items: center; border: 0; border-radius: var(--radius-sm); padding: 6px 9px; background: transparent; color: var(--text); font: 500 14px var(--font-sans); text-decoration: none; text-align: left; cursor: pointer; }
+.accountPanel a:hover, .accountPanel button:hover, .accountPanel a[aria-current] { background: var(--surface-hover); }
+.mobileIcon, .mobileNav { display: none; }
+@media (max-width: 650px) {
+  .nav, .account summary span, .chevron { display: none; }
+  .mobileIcon, .mobileNav { display: block; }
+  .mobileNav { border-bottom: 1px solid var(--border); margin-bottom: 4px; padding-bottom: 4px; }
+  .account summary { min-width: 44px; min-height: 44px; justify-content: center; }
+  .accountPanel a, .accountPanel button { min-height: 44px; }
 }

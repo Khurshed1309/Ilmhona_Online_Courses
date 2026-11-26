@@ -1,12 +1,22 @@
-.home { max-width: 1040px; }
-.intro { padding: clamp(28px, 7vw, 96px) 0 clamp(32px, 6vw, 70px); max-width: 660px; }
-.intro h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.75rem); line-height: 1.1; letter-spacing: -0.045em; }
-.intro p { max-width: 58ch; margin: 20px 0 26px; font-size: 1.08rem; line-height: 1.65; color: var(--text-muted); }
-.actions { display: flex; gap: 12px; flex-wrap: wrap; }
-.courses { border-top: 1px solid var(--border); padding-top: 26px; }
-.courses h2 { margin: 0 0 18px; font-size: 1.45rem; }
-.list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
-.course { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); padding: clamp(18px, 3vw, 30px); }
-.language { font: 600 0.9rem var(--font-mono); color: var(--primary-accessible); }
-.course h3 { margin: 10px 0 6px; font-size: 1.3rem; }
-.course p { margin: 0 0 18px; color: var(--text-muted); line-height: 1.55; }
+.home { max-width: 920px; }
+.intro { max-width: 620px; padding: clamp(20px, 5vw, 56px) 0 clamp(28px, 5vw, 52px); }
+.intro h1 { margin: 0; font-size: clamp(29px, 5vw, 46px); line-height: 1.12; letter-spacing: -.042em; }
+.intro p { max-width: 43ch; margin: 14px 0 21px; font-size: 17px; color: var(--text-muted); line-height: 1.55; }
+.home section > h2 { font-size: 22px; margin: 0 0 12px; scroll-margin-top: 70px; }
+.list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
+.course {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 22px; align-items: center;
+  padding: 15px 10px; border-bottom: 1px solid var(--border); text-decoration: none; color: var(--text);
+}
+.course:hover { background: var(--surface-hover); }
+.course span:first-child { display: grid; gap: 4px; }
+.course strong { font-size: 17px; }
+.course small, .count { font-size: 13px; color: var(--text-muted); }
+.course svg { color: var(--primary-accessible); }
+.register { color: var(--text-muted); font-size: 14px; margin-top: 24px; }
+.register a { color: var(--primary-accessible); font-weight: 600; }
+@media (max-width: 530px) {
+  .course { grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 5px; }
+  .course svg { grid-column: 2; grid-row: 1 / span 2; }
+  .count { grid-column: 1; }
+}

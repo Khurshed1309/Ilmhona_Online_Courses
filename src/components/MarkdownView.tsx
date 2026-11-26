@@ -3,6 +3,8 @@
 import React, { useMemo } from 'react';
 import Prism from 'prismjs';
 import 'prismjs/components/prism-python';
+import 'prismjs/components/prism-c';
+import 'prismjs/components/prism-cpp';
 
 interface MarkdownViewProps {
   content: string;
@@ -52,10 +54,10 @@ export default function MarkdownView({ content, className = '' }: MarkdownViewPr
         i++; // skip closing ```
 
         const visibleCode = code.replace(/\n$/, '');
-        const highlighted = isPython
-          ? Prism.highlight(visibleCode, Prism.languages.python, 'python')
-          : escapeHtml(visibleCode);
-        result += `<div class="code-block${isConsole ? ' code-block-output' : ''}${isPython ? ' code-block-python' : ''}">
+        const language = isPython ? 'python' : isCpp ? (lang === 'c' ? 'c' : 'cpp') : null;
+        const highlighted = language ? Prism.highlight(visibleCode, Prism.languages[language], language) : escapeHtml(visibleCode);
+        const variant = isConsole ? 'output' : language;
+        result += `<div class="code-block${variant ? ' code-block-' + variant : ''}">
   <div class="code-block-header">${label}</div>
   <div class="code-block-body"><pre style="margin:0;white-space:pre;"><code>${highlighted}</code></pre></div>
 </div>`;

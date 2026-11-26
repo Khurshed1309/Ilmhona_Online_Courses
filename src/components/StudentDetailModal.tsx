@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import ModalDialog from '@/components/ModalDialog';
 import { Check, ChevronDown, Copy, X } from 'lucide-react';
 import { formatDateTime, initials } from '@/lib/format';
 import { submissionStatus } from '@/lib/status';
@@ -8,6 +10,7 @@ import s from './StudentDetailModal.module.css';
 
 interface ViewingCode {
   stepTitle: string;
+  submissionId?: string;
   code: string;
   status: string;
   executionTimeMs?: number;
@@ -66,12 +69,11 @@ export default function StudentDetailModal({
 
   return (
     <>
-      <div className="modal-backdrop" onClick={onClose}>
-        <div className="modal" style={{ maxWidth: 940 }} onClick={(e) => e.stopPropagation()}>
+      <ModalDialog label="Профиль студента" maxWidth={940} onClose={onClose}>
           <div className="modal-head">
             <div className={s.person}>
-              <span className="avatar avatar-lg">
-                {st?.avatar ? <img src={st.avatar} alt="" /> : st ? initials(st.name) : ''}
+              <span className="avatar avatar-lg" aria-hidden="true">
+                {st ? initials(st.name) : ''}
               </span>
               <div>
                 <h2 className="h2">{st?.name || 'Загрузка…'}</h2>
@@ -115,7 +117,7 @@ export default function StudentDetailModal({
                         const open = expandedLessonId === les.id;
                         return (
                           <div key={les.id} className={s.lesson}>
-                            <button className={s.lessonRow} onClick={() => setExpandedLessonId(open ? null : les.id)}>
+                            <button className={s.lessonRow} aria-expanded={open} onClick={() => setExpandedLessonId(open ? null : les.id)}>
                               <span className={s.lessonMain}>
                                 <b>{les.title}</b>
                                 <span className="subtle">
@@ -161,6 +163,7 @@ export default function StudentDetailModal({
                                           onClick={() =>
                                             setViewingCode({
                                               stepTitle: step.title,
+                                              submissionId: step.latestSubmission?.id,
                                               code,
                                               status: step.latestSubmission?.status || (step.isCompleted ? 'ACCEPTED' : 'SAVED'),
                                               executionTimeMs: step.latestSubmission?.executionTimeMs,
@@ -185,12 +188,10 @@ export default function StudentDetailModal({
               </>
             )}
           </div>
-        </div>
-      </div>
+      </ModalDialog>
 
       {viewingCode && (
-        <div className="modal-backdrop" style={{ zIndex: 70 }} onClick={() => setViewingCode(null)}>
-          <div className="modal" style={{ maxWidth: 760, maxHeight: '85vh' }} onClick={(e) => e.stopPropagation()}>
+        <ModalDialog label="Код студента" maxWidth={760} onClose={() => setViewingCode(null)}>
             <div className="modal-head">
               <div>
                 <h3 className="h3">{viewingCode.stepTitle}</h3>
@@ -208,9 +209,11 @@ export default function StudentDetailModal({
                 <button className="icon-btn" onClick={() => setViewingCode(null)} title="Закрыть"><X /></button>
               </div>
             </div>
-            <pre className={s.code}><code>{viewingCode.code}</code></pre>
-          </div>
-        </div>
+            <pre className={s.code} tabIndex={0}><code>{viewingCode.code}</code></pre>
+            {viewingCode.submissionId && <div className={s.reviewLink}>
+              <Link className="btn btn-secondary btn-sm" href={`/teacher/review/${viewingCode.submissionId}`}>Открыть отправку</Link>
+            </div>}
+        </ModalDialog>
       )}
     </>
   );

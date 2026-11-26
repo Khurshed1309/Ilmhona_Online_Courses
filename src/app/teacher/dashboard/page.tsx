@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, Check, CheckCircle2, Copy, Layers, Users } from 'lucide-react';
+import { ArrowRight, Check, Copy } from 'lucide-react';
 import StudentDetailModal from '@/components/StudentDetailModal';
 import { initials } from '@/lib/format';
 import s from './teacher.module.css';
@@ -53,7 +53,6 @@ export default function TeacherDashboardPage() {
     <div className="page">
       <div className="page-head">
         <div>
-          <span className="eyebrow"><span className="tag tag-violet">Панель преподавателя</span></span>
           <h1 className="h1">{data?.group?.name || 'Учебная группа'}</h1>
         </div>
         {code && <div className={s.invite}>
@@ -68,7 +67,7 @@ export default function TeacherDashboardPage() {
       </div>
 
       {courses.length > 0 && (
-        <div style={{ display: 'inline-grid', gap: 6, marginBottom: 16 }}>
+        <div className={s.coursePicker}>
           <label htmlFor="dashboard-course">Курс</label>
           <select id="dashboard-course" className="input" value={selectedCourse} onChange={(event) => setCourse(event.target.value)}>
             {courses.map((item) => <option key={item.slug} value={item.slug}>{item.title}</option>)}
@@ -78,31 +77,27 @@ export default function TeacherDashboardPage() {
       {error && <div role="alert" className="alert alert-danger">{error}</div>}
       {loading && <div className="loading-screen" role="status" aria-label="Загрузка успеваемости"><div className="spinner" /></div>}
       {!loading && !error && <>
-      <div className={`card ${s.stats}`}>
+      <dl className="statistics">
         <div>
-          <span className="icon-tile tile-violet"><Users /></span>
-          <span className="stat-label">Студентов</span>
-          <span className="stat-value">{data?.totalStudents || 0}</span>
+          <dt>Студентов</dt>
+          <dd>{data?.totalStudents || 0}</dd>
         </div>
         <div>
-          <span className="icon-tile tile-mint"><BookOpen /></span>
-          <span className="stat-label">Средний прогресс</span>
-          <span className="stat-value">{data?.avgProgress || 0}<small>%</small></span>
+          <dt>Средний прогресс</dt>
+          <dd>{data?.avgProgress || 0}<small>%</small></dd>
         </div>
         <div>
-          <span className="icon-tile"><CheckCircle2 /></span>
-          <span className="stat-label">Решено задач</span>
-          <span className="stat-value">{data?.totalSolvedTasks || 0}</span>
+          <dt>Решено задач</dt>
+          <dd>{data?.totalSolvedTasks || 0}</dd>
         </div>
         <div>
-          <span className="icon-tile tile-sun"><Layers /></span>
-          <span className="stat-label">Пройдено этапов</span>
-          <span className="stat-value">{data?.totalCompletedSteps || 0}<small> / {data?.totalStudentSteps || 0}</small></span>
+          <dt>Пройдено этапов</dt>
+          <dd>{data?.totalCompletedSteps || 0}<small> / {data?.totalStudentSteps || 0}</small></dd>
         </div>
-      </div>
+      </dl>
 
-      <section className="card">
-        <div className={`card-pad ${s.listHead}`}>
+      <section>
+        <div className={s.listHead}>
           <div>
             <h2 className="h2">Студенты</h2>
             {lagging > 0 && <span className="muted">{lagging} отстают — прошли меньше 30% курса</span>}
@@ -118,12 +113,12 @@ export default function TeacherDashboardPage() {
             {students.map((st) => (
               <li key={st.id}>
                 <button className={s.studentRow} onClick={() => setProfileId(st.id)}>
-                  <span className="avatar">{st.avatar ? <img src={st.avatar} alt="" /> : initials(st.name)}</span>
+                  <span className="avatar" aria-hidden="true">{initials(st.name)}</span>
                   <span className={s.who}>
                     <b>{st.name}</b>
                     <small>{st.email}</small>
                   </span>
-                  {st.isLagging && <span className="tag tag-warning">Отстаёт</span>}
+                  {st.isLagging && <span className={s.attention}>Отстаёт</span>}
                   <span className={s.progressCol}>
                     <span className="progress progress-thin progress-success"><span style={{ width: `${st.percent}%` }} /></span>
                     <small><b className="num">{st.completedLessons}</b> из {data?.totalLessons ?? 0} уроков · {st.percent}%</small>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Award, Check, CheckCircle2, Send, Target } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { submissionStatus } from '@/lib/status';
 import { formatDateTime } from '@/lib/format';
 import s from './progress.module.css';
@@ -9,24 +9,30 @@ import s from './progress.module.css';
 export default function StudentProgressPage() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    fetch('/api/student/progress')
-      .then((res) => res.json())
-      .then((json) => setData(json))
-      .catch(console.error)
-      .finally(() => setLoading(false));
+    const controller = new AbortController();
+    fetch('/api/student/progress', { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error();
+        return res.json();
+      })
+      .then(setData)
+      .catch(() => { if (!controller.signal.aborted) setFailed(true); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
   }, []);
 
   if (loading) {
-    return <div className="loading-screen"><div className="spinner" /></div>;
+    return <div className="loading-screen" role="status" aria-label="Загрузка успеваемости"><div className="spinner" /></div>;
   }
 
   const stats = [
-    { label: 'Пройдено уроков', value: data?.completedLessons ?? 0, suffix: ` / ${data?.totalLessons ?? 0}`, icon: Award, tile: '' },
-    { label: 'Решено задач', value: data?.solvedTasks ?? 0, icon: CheckCircle2, tile: 'tile-mint' },
-    { label: 'Точность решений', value: data?.accuracyRate ?? 0, suffix: '%', hint: 'доля принятых отправок', icon: Target, tile: 'tile-violet' },
-    { label: 'Отправок кода', value: data?.totalSubmissions ?? 0, icon: Send, tile: 'tile-sun' },
+    { label: 'Пройдено уроков', value: data?.completedLessons ?? 0, suffix: ` / ${data?.totalLessons ?? 0}` },
+    { label: 'Решено задач', value: data?.solvedTasks ?? 0 },
+    { label: 'Точность решений', value: data?.accuracyRate ?? 0, suffix: '%', hint: 'доля принятых отправок' },
+    { label: 'Отправок кода', value: data?.totalSubmissions ?? 0 },
   ];
 
   return (
@@ -38,16 +44,16 @@ export default function StudentProgressPage() {
         </div>
       </div>
 
-      <div className={`card ${s.stats}`}>
+      {failed ? <p className="alert alert-danger" role="alert">Не удалось загрузить успеваемость. Обновите страницу.</p> : <>
+      <dl className="statistics">
         {stats.map((st) => (
           <div key={st.label}>
-            <span className={`icon-tile ${st.tile}`} style={{ marginBottom: 8 }}><st.icon /></span>
-            <span className="stat-label">{st.label}</span>
-            <span className="stat-value">{st.value}{st.suffix && <small>{st.suffix}</small>}</span>
-            {st.hint && <span className="subtle" style={{ fontSize: 13 }}>{st.hint}</span>}
+            <dt>{st.label}</dt>
+            <dd>{st.value}{st.suffix && <small>{st.suffix}</small>}</dd>
+            {st.hint && <dd className="muted" style={{ fontSize: 13 }}>{st.hint}</dd>}
           </div>
         ))}
-      </div>
+      </dl>
 
       <div className={s.grid}>
         <section className="card card-pad">
@@ -104,6 +110,7 @@ export default function StudentProgressPage() {
           )}
         </section>
       </div>
+      </>}
     </div>
   );
 }
