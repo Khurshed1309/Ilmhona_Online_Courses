@@ -7,6 +7,7 @@ import {
   Maximize2, Minimize2, Minus, MoreHorizontal, Play, Plus, RotateCcw, XCircle,
 } from 'lucide-react';
 import { useTheme } from '@/components/ThemeProvider';
+import { useDismissibleDetails } from './useDismissibleDetails';
 import ResizeHandle from './ResizeHandle';
 import s from './CodeEditor.module.css';
 
@@ -45,6 +46,7 @@ interface CodeEditorProps {
   taskIndex?: number;
   testCases?: TestCase[];
   onSubmissionSuccess?: (score: number) => void;
+  onDraftChange?: (code: string) => void;
   className?: string;
 }
 
@@ -179,7 +181,7 @@ export function defineIlmhonaThemes(monaco: any) {
 
 
 export default function CodeEditor({
-  initialCode = '',
+  initialCode,
   starterCode,
   language = 'cpp',
   draftOwner,
@@ -192,13 +194,14 @@ export default function CodeEditor({
   taskIndex,
   testCases = [],
   onSubmissionSuccess,
+  onDraftChange,
   className = '',
 }: CodeEditorProps) {
   const { theme } = useTheme();
   const uid = useId();
   const template = starterCode ?? (language === 'python' ? '# Ваше решение\n' : STARTER);
   const draftKey = draftOwner && stepId ? `ilmhona-draft:${draftOwner}:${stepId}` : null;
-  const [code, setCode] = useState(initialCode || template);
+  const [code, setCode] = useState(initialCode ?? template);
   const [draftReady, setDraftReady] = useState(!draftKey);
   const draftReadyRef = useRef(!draftKey);
 
@@ -215,6 +218,7 @@ export default function CodeEditor({
   const updateCode = (value: string) => {
     if (!draftReadyRef.current) return;
     setCode(value);
+    onDraftChange?.(value);
     if (draftKey) {
       try { window.localStorage.setItem(draftKey, value); } catch { /* Editing still works. */ }
     }
@@ -223,7 +227,8 @@ export default function CodeEditor({
   const [copyState, setCopyState] = useState<'none' | 'copied' | 'failed'>('none');
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const plainRef = useRef<HTMLTextAreaElement>(null);
-  const settings = useRef<HTMLDetailsElement>(null);
+  const settings = useDismissibleDetails();
+  const mounted = useRef(false);
   const workspace = useRef<HTMLDivElement>(null);
   const [panel, setPanel] = useState<Panel>('console');
   const [panelOpen, setPanelOpen] = useState(false);
@@ -256,9 +261,11 @@ export default function CodeEditor({
 
 
   useEffect(() => {
+    mounted.current = true;
     setIsMac(/Mac|iPhone|iPad/.test(navigator.platform));
     return () => {
-      if (active.current) {
+      mounted.current = false;
+      if (active.current?.kind === 'run') {
         clearTimeout(active.current.timeout);
         active.current.controller.abort();
         active.current = null;
@@ -293,7 +300,7 @@ export default function CodeEditor({
   const start = (kind: Busy) => {
     if (active.current || !draftReadyRef.current) return null;
     const controller = new AbortController();
-    const runTimeoutMs = language === 'python' ? 32_000 : 25_000;
+    const runTimeoutMs = language === 'python' ? 32_000 : 36_000;
     const timeout = setTimeout(() => controller.abort(), kind === 'run' ? runTimeoutMs : 75_000);
     const request = { kind, controller, timeout };
     active.current = request;
@@ -304,7 +311,7 @@ export default function CodeEditor({
     if (active.current !== request) return;
     clearTimeout(request.timeout);
     active.current = null;
-    setBusy(null);
+    if (mounted.current) setBusy(null);
   };
 
   const clearRun = () => {
@@ -374,6 +381,8 @@ export default function CodeEditor({
       });
       const data = await readJson(res);
       if (active.current !== request) return;
+      if (res.ok && data?.status === 'ACCEPTED') onSubmissionSuccess?.(typeof data.score === 'number' ? data.score : 10);
+      if (!mounted.current) return;
       if (!res.ok || !data || !text(data.status)) {
         setSubmitStatus('NETWORK_ERROR');
         setSubmitCompiler(text(data?.error) || 'Сервер не вернул результат проверки.');
@@ -388,9 +397,8 @@ export default function CodeEditor({
       if (typeof data.passedTests === 'number' && typeof data.totalTests === 'number') {
         setTestCounts({ passed: data.passedTests, total: data.totalTests });
       }
-      if (status === 'ACCEPTED') onSubmissionSuccess?.(score ?? 10);
     } catch {
-      if (active.current !== request) return;
+      if (active.current !== request || !mounted.current) return;
       setSubmitStatus('NETWORK_ERROR');
       setSubmitCompiler(request.controller.signal.aborted
         ? 'Сервер не ответил вовремя. Проверьте решение позже.'
@@ -446,13 +454,13 @@ export default function CodeEditor({
         <button type="button" onClick={() => void handleRun()} disabled={Boolean(busy) || !draftReady}
           className="btn btn-secondary btn-sm" title={`Запустить (${shortcut})`}
           aria-keyshortcuts="Control+Enter Meta+Enter">
-          <Play size={15} aria-hidden /> {busy === 'run' ? 'Запуск…' : 'Запустить'}
+          {busy === 'run' ? <span className="button-spinner" aria-hidden /> : <Play size={15} aria-hidden />} {busy === 'run' ? 'Запуск…' : 'Запустить'}
         </button>
         <button type="button" onClick={handleSubmit} disabled={Boolean(busy) || !draftReady}
           className="btn btn-primary btn-sm">
-          {busy === 'submit' ? 'Проверка…' : 'Проверить'}
+          {busy === 'submit' && <span className="button-spinner" aria-hidden />}{busy === 'submit' ? 'Проверка…' : 'Проверить'}
         </button>
-        <details ref={settings} className={s.settings}>
+        <details ref={settings} className={`${s.settings} motion-popover`}>
           <summary className="icon-btn" aria-label="Настройки редактора"><MoreHorizontal size={18} /></summary>
           <div className={s.menu}>
             <button type="button" onClick={() => { void handleCopy(); closeSettings(); }}><Copy size={15} /> Копировать код</button>
@@ -581,7 +589,7 @@ export default function CodeEditor({
               {busy === 'run' ? <span>Запускаем… {runSource?.label}</span>
                 : runResult ? (
                   <>
-                    <b data-tone={runResult.ok ? 'normal' : 'error'}>
+                    <b className="motion-enter" data-tone={runResult.ok ? 'normal' : 'error'}>
                       {runResult.ok ? <CheckCircle2 size={15} aria-hidden /> : <XCircle size={15} aria-hidden />}
                       {runResult.headline}
                     </b>
@@ -599,6 +607,7 @@ export default function CodeEditor({
                 {(runResult.ok || runResult.output !== '') && <div className={s.consoleBlock}>
                   <span>Вывод · stdout</span>
                   <pre className={s.ioText}>{runResult.output || <span>Программа ничего не вывела.</span>}</pre>
+                  {/^\n+$/.test(runResult.output) && <small>Пустых строк: {runResult.output.length}</small>}
                 </div>}
                 {runResult.detail && <div className={s.consoleBlock}>
                   <span>Подробности</span><pre className={s.diagnostic}>{runResult.detail}</pre>
@@ -611,8 +620,9 @@ export default function CodeEditor({
           </div>
         </section>
       <section className={s.results} aria-label="Результаты тестов" hidden={panel !== 'tests'}>
-        <div className={s.resultsHead}>
+        <div className={s.resultsHead} data-accepted={submitStatus === 'ACCEPTED' || undefined}>
           <span role="status" aria-live="polite">
+            {submitStatus === 'ACCEPTED' && <CheckCircle2 size={17} aria-hidden />}
             {busy === 'submit' ? 'Идёт проверка…' : submitStatus === 'ACCEPTED'
               ? `Принято${scoreAchieved !== null ? ` · +${scoreAchieved}` : ''}`
               : submitStatus === 'NETWORK_ERROR' ? 'Проверка недоступна'

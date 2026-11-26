@@ -1,6 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import PageSkeleton from '@/components/PageSkeleton';
+import LoadError from '@/components/LoadError';
+import { useState, useEffect, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import Editor from '@monaco-editor/react';
@@ -18,6 +20,9 @@ export default function TeacherReviewPage() {
 
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [attempt, setAttempt] = useState(0);
+  const [loadError, setLoadError] = useState('');
+  const saving = useRef(false);
 
   const [grade, setGrade] = useState<number>(100);
   const [feedback, setFeedback] = useState<string>('');
@@ -26,20 +31,31 @@ export default function TeacherReviewPage() {
   const [saveError, setSaveError] = useState('');
 
   useEffect(() => {
-    fetch(`/api/teacher/review?id=${submissionId}`)
-      .then((res) => res.json())
+    const controller = new AbortController();
+    setLoading(true);
+    setLoadError('');
+    setData(null);
+    fetch(`/api/teacher/review?id=${encodeURIComponent(submissionId)}`, { signal: controller.signal })
+      .then(async res => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Не удалось загрузить отправку.');
+        return data;
+      })
       .then((json) => {
-        if (json.submission) {
+        if (json.submission && !controller.signal.aborted) {
           setData(json);
           setGrade(json.submission.teacherGrade ?? json.submission.score ?? 100);
           setFeedback(json.submission.teacherFeedback || '');
         }
       })
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, [submissionId]);
+      .catch(error => { if (!controller.signal.aborted) setLoadError(error.message); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [submissionId, attempt]);
 
   const handleSaveReview = async (targetStatus: 'ACCEPTED' | 'NEEDS_REVISION') => {
+    if (saving.current) return;
+    saving.current = true;
     setIsSaving(true);
     setSuccessMsg(false);
     setSaveError('');
@@ -62,18 +78,20 @@ export default function TeacherReviewPage() {
     } catch (error) {
       setSaveError(error instanceof Error ? error.message : 'Не удалось сохранить рецензию.');
     } finally {
+      saving.current = false;
       setIsSaving(false);
     }
   };
 
   if (loading) {
-    return <div className="loading-screen"><div className="spinner" /></div>;
+    return <PageSkeleton label="Загрузка решения" />;
   }
 
   if (!data?.submission) {
     return (
       <div className="empty" style={{ minHeight: '60vh', display: 'grid', placeContent: 'center', gap: 12 }}>
         <h2 className="h2" style={{ color: 'var(--text)' }}>Отправка не найдена</h2>
+        {loadError && <LoadError message={loadError} onRetry={() => setAttempt(value => value + 1)} />}
         <Link href="/teacher/matrix" className="card-link">← К матрице</Link>
       </div>
     );

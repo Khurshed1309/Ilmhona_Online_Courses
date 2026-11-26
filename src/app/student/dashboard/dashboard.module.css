@@ -37,3 +37,5 @@
   .resume { align-items: start; flex-direction: column; gap: 14px; padding: 16px; }
   .course { grid-template-columns: minmax(0, 1fr) minmax(48px, 20%) auto; gap: 10px; }
 }
+.resume { animation: motion-enter var(--motion-normal) var(--motion-ease); }
+.course { transition: background-color var(--motion-fast); }

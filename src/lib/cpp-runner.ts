@@ -38,7 +38,8 @@ export interface RunResult {
 const MAX_SOURCE_BYTES = 64 * 1024;
 const MAX_INPUT_BYTES = 16 * 1024;
 const MAX_TESTS = 32;
-const COMPILE_TIMEOUT_MS = 12_000;
+// A cold Clang module on a small instance can take longer to initialize than the program to compile.
+const COMPILE_TIMEOUT_MS = 26_000;
 const GRADE_BUDGET_MS = 16_000;
 const state = globalThis as typeof globalThis & { ilmhonaCppActive?: boolean };
 
@@ -66,6 +67,7 @@ function runWorker(
   return new Promise(resolve => {
     const child = execFile(process.execPath, [
       '--max-old-space-size=96', '--wasm-max-mem-pages=2048',
+      ...(mode === 'compile' ? ['--no-wasm-tier-up'] : []),
       path.join(process.cwd(), 'scripts/cpp-sandbox.mjs'), mode, artifact,
     ], {
       env: { NODE_ENV: 'production' },

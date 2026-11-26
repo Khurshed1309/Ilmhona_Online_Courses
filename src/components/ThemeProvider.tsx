@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 
 type Theme = 'dark' | 'light';
 
@@ -18,6 +18,8 @@ const ThemeContext = createContext<ThemeContextType>({
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>('dark');
+  const transition = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(transition.current), []);
 
   useEffect(() => {
     // Read from localStorage on mount; fallback to system preference
@@ -61,6 +63,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   };
 
   const setTheme = (t: Theme) => {
+    const root = document.documentElement;
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.setAttribute('data-theme-shifting', '');
+      clearTimeout(transition.current);
+      transition.current = setTimeout(() => root.removeAttribute('data-theme-shifting'), 220);
+    }
     setThemeState(t);
     try {
       localStorage.setItem('ilmhona-theme', t);

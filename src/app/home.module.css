@@ -20,3 +20,8 @@
   .course svg { grid-column: 2; grid-row: 1 / span 2; }
   .count { grid-column: 1; }
 }
+.intro { animation: motion-enter var(--motion-normal) var(--motion-ease); }
+.course { transition: background-color var(--motion-fast), color var(--motion-fast); }
+.course svg { transition: translate var(--motion-fast) var(--motion-ease); }
+.course:hover svg { translate: 2px 0; }
+@media (prefers-reduced-motion: reduce) { .course:hover svg { translate: none; } }

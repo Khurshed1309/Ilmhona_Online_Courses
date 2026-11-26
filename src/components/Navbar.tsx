@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Menu, Sun, Moon } from 'lucide-react';
+import { useDismissibleDetails } from './useDismissibleDetails';
 import { useTheme } from '@/components/ThemeProvider';
 import s from './Navbar.module.css';
 
@@ -28,7 +29,8 @@ export default function Navbar() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [logoutError, setLogoutError] = useState(false);
-  const menu = useRef<HTMLDetailsElement>(null);
+  const menu = useDismissibleDetails();
+  const loggingOut = useRef(false);
   const { theme, toggleTheme } = useTheme();
   const embedded = pathname.startsWith('/student/lesson/') || pathname.startsWith('/design');
 
@@ -44,15 +46,9 @@ export default function Navbar() {
     return () => controller.abort();
   }, [embedded, pathname]);
 
-  useEffect(() => {
-    const close = (event: PointerEvent) => {
-      if (menu.current?.open && !menu.current.contains(event.target as Node)) menu.current.open = false;
-    };
-    document.addEventListener('pointerdown', close);
-    return () => document.removeEventListener('pointerdown', close);
-  }, []);
-
   async function logout() {
+    if (loggingOut.current) return;
+    loggingOut.current = true;
     setLogoutError(false);
     try {
       const response = await fetch('/api/auth/logout', { method: 'POST' });
@@ -62,6 +58,8 @@ export default function Navbar() {
       router.refresh();
     } catch {
       setLogoutError(true);
+    } finally {
+      loggingOut.current = false;
     }
   }
 
@@ -72,32 +70,27 @@ export default function Navbar() {
   const themeLabel = theme === 'dark' ? 'Светлая тема' : 'Тёмная тема';
   const ThemeIcon = theme === 'dark' ? Sun : Moon;
   const navigation = links.map(({ href, label }) => (
-    <Link key={href} href={href} aria-current={pathname.startsWith(href) ? 'page' : undefined}
+    <Link key={href} href={href} prefetch={false} aria-current={pathname.startsWith(href) ? 'page' : undefined}
       onClick={() => { if (menu.current) menu.current.open = false; }}>{label}</Link>
   ));
 
   return (
-    <header className={s.header}>
+    <header className={`${s.header} site-nav`}>
       <div className={s.inner}>
-        <Link href={user ? links[0].href : '/'} className={s.logo}>ilm<span>hona</span></Link>
+        <Link href={user ? links[0].href : '/'} prefetch={false} className={s.logo}>ilm<span>hona</span></Link>
         {user && <nav className={s.nav} aria-label="Основная навигация">{navigation}</nav>}
         <div className={s.actions}>
           {user ? (
-            <details ref={menu} className={s.account} onKeyDown={(event) => {
-              if (event.key === 'Escape' && menu.current?.open) {
-                menu.current.open = false;
-                menu.current.querySelector('summary')?.focus();
-              }
-            }}>
+            <details ref={menu} className={`${s.account} motion-popover`}>
               <summary aria-label={`Меню аккаунта ${user.name}`}>
-                <span>{user.name}</span><ChevronDown className={s.chevron} size={15} aria-hidden />
+                <span>{user.name}</span><ChevronDown data-chevron className={s.chevron} size={15} aria-hidden />
                 <Menu className={s.mobileIcon} size={20} aria-hidden />
               </summary>
               <div className={s.accountPanel}>
                 <div className={s.identity}><strong>{user.name}</strong><small>{teacher ? 'Преподаватель' : 'Студент'}</small></div>
                 <nav className={s.mobileNav} aria-label="Основная навигация">{navigation}</nav>
                 <button type="button" onClick={toggleTheme}><ThemeIcon size={16} aria-hidden /> {themeLabel}</button>
-                <Link href="/login">Сменить аккаунт</Link>
+                <Link href="/login" prefetch={false}>Сменить аккаунт</Link>
                 <button type="button" onClick={logout}>Выйти</button>
                 {logoutError && <small role="alert">Не удалось выйти. Повторите попытку.</small>}
               </div>
@@ -105,7 +98,7 @@ export default function Navbar() {
           ) : (
             <>
               <button type="button" onClick={toggleTheme} className="icon-btn" aria-label={themeLabel} title={themeLabel}><ThemeIcon /></button>
-              <Link href="/login" className="btn btn-ghost btn-sm">Войти</Link>
+              <Link href="/login" prefetch={false} className="btn btn-ghost btn-sm">Войти</Link>
             </>
           )}
         </div>

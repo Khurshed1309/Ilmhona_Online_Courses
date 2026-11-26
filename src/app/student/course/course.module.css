@@ -40,3 +40,9 @@
   .module h2 .current { display: block; margin-inline-start: 0; }
   .module a { padding-inline-start: 18px; }
 }
+
+.modulePanel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--motion-normal) var(--motion-ease); }
+.modulePanel[data-open] { grid-template-rows: 1fr; }
+.modulePanel > div { overflow: clip; min-height: 0; }
+.module h2 svg { transition: transform var(--motion-normal) var(--motion-ease); }
+.module a { transition: background-color var(--motion-fast), color var(--motion-fast); }

@@ -1,27 +1,35 @@
-.title { margin: 0 0 16px; font: 700 clamp(22px, 3.2vw, 34px)/1.22 var(--font-display); letter-spacing: -.035em; overflow-wrap: anywhere; }
-.question { margin: 0 0 20px; }
-.questionText { margin: 0 0 10px; font-size: 17px; font-weight: 620; line-height: 1.5; }
-.qNum { color: var(--text-muted); margin-right: 7px; }
-.options { display: grid; gap: 7px; }
+.title { margin: 0 0 14px; font: 690 clamp(21px, 3vw, 30px)/1.25 var(--font-display); letter-spacing: -.025em; overflow-wrap: anywhere; }
+.question + .question { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--border); }
+.questionText { margin: 0 0 10px; font-size: 17px; font-weight: 630; line-height: 1.45; }
+.hint { margin: 0 0 8px; color: var(--text-muted); font-size: 13px; }
+.options { display: grid; gap: 7px; padding: 0; margin: 0; border: 0; min-width: 0; }
 .option {
-  display: flex; align-items: center; gap: 12px;
-  width: 100%; padding: 9px 11px; min-height: 48px;
-  border: 1px solid var(--border-strong); border-radius: var(--radius-xs);
-  background: var(--surface); color: var(--text);
-  font: 500 15px/1.45 var(--font-sans); text-align: left;
-  cursor: pointer; white-space: pre-wrap; overflow-wrap: anywhere;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  min-height: 46px; padding: 8px 11px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--text); font-size: 14px; cursor: pointer;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  transition: background-color var(--motion-fast), border-color var(--motion-fast), color var(--motion-fast);
 }
-.option:hover:not(:disabled) { background: var(--surface-hover); }
-.option:disabled { cursor: default; }
-.letter { width: 22px; flex: 0 0 22px; text-align: center; color: var(--text-muted); font: 600 13px var(--font-mono); }
-.option[aria-pressed="true"] .letter { color: inherit; }
-.selected { border-color: var(--primary-accessible); background: var(--primary-dim); color: var(--primary-accessible); }
-.right { border-color: var(--success); background: var(--success-dim); }
-.wrong { border-color: var(--danger); background: var(--danger-dim); }
-.dim { background: var(--surface-2); }
-.explainOk, .explainErr, .resultOk { margin-top: 10px; padding: 8px 11px; border-left: 2px solid var(--success); background: var(--success-dim); line-height: 1.55; }
-.explainErr { background: var(--danger-dim); border-color: var(--danger); }
-.explainOk b, .scoreOk { color: var(--success); }
-.explainErr b, .scoreWarn { color: var(--danger); }
-.foot, .footRight { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 9px; font-size: 14px; }
-@media (max-width: 520px) { .foot :global(.btn) { min-height: 44px; } }
+.options:not(:disabled) .option:hover { background: var(--surface-hover); }
+.options:disabled .option { cursor: default; }
+.option:has(input:checked) { border-color: var(--primary-accessible); background: var(--primary-dim); }
+.option[data-mark='right'] { border-color: var(--success); background: var(--success-dim); }
+.option[data-mark='wrong'] { border-color: var(--danger); background: var(--danger-dim); }
+.option:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.option input { margin: 0; }
+.codeOption, .quiz code:not(pre code) { font-family: var(--font-mono); font-size: .94em; }
+.quiz code:not(pre code) { padding: 1px 4px; border-radius: 3px; background: var(--code-bg); }
+.mark { display: inline-flex; gap: 4px; align-items: center; color: var(--success); white-space: nowrap; font-size: 12px; font-weight: 620; }
+.option[data-mark='wrong'] .mark { color: var(--danger); }
+.explanation {
+  margin-top: 10px; padding: 9px 12px; border-inline-start: 2px solid var(--danger);
+  background: var(--danger-dim); border-radius: var(--radius-xs);
+  animation: motion-enter var(--motion-normal) var(--motion-ease) both;
+}
+.explanation[data-right] { border-color: var(--success); background: var(--success-dim); }
+.foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 9px; margin-top: 15px; font-size: 14px; }
+.score { margin: 0; }
+@media (max-width: 520px) {
+  .foot :global(.btn) { min-height: 44px; }
+  .mark { grid-column: 2; }
+}

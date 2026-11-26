@@ -1,5 +1,7 @@
 'use client';
 
+import PageSkeleton from '@/components/PageSkeleton';
+import LoadError from '@/components/LoadError';
 import { useState, useEffect } from 'react';
 import { Check } from 'lucide-react';
 import { submissionStatus } from '@/lib/status';
@@ -10,9 +12,12 @@ export default function StudentProgressPage() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
+    setFailed(false);
+    setLoading(true);
     fetch('/api/student/progress', { signal: controller.signal })
       .then((res) => {
         if (!res.ok) throw new Error();
@@ -22,10 +27,10 @@ export default function StudentProgressPage() {
       .catch(() => { if (!controller.signal.aborted) setFailed(true); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, []);
+  }, [attempt]);
 
   if (loading) {
-    return <div className="loading-screen" role="status" aria-label="Загрузка успеваемости"><div className="spinner" /></div>;
+    return <PageSkeleton label="Загрузка успеваемости" variant="table" />;
   }
 
   const stats = [
@@ -44,7 +49,7 @@ export default function StudentProgressPage() {
         </div>
       </div>
 
-      {failed ? <p className="alert alert-danger" role="alert">Не удалось загрузить успеваемость. Обновите страницу.</p> : <>
+      {failed ? <LoadError message="Не удалось загрузить успеваемость." onRetry={() => setAttempt(value => value + 1)} /> : <>
       <dl className="statistics">
         {stats.map((st) => (
           <div key={st.label}>

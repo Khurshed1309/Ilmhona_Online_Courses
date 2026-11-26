@@ -1,18 +1,36 @@
-.trigger {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  white-space: nowrap;
-  height: 40px;
-  padding: 0 8px;
-  color: var(--text-muted);
-  border-radius: var(--radius-xs);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
+.rail {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  gap: 16px; padding: 2px 16px; border-bottom: 1px solid var(--border); min-width: 0;
+  background: var(--surface-2);
 }
-.trigger:hover { background: var(--surface-hover); color: var(--text); }
-.trigger progress { width: 42px; height: 3px; accent-color: var(--primary); }
+.track {
+  display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-inline: contain;
+  min-width: 0; padding: 5px; margin: 0; list-style: none;
+  scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent;
+}
+.track li { flex: none; }
+.step, .trigger {
+  display: grid; place-items: center; width: 34px; height: 34px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--text-muted); cursor: pointer;
+  transition: background-color var(--motion-fast), border-color var(--motion-fast), color var(--motion-fast), scale var(--motion-fast);
+}
+.step:hover, .trigger:hover { background: var(--primary-dim); border-color: var(--primary-accessible); color: var(--primary-accessible); }
+.step:active, .trigger:active { scale: .95; }
+.step[data-done] { background: var(--success-dim); color: var(--success); }
+.step[aria-current] { background: var(--primary); border-color: var(--primary); color: var(--text-inv); }
+.step[data-done][aria-current] { color: var(--success); background: var(--primary-dim); box-shadow: inset 0 0 0 1px var(--primary); }
+.check { animation: motion-confirm var(--motion-normal) var(--motion-ease) both; }
+.meta { display: flex; align-items: center; gap: 10px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.meta p { color: var(--text-muted); white-space: nowrap; margin: 0; }
+.meta progress { width: 56px; }
+.tip {
+  position: fixed; z-index: 35; translate: -50% 0; width: max-content; max-width: min(288px, calc(100vw - 24px));
+  padding: 8px 11px; border-radius: var(--radius-sm); background: var(--ink); color: var(--ink-text);
+  font-size: 13px; line-height: 1.35; box-shadow: var(--shadow-md); pointer-events: none;
+  animation: motion-enter var(--motion-fast) var(--motion-ease) both;
+}
+.tip small { display: block; font-size: 11px; color: var(--ink-muted); }
 .progress { color: var(--text-muted); font-size: 13px; margin: 0 8px 12px; }
 .group + .group { margin-top: 18px; }
 .group h3 { margin: 0 8px 4px; color: var(--text-muted); font-size: 13px; font-weight: 600; }
@@ -35,4 +53,12 @@
 .group button[aria-current="step"] { background: var(--primary-dim); color: var(--primary-accessible); }
 .group button svg { color: var(--success); }
 .index { color: var(--text-muted); font-variant-numeric: tabular-nums; }
-@media (max-width: 520px) { .trigger progress { display: none; } .trigger { height: 44px; gap: 4px; } }
+
+@media (max-width: 800px) {
+  .rail { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 1px 8px; }
+  .track { order: 1; }
+  .step { width: 42px; height: 42px; }
+  .meta { gap: 8px; }
+  .meta progress { margin-inline-start: auto; }
+  .trigger { width: 36px; height: 30px; }
+}

@@ -1,173 +1,131 @@
 'use client';
 
-import { useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { useId, useRef, useState, type Ref } from 'react';
+import { Check, RotateCcw, X } from 'lucide-react';
 import s from './QuizStep.module.css';
 import { correctQuizAnswer, type QuizAnswer, type QuizFeedback, type QuizQuestion } from '@/lib/quizzes';
 import MarkdownView from './MarkdownView';
 
 type PublicQuestion = Pick<QuizQuestion, 'question' | 'options' | 'multiple' | 'code'>;
+type Result = QuizFeedback & { score: number };
 
-interface QuizStepProps {
-  quizDataJson: string;
-  isCompleted?: boolean;
-  onCheck: (answers: QuizAnswer[]) => Promise<QuizFeedback & { score: number }>;
+function Inline({ value }: { value: string }) {
+  return value.split(/(`[^`]+`)/g).map((part, index) => part.startsWith('`') && part.endsWith('`')
+    ? <code key={index}>{part.slice(1, -1)}</code> : part);
 }
 
-const LETTERS = 'АБВГДЕЖЗ';
-
-export default function QuizStep({
-  quizDataJson,
-  isCompleted = false,
-  onCheck,
-}: QuizStepProps) {
+export default function QuizStep({ quizDataJson, isCompleted = false, language, headingRef, onCheck }: {
+  quizDataJson: string;
+  isCompleted?: boolean;
+  language: 'python' | 'cpp';
+  headingRef: Ref<HTMLHeadingElement>;
+  onCheck: (answers: QuizAnswer[]) => Promise<Result>;
+}) {
   let questions: PublicQuestion[] = [];
   try {
-    const data = JSON.parse(quizDataJson);
-    questions = Array.isArray(data) ? data : [];
-  } catch {
-    questions = [];
-  }
+    const data: unknown = JSON.parse(quizDataJson);
+    if (Array.isArray(data)) questions = data;
+  } catch {}
 
-  const [selectedAnswers, setSelectedAnswers] = useState<Record<number, QuizAnswer>>({});
-  const [submitted, setSubmitted] = useState<boolean>(isCompleted);
+  const id = useId();
+  const request = useRef(false);
+  const [answers, setAnswers] = useState<Record<number, QuizAnswer>>({});
   const [checking, setChecking] = useState(false);
+  const [review, setReview] = useState(isCompleted);
   const [error, setError] = useState('');
-  const [result, setResult] = useState<(QuizFeedback & { score: number }) | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
+  const answered = Object.values(answers).filter(answer => !Array.isArray(answer) || answer.length > 0).length;
 
-  if (!questions || questions.length === 0) {
-    return <div className="empty">В этом шаге нет вопросов.</div>;
+  function select(index: number, option: number, multiple: boolean) {
+    setAnswers(previous => {
+      if (!multiple) return { ...previous, [index]: option };
+      const existing = previous[index];
+      const values = Array.isArray(existing) ? existing : [];
+      return { ...previous, [index]: values.includes(option) ? values.filter(value => value !== option) : [...values, option] };
+    });
   }
 
-  const handleSelect = (questionIndex: number, optionIndex: number) => {
-    if (submitted) return;
-    setSelectedAnswers(prev => {
-      if (!questions[questionIndex].multiple) return { ...prev, [questionIndex]: optionIndex };
-      const existing = prev[questionIndex];
-      const indices = Array.isArray(existing) ? existing : [];
-      const next = indices.includes(optionIndex) ? indices.filter(index => index !== optionIndex) : [...indices, optionIndex];
-      if (next.length) return { ...prev, [questionIndex]: next };
-      const answers = { ...prev };
-      delete answers[questionIndex];
-      return answers;
-    });
-  };
-
-  const handleCheck = async () => {
-    if (checking || submitted) return;
+  async function check() {
+    if (request.current || review || answered !== questions.length) return;
+    request.current = true;
     setChecking(true);
     setError('');
     try {
-      const feedback = await onCheck(questions.map((_, index) => selectedAnswers[index]));
-      setResult(feedback);
-      setSubmitted(true);
+      setResult(await onCheck(questions.map((_, index) => answers[index])));
+      setReview(true);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Не удалось проверить ответы.');
     } finally {
+      request.current = false;
       setChecking(false);
     }
-  };
+  }
 
-  const handleReset = () => {
-    setSelectedAnswers({});
+  function reset() {
+    setAnswers({});
     setResult(null);
     setError('');
-    setSubmitted(false);
-  };
-
-  const answered = Object.keys(selectedAnswers).length;
-  const allAnswered = answered === questions.length;
-  const correctTotal = result?.correctCount ?? 0;
-  // Шаг был пройден раньше: ответов в памяти нет, показываем только итог
-  const restoredFromProgress = submitted && answered === 0;
+    setReview(false);
+    requestAnimationFrame(() => document.getElementById(id)?.focus());
+  }
 
   return (
     <div className={s.quiz}>
-      {questions.length > 1 && <h1 className={s.title}>Проверка знаний</h1>}
+      <h1 id={id} ref={headingRef} tabIndex={-1} className={s.title}>
+        {questions.length === 1 ? <Inline value={questions[0].question} /> : 'Проверка знаний'}
+      </h1>
+      {!questions.length && <p className="muted">В этом шаге нет вопросов.</p>}
+      {questions.map((question, index) => {
+        const answer = answers[index];
+        const feedback = result?.feedback[index];
+        const correct = feedback?.correctIndexes ?? (feedback ? [feedback.correctIndex] : []);
+        const right = feedback && answer !== undefined && correctQuizAnswer(answer, correct);
+        const promptId = questions.length === 1 ? id : id + '-' + index;
 
-      {restoredFromProgress ? (
-        <div><h1 className={s.title}>{questions.length === 1 ? questions[0].question : 'Тест пройден'}</h1><p className={s.resultOk}>Ответ сохранён.</p></div>
-      ) : (
-        questions.map((q, qIdx) => {
-          const selected = selectedAnswers[qIdx];
-          const feedback = result?.feedback[qIdx];
-          const correctIndexes = feedback?.correctIndexes ?? (feedback ? [feedback.correctIndex] : []);
-          const isCorrect = feedback && selected !== undefined && correctQuizAnswer(selected, correctIndexes);
+        return (
+          <section key={index} className={s.question}>
+            {questions.length > 1 && <h2 id={promptId} className={s.questionText}>{index + 1}. <Inline value={question.question} /></h2>}
+            {question.code && <MarkdownView content={'```' + language + '\n' + question.code + '\n```'} />}
+            <p className={s.hint}>{question.multiple ? 'Отметьте все верные варианты.' : 'Выберите один вариант.'}</p>
+            <fieldset className={s.options} aria-labelledby={promptId} disabled={review || checking}>
+              {question.options.map((option, optionIndex) => {
+                const chosen = Array.isArray(answer) ? answer.includes(optionIndex) : answer === optionIndex;
+                const mark = feedback && (correct.includes(optionIndex) ? 'right' : chosen ? 'wrong' : undefined);
+                return (
+                  <label key={optionIndex} className={s.option} data-mark={mark || undefined}>
+                    <input type={question.multiple ? 'checkbox' : 'radio'} name={promptId}
+                      checked={chosen} onChange={() => select(index, optionIndex, Boolean(question.multiple))} />
+                    <span className={/^(?:print\(|input\(|std::|#include|for\s*\(|while\s*\()/.test(option) ? s.codeOption : undefined}><Inline value={option} /></span>
+                    {mark && <span className={s.mark}>{mark === 'right'
+                      ? <><Check size={15} aria-hidden /> Верно</> : <><X size={15} aria-hidden /> Неверно</>}</span>}
+                  </label>
+                );
+              })}
+            </fieldset>
+            {feedback && <div className={s.explanation} data-right={right || undefined}>
+              <strong>{right ? 'Верно.' : 'Неверно.'}</strong> <Inline value={feedback.explanation ?? ''} />
+            </div>}
+          </section>
+        );
+      })}
 
-          return (
-            <section key={qIdx} className={s.question}>
-              {questions.length === 1
-                ? <h1 className={s.title}>{q.question}</h1>
-                : <h2 className={s.questionText}><span className={s.qNum}>{qIdx + 1}.</span>{q.question}</h2>}
-
-              {q.code && <MarkdownView content={`\`\`\`python
-${q.code}
-\`\`\``} />}
-              {q.multiple && <p className="subtle">Отметьте все верные варианты.</p>}
-              <div className={s.options}>
-                {q.options.map((opt, optIdx) => {
-                  let state = '';
-                  const chosen = Array.isArray(selected) ? selected.includes(optIdx) : optIdx === selected;
-                  if (submitted && feedback) {
-                    if (correctIndexes.includes(optIdx)) state = s.right;
-                    else if (chosen) state = s.wrong;
-                    else state = s.dim;
-                  } else if (chosen) {
-                    state = s.selected;
-                  }
-
-                  return (
-                    <button
-                      key={optIdx}
-                      type="button"
-                      disabled={submitted || checking}
-                      aria-pressed={chosen}
-                      onClick={() => handleSelect(qIdx, optIdx)}
-                      className={`${s.option} ${state}`}
-                    >
-                      <span className={s.letter}>{LETTERS[optIdx] || optIdx + 1}</span>
-                      <span>{opt}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {submitted && feedback && (
-                <div className={isCorrect ? s.explainOk : s.explainErr}>
-                  <b>{isCorrect ? 'Верно.' : 'Неверно.'}</b> {feedback.explanation}
-                </div>
-              )}
-            </section>
-          );
-        })
-      )}
-
-      {error && <p role="alert" className={s.explainErr}>{error}</p>}
-      <div className={s.foot}>
-        {submitted ? (
-          <button onClick={handleReset} className="btn btn-ghost btn-sm">
-            <RotateCcw /> Пройти заново
-          </button>
+      {error && <p role="alert" className="alert alert-danger">{error}</p>}
+      {!!questions.length && <div className={s.foot} aria-busy={checking}>
+        {review ? (
+          <>
+            <p role="status" className={s.score}>{result ? `${result.correctCount} из ${questions.length} верно · ${result.score} балл.` : 'Тест пройден. Результат сохранён.'}</p>
+            <button type="button" onClick={reset} className="btn btn-ghost btn-sm"><RotateCcw aria-hidden /> Пройти заново</button>
+          </>
         ) : (
-          <span className="subtle">Отвечено {answered} из {questions.length}</span>
+          <>
+            <span className="muted">Отвечено {answered} из {questions.length}</span>
+            <button type="button" onClick={() => void check()} disabled={answered !== questions.length || checking} className="btn btn-primary">
+              {checking && <span className="button-spinner" aria-hidden />}
+              {checking ? 'Проверяем…' : error ? 'Повторить проверку' : 'Проверить'}
+            </button>
+          </>
         )}
-
-        {!submitted ? (
-          <button onClick={handleCheck} disabled={!allAnswered || checking} className="btn btn-primary">
-            {checking ? 'Проверяем…' : 'Проверить'}
-          </button>
-        ) : (
-          <div className={s.footRight}>
-            {!restoredFromProgress && (
-              <span className={correctTotal === questions.length ? s.scoreOk : s.scoreWarn}>
-                {correctTotal === questions.length
-                  ? `Верно · ${result?.score ?? 0} балл.`
-                  : `${correctTotal} из ${questions.length} верно`}
-              </span>
-            )}
-          </div>
-        )}
-      </div>
+      </div>}
     </div>
   );
 }

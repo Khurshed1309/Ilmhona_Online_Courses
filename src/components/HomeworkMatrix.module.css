@@ -93,3 +93,4 @@
   .student :global(.avatar) { display: none; }
   .cell { height: 40px; }
 }
+.cell, .table tbody :is(th, td) { transition: background-color var(--motion-fast), color var(--motion-fast); }
