@@ -1,7 +1,8 @@
+import { combineStudyCounts } from '@/lib/study-metrics';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { activeLessonStep } from '@/lib/lesson-steps';
+import { activeLessonStep, summarizeTrackedLesson, trackedProgressStepSelect } from '@/lib/lesson-steps';
 
 export async function GET() {
   try {
@@ -20,7 +21,7 @@ export async function GET() {
         course: { select: { title: true } },
         lessons: {
           include: {
-            steps: { where: activeLessonStep, select: { id: true } },
+            steps: { where: activeLessonStep, select: trackedProgressStepSelect(studentId) },
             progress: {
               where: { studentId },
             },
@@ -30,21 +31,15 @@ export async function GET() {
     });
 
     const weeklyProgress = modules.map((mod) => {
-      let totalSteps = 0;
-      let completedLessons = 0;
-
-      mod.lessons.forEach((les) => {
-        totalSteps += les.steps.length;
-        if (les.progress[0]?.isCompleted) {
-          completedLessons++;
-        }
-      });
-
-      const totalLessons = mod.lessons.length;
+      const summaries = mod.lessons.map(les => summarizeTrackedLesson(les.steps, les.progress[0]?.isCompleted));
+      const availableLessons = summaries.filter(lesson => lesson.totalSteps > 0);
+      const completedLessons = availableLessons.filter(lesson => lesson.isCompleted).length;
+      const totalLessons = availableLessons.length;
       const percent = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
 
       return {
         moduleId: mod.id,
+        study: combineStudyCounts(summaries.map(lesson => lesson.study)),
         courseTitle: mod.course.title,
         weekNumber: mod.weekNumber,
         title: mod.title,
@@ -162,6 +157,7 @@ export async function GET() {
           ? Math.round((acceptedSubmissionsCount / totalSubmissionsCount) * 100)
           : 0,
       weeklyProgress,
+      study: combineStudyCounts(weeklyProgress.map(module => module.study)),
       streak,
       lastWeek,
       xp,

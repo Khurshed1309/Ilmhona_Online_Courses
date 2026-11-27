@@ -2,7 +2,7 @@ import { isStepikStep, readStepik } from '@/lib/stepik';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { activeLessonStep } from '@/lib/lesson-steps';
+import { refreshLessonProgress } from '@/lib/lesson-progress-store';
 import { cppRunnerBusy, submitCppCode, TestCase } from '@/lib/cpp-runner';
 import { courseLanguage } from '@/lib/courses';
 import { pythonRunnerBusy, submitPythonCode } from '@/lib/python-runner';
@@ -151,7 +151,7 @@ export async function POST(req: Request) {
 
     const isAccepted = result.status === 'ACCEPTED';
     const unlockedAchievements: string[] = [];
-    let lessonProgressInfo: any = null;
+    let lessonProgressInfo: Awaited<ReturnType<typeof refreshLessonProgress>> | null = null;
 
     if (stepId) {
       // Check existing progress to never revoke already accepted step
@@ -190,60 +190,8 @@ export async function POST(req: Request) {
         },
       });
 
-      // Recalculate LessonProgress
       if (targetLessonId) {
-        const totalSteps = await db.lessonStep.count({
-          where: { lessonId: targetLessonId, ...activeLessonStep },
-        });
-
-        const completedSteps = await db.stepProgress.count({
-          where: {
-            studentId: user.userId,
-            step: { lessonId: targetLessonId, ...activeLessonStep },
-            isCompleted: true,
-          },
-        });
-
-        const percent = totalSteps > 0 ? Math.round((completedSteps / totalSteps) * 100) : 0;
-
-        const previous = await db.lessonProgress.findUnique({
-          where: { studentId_lessonId: { studentId: user.userId, lessonId: targetLessonId } },
-          select: { isCompleted: true, completedAt: true },
-        });
-        const isCompleted = Boolean(previous?.isCompleted || percent === 100);
-        const completedAt = isCompleted ? previous?.completedAt ?? new Date() : undefined;
-
-        await db.lessonProgress.upsert({
-          where: {
-            studentId_lessonId: {
-              studentId: user.userId,
-              lessonId: targetLessonId,
-            },
-          },
-          update: {
-            percent,
-            completedSteps,
-            totalSteps,
-            isCompleted,
-            completedAt,
-          },
-          create: {
-            studentId: user.userId,
-            lessonId: targetLessonId,
-            percent,
-            completedSteps,
-            totalSteps,
-            isCompleted: percent >= 100,
-            completedAt: percent >= 100 ? new Date() : undefined,
-          },
-        });
-
-        lessonProgressInfo = {
-          percent,
-          completedSteps,
-          totalSteps,
-          isCompleted,
-        };
+        lessonProgressInfo = await refreshLessonProgress(user.userId, targetLessonId);
       }
     }
 

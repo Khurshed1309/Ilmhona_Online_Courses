@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Clipboard, Columns3, MoreHorizontal } from 'lucide-react';
 import { useDismissibleDetails } from '@/components/useDismissibleDetails';
 import PageSkeleton from '@/components/PageSkeleton';
-import StepStepper, { type StepItem } from '@/components/StepStepper';
+import StepStepper, { noGrader, type StepItem } from '@/components/StepStepper';
 import CodeEditor, { type TestCase } from '@/components/CodeEditor';
 import QuizStep from '@/components/QuizStep';
 import MarkdownView from '@/components/MarkdownView';
@@ -15,6 +15,9 @@ import StepikExercise from '@/components/StepikExercise';
 import { stepikLabels, type StepikData } from '@/lib/stepik';
 import PythonReference from '@/components/PythonReference';
 import ResizeHandle from '@/components/ResizeHandle';
+import StudyMetrics from '@/components/StudyMetrics';
+import { summarizeStudyCounts } from '@/lib/study-metrics';
+import { isStudyBoolean, isStudyString, readStudyPreference, useStudyPreference, writeStudyPreference } from '@/lib/study-preferences';
 import StudyDrawer from '@/components/StudyDrawer';
 import { courseHref, lastLessonKey } from '@/lib/courses';
 import { useTheme } from '@/components/ThemeProvider';
@@ -22,6 +25,8 @@ import s from './lesson.module.css';
 
 const NARROW_QUERY = '(max-width: 800px)';
 const DEFAULT_SPLIT = 42;
+const isSplitRatio = (value: unknown): value is number => typeof value === 'number' && value >= 30 && value <= 60;
+const stepPreference = (lessonId: string, owner = 'guest') => 'step:' + owner + ':' + lessonId;
 const DIFFICULTY = /^>\s*\*\*Сложность:\*\*\s*(.+)\n?/m;
 type MobileView = 'task' | 'code' | 'result';
 
@@ -113,10 +118,13 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
   const [pendingTheory, setPendingTheory] = useState<ReadonlySet<string>>(() => new Set());
   const [narrow, setNarrow] = useState(false);
   const [mobileView, setMobileView] = useState<MobileView>('task');
-  const [split, setSplit] = useState(DEFAULT_SPLIT);
-  const [splitStepik, setSplitStepik] = useState(false);
+  const [split, setSplit] = useStudyPreference('split-width', DEFAULT_SPLIT, isSplitRatio);
+  const [splitStepik, setSplitStepik] = useStudyPreference('split-mode', false, isStudyBoolean);
+  const [sidebar, setSidebar] = useStudyPreference('outline-pinned', true, isStudyBoolean);
   const [search, setSearch] = useState('');
   const contents = useRef<HTMLDialogElement>(null);
+  const outlinePanel = useRef<HTMLElement>(null);
+  const topBar = useRef<HTMLDivElement>(null);
   const region = useRef<HTMLDivElement>(null);
   const statement = useRef<HTMLElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
@@ -148,10 +156,11 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
         setOutline(data.sidebar);
         const steps: Step[] = data.lesson.steps;
         const resume = steps.some(step => step.isCompleted)
-          ? steps.findIndex(step => !step.isCompleted && (!step.stepik ||
-              step.stepik.grading === 'verified' || ['text', 'video'].includes(step.stepik.kind)))
+          ? steps.findIndex(step => !step.isCompleted && !noGrader(step))
           : steps.findIndex(step => !step.isCompleted);
-        setIndex(Math.max(0, resume));
+        const lastStep = readStudyPreference(stepPreference(lessonId, data.lesson.draftOwner), '', isStudyString);
+        const restored = steps.findIndex(step => step.id === lastStep);
+        setIndex(restored >= 0 ? restored : Math.max(0, resume));
       } catch (error) {
         if (!controller.signal.aborted) setFailure(error instanceof Error ? error.message : 'Не удалось открыть урок.');
       } finally {
@@ -184,6 +193,19 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
     };
   }, [narrow]);
 
+  useEffect(() => {
+    const panel = outlinePanel.current;
+    const bar = topBar.current;
+    if (!panel || !bar) return;
+    const sync = () => panel.style.setProperty('--lesson-top', bar.offsetHeight + 'px');
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(bar);
+    const active = panel.querySelector<HTMLElement>('[aria-current="page"]');
+    if (active) panel.scrollTop += active.getBoundingClientRect().top - panel.getBoundingClientRect().top - panel.clientHeight * .35;
+    return () => observer.disconnect();
+  }, [sidebar, narrow, lesson?.title]);
+
   function markComplete(stepId: string, score: number) {
     setLesson(previous => previous && ({
       ...previous,
@@ -207,7 +229,9 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
   }
 
   function selectStep(next: number) {
-    if (next === index) return;
+    const nextStep = lesson?.steps[next];
+    if (!nextStep || next === index) return;
+    writeStudyPreference(stepPreference(lessonId, lesson.draftOwner), nextStep.id);
     navigation.current++;
     setIndex(next);
     setSaveError('');
@@ -232,6 +256,8 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
   const quiz = step.stepType === 'QUIZ';
   const cases = code ? publicCases(step.testCases) : [];
   const imported = step.stepik;
+  const importedLesson = lesson.steps.some(item => item.stepik);
+  const showSidebar = importedLesson && !narrow && sidebar;
   const isInteraction = Boolean(imported && step.stepType.startsWith('STEPIK_'));
   const singleColumn = Boolean(imported && (!splitStepik || narrow));
   const splitWorkspace = code && !singleColumn;
@@ -277,22 +303,54 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
     </nav>
   );
   const key = search.trim().toLocaleLowerCase('ru');
-  const finishedSteps = lesson.steps.filter(item => item.isCompleted).length;
-  const currentFinished = finishedSteps === lesson.steps.length;
+  const availableSteps = lesson.steps.filter(item => !noGrader(item));
+  const finishedSteps = availableSteps.filter(item => item.isCompleted).length;
+  const currentFinished = availableSteps.length > 0 && finishedSteps === availableSteps.length;
+  const stepProgressText = availableSteps.length > 0
+    ? `${finishedSteps}/${availableSteps.length} доступных шагов`
+    : 'Нет доступных для зачёта шагов';
   const wasFinished = outline?.modules.some(module => module.lessons.some(item => item.id === lessonId && item.isCompleted));
   const finishedLessons = (outline?.completedLessons ?? 0) + (currentFinished && !wasFinished ? 1 : 0);
 
+  const study = summarizeStudyCounts(lesson.steps.map(item => ({
+    eligible: !noGrader(item), completed: Boolean(item.isCompleted),
+    exercise: !['THEORY', 'VIDEO', 'SUMMARY'].includes(item.stepType), score: item.score, maxScore: item.maxScore,
+  })));
+  const courseOutline = <>
+    <p className={s.drawerCourse}>{lesson.courseTitle} <span>{finishedLessons} из {outline?.totalLessons ?? 0} доступных уроков</span></p>
+    <label className={s.find}>Найти урок<input type="search" className="input input-sm"
+      value={search} onChange={event => setSearch(event.target.value)} /></label>
+    {outline?.modules.map(module => {
+      const items = module.lessons.filter(item => !key || module.title.toLocaleLowerCase('ru').includes(key) || item.title.toLocaleLowerCase('ru').includes(key));
+      if (!items.length) return null;
+      return <details className={`${s.outlineModule} motion-disclosure`} key={module.id + ':' + Boolean(key)} open={Boolean(key) || module.id === lesson.module.id}>
+        <summary>{module.title} <ChevronDown size={15} /></summary>
+        {items.map(item => <Link key={item.id} href={'/student/lesson/' + item.id} prefetch={false}
+          aria-current={item.id === lessonId ? 'page' : undefined}
+          onClick={() => contents.current?.close()}>
+          {item.title}{(item.isCompleted || item.id === lessonId && currentFinished)
+            ? <Check size={15} aria-label="Пройден" />
+            : item.totalSteps === 0 ? <small>Без зачёта</small>
+            : item.id === lessonId && <small>{finishedSteps}/{availableSteps.length}</small>}
+        </Link>)}
+      </details>;
+    })}
+    {key && !outline?.modules.some(module => module.title.toLocaleLowerCase('ru').includes(key) ||
+        module.lessons.some(item => item.title.toLocaleLowerCase('ru').includes(key))) &&
+      <p className="muted">Уроки не найдены.</p>}
+  </>;
+
   return (
-    <div className={`study-surface ${s.player} ${splitWorkspace ? s.coding : imported ? s.stepikFlow : ''}`}>
-      <div className={s.top}>
+    <div data-outline={showSidebar ? 'pinned' : undefined} className={`study-surface ${s.player} ${splitWorkspace ? s.coding : imported ? s.stepikFlow : ''}`}>
+      <div className={s.top} ref={topBar}>
       <header className={s.header}>
         <Link className={s.back} href={courseHref(lesson.courseSlug)} prefetch={false} aria-label="Курс">
           <ArrowLeft size={17} /> <span>Курс</span>
         </Link>
         <span className={s.lessonTitle} title={lesson.title}>{lesson.title}</span>
         <div className={s.headerActions}>
-          <button type="button" className={s.contents} aria-haspopup="dialog" aria-label="Содержание курса"
-            onClick={() => contents.current?.showModal()}>
+          <button type="button" className={s.contents} aria-haspopup={showSidebar ? undefined : "dialog"} aria-expanded={showSidebar || undefined} aria-label={showSidebar ? "Свернуть содержание курса" : "Содержание курса"}
+            onClick={() => { if (showSidebar) setSidebar(false); else contents.current?.showModal(); }}>
             <Columns3 size={17} aria-hidden /><span>Содержание курса</span>
           </button>
           <details ref={settings} className={`${s.settings} motion-popover`}>
@@ -307,27 +365,13 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
       <StepStepper steps={lesson.steps} currentStepIndex={index} onSelectStep={selectStep} />
       </div>
 
-      <StudyDrawer ref={contents} title="Содержание курса">
-        <p className={s.drawerCourse}>{lesson.courseTitle} <span>{finishedLessons} из {outline?.totalLessons ?? 0} уроков</span></p>
-        <label className={s.find}>Найти урок<input type="search" className="input input-sm"
-          value={search} onChange={event => setSearch(event.target.value)} /></label>
-        {outline?.modules.map(module => {
-          const items = module.lessons.filter(item => !key || item.title.toLocaleLowerCase('ru').includes(key));
-          if (!items.length) return null;
-          return <details className={`${s.outlineModule} motion-disclosure`} key={module.id} open={Boolean(key) || module.id === lesson.module.id}>
-            <summary>{module.title} <ChevronDown size={15} /></summary>
-            {items.map(item => <Link key={item.id} href={'/student/lesson/' + item.id} prefetch={false}
-              aria-current={item.id === lessonId ? 'page' : undefined}
-              onClick={() => contents.current?.close()}>
-              {item.title}{(item.isCompleted || item.id === lessonId && currentFinished)
-                ? <Check size={15} aria-label="Пройден" />
-                : item.id === lessonId && <small>{finishedSteps}/{lesson.steps.length}</small>}
-            </Link>)}
-          </details>;
-        })}
-        {key && !outline?.modules.some(module => module.lessons.some(item => item.title.toLocaleLowerCase('ru').includes(key))) &&
-          <p className="muted">Уроки не найдены.</p>}
-      </StudyDrawer>
+      {showSidebar ? <aside ref={outlinePanel} className={s.sidebar} aria-label="Содержание курса">
+        {courseOutline}
+      </aside> : <StudyDrawer ref={contents} title="Содержание курса">
+        {importedLesson && !narrow && <button type="button" className="btn btn-ghost btn-sm"
+          onClick={() => { contents.current?.close(); setSidebar(true); }}>Закрепить содержание</button>}
+        {courseOutline}
+      </StudyDrawer>}
 
       {code ? (
         <>
@@ -339,13 +383,16 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
           <div ref={region} className={singleColumn ? s.importedFlow : s.workspace} style={{ '--statement': split + '%' } as CSSProperties}>
             <article ref={statement} key={step.id} className={`${s.statement} motion-enter`} hidden={splitWorkspace && narrow && mobileView !== 'task'}>
               {imported && <div className={s.importedLayout}>
-                <p className={s.context}>Прогресс: {finishedSteps}/{lesson.steps.length}</p>
+                <p className={s.context}>{stepProgressText} · {study.completedAll}/{study.allSteps} всего</p>
                 {!narrow && <button type="button" className="btn btn-ghost btn-sm" aria-pressed={splitStepik}
-                  onClick={() => setSplitStepik(value => !value)}>{splitStepik ? 'Вертикальный режим' : 'Разделённый экран'}</button>}
+                  onClick={() => setSplitStepik(!splitStepik)}>{splitStepik ? 'Вертикальный режим' : 'Разделённый экран'}</button>}
               </div>}
               <h1 ref={title} tabIndex={-1}>{imported ? lesson.title : task.heading}</h1>
               {task.difficulty && <p className={s.difficulty}>{task.difficulty}</p>}
               {imported ? <StepikMaterial html={step.content} data={imported} /> : <MarkdownView content={task.body} />}
+              {imported?.methodReview && canSubmit && <p className={s.context}>
+                Соблюдайте указанный в условии способ решения. Преподаватель может проверить алгоритм по вашему коду.
+              </p>}
               {imported && !canSubmit && <aside className={s.importedNotice}>
                 <strong>Зачёт пока недоступен</strong>
                 <p>Запускайте код с открытыми или своими данными. Можно перейти к следующему шагу.</p>
@@ -396,7 +443,7 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
         </>
       ) : (
         <article key={step.id} className={`${s.reading} ${quiz ? s.question : ''} motion-enter`}>
-          <p className={s.context}>{lesson.module.title} <span aria-hidden> / </span> {imported ? (stepikLabels[step.stepType] ?? 'Практика') + ' · ' + finishedSteps + '/' + lesson.steps.length : step.title.startsWith('ДЗ · ') ? 'Домашнее задание' : quiz ? 'Практика' : 'Теория'}</p>
+          <p className={s.context}>{lesson.module.title} <span aria-hidden> / </span> {imported ? (stepikLabels[step.stepType] ?? 'Практика') + ' · ' + stepProgressText : step.title.startsWith('ДЗ · ') ? 'Домашнее задание' : quiz ? 'Практика' : 'Теория'}</p>
           {!quiz && <h1 ref={title} tabIndex={-1}>{imported ? lesson.title : cleanTitle(step.title)}</h1>}
           {quiz
             ? <QuizStep key={step.id} language={lesson.language} headingRef={title} quizDataJson={step.quizData ?? ''} isCompleted={step.isCompleted}
@@ -415,6 +462,7 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
                   <p>Откройте оригинал по ссылке выше или перейдите к следующему шагу. Зачёт по этому заданию не начисляется.</p>
                 </aside>}
               </> : <MarkdownView content={step.content} />}
+          {imported && <StudyMetrics study={study} />}
           {saveError && <p className="alert alert-danger" role="alert">{saveError}</p>}
           {lesson.historicalProgress ? <p className={s.history}>Пройденных шагов прошлой версии: {lesson.historicalProgress}.</p> : null}
           {nav}

@@ -1,5 +1,8 @@
 'use client';
 
+import StudyMetrics from '@/components/StudyMetrics';
+import { studyPercent, type StudyCounts } from '@/lib/study-metrics';
+
 import PageSkeleton from '@/components/PageSkeleton';
 import LoadError from '@/components/LoadError';
 import { useState, useEffect } from 'react';
@@ -60,12 +63,14 @@ export default function StudentProgressPage() {
         ))}
       </dl>
 
+      <StudyMetrics study={data?.study} />
       <div className={s.grid}>
         <section className="card card-pad">
           <h2 className="h2" style={{ marginBottom: 16 }}>По разделам</h2>
           <ul className={s.weeks}>
             {data?.weeklyProgress?.map((w: any) => {
-              const complete = w.percent === 100;
+              const percent = w.study ? studyPercent(w.study.completedAll, w.study.allSteps) : w.percent;
+              const complete = percent === 100;
               return (
                 <li key={w.moduleId}>
                   <span className={`${s.node} ${complete ? s.nodeDone : w.completedLessons > 0 ? s.nodeStarted : ''}`}>
@@ -74,7 +79,8 @@ export default function StudentProgressPage() {
                   <span className={s.weekText}>
                     <small className="muted">{w.courseTitle}</small>
                     <b>{w.title}</b>
-                    <span className="progress progress-thin progress-success"><span style={{ width: `${w.percent}%` }} /></span>
+                    <StudyMetrics study={w.study} />
+                    <span className="progress progress-thin progress-success"><span style={{ width: `${percent}%` }} /></span>
                   </span>
                   <span className={s.weekCount}>{w.completedLessons} из {w.totalLessons}</span>
                 </li>

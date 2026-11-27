@@ -1,5 +1,8 @@
 'use client';
 
+import StudyMetrics from '@/components/StudyMetrics';
+import { type StudyCounts } from '@/lib/study-metrics';
+
 import PageSkeleton from '@/components/PageSkeleton';
 import LoadError from '@/components/LoadError';
 import { useEffect, useState } from 'react';
@@ -22,6 +25,7 @@ interface CourseSummary {
   totalLessons: number;
   completedLessons: number;
   nextLesson?: LessonSummary;
+  study: StudyCounts;
 }
 interface CourseResponse {
   courses: { slug: string }[];
@@ -69,9 +73,9 @@ export default function StudentDashboard() {
           if (recent) lastCourse = course.slug;
           return [{
             ...summary,
-            nextLesson: (recent && !recent.isCompleted ? recent : undefined)
-              ?? lessons.find((lesson) => !lesson.isCompleted && lesson.completedSteps > 0)
-              ?? lessons.find((lesson) => !lesson.isCompleted),
+            nextLesson: (recent && recent.totalSteps > 0 && !recent.isCompleted ? recent : undefined)
+              ?? lessons.find((lesson) => lesson.totalSteps > 0 && !lesson.isCompleted && lesson.completedSteps > 0)
+              ?? lessons.find((lesson) => lesson.totalSteps > 0 && !lesson.isCompleted),
           }];
         });
         setRecentCourse(lastCourse);
@@ -115,9 +119,9 @@ export default function StudentDashboard() {
           <Link key={course.slug} href={courseHref(course.slug)} className={s.course}>
             <div>
               <strong>{course.title}</strong>
-              <span>Пройдено {course.completedLessons} из {course.totalLessons} {plural(course.totalLessons, 'урока', 'уроков', 'уроков')}</span>
+              <StudyMetrics study={course.study} />
             </div>
-            <progress max={Math.max(1, course.totalLessons)} value={course.completedLessons} aria-label={`Прогресс курса ${course.title}`} />
+            <progress max={Math.max(1, course.study.allSteps)} value={course.study.completedAll} aria-label={`Общий прогресс курса ${course.title}`} />
             <ArrowRight size={17} aria-hidden />
           </Link>
         ))}

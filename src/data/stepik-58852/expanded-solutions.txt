@@ -704,10 +704,14 @@ print(*a[::-1])
 print(*sorted(input() for _ in range(int(input()))),sep='\n')
 @1177780 ["я","a b"]
 print(*[s for s in input().split()],sep='\n')
-@1177784 ["1","7"] listcomp
-print(*[i*i for i in range(1,int(input())+1)],sep='\n')
-@1177783 ["-2 0 3","1"] listcomp
-print(*[int(i)**3 for i in input().split()])
+@1177784 ["1","7","18"] listcomp for1
+squares = [i * i for i in range(1, int(input()) + 1)]
+for square in squares:
+    print(square)
+@1177783 ["-2 0 3","1","-13 0 13 13"] listcomp for1
+cubes = [int(value) ** 3 for value in input().split()]
+for index, cube in enumerate(cubes):
+    print(cube, end='\n' if index == len(cubes) - 1 else ' ')
 @1178760 ["abc","1-2 цифры 9"] listcomp
 print(*[c for c in input() if c.isdigit()],sep='')
 @1177782 ["2 -2 8 10 12","1 3"] listcomp
@@ -821,7 +825,7 @@ for c in text:
     balance+=1 if c=='(' else -1
     if balance<0: return False
 return balance==0
-@1222004 ["101:2:2","11:1:2","11:13:3","11:13:2:2"] body
+@1222004 ["101:2:2","11:1:2","11:13:3","11:13:2:2","121:4:12","121:49:12","121:47:12"] body
 from math import isqrt
 parts=password.split(':')
 if len(parts)!=3 or not all(s.isdecimal() and int(s)>0 for s in parts): return False

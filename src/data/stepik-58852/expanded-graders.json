@@ -3000,7 +3000,7 @@
     ]
   },
   "1177784": {
-    "solution": "print(*[i*i for i in range(1,int(input())+1)],sep='\\n')\n",
+    "solution": "squares = [i * i for i in range(1, int(input()) + 1)]\nfor square in squares:\n    print(square)\n",
     "tests": [
       [
         "1",
@@ -3009,14 +3009,19 @@
       [
         "7",
         "1\n4\n9\n16\n25\n36\n49"
+      ],
+      [
+        "18",
+        "1\n4\n9\n16\n25\n36\n49\n64\n81\n100\n121\n144\n169\n196\n225\n256\n289\n324"
       ]
     ],
     "rules": [
-      "listcomp"
+      "listcomp",
+      "for1"
     ]
   },
   "1177783": {
-    "solution": "print(*[int(i)**3 for i in input().split()])\n",
+    "solution": "cubes = [int(value) ** 3 for value in input().split()]\nfor index, cube in enumerate(cubes):\n    print(cube, end='\\n' if index == len(cubes) - 1 else ' ')\n",
     "tests": [
       [
         "-2 0 3",
@@ -3025,10 +3030,15 @@
       [
         "1",
         "1"
+      ],
+      [
+        "-13 0 13 13",
+        "-2197 0 2197 2197"
       ]
     ],
     "rules": [
-      "listcomp"
+      "listcomp",
+      "for1"
     ]
   },
   "1178760": {
@@ -3660,6 +3670,18 @@
       [
         "11:13:2:2",
         "False"
+      ],
+      [
+        "121:4:12",
+        "False"
+      ],
+      [
+        "121:49:12",
+        "False"
+      ],
+      [
+        "121:47:12",
+        "True"
       ]
     ],
     "rules": [

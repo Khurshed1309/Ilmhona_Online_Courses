@@ -4,7 +4,7 @@ import { stepikLabels } from '@/lib/stepik';
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { BookOpen, Check, CircleDashed, HelpCircle, List, Terminal, Trophy } from 'lucide-react';
+import { BookOpen, Check, CircleDashed, HelpCircle, List, ListChecks, Terminal, Trophy, Video } from 'lucide-react';
 import StudyDrawer from './StudyDrawer';
 import s from './StepStepper.module.css';
 
@@ -13,6 +13,7 @@ export interface StepItem {
   stepType: string;
   title: string;
   isCompleted?: boolean;
+  progressEligible?: boolean;
   stepik?: Pick<import('@/lib/stepik').StepikData, 'grading' | 'kind'> | null;
 }
 
@@ -32,14 +33,17 @@ function stepType(step: StepItem) {
   return 'Теория';
 }
 
-function noGrader(step: StepItem) {
-  return !step.isCompleted && step.stepik?.grading === 'unavailable' && !['text', 'video'].includes(step.stepik.kind);
+export function noGrader(step: StepItem) {
+  return step.progressEligible === false ||
+    (step.stepik?.grading === 'unavailable' && !['text', 'video'].includes(step.stepik.kind));
 }
 function StepIcon({ step }: { step: StepItem }) {
   if (step.isCompleted) return <Check className={s.check} size={17} strokeWidth={2.8} aria-hidden />;
-  if (noGrader(step)) return <CircleDashed size={17} aria-hidden />;
-  const Icon = step.stepType === 'QUIZ' ? HelpCircle : step.stepType === 'CODE_PRACTICE'
-    ? Terminal : step.stepType === 'SUMMARY' ? Trophy : BookOpen;
+  const Icon = step.stepType === 'QUIZ' || step.stepType === 'STEPIK_CHOICE' ? HelpCircle
+    : step.stepType === 'CODE_PRACTICE' ? Terminal
+    : step.stepType === 'VIDEO' ? Video
+    : step.stepType.startsWith('STEPIK_') ? ListChecks
+    : step.stepType === 'SUMMARY' ? Trophy : BookOpen;
   return <Icon size={17} aria-hidden />;
 }
 
@@ -89,7 +93,9 @@ export default function StepStepper({ steps, currentStepIndex, onSelectStep }: {
     const x = Math.max(half + 12, Math.min(window.innerWidth - half - 12, left + width / 2));
     setTip({ index, x, y: bottom + 8 });
   }
-  const completed = steps.filter(step => step.isCompleted).length;
+  const eligible = steps.filter(step => !noGrader(step));
+  const completed = eligible.filter(step => step.isCompleted).length;
+  const unavailable = steps.length - eligible.length;
   const sections = steps.reduce<{ title: string; items: { step: StepItem; index: number }[] }[]>((result, step, index) => {
     const title = stepGroup(step);
     if (result.at(-1)?.title !== title) result.push({ title, items: [] });
@@ -118,7 +124,7 @@ export default function StepStepper({ steps, currentStepIndex, onSelectStep }: {
         </ol>
         <div className={s.meta}>
           {current && <p>Шаг {currentStepIndex + 1} из {steps.length} <span>· {stepType(current)}</span></p>}
-          <progress aria-label="Прогресс урока" value={completed} max={Math.max(1, steps.length)} />
+          {eligible.length > 0 && <progress aria-label="Прогресс по доступным шагам" value={completed} max={eligible.length} />}
           <button type="button" className={s.trigger} aria-label="Все шаги урока" title="Все шаги урока"
             aria-haspopup="dialog" onClick={() => { setTip(null); drawer.current?.showModal(); }}><List size={17} aria-hidden /></button>
         </div>
@@ -129,7 +135,11 @@ export default function StepStepper({ steps, currentStepIndex, onSelectStep }: {
           {steps[tip.index].title}
         </div>, document.body)}
       <StudyDrawer ref={drawer} title="Шаги урока">
-        <p className={s.progress}>{completed} из {steps.length} пройдено{steps.some(noGrader) && ` · ${steps.filter(noGrader).length} без проверки`}</p>
+        <p className={s.progress}>{eligible.length ? `${completed} из ${eligible.length} доступных шагов пройдено` : 'Нет доступных для зачёта шагов'}{unavailable > 0 && ` · ${unavailable} без проверки`}</p>
+        <div className={s.legend} aria-label="Статусы шагов">
+          <span><Check size={14} aria-hidden /> Пройден</span>
+          <span><CircleDashed size={14} aria-hidden /> Проверка недоступна</span>
+        </div>
         {sections.map(({ title, items }, groupIndex) => (
           <section key={title + groupIndex} className={s.group}>
             <h3>{title}</h3>
