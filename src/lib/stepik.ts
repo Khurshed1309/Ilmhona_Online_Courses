@@ -15,6 +15,8 @@ export interface StepikData {
   grading: 'verified' | 'unavailable';
   video: string | null;
   gradingOrigin?: 'ilmhona' | 'stepik' | null;
+  materialOrigin?: 'ilmhona' | null;
+  survey?: boolean;
   missing: string[];
   methodReview?: boolean;
   interaction?: StepikInteraction;
@@ -43,8 +45,8 @@ export function readStepik(id: string, raw: string | null): PrivateStepik | null
 export function publicStepik(id: string, raw: string | null): StepikData | null {
   const data = readStepik(id, raw);
   if (!data) return null;
-  const { sourceId, kind, sourceUrl, grading, gradingOrigin, video, missing, interaction, methodReview } = data;
-  return { sourceId, kind, sourceUrl, grading, gradingOrigin, video, missing, interaction, methodReview };
+  const { sourceId, kind, sourceUrl, grading, gradingOrigin, materialOrigin, survey, video, missing, interaction, methodReview } = data;
+  return { sourceId, kind, sourceUrl, grading, gradingOrigin, materialOrigin, survey, video, missing, interaction, methodReview };
 }
 
 const decimalPattern = /^([+-]?)(?:(\d+)(?:[.,](\d*))?|[.,](\d+))(?:e([+-]?\d+))?$/i;
@@ -63,7 +65,13 @@ function canonicalDecimal(text: string): string | null {
 
 export function checkStepik(data: PrivateStepik | null, answer: unknown): boolean | null {
   const { interaction, accepted } = data ?? {};
-  if (data?.grading !== 'verified' || !interaction || !accepted?.length) return null;
+  if (data?.grading !== 'verified' || !interaction) return null;
+  if (data.survey && interaction.kind === 'choice') {
+    return Array.isArray(answer) && (interaction.multiple ? answer.length > 0 : answer.length === 1)
+      && new Set(answer).size === answer.length
+      && answer.every(value => Number.isInteger(value) && value >= 0 && value < interaction.options.length);
+  }
+  if (!accepted?.length) return null;
   if (data.comparison === 'literal') {
     return typeof answer === 'string' && accepted.includes(answer.trim());
   }

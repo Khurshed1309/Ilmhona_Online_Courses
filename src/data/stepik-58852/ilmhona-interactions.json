@@ -1,0 +1,7744 @@
+{
+  "sourceDigest": "0d0d27a825f3b2470b23a263801e10eaa6fe1e7d74fd60fc48dc8f73b67e7066",
+  "interactions": {
+    "1015803": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Понемногу каждый день",
+          "Несколько раз в неделю",
+          "Раз в неделю",
+          "По гибкому расписанию"
+        ],
+        "multiple": false
+      },
+      "accepted": [],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "survey": true,
+      "replacement": "Как часто вам удобнее заниматься Python в Ilmhona?"
+    },
+    "1015804": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Начинаю с нуля",
+          "Пробовал(а) писать короткие программы",
+          "Уже писал(а) на другом языке",
+          "Предпочитаю пропустить этот вопрос"
+        ],
+        "multiple": false
+      },
+      "accepted": [],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "survey": true,
+      "replacement": "Какой опыт программирования у вас уже есть?"
+    },
+    "1015805": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Автоматизировать повторяющиеся задачи",
+          "Решать учебные задачи",
+          "Анализировать данные",
+          "Создавать небольшие программы и игры",
+          "Пока выбираю цель"
+        ],
+        "multiple": true
+      },
+      "accepted": [],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "survey": true,
+      "replacement": "Что вы хотите научиться делать на Python? Можно выбрать несколько вариантов."
+    },
+    "967068": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "разновидностью языка разметки HTML",
+          "средой выполнения только для браузера",
+          "языком машинных команд одного процессора",
+          "высокоуровневым языком общего назначения"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "967071": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "гарантированное превосходство над C++ по скорости",
+          "автоматическое исправление логики программы",
+          "читаемый синтаксис",
+          "развитая стандартная библиотека",
+          "возможность запускать программы на разных ОС при наличии подходящего интерпретатора"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          2,
+          3,
+          4
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "978133": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "отсутствие поддержки целых чисел",
+          "меньшая скорость некоторых вычислительных циклов на чистом Python",
+          "значительные накладные расходы при работе с отдельными Python-объектами",
+          "необходимость вручную освобождать память каждого объекта",
+          "невозможность запустить скрипт на Linux"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          2,
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "conditionAddendum": "Сравнивайте обычные программы на CPython с аналогами на компилируемых языках, например C++."
+    },
+    "967966": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "разметка веб-страницы вместо HTML по правилам HTML",
+          "написание машинной команды, которую процессор выполнит без интерпретатора или компиляции",
+          "прототипирование веб-сервиса",
+          "автоматизация отчётов",
+          "обработка текстовых файлов"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          4,
+          3,
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "966928": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "преобразования строки в целое число",
+          "сохранения значения в переменной",
+          "вывода текста и других значений",
+          "получения строки с клавиатуры"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "966930": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "индексами",
+          "операторами",
+          "именами переменных",
+          "аргументами"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5435862": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "I'mJustKen!",
+          "I'm Just Ken!",
+          "I'm, Just, Ken, !",
+          "I'm Just Ken !"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5436153": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Ошибка: NameError",
+          "Hello, it's me!",
+          "Hello, its me!",
+          "Ошибка: SyntaxError"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "conditionAddendum": "Сравните точный вывод и виды ошибок."
+    },
+    "5436161": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Ошибка: NameError",
+          "Перт, -, столица, штата, Западная, Австралия",
+          "Перт - столица штата Западная Австралия",
+          "Ошибка: SyntaxError"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "968061": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "вывода всех переменных",
+          "создания целого числа из любой строки",
+          "очистки экрана",
+          "чтения строки из стандартного ввода"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5436203": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Perm Moscow Chelyabinsk",
+          "Perm\nMoscow\nChelyabinsk",
+          "Chelyabinsk Moscow Perm",
+          "PermMoscowChelyabinsk"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5436174": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "a\nb",
+          "b\na",
+          "b",
+          "a"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5436181": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Leave me alone",
+          "I'm coding",
+          "Leave me alone\nI'm coding",
+          "I'm coding\nLeave me alone"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "978628": {
+      "interaction": {
+        "kind": "sorting",
+        "options": [
+          "Прочитать строку и сохранить её в language.",
+          "Вывести вопрос о языке программирования.",
+          "Вывести название языка и комментарий."
+        ]
+      },
+      "accepted": [
+        [
+          1,
+          0,
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5436199": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Ошибка: SyntaxError",
+          "10",
+          "20",
+          "30"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5445078": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "my score",
+          "2score",
+          "_level",
+          "for",
+          "score2",
+          "lesson_2",
+          "lesson-score"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          5,
+          2,
+          4
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "980044": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "31",
+          "32",
+          "30",
+          "0"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5448807": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "31",
+          "Вывода нет.",
+          "32-",
+          "31-"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5448823": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "a b",
+          "a+b+",
+          "a+b",
+          "ab+"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5448830": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "YES#NO",
+          "YES",
+          "YES\nNO!",
+          "YES#NO!"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5448824": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "a/b+c d/",
+          "a/b\nc*d/",
+          "a b+c*d/",
+          "a/b+c*d/"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5448836": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "print('БЕСКОНЕЧНОСТЬ', 'НЕ', 'ПРЕДЕЛ!', sep=' ')",
+          "print('БЕСКОНЕЧНОСТЬ', 'НЕ', 'ПРЕДЕЛ', sep='_')",
+          "print('БЕСКОНЕЧНОСТЬ', 'НЕ', 'ПРЕДЕЛ!', end='_')",
+          "print('БЕСКОНЕЧНОСТЬ_НЕ_ПРЕДЕЛ!')",
+          "print('БЕСКОНЕЧНОСТЬ', 'НЕ', 'ПРЕДЕЛ!', sep='_')"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          4,
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "980050": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "print(name,city,sep = \", \")",
+          "total_cost = price + fee",
+          "total_cost=price+fee",
+          "print( name , city )",
+          "print(name, city, sep=\", \")"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          1,
+          4
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7868776": {
+      "interaction": {
+        "kind": "matching",
+        "prompts": [
+          "a + b",
+          "a - b",
+          "a * b",
+          "a // b",
+          "a % b"
+        ],
+        "options": [
+          "4",
+          "-2",
+          "10",
+          "-21",
+          "-3"
+        ]
+      },
+      "accepted": [
+        [
+          0,
+          2,
+          3,
+          4,
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "981007": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "5 a",
+          "4 a",
+          "4",
+          "Вывода нет."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5702830": {
+      "interaction": {
+        "kind": "sorting",
+        "options": [
+          "**",
+          "*, /, // и %",
+          "+ и −"
+        ]
+      },
+      "accepted": [
+        [
+          2,
+          1,
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5687955": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "17",
+          "11",
+          "10",
+          "19"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5527651": {
+      "interaction": {
+        "kind": "matching",
+        "prompts": [
+          "19 % 6",
+          "19 // 6",
+          "2 ** 5",
+          "24 // 4 + 3",
+          "(12 - 4) * 2"
+        ],
+        "options": [
+          "16",
+          "1",
+          "9",
+          "3",
+          "32"
+        ]
+      },
+      "accepted": [
+        [
+          1,
+          3,
+          4,
+          2,
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5687928": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "-20\n-1000",
+          "-100\n-1000",
+          "-1000\n-100",
+          "-100\n-30"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5687947": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "100\n-30",
+          "100\n-1000",
+          "-1000\n100",
+          "-20\n-1000"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5687985": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "2",
+          "3",
+          "9",
+          "4"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "981258": {
+      "interaction": {
+        "kind": "fill-blanks",
+        "segments": [
+          "17 % 5 = ",
+          "\n28 % 7 = ",
+          "\n6 % 10 = ",
+          "\n73 % 10 = ",
+          ""
+        ],
+        "options": [
+          [
+            "5",
+            "3",
+            "2"
+          ],
+          [
+            "4",
+            "0",
+            "7"
+          ],
+          [
+            "4",
+            "6",
+            "0"
+          ],
+          [
+            "10",
+            "3",
+            "7"
+          ]
+        ]
+      },
+      "accepted": [
+        [
+          "2",
+          "0",
+          "6",
+          "3"
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "981243": {
+      "interaction": {
+        "kind": "fill-blanks",
+        "segments": [
+          "17 // 5 = ",
+          "\n28 // 7 = ",
+          "\n6 // 10 = ",
+          "\n73 // 10 = ",
+          ""
+        ],
+        "options": [
+          [
+            "4",
+            "2",
+            "3"
+          ],
+          [
+            "0",
+            "4",
+            "7"
+          ],
+          [
+            "1",
+            "0",
+            "6"
+          ],
+          [
+            "7",
+            "3",
+            "8"
+          ]
+        ]
+      },
+      "accepted": [
+        [
+          "3",
+          "4",
+          "0",
+          "7"
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7868767": {
+      "interaction": {
+        "kind": "matching",
+        "prompts": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "options": [
+          "n // 1000 % 10",
+          "n % 10",
+          "n // 10 % 10",
+          "n // 10000",
+          "n // 100 % 10"
+        ]
+      },
+      "accepted": [
+        [
+          3,
+          0,
+          4,
+          2,
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "981342": {
+      "interaction": {
+        "kind": "matching",
+        "prompts": [
+          "a * 10000 + b * 1000 + c * 100 + d * 10 + e",
+          "e * 10000 + d * 1000 + c * 100 + b * 10 + a",
+          "b * 1000 + c * 100 + d * 10 + e",
+          "a * 1000 + b * 100 + c * 10 + d"
+        ],
+        "options": [
+          "значение после удаления последней цифры",
+          "значение после удаления первой цифры",
+          "исходное число",
+          "число с цифрами в обратном порядке"
+        ]
+      },
+      "accepted": [
+        [
+          2,
+          3,
+          1,
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1017595": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "input()",
+          "str()",
+          "print()",
+          "int()"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1017604": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "print(\"Здравствуйте!\")",
+          "2name = input()",
+          "print(\"Здравствуйте!\"",
+          "name input()",
+          "name = input()"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          4,
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1017607": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "print(\"A\", \"B\", sep=\"-\")",
+          "print(\"A\"; \"B\")",
+          "print(7, end=\"!\")",
+          "print(\"A\", \"B\" sep=\"-\")",
+          "print(7, \"end\"=\"!\")"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          0,
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1017594": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "1 2 3 4",
+          "1*2*3*4",
+          "2*2*3*4",
+          "Вывода нет."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1017609": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "total = 4 ** * 3",
+          "count = int(input())",
+          "total = 4 * 3 + 1",
+          "total = 4 // / 3",
+          "int(input() = count)"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          1,
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1010328": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "input()",
+          "print()",
+          "str()",
+          "int()"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1017611": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "n = int(input())",
+          "n = int(input)",
+          "int(n) = input()",
+          "n = input()"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1017593": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "имя переменной может содержать цифру после первой буквы",
+          "print() по умолчанию разделяет аргументы пробелом",
+          "имя переменной может начинаться с цифры",
+          "input() возвращает строку",
+          "значение sep задаёт окончание вывода"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          3,
+          1,
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8174352": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Hello!",
+          "Привет!",
+          "Вывода нет.",
+          "Привет!\nHello!"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8174360": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Hello!",
+          "Язык по умолчанию: English",
+          "Язык по умолчанию: English\nHello!",
+          "Hello!\nЯзык по умолчанию: English"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8174375": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Язык по умолчанию: English",
+          "Вывода нет.",
+          "Язык по умолчанию: Русский",
+          "Язык"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8174377": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Вывода нет.",
+          "Ошибка: NameError",
+          "Hello!",
+          "Привет!"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8174481": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Вывода нет.",
+          "Привет!",
+          "Hello!",
+          "Ошибка: NameError"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8174464": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Ошибка\nError",
+          "Error",
+          "Ошибка",
+          "Error\nОшибка"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8174539": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Язык по умолчанию не является ни английским, ни испанским",
+          "Язык по умолчанию не является ни английским, ни испанским\nЯзык по умолчанию не является ни английским, ни русским",
+          "Язык по умолчанию не является ни английским, ни русским",
+          "Язык по умолчанию не является ни английским, ни русским\nЯзык по умолчанию не является ни английским, ни испанским"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1006242": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Фрагмент 5",
+          "Фрагмент 3",
+          "Фрагмент 2",
+          "Фрагмент 1",
+          "Фрагмент 4",
+          "Фрагмент 6"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          1,
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "conditionAddendum": "Фрагменты пронумерованы сверху вниз."
+    },
+    "1006308": {
+      "interaction": {
+        "kind": "sorting",
+        "options": [
+          "or",
+          "not",
+          "and"
+        ]
+      },
+      "accepted": [
+        [
+          1,
+          2,
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1017825": {
+      "interaction": {
+        "kind": "table",
+        "rows": [
+          "True and True",
+          "True and False",
+          "False and True",
+          "False and False",
+          "True or True",
+          "True or False",
+          "False or True",
+          "False or False",
+          "not True",
+          "not False"
+        ],
+        "columns": [
+          "True",
+          "False"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            0
+          ]
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8197462": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "False\nTrue",
+          "True\nFalse",
+          "False",
+          "False\nFalse"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8197286": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "True",
+          "True\nFalse",
+          "True\nTrue",
+          "False\nTrue"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8197305": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "True\nTrue",
+          "False\nTrue",
+          "True\nFalse",
+          "True"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8197402": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "True",
+          "True\nFalse",
+          "False\nTrue",
+          "True\nTrue"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8197750": {
+      "interaction": {
+        "kind": "table",
+        "rows": [
+          "river1 == 'Кама' and river2 == 'Рейн'",
+          "river1 != 'Кама' or river2 == 'Темза'",
+          "not (river1 == river2)",
+          "river1 == 'Нева' and river2 == 'Рейн'",
+          "river1 == 'Кама' or river2 != 'Рейн'"
+        ],
+        "columns": [
+          "True",
+          "False"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            0
+          ]
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8197791": {
+      "interaction": {
+        "kind": "table",
+        "rows": [
+          "river1 == 'Хуанхэ' and not (river2 == 'Рейн')",
+          "not (river1 == 'Хуанхэ' or river2 == 'Темза')",
+          "river1 == 'Янцзы' or river2 == 'Темза' and river1 == 'Хуанхэ'",
+          "river2 != 'Темза' and river1 == 'Хуанхэ' or river1 == 'Амур'",
+          "not (river1 == river2) and river2 == 'Темза'"
+        ],
+        "columns": [
+          "True",
+          "False"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            0
+          ]
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1017824": {
+      "interaction": {
+        "kind": "table",
+        "rows": [
+          "a < b and b < c",
+          "a == 2 and b == c",
+          "a > b or c == 6",
+          "not (a + b == c)",
+          "a * b < c or b % a == 0"
+        ],
+        "columns": [
+          "True",
+          "False"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            0
+          ]
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1006265": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "число 34 выиграло",
+          "число 81 выиграло",
+          "число",
+          "число 35 выиграло"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8231553": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Тупой",
+          "Ни развёрнутый, ни тупой",
+          "Развёрнутый",
+          "Вывода нет."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8231562": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Острый",
+          "Вывода нет.",
+          "Нулевой",
+          "Ошибка: NameError"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8231563": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Развёрнутый",
+          "Тупой",
+          "Ошибка: NameError",
+          "Вывода нет."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8231566": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Развёрнутый",
+          "Тупой",
+          "Вывода нет.",
+          "Ошибка: NameError"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8231567": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Меньше 60\nНепрямой",
+          "Больше 30\nНепрямой",
+          "Непрямой",
+          "Меньше 60"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8231568": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Меньше 15\nМеньше 75",
+          "Меньше 15\nБольше 45",
+          "Меньше 15",
+          "Меньше 75"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8231569": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Меньше 90",
+          "Меньше 270",
+          "Больше 180",
+          "Меньше 91"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8231570": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Не меньше 180, не больше 270",
+          "Меньше 180",
+          "Больше 270",
+          "Меньше 90"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8231588": {
+      "interaction": {
+        "kind": "matching",
+        "prompts": [
+          "0",
+          "45",
+          "90",
+          "179",
+          "180",
+          "181",
+          "270",
+          "280"
+        ],
+        "options": [
+          "Ни острый, ни тупой, ни выпуклый",
+          "Развёрнутый",
+          "Нет вывода",
+          "Острый",
+          "Прямой",
+          "Нулевой",
+          "Тупой",
+          "Выпуклый"
+        ]
+      },
+      "accepted": [
+        [
+          5,
+          3,
+          4,
+          6,
+          1,
+          7,
+          2,
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8231581": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Фрагмент 7",
+          "Фрагмент 1",
+          "Фрагмент 4",
+          "Фрагмент 2",
+          "Фрагмент 5",
+          "Фрагмент 3",
+          "Фрагмент 6"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          1,
+          2,
+          4
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "conditionAddendum": "Фрагменты пронумерованы сверху вниз."
+    },
+    "8231583": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Фрагмент 5",
+          "Фрагмент 2",
+          "Фрагмент 3",
+          "Фрагмент 6",
+          "Фрагмент 1",
+          "Фрагмент 4",
+          "Фрагмент 7"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          3,
+          6
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "conditionAddendum": "Фрагменты пронумерованы сверху вниз."
+    },
+    "8335866": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "результат деления 6 / 3 имеет тип int",
+          "литерал 20_000 равен 20000",
+          "int(-2.9) даёт -2",
+          "int(\"2.9\") даёт 2",
+          "float(\"7\") даёт 7.0"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          2,
+          4,
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8335867": {
+      "interaction": {
+        "kind": "matching",
+        "prompts": [
+          "a + b",
+          "a - b",
+          "a * b",
+          "b // a",
+          "b % a"
+        ],
+        "options": [
+          "9",
+          "-20",
+          "3",
+          "-2",
+          "-1"
+        ]
+      },
+      "accepted": [
+        [
+          4,
+          0,
+          1,
+          3,
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8335868": {
+      "interaction": {
+        "kind": "matching",
+        "prompts": [
+          "a + b",
+          "b - a",
+          "a * b",
+          "b / a",
+          "b // a"
+        ],
+        "options": [
+          "5.5",
+          "7.5",
+          "0.5",
+          "1.2",
+          "1.0"
+        ]
+      },
+      "accepted": [
+        [
+          0,
+          2,
+          1,
+          3,
+          4
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8335878": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "5555",
+          "-3087",
+          "5556",
+          "5332114"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8335879": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "2",
+          "Ошибка: ValueError",
+          "123",
+          "Вывода нет."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8335880": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "7",
+          "6",
+          "5",
+          "0"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8335881": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "2.5",
+          "Вывода нет.",
+          "Ошибка: ValueError",
+          "3"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8335883": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "7",
+          "8",
+          "-5",
+          "6"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8335884": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "6.5",
+          "-3.0",
+          "5.5",
+          "-6.5"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8335885": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "5",
+          "Ошибка: ValueError",
+          "Вывода нет.",
+          "2.0"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8335905": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "0.0",
+          "12.0",
+          "3.0",
+          "1.0"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8335906": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "25000\nTrue",
+          "25000",
+          "25000\nFalse",
+          "True\n25000"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8339710": {
+      "interaction": {
+        "kind": "matching",
+        "prompts": [
+          "''",
+          "'Ilmhona'",
+          "'a b'",
+          "\"\\n \"",
+          "'  🙂  '"
+        ],
+        "options": [
+          "5",
+          "0",
+          "3",
+          "2",
+          "7"
+        ]
+      },
+      "accepted": [
+        [
+          1,
+          4,
+          2,
+          3,
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8339714": {
+      "interaction": {
+        "kind": "matching",
+        "prompts": [
+          "'ha' * 3",
+          "'Py' + 'thon'",
+          "'a' + '-' * 3 + 'b'",
+          "'7' * 2 + '!'"
+        ],
+        "options": [
+          "'a---b'",
+          "'hahaha'",
+          "'Python'",
+          "'77!'"
+        ]
+      },
+      "accepted": [
+        [
+          1,
+          2,
+          0,
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8339717": {
+      "interaction": {
+        "kind": "fill-blanks",
+        "segments": [
+          "\"Py\" + \"thon\" → ",
+          "\n\"na\" * 3 → ",
+          "\n\"A\" + \"-\" * 2 + \"B\" → ",
+          ""
+        ],
+        "options": [
+          [
+            "Py+thon",
+            "Python",
+            "Py thon"
+          ],
+          [
+            "na3",
+            "nanana",
+            "na na na"
+          ],
+          [
+            "A--B",
+            "A---B",
+            "A-B"
+          ]
+        ]
+      },
+      "accepted": [
+        [
+          "Python",
+          "nanana",
+          "A--B"
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8339900": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "3233",
+          "Ошибка: TypeError",
+          "3332\n3233",
+          "3233\n3332"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8339901": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "True",
+          "False\nTrue",
+          "True\nFalse",
+          "True\nTrue"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5554117": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "False\nFalse",
+          "False\nTrue",
+          "True\nTrue",
+          "True\nFalse"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5554108": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "False\nFalse",
+          "False\nTrue",
+          "True\nTrue",
+          "True\nFalse"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1092736": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "'abcabc'",
+          "''",
+          "'abc'",
+          "'ABC'",
+          "'c12'",
+          "'31'"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          2,
+          4,
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8340169": {
+      "interaction": {
+        "kind": "matching",
+        "prompts": [
+          "квадратный корень из суммы квадратов a и b",
+          "длина окружности радиуса R",
+          "площадь круга диаметра D",
+          "площадь квадрата со стороной a"
+        ],
+        "options": [
+          "2 * pi * R",
+          "sqrt(pow(a, 2) + pow(b, 2))",
+          "pow(a, 2)",
+          "pi * pow(D / 2, 2)"
+        ]
+      },
+      "accepted": [
+        [
+          1,
+          0,
+          3,
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8340170": {
+      "interaction": {
+        "kind": "matching",
+        "prompts": [
+          "sqrt(81)",
+          "floor(3.9)",
+          "floor(-2.1)",
+          "factorial(4)",
+          "factorial(0)"
+        ],
+        "options": [
+          "24",
+          "9.0",
+          "-3",
+          "1",
+          "3"
+        ]
+      },
+      "accepted": [
+        [
+          1,
+          4,
+          2,
+          0,
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8360494": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Фрагмент 2",
+          "Фрагмент 1",
+          "Фрагмент 4",
+          "Фрагмент 6",
+          "Фрагмент 7",
+          "Фрагмент 5",
+          "Фрагмент 3",
+          "Фрагмент 8"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          0,
+          2,
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "conditionAddendum": "Фрагменты пронумерованы сверху вниз."
+    },
+    "8360514": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "при range(3) первой будет единица",
+          "тело цикла может не выполниться ни разу",
+          "число итераций всегда равно последнему значению переменной цикла",
+          "при range(3) переменная цикла по очереди получает 0, 1, 2",
+          "после заголовка цикла двоеточие не нужно"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          1,
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1017205": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "4",
+          "6",
+          "1",
+          "5"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1017203": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[0, 2, 4, 6]",
+          "[1, 2, 3, 4, 5, 6, 7]",
+          "[0, 1, 2, 3, 4, 5, 6, 7]",
+          "[0, 1, 2, 3, 4, 5, 6, 7, 8]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1017201": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[1, 2, 3, 4, 5, 6, 7, 8]",
+          "[2, 3, 4, 5, 6, 7]",
+          "[1, 2, 3, 4, 5, 6, 7]",
+          "[1, 3, 5, 7]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1017204": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[3, 6, 9]",
+          "[3, 5, 7, 9, 11]",
+          "[3, 5, 7, 9]",
+          "[5, 7, 9]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1017202": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[8, 6, 4, 2]",
+          "[10, 8, 6, 4, 2]",
+          "[10, 8, 6, 4, 2, 0]",
+          "[]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8360553": {
+      "interaction": {
+        "kind": "matching",
+        "prompts": [
+          "range(4)",
+          "range(2, 5)",
+          "range(1, 8, 3)",
+          "range(6, 0, -2)",
+          "range(7, 2)"
+        ],
+        "options": [
+          "[0, 1, 2, 3]",
+          "[1, 4, 7]",
+          "[]",
+          "[2, 3, 4]",
+          "[6, 4, 2]"
+        ]
+      },
+      "accepted": [
+        [
+          0,
+          3,
+          1,
+          4,
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8428877": {
+      "interaction": {
+        "kind": "fill-blanks",
+        "segments": [
+          "total = ",
+          "\nfor i in range(1, 6):\n    if i % 2 == 0:\n        total += ",
+          "\nprint(total)"
+        ],
+        "options": [
+          [
+            "6",
+            "1",
+            "0"
+          ],
+          [
+            "i",
+            "1",
+            "i % 2"
+          ]
+        ]
+      },
+      "accepted": [
+        [
+          "0",
+          "i"
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "replacement": "Дополните код так, чтобы он вывел сумму всех чётных чисел от 1 до 5 включительно."
+    },
+    "8428790": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "-4",
+          "21",
+          "20",
+          "12"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8428822": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "100",
+          "-5",
+          "-4",
+          "-6"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8363218": {
+      "interaction": {
+        "kind": "matching",
+        "prompts": [
+          "total",
+          "counter",
+          "even",
+          "last"
+        ],
+        "options": [
+          "6",
+          "3",
+          "45",
+          "5"
+        ]
+      },
+      "accepted": [
+        [
+          2,
+          0,
+          1,
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8426481": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "22 17",
+          "22",
+          "Вывода нет.",
+          "23 17"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8426482": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "115 85",
+          "115 115",
+          "85 85",
+          "1500 85"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8426483": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "17",
+          "Вывода нет.",
+          "18 15 26",
+          "17 15 26"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8429000": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "6 -1",
+          "11 -1",
+          "6 2",
+          "4 -1"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8429022": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "True",
+          "Вывода нет.",
+          "False",
+          "Ошибка: NameError"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8429023": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "False\nFalse",
+          "False\nTrue",
+          "True\nTrue",
+          "True\nFalse"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8429025": {
+      "interaction": {
+        "kind": "matching",
+        "prompts": [
+          "Венера",
+          "Юпитер",
+          "Плутон",
+          "Меркурий",
+          "Марс",
+          "Эрида"
+        ],
+        "options": [
+          "транснептуновый объект",
+          "планета земной группы",
+          "планета-гигант",
+          "по умолчанию"
+        ]
+      },
+      "accepted": [
+        [
+          1,
+          2,
+          0,
+          3,
+          1,
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8503319": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "при ложном начальном условии тело не выполняется",
+          "изменение переменной внутри тела не влияет на следующее условие",
+          "синтаксис while требует указать число итераций",
+          "while всегда выполняется один раз",
+          "while проверяет условие перед каждой итерацией"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          4,
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8503320": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Lucy",
+          "Вывода нет.",
+          "Ошибка: NameError",
+          "Lee"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8503321": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "3",
+          "2",
+          "0",
+          "4"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8503322": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "10",
+          "4",
+          "9",
+          "8"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1039635": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "0",
+          "9",
+          "10",
+          "1"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1039630": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "0",
+          "10",
+          "9",
+          "1"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1040633": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "9",
+          "0",
+          "Цикл не завершится.",
+          "1"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8503323": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "5",
+          "4",
+          "3",
+          "0"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8503325": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Цикл не завершится.",
+          "3",
+          "1",
+          "Вывода нет, программа завершится."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8503327": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "2",
+          "-1",
+          "1",
+          "0"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8503331": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Фрагмент 1",
+          "Фрагмент 7",
+          "Фрагмент 4",
+          "Фрагмент 5",
+          "Фрагмент 2",
+          "Фрагмент 6",
+          "Фрагмент 3"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          0,
+          2,
+          3,
+          5,
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "conditionAddendum": "Фрагменты пронумерованы сверху вниз."
+    },
+    "8863419": {
+      "interaction": {
+        "kind": "matching",
+        "prompts": [
+          "num = int(input())",
+          "while num != 0:",
+          "last_digit = num % 10",
+          "num = num // 10"
+        ],
+        "options": [
+          "читает исходное число",
+          "проверяет, остались ли цифры",
+          "получает последнюю цифру",
+          "отбрасывает последнюю цифру"
+        ]
+      },
+      "accepted": [
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "conditionAddendum": "Рассматривайте положительное целое число."
+    },
+    "8863420": {
+      "interaction": {
+        "kind": "matching",
+        "prompts": [
+          "num = int(input())",
+          "n = len(str(num))",
+          "for i in range(1, n + 1):",
+          "digit = num // 10 ** (n - i) % 10"
+        ],
+        "options": [
+          "считывает число",
+          "находит количество цифр",
+          "перебирает позиции от 1 до n",
+          "извлекает цифру на текущей позиции слева"
+        ]
+      },
+      "accepted": [
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "conditionAddendum": "Рассматривайте положительное целое число."
+    },
+    "8863445": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "49&4&0&",
+          "Вывода нет.",
+          "6\n9\n4",
+          "6&9&4&"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8863446": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Вывода нет.",
+          "3\n1\n8",
+          "8180",
+          "318"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8863447": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "5\n1",
+          "Вывода нет.",
+          "126\n12\n0",
+          "6\n2"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8863448": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "+\n+\n+",
+          "++",
+          "+++",
+          "Вывода нет."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8915369": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "0",
+          "6",
+          "4",
+          "Вывода нет."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8915372": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "7\n6\n8",
+          "7\n8",
+          "Вывода нет.",
+          "867\n86\n8\n0"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8915370": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "3283",
+          "Вывода нет.",
+          "12",
+          "1\n2"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8915371": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "\nПрограмма завершена.",
+          "2\nПрограмма завершена.",
+          "25\nПрограмма завершена.",
+          "2\n5\n\nПрограмма завершена."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8915373": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "4\nПрограмма завершена.",
+          "4\n6\n3\n\nПрограмма завершена.",
+          "463\nПрограмма завершена.",
+          "\nПрограмма завершена."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8932888": {
+      "interaction": {
+        "kind": "fill-blanks",
+        "segments": [
+          "n = int(input())\nfor i in range(",
+          "):\n    x = int(input())\n    if ",
+          ":\n        print('положительное')\n    elif ",
+          ":\n        print('отрицательное')\n    else:\n        print('ноль')"
+        ],
+        "options": [
+          [
+            "n + 1",
+            "n - 1",
+            "n"
+          ],
+          [
+            "x < 0",
+            "x >= 0",
+            "x > 0"
+          ],
+          [
+            "x < 0",
+            "x > 0",
+            "x == 0"
+          ]
+        ]
+      },
+      "accepted": [
+        [
+          "n",
+          "x > 0",
+          "x < 0"
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8932891": {
+      "interaction": {
+        "kind": "fill-blanks",
+        "segments": [
+          "n = int(input())\ntotal = ",
+          "\nfor i in range(n):\n    line = input()\n    if ",
+          ":\n        total += ",
+          "\nprint(total)"
+        ],
+        "options": [
+          [
+            "1",
+            "0",
+            "n"
+          ],
+          [
+            "len(line) < 5",
+            "len(line) > 5",
+            "len(line) >= 5"
+          ],
+          [
+            "len(line) - 5",
+            "1",
+            "len(line)"
+          ]
+        ]
+      },
+      "accepted": [
+        [
+          "0",
+          "len(line) > 5",
+          "len(line)"
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8932889": {
+      "interaction": {
+        "kind": "fill-blanks",
+        "segments": [
+          "answer = input()\nwhile ",
+          ":\n    print('Неверно! Попробуйте еще раз.')\n    ",
+          "\nprint('Молодец! Вы получили 5 баллов за задачу!')"
+        ],
+        "options": [
+          [
+            "answer != 'Python'",
+            "answer != 'python'",
+            "answer == 'Python'"
+          ],
+          [
+            "input()",
+            "answer = \"Python\"",
+            "answer = input()"
+          ]
+        ]
+      },
+      "accepted": [
+        [
+          "answer != 'Python'",
+          "answer = input()"
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8932890": {
+      "interaction": {
+        "kind": "fill-blanks",
+        "segments": [
+          "n = int(input())\nif n % 2 == 0:\n    start = ",
+          "\nelse:\n    start = ",
+          "\nfor i in range(start, ",
+          ", 2):\n    print(i)"
+        ],
+        "options": [
+          [
+            "1",
+            "0",
+            "2"
+          ],
+          [
+            "0",
+            "1",
+            "2"
+          ],
+          [
+            "n",
+            "n + 1",
+            "n - 1"
+          ]
+        ]
+      },
+      "accepted": [
+        [
+          "2",
+          "1",
+          "n + 1"
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8915450": {
+      "interaction": {
+        "kind": "sorting",
+        "options": [
+          "C++",
+          "Пустая строка",
+          "++",
+          "+",
+          "C",
+          "C+"
+        ]
+      },
+      "accepted": [
+        [
+          1,
+          3,
+          2,
+          4,
+          5,
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8915451": {
+      "interaction": {
+        "kind": "sorting",
+        "options": [
+          "♨️♨️♨️",
+          "🐳🐳🐳",
+          "C",
+          "🐳🐳",
+          "#",
+          "♨️♨️"
+        ]
+      },
+      "accepted": [
+        [
+          2,
+          5,
+          0,
+          1,
+          3,
+          4
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8915452": {
+      "interaction": {
+        "kind": "sorting",
+        "options": [
+          "🐍🐝",
+          "🐍🐍🐝🐝",
+          "🦀",
+          "🦀🦀",
+          "🐍🐍🐝",
+          "🐍🐝🐝"
+        ]
+      },
+      "accepted": [
+        [
+          0,
+          5,
+          2,
+          4,
+          1,
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1099162": {
+      "interaction": {
+        "kind": "sorting",
+        "options": [
+          "1 3",
+          "1 4",
+          "2 5",
+          "3 5",
+          "1 5",
+          "3 3",
+          "3 4",
+          "2 4",
+          "2 3"
+        ]
+      },
+      "accepted": [
+        [
+          0,
+          1,
+          4,
+          8,
+          7,
+          2,
+          5,
+          6,
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1123847": {
+      "interaction": {
+        "kind": "fill-blanks",
+        "segments": [
+          "n = ",
+          ", k = ",
+          ", m = ",
+          "\nn = ",
+          ", k = ",
+          ", m = ",
+          ""
+        ],
+        "options": [
+          [
+            "0",
+            "1",
+            "2"
+          ],
+          [
+            "3",
+            "4",
+            "5"
+          ],
+          [
+            "6",
+            "7",
+            "8"
+          ],
+          [
+            "3",
+            "2",
+            "1"
+          ],
+          [
+            "1",
+            "2",
+            "0"
+          ],
+          [
+            "9",
+            "8",
+            "10"
+          ]
+        ]
+      },
+      "accepted": [
+        [
+          "1",
+          "4",
+          "7",
+          "2",
+          "1",
+          "9"
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1056449": {
+      "interaction": {
+        "kind": "fill-blanks",
+        "segments": [
+          "Быков: ",
+          ", коров: ",
+          ", телят: ",
+          ""
+        ],
+        "options": [
+          [
+            "0",
+            "1",
+            "2"
+          ],
+          [
+            "9",
+            "8",
+            "10"
+          ],
+          [
+            "90",
+            "91",
+            "88"
+          ]
+        ]
+      },
+      "accepted": [
+        [
+          "1",
+          "9",
+          "90"
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1109815": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[0, 1, 2, 3, 4, 5]",
+          "[0, 2, 4]",
+          "[1, 2, 3, 4, 5]",
+          "[0, 1, 2, 3, 4, 5, 6]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1109813": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[3, 4, 5]",
+          "[2, 3, 4, 5, 6]",
+          "[2, 4]",
+          "[2, 3, 4, 5]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1109812": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[0, 100, 200, 300, 400, 500]",
+          "[100, 200, 300, 400, 500]",
+          "[0, 101, 202, 303, 404]",
+          "[0, 100, 200, 300, 400, 500, 600]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1109814": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[10, 9, 8, 7, 6, 5]",
+          "[10, 9, 8, 7, 6]",
+          "[9, 8, 7, 6]",
+          "[]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1109824": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Python awesome! Python awesome! Python awesome! Python awesome! Python awesome! Python awesome! Python awesome! Python awesome! Python awesome! Python awesome! Python awesome! Python awesome! Python awesome! Python awesome! Python awesome!",
+          "Python awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!",
+          "Python awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!",
+          "Python awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!\nPython awesome!"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1109822": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Считает числа, кратные и 3, и 7.",
+          "Складывает числа, кратные 3 и не кратные 7.",
+          "Считает числа, кратные хотя бы одному из двух делителей.",
+          "Считает числа от 1 до n включительно, кратные 3 и не кратные 7."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1109823": {
+      "interaction": {
+        "kind": "sorting",
+        "options": [
+          "n = int(input())",
+          "for i in range(1, n + 1):",
+          "total = 0",
+          "print(total)",
+          "    total += i"
+        ]
+      },
+      "accepted": [
+        [
+          0,
+          2,
+          1,
+          4,
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "conditionAddendum": "Поставьте строку ввода перед инициализацией суммы."
+    },
+    "1109820": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Умножает только чётные числа от 1 до n.",
+          "Вычисляет сумму от 1 до n.",
+          "Вычисляет квадрат n.",
+          "Вычисляет произведение чисел от 1 до n."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1109821": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Выводит наибольший собственный делитель n.",
+          "Выводит первое простое число больше n.",
+          "Выводит наименьший делитель n, больший 1.",
+          "Выводит число делителей n."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "conditionAddendum": "Считайте, что n — целое число не меньше 2."
+    },
+    "1109818": {
+      "interaction": {
+        "kind": "sorting",
+        "options": [
+          "while n > 0:",
+          "total = 0",
+          "    total += n % 10",
+          "    n //= 10",
+          "print(total)",
+          "n = int(input())"
+        ]
+      },
+      "accepted": [
+        [
+          5,
+          1,
+          0,
+          2,
+          3,
+          4
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "conditionAddendum": "Поставьте строку ввода первой. Счётчик в этой задаче накапливает сумму цифр."
+    },
+    "1109817": {
+      "interaction": {
+        "kind": "sorting",
+        "options": [
+          "count = 0",
+          "    n //= 10",
+          "while n > 0:",
+          "print(count)",
+          "    count += 1",
+          "n = int(input())"
+        ]
+      },
+      "accepted": [
+        [
+          5,
+          0,
+          2,
+          4,
+          1,
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "conditionAddendum": "Поставьте строку ввода перед инициализацией счётчика. В теле цикла сначала увеличьте счётчик."
+    },
+    "1110732": {
+      "interaction": {
+        "kind": "fill-blanks",
+        "segments": [
+          "Первое: ",
+          "\nВторое: ",
+          "\nТретье: ",
+          "\nЧетвёртое: ",
+          "\nПятое: ",
+          ""
+        ],
+        "options": [
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "accepted": [
+        [
+          "1729",
+          "4104",
+          "13832",
+          "20683",
+          "32832"
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7810691": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "abc",
+          "Abc",
+          "ABC",
+          "Вывода нет."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7810690": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Abc",
+          "abc",
+          "ABC",
+          "aBc"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1122142": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "False\nFalse",
+          "True\nFalse\nFalse",
+          "False\nFalse\nTrue",
+          "True\nFalse"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5553988": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Ошибка: NameError",
+          "False",
+          "True",
+          "Вывода нет."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5554005": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "False\nFalse",
+          "True True",
+          "True\nTrue",
+          "True"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1066120": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "False",
+          "True",
+          "Ошибка: NameError",
+          "Вывода нет."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1122143": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "True",
+          "False",
+          "Вывода нет.",
+          "Ошибка: NameError"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5521125": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "False\nFalse",
+          "False False",
+          "True\nTrue",
+          "False"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1122144": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Вывода нет.",
+          "True",
+          "False",
+          "Ошибка: NameError"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5246629": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "The desert planet Harkonnens, rich in valuable spice, is exploited by cruel Arrakis.",
+          "The desert planet planet, rich in valuable spice, is exploited by cruel bad_guys.",
+          "The desert planet Arrakis, rich in valuable spice, is exploited by cruel Harkonnens.",
+          "The desert planet {}, rich in valuable spice, is exploited by cruel {}."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5249760": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Duke Leto Atreides is the ruler of the planet Caladan.",
+          "Duke name is the ruler of the planet planet.",
+          "Duke Caladan is the ruler of the planet Leto Atreides.",
+          "Duke {1} is the ruler of the planet {0}."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5249886": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "The",
+          "The novel \"Dune\" was published in 1966 by Frank Herbert.",
+          "Вывода нет.",
+          "The novel \"Dune\" was published in 1965 by Frank Herbert."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5249893": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Ошибка: NameError",
+          "For the name spice is used by the navigators to find safe paths between the stars.",
+          "For the Imperium spice is used by the navigators to find safe paths between the stars.",
+          "For the {name} spice is used by the navigators to find safe paths between the stars."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5249871": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "By Imperial decree, Leto Atreides is now the fief of the planet {'Arrakis'}.",
+          "Ошибка: NameError",
+          "Ошибка: SyntaxError",
+          "By Imperial decree, Leto Atreides is now the fief of the planet Arrakis."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5823876": {
+      "interaction": {
+        "kind": "matching",
+        "prompts": [
+          "'A'",
+          "'a'",
+          "'z'",
+          "'0'",
+          "'!'",
+          "'?'"
+        ],
+        "options": [
+          "65",
+          "122",
+          "33",
+          "48",
+          "63",
+          "97"
+        ]
+      },
+      "accepted": [
+        [
+          0,
+          5,
+          1,
+          3,
+          2,
+          4
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5823872": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "🐍\n128013",
+          "128013",
+          "🐍",
+          "128013\n🐍"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1123612": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Вывода нет.",
+          "Ошибка: NameError",
+          "Ошибка: TypeError"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5821641": {
+      "interaction": {
+        "kind": "table",
+        "rows": [
+          "'Earth' ? 'earth'",
+          "'car' ? 'card'",
+          "'bee' ? 'bee'",
+          "'zebra' ? 'ant'"
+        ],
+        "columns": [
+          "<",
+          "==",
+          ">"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5821643": {
+      "interaction": {
+        "kind": "table",
+        "rows": [
+          "'9' ? '10'",
+          "'ab' ? 'aB'",
+          "'dog2' ? 'dog10'",
+          "'x ' ? 'x'",
+          "'0' ? '0'"
+        ],
+        "columns": [
+          "<",
+          "==",
+          ">"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          [
+            2
+          ],
+          [
+            2
+          ],
+          [
+            2
+          ],
+          [
+            2
+          ],
+          [
+            1
+          ]
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5821642": {
+      "interaction": {
+        "kind": "sorting",
+        "options": [
+          "\"a\"",
+          "\"a1\"",
+          "\"A\"",
+          "\"a0\"",
+          "\"Z\""
+        ]
+      },
+      "accepted": [
+        [
+          2,
+          4,
+          0,
+          3,
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5821654": {
+      "interaction": {
+        "kind": "sorting",
+        "options": [
+          "\"10\"",
+          "\"9\"",
+          "\"12\"",
+          "\"100\"",
+          "\"2\""
+        ]
+      },
+      "accepted": [
+        [
+          0,
+          3,
+          2,
+          4,
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5821655": {
+      "interaction": {
+        "kind": "sorting",
+        "options": [
+          "\"catalog\"",
+          "\"cat2\"",
+          "\"Cat\"",
+          "\"car\"",
+          "\"cat\""
+        ]
+      },
+      "accepted": [
+        [
+          2,
+          3,
+          4,
+          1,
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5821644": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "9",
+          "11\n9",
+          "11",
+          "9\n11"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5821646": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "109",
+          "Ошибка: TypeError",
+          "110",
+          "108"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5821651": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "10",
+          "Ошибка: TypeError",
+          "5",
+          "55555"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5821647": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Ошибка: NameError",
+          "Вывода нет.",
+          "Ошибка: TypeError",
+          "15"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1121055": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "-1",
+          "0",
+          "1",
+          "длина строки"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1121056": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "0 для любого s",
+          "len(s)",
+          "len(s) + 1",
+          "len(s) - 1"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "conditionAddendum": "Рассматривайте непустую строку s и неотрицательную индексацию."
+    },
+    "1121063": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "возникнет IndexError",
+          "будет возвращён None",
+          "индекс будет заменён на последний допустимый",
+          "будет возвращена пустая строка"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1121059": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "+",
+          "==",
+          "is",
+          "in"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1121060": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "rfind()",
+          "find()",
+          "index()",
+          "count()"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "conditionAddendum": "Выберите метод, который возвращает −1, если подстрока не найдена."
+    },
+    "1121054": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "lstrip()",
+          "strip()",
+          "replace(\" \", \"\")",
+          "rstrip()"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1121057": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "strip()",
+          "replace(\" \", \"\")",
+          "rstrip()",
+          "lstrip()"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1121062": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "isalpha()",
+          "isspace()",
+          "isalnum()",
+          "isupper()"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1121058": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "isalnum()",
+          "isdigit()",
+          "islower()",
+          "isalpha()"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1122614": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "джо\nДЖО\nджо",
+          "ДЖО\nджо",
+          "джо ДЖО джо",
+          "джо\nДЖО"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1204809": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "индексами списка",
+          "аргументами конструктора",
+          "диапазонами",
+          "элементами списка"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1204814": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "5",
+          "4",
+          "3",
+          "9"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7838607": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "1",
+          "6",
+          "-1",
+          "0"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "conditionAddendum": "Используйте неотрицательный индекс."
+    },
+    "1204810": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "4",
+          "3",
+          "17",
+          "5"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "conditionAddendum": "Используйте неотрицательный индекс."
+    },
+    "7838606": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "7",
+          "22",
+          "5",
+          "6"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "conditionAddendum": "Используйте неотрицательный индекс."
+    },
+    "7845624": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "False\nFalse",
+          "Ошибка: IndexError",
+          "True\nTrue",
+          "False\nTrue"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1204811": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Да, например [3, \"урок\", True].",
+          "Да, но только для чисел int и float.",
+          "Нет, разные типы возможны только в разных списках.",
+          "Нет, значения должны иметь тип первого элемента."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1204816": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[10, 8, 9, 7, 2, 14, 3, 1, 0]",
+          "[0, 1, 3, 14, 2, 7, 9, 8, 10]",
+          "[1, 3, 14, 2, 7, 9, 8, 10]",
+          "[0, 1, 3, 14, 2, 7, 9, 8]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1204841": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "['Michael', 'John']",
+          "['Freddie', 'John', 'Michael']",
+          "['Michael', 'John', 'Freddie']",
+          "['John', 'Freddie']"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7845625": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "{}",
+          "[]",
+          "()",
+          "list(\"\") + [\"\"]",
+          "list()"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          1,
+          4
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7812436": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "True\nFalse",
+          "True\nTrue",
+          "True",
+          "False\nTrue"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7812437": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "True",
+          "Ошибка: NameError",
+          "False",
+          "Вывода нет."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7812441": {
+      "interaction": {
+        "kind": "matching",
+        "prompts": [
+          "names[0]",
+          "names[1]",
+          "names[-3]",
+          "names[3]",
+          "names[-1]"
+        ],
+        "options": [
+          "'Jensen'",
+          "'Bill'",
+          "'Sam'",
+          "'Mark'",
+          "'Olivia'"
+        ]
+      },
+      "accepted": [
+        [
+          0,
+          2,
+          4,
+          1,
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7812442": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Ошибка: IndexError",
+          "Ошибка: TypeError",
+          "Yandex",
+          "Вывода нет."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7869624": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "['свекла', 'перец', 'морковь', 'капуста']",
+          "['капуста', 'морковь', 'перец', 'свекла']",
+          "['свекла', 'лук', 'перец', 'капуста']",
+          "['перец', 'лук', 'морковь', 'капуста']"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7869625": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "['Chandler', 'Ross', 'Phoebe', 'Emily']",
+          "Ошибка: TypeError",
+          "Вывода нет.",
+          "Ошибка: IndexError"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7812443": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "['Safari', 'Yandex', 'Yandex']",
+          "['Safari', 'Yandex', 'Yandex', 'Firefox', 'Chrome']",
+          "['Safari', 'Yandex', 'Yandex', 'Firefox']",
+          "Ошибка: TypeError"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7845310": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "physical education\n['geography']",
+          "social science\n['physical education', 'geography']",
+          "social science\n['geography']",
+          "physics\n['geography']"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7812444": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "['Firefox', 'Opera', 'Edge', 'Safari', 'Yandex']",
+          "['Opera', 'Edge', 'Yandex']",
+          "['Firefox', 'Chrome', 'Opera', 'Edge', 'Yandex']",
+          "['Firefox', 'Opera', 'Edge', 'Yandex']"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7812445": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Ошибка: TypeError",
+          "oa",
+          "of",
+          "ff"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7812447": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[1, 2, 1, 2, 5, 6, 1, 2]",
+          "[1, 2, 1, 2, 5, 6, 1]",
+          "[2, 1, 6, 5, 2, 1, 2, 1]",
+          "Ошибка: TypeError"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7812449": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Правая граница среза всегда включается.",
+          "Индекс -1 обращается к последнему элементу непустого списка.",
+          "Оператор + изменяет левый список на месте.",
+          "Срез списка может быть пустым.",
+          "Элемент списка можно заменить по индексу."
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          3,
+          4,
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7812450": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[10, 1, 4, 3, 9]",
+          "[10, 1, 4, 1, 9]",
+          "[3, 1, 4, 1, 9]",
+          "[3, 10, 4, 1, 9]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7812451": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "10",
+          "31415",
+          "Ошибка: TypeError",
+          "3"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1169911": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "names.extend('Chromatica')",
+          "names + 'Chromatica'",
+          "names.append('Chromatica')",
+          "names[0] = 'Chromatica'"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1185202": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[1, 7, 5, 6, 8, 2, 4]",
+          "[4, 2, 8, 6, 5, 7, 1]",
+          "[4, 2, 8, 6, 5, 7]",
+          "[2, 8, 6, 5, 7, 1]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1250162": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[777, 17, 7, 3, 2, 1, 2, 4]",
+          "[4, 2, 1, 2, 3, 7, 17]",
+          "[2, 1, 2, 3, 7, 17, 777]",
+          "[4, 2, 1, 2, 3, 7, 17, 777]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1250165": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "['red', 'yellow', 'green', 'blue', 'purple', 'brown']",
+          "['red', 'orange', 'green', 'blue', 'purple', 'magenta']",
+          "['red', 'orange', 'green', 'blue', 'purple', 'brown']",
+          "['red', 'orange', 'yellow', 'blue', 'purple', 'brown']"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7811641": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "['bee', 'geek']",
+          "['bee', 'geek', ['py']]",
+          "['bee', 'geek', 'py']",
+          "['bee', 'geek', 'p', 'y']"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7811642": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "['bee', 'geek']",
+          "['bee', 'geek', 'p', 'y']",
+          "['bee', 'geek', ['p', 'y']]",
+          "['bee', 'geek', 'py']"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7811643": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[3, 1, 4, 1, 9, 2]",
+          "[3, 1, 4, 5, 9, 2]",
+          "[3, 1, 4, 9, 2]",
+          "[3, 1, 9, 2]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7811644": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[3, 1, 4, 1, 5]",
+          "[3, 1, 4]",
+          "[1, 4, 1, 3]",
+          "[3, 1, 4, 1]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7810805": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Вывода нет.",
+          "['a', 'b', 'c', 'd']",
+          "None",
+          "'d'"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7810806": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "['a', 'b', 'c']",
+          "None",
+          "['d', 'a', 'b', 'c']",
+          "['a', 'b', 'c', 'd']"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7917093": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Ошибка: IndexError",
+          "['cats', 'birds', 'dogs']",
+          "['cats', 'birds', 'dog']",
+          "Ошибка: TypeError"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7917094": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "['27', '1828', '1828', '459045']",
+          "['27', '1828', '1828']",
+          "['1828', '1828', '459045']",
+          "['459045', '1828', '1828', '27']"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7844997": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "0 1 2 3 ",
+          "0 1 2 3 4 5 ",
+          "0 1 2 3 4 ",
+          "0\n1\n2\n3\n4"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7845002": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "3\n1\n4\n1\n5",
+          "3 1 4 1 ",
+          "3 1 4 1 5 ",
+          "Ошибка: IndexError"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7845000": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "3 1 4 1 5 ",
+          "4 1 4 1 5 ",
+          "3",
+          "3\n1\n4\n1\n5"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7845003": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "3",
+          "3\n2\n1\n0\n4",
+          "3 2 1 0 4 ",
+          "4 2 1 0 4 "
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7844999": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Ошибка: IndexError",
+          "Ошибка: NameError",
+          "Вывода нет.",
+          "Ошибка: TypeError"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7845004": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "февраль 1992",
+          "Вывода нет.",
+          "февраль 1991",
+          "февраль"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7845075": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "p",
+          "Ошибка: NameError",
+          "p y g e n",
+          "Вывода нет."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7845001": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "1",
+          "0",
+          "11",
+          "-1"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7844998": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "240",
+          "241",
+          "239",
+          "21"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7845042": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "6",
+          "0",
+          "5",
+          "-5"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5688450": {
+      "interaction": {
+        "kind": "fill-blanks",
+        "segments": [
+          "text = \"one two three\"\nwords = text.",
+          "()\nresult = \"-\".",
+          "(words)\nprint(result)"
+        ],
+        "options": [
+          [
+            "split",
+            "join",
+            "strip"
+          ],
+          [
+            "replace",
+            "split",
+            "join"
+          ]
+        ]
+      },
+      "accepted": [
+        [
+          "split",
+          "join"
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "replacement": "Заполните пропуски так, чтобы программа вывела one-two-three."
+    },
+    "5688588": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "['a', '', '', '', '', 'b', 'c']",
+          "['a', 'b c']",
+          "['a', 'b', 'c']",
+          "['a     b c']"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5688662": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "['a', '    ', 'b', 'c']",
+          "['a', 'b', 'c']",
+          "['a     b c']",
+          "['a', '', '', '', '', 'b', 'c']"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5688665": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "-pen-pineapple-apple-pen-",
+          "pen pineapple apple pen",
+          "pen-pineapple-apple-pen",
+          "penpineappleapplepen"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5688671": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "['B', '', 'T', '', 'S']",
+          "Ошибка: TypeError",
+          "['B', 'T', 'S']",
+          "Ошибка: AttributeError"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5688676": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "-D-N-A-",
+          "DNA",
+          "Ошибка: TypeError",
+          "D-N-A"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7988595": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Ошибка: TypeError",
+          "Вывода нет.",
+          "Ошибка: NameError"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "5688760": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Ошибка: AttributeError",
+          "-IDOL-",
+          "Ошибка: TypeError",
+          "I-D-O-L"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1185079": {
+      "interaction": {
+        "kind": "matching",
+        "prompts": [
+          "append(x)",
+          "extend(items)",
+          "insert(i, x)",
+          "remove(x)",
+          "pop(i)",
+          "reverse()"
+        ],
+        "options": [
+          "обращает порядок на месте",
+          "вставляет элемент перед позицией i",
+          "добавляет один элемент в конец",
+          "удаляет и возвращает элемент по индексу i",
+          "удаляет первое вхождение x",
+          "добавляет элементы другой последовательности"
+        ]
+      },
+      "accepted": [
+        [
+          2,
+          5,
+          1,
+          4,
+          3,
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1185197": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "['Green', 'Blue', 'Red', 'Purple', 'Orange', 'Violet']",
+          "['Violet', 'Orange', 'Purple', 'Red', 'Blue', 'Green']",
+          "['Violet', 'Orange', 'Purple', 'Red', 'Blue']",
+          "['Orange', 'Purple', 'Red', 'Blue', 'Green']"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1185196": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "['Red', 'Blue', 'Black']",
+          "['Red', 'Blue']",
+          "['Black', 'Blue', 'Red']",
+          "['Blue', 'Black']"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7875744": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "['Black', 'Grey', 'Red', 'Blue', 'Green']",
+          "['Grey', 'Black', 'Blue', 'Red', 'Green']",
+          "['Black', 'Grey', 'Blue', 'Green']",
+          "['Black', 'Grey', 'Blue', 'Red', 'Green']"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7875745": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "['Grey', 'Red', 'Yellow', 'Green']",
+          "['Grey', 'Red', 'Green', '', 'Yellow']",
+          "['Grey', 'Red', 'Green', 'Yellow']",
+          "Ошибка: IndexError"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7875753": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "2",
+          "-1",
+          "1",
+          "0"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7875754": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Ошибка: ValueError",
+          "Вывода нет.",
+          "Ошибка: TypeError",
+          "Ошибка: NameError"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7875767": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "['Black', 'Red', 'Orange']",
+          "['Red', 'Orange']",
+          "['Red', 'Orange', 'Black']",
+          "['Black', 'Red', 'Orange', 'Black']"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7875769": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "['Green', 'Grey', 'White']",
+          "['Purple', 'Green', 'Grey', 'White']",
+          "Ошибка: ValueError",
+          "Ошибка: IndexError"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7875799": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "['Green', 'Brown']\nPink",
+          "Pink\n['Green', 'Brown']",
+          "Pink",
+          "['Green', 'Brown']"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7875800": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Blue",
+          "['White', 'Pink']",
+          "['White', 'Pink']\nBlue",
+          "Blue\n['White', 'Pink']"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7875829": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "3",
+          "1",
+          "0",
+          "2"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7875823": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Вывода нет.",
+          "1",
+          "0",
+          "-1"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7875825": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "['Red', 'Black', 'White', 'Grey']\nNone",
+          "None",
+          "None\n['Red', 'Black', 'White', 'Grey']",
+          "['Red', 'Black', 'White', 'Grey']"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7920576": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[0, 1, 2, 3, 7]",
+          "[0, 1, 2, 3, 7]\n[0, 1, 2, 3, 7]",
+          "[0, 1, 2, 3, 7]\n[7, 3, 2, 1, 0]",
+          "[7, 3, 2, 1, 0]\n[0, 1, 2, 3, 7]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1247784": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[10, 8, 6, 5, 4, 4, 3, 2, 1]",
+          "[10, 8, 6, 5, 4, 4, 3, 2, -7]",
+          "[8, 6, 5, 4, 4, 3, 2, 1, -7]",
+          "[1, 2, 3, 4, 4, 5, 6, 8, 10]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7920580": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[0, 2, 2, 3, 6]",
+          "None\n[0, 2, 2, 3, 6]",
+          "[0, 2, 2, 3, 6]\nNone",
+          "None"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7920585": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "['1', '10', '11', '5']",
+          "['9', '5', '11', '10', '1']",
+          "['10', '11', '5', '9']",
+          "['1', '10', '11', '5', '9']"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7920589": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "['aunt', 'Anton', 'Anna', 'a', 'an']",
+          "['a', 'an', 'Anna', 'Anton', 'aunt']",
+          "['Anton', 'Anna', 'a', 'an', 'aunt']",
+          "['Anna', 'Anton', 'a', 'an', 'aunt']"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1239524": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[for переменная in последовательность: выражение]",
+          "[выражение in переменная for последовательность]",
+          "[переменная in последовательность for выражение]",
+          "[выражение for переменная in последовательность]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7951242": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[1, 1, 1, 1, 1, 1]",
+          "[1, 1, 1, 1]",
+          "[1, 1, 1, 1, 1]",
+          "Ошибка: TypeError"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7951273": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Вывода нет.",
+          "[2, 2, 2, 2, 2]",
+          "[2, 2, 2, 2]",
+          "[2, 2, 2, 2, 2, 2]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7951310": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[1, 2, 3, 4, 5, 6]",
+          "[0, 1, 2, 3, 4]",
+          "[1, 2, 3, 4, 5]",
+          "[-1, 0, 1, 2, 3]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7952995": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "['🐢', '🦜', '🐍']",
+          "['🐟', '🐈']",
+          "['🦜', '🐍']",
+          "['🐈', '🐟']"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7951352": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[5, 2, 1, 5]",
+          "[5, 5, 2, 1]",
+          "[5, 5, 2, 1, 5]",
+          "[5, 1, 2, 5, 5]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7952889": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Ошибка: TypeError",
+          "['00', '01']",
+          "['00', '01', '10', '11', '20', '21']",
+          "['00', '01', '10', '11']"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7953161": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[2 * i + 1 for i in range(4)]",
+          "[i + 1 for i in range(4)]",
+          "list(range(1, 7, 2))",
+          "[i * 2 for i in range(1, 5)]",
+          "list(range(1, 8, 2))"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          4,
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7953199": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[i * 2 for i in range(4)]",
+          "list(range(0, 6, 2))",
+          "list(range(0, 7, 2))",
+          "list(range(0, 9, 2))",
+          "[i * 2 for i in range(1, 5)]"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          2,
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7953380": {
+      "interaction": {
+        "kind": "matching",
+        "prompts": [
+          "[word[0] for word in food]",
+          "[len(word) for word in food]",
+          "[word for word in food if len(word) == 5]",
+          "[word * 2 for word in food if word[0] == 's']"
+        ],
+        "options": [
+          "['sushisushi', 'saladsalad']",
+          "['p', 'b', 's', 's']",
+          "[5, 6, 5, 5]",
+          "['pizza', 'sushi', 'salad']"
+        ]
+      },
+      "accepted": [
+        [
+          1,
+          2,
+          3,
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1169315": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[1, 99, 3, 4, 5]",
+          "[1, 2, 99, 4, 5]",
+          "[1, 2, 3, 99, 5]",
+          "[5, 4, 99, 2, 1]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1169320": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[0, 1, 2]",
+          "[0, 1, 2, 3]",
+          "[0, 1]",
+          "[2, 1, 0]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1169321": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[10, 10, 10, 10, 10]",
+          "[10, 10, 10, 10, 10, 10]",
+          "Ошибка: TypeError",
+          "[10, 10, 10, 10]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1169332": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "2*3*5*7*9*",
+          "1*3*5*7*",
+          "1\n3\n5\n7\n9",
+          "1*3*5*7*9*"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1169334": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "3",
+          "0",
+          "5",
+          "4"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1169330": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Ошибка: TypeError",
+          "[1, 2, 3, 10, 20]",
+          "[1, 2, 3, 10, 20, 30]",
+          "[30, 20, 10, 3, 2, 1]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1169326": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[2, 3]",
+          "[2]",
+          "[3]",
+          "[1, 2, 3]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1169328": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[2, 3, 4, 5]",
+          "[5, 4, 3, 2]",
+          "[1, 2, 3, 4, 5]",
+          "[3, 4, 5]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1169333": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[4, 3, 2, 1]",
+          "[1, 2, 3, 4]",
+          "[1, 2, 3]",
+          "[2, 3, 4]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1169331": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[1, 2, 3, 4]",
+          "[5, 4, 3, 2, 1]",
+          "[2, 3, 4, 5]",
+          "[1, 2, 3, 4, 5]"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1169329": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Ceмья Джасмин: ",
+          "Ceмья Джасмин: \n['Джим', 'Джилл', 'Джон', 'Джасмин']",
+          "Ceмья Джасмин: ['Джим', 'Джилл', 'Джон', 'Джасмин']",
+          "Не могу найти Джасмин."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1191557": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "len()",
+          "max()",
+          "sum()",
+          "count()"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1191556": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "sort()",
+          "sum()",
+          "max()",
+          "len()"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1191558": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "append()",
+          "extend()",
+          "pop()",
+          "insert()"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1191564": {
+      "interaction": {
+        "kind": "fill-blanks",
+        "segments": [
+          "nums = [8, 5, 3]\nnums.",
+          "(1, 9)\nnums.",
+          "(5)\nprint(nums)"
+        ],
+        "options": [
+          [
+            "append",
+            "insert",
+            "pop"
+          ],
+          [
+            "remove",
+            "pop",
+            "append"
+          ]
+        ]
+      },
+      "accepted": [
+        [
+          "insert",
+          "remove"
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "replacement": "Дополните код: добавьте 9 перед элементом с индексом 1, затем удалите значение 5. Ожидаемый список: [8, 9, 3]."
+    },
+    "1198210": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "функцией",
+          "аргументом",
+          "циклом",
+          "условием"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1201639": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "заголовком функции",
+          "аргументом функции",
+          "вызовом функции",
+          "телом функции"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1202276": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "аргументом функции",
+          "точкой вызова",
+          "телом функции",
+          "заголовком функции"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1201640": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "помещают в двойные кавычки",
+          "присваивают её имя переменной без скобок",
+          "вызывают, указав имя и круглые скобки",
+          "заново объявляют через def"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1198208": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "draw_line",
+          "task2",
+          "return",
+          "draw-line",
+          "run task",
+          "2task",
+          "_read"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          0,
+          6,
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1198209": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Передаёт аргументы при вызове функции.",
+          "Пропускает оставшиеся итерации цикла.",
+          "Останавливает функцию и возвращает значение.",
+          "Обозначает пустое действие там, где синтаксис требует инструкцию."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7988944": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Добро пожаловать!",
+          "Начинаем изучать функции",
+          "Начинаем изучать функции\nДобро пожаловать!",
+          "Добро пожаловать!\nНачинаем изучать функции"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7988963": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Начинаем",
+          "Начинаем изучать функции",
+          "Добро пожаловать!",
+          "Вывода нет."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7988965": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Добро пожаловать!\nНачинаем изучать функции",
+          "Начинаем изучать функции",
+          "Добро пожаловать!",
+          "Начинаем изучать функции\nДобро пожаловать!"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7988964": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Вывода нет.",
+          "Начинаем изучать функции",
+          "Ошибка: NameError",
+          "Добро пожаловать!"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7989109": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Фрагмент 6",
+          "Фрагмент 4",
+          "Фрагмент 9",
+          "Фрагмент 8",
+          "Фрагмент 7",
+          "Фрагмент 3",
+          "Фрагмент 5",
+          "Фрагмент 1",
+          "Фрагмент 2"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          7,
+          6
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "conditionAddendum": "Фрагменты пронумерованы сверху вниз."
+    },
+    "1201644": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "параметром",
+          "аргументом",
+          "телом функции",
+          "именем функции"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1201643": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "результатом",
+          "глобальной переменной",
+          "аргументом вызова",
+          "параметром"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8033516": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Ровно столько, сколько переменных в вызывающем коде.",
+          "Не более 255 для любой поддерживаемой версии.",
+          "Не более 10.",
+          "Язык не задаёт единого фиксированного максимума."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "conditionAddendum": "Речь о фиксированном лимите числа аргументов, заданном самим языком."
+    },
+    "1203021": {
+      "interaction": {
+        "kind": "matching",
+        "prompts": [
+          "a",
+          "b",
+          "c"
+        ],
+        "options": [
+          "3",
+          "1",
+          "2"
+        ]
+      },
+      "accepted": [
+        [
+          0,
+          2,
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1203020": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "1 7\n0 0",
+          "1 7 0 0 1 7",
+          "1 7\n0 0\n1 7",
+          "0 0\n1 7"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1203196": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Python\nPython\nPython\nPython",
+          "PythonPythonPythonPythonPython",
+          "Вывода нет.",
+          "PythonPythonPythonPython"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8034045": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "10",
+          "20",
+          "20\n10",
+          "10\n20"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8034046": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "11",
+          "9",
+          "0",
+          "10"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8034047": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Фрагмент 2",
+          "Фрагмент 3",
+          "Фрагмент 6",
+          "Фрагмент 4",
+          "Фрагмент 1",
+          "Фрагмент 5"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          4,
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "conditionAddendum": "Фрагменты пронумерованы сверху вниз."
+    },
+    "8034048": {
+      "interaction": {
+        "kind": "matching",
+        "prompts": [
+          "print_result(4, 2)",
+          "print_result(3, 5)",
+          "print_result(10, 2)",
+          "print_result(2, -3)"
+        ],
+        "options": [
+          "6",
+          "-7",
+          "0",
+          "8"
+        ]
+      },
+      "accepted": [
+        [
+          2,
+          1,
+          0,
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8034139": {
+      "interaction": {
+        "kind": "matching",
+        "prompts": [
+          "print_result(4, 2)",
+          "print_result(0, 5)",
+          "print_result(1, -3)",
+          "print_result(-3, 1)"
+        ],
+        "options": [
+          "-5",
+          "-1",
+          "10",
+          "5"
+        ]
+      },
+      "accepted": [
+        [
+          2,
+          3,
+          1,
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1201642": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "локальной",
+          "глобальной",
+          "константой",
+          "аргументом вызывающего кода"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1201641": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "списком аргументов",
+          "телом цикла",
+          "заголовком модуля",
+          "областью видимости"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1214554": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Ошибка: NameError",
+          "Ошибка: UnboundLocalError",
+          "Ошибка: TypeError",
+          "Вывода нет."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1201645": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Да, это разные локальные переменные.",
+          "Да, но только при одинаковых значениях.",
+          "Да, только с оператором global.",
+          "Нет, имена локальных переменных уникальны во всём файле."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1214556": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "I love Moscow\nI love London\nI love Paris",
+          "I love London\nI love Moscow",
+          "I love Paris\nI love London\nI love Moscow",
+          "I love Paris\nI love London"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1247787": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "1",
+          "0",
+          "2",
+          "7"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1214550": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "x",
+          "flag",
+          "y",
+          "num",
+          "i",
+          "number"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          3,
+          1,
+          4
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1201648": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "параметром",
+          "аргументом",
+          "локальной",
+          "глобальной"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1201646": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "локальных переменных",
+          "изменяемых глобальных переменных",
+          "возвращаемых значений",
+          "явных параметров"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1201647": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "8\n5",
+          "-2\n5",
+          "5\n8",
+          "15\n5"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1212950": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "8",
+          "15\n15",
+          "8\n8",
+          "-2\n-2"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1217103": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Чтение глобальной переменной обязательно требует global.",
+          "Параметр функции доступен внутри её тела.",
+          "Присваивание имени внутри функции обычно создаёт локальную переменную.",
+          "Одинаковое имя в двух функциях означает одну общую переменную."
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          2,
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1202238": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "20",
+          "21",
+          "12",
+          "19"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7812866": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Ошибка: TypeError",
+          "None",
+          "Вывода нет.",
+          "Ошибка: NameError"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7812867": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "None\n14",
+          "9\nNone",
+          "14",
+          "14\nNone"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "7812869": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "12\n12",
+          "12\n7",
+          "12",
+          "7\n12"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1223191": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "2",
+          "9",
+          "6",
+          "0"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1210520": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "17",
+          "16",
+          "15",
+          "0"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8095427": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Вывода нет.",
+          "Ошибка: NameError",
+          "2026-10-31",
+          "2025-10-31"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8095430": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Николай",
+          "Ошибка: TypeError",
+          "Вывода нет.",
+          "Ошибка: NameError"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8095439": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Вывода нет.",
+          "NO",
+          "Ошибка: NameError",
+          "YES"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8095456": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "True",
+          "Вывода нет.",
+          "False",
+          "Ошибка: NameError"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8095490": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "False\nFalse",
+          "True\nFalse",
+          "False",
+          "False\nTrue"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8095493": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "1",
+          "2",
+          "0",
+          "3"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1247786": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "print автоматически задаёт возвращаемое значение.",
+          "Код после безусловного return выполнится перед передачей результата.",
+          "return завершает текущий вызов функции.",
+          "Значение, возвращённое функцией, можно присвоить переменной.",
+          "Функцию с return нельзя вызвать в выражении."
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          2,
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8095500": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "-2 41",
+          "-3 41",
+          "-2",
+          "Вывода нет."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8095501": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Ошибка: TypeError",
+          "Ошибка: NameError",
+          "Ошибка: ValueError",
+          "Вывода нет."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "8095502": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Ошибка: NameError",
+          "Вывода нет.",
+          "Ошибка: ValueError",
+          "Ошибка: TypeError"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1296135": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Позволяют проверить отдельную операцию независимо.",
+          "Повторно используют уже написанный код.",
+          "Выполняют всё тело сразу после объявления def.",
+          "Гарантируют отсутствие логических ошибок.",
+          "Разбивают сложную задачу на части."
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          1,
+          4,
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1247400": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Фрагмент 1",
+          "Фрагмент 2",
+          "Фрагмент 3"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "conditionAddendum": "Фрагменты пронумерованы сверху вниз."
+    },
+    "1247401": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "number",
+          "res",
+          "f",
+          "i",
+          "n"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          4,
+          1,
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1247399": {
+      "interaction": {
+        "kind": "fill-blanks",
+        "segments": [
+          "При объявлении функции после её имени указывают ",
+          ".\nПри вызове вместо них передают ",
+          ".\nДанные в вызывающий код передаёт оператор ",
+          ".\nПеременная, созданная обычным присваиванием внутри функции, — ",
+          "."
+        ],
+        "options": [
+          [
+            "аргументы",
+            "параметры",
+            "локальные циклы"
+          ],
+          [
+            "параметры",
+            "правила отступа",
+            "аргументы"
+          ],
+          [
+            "return",
+            "pass",
+            "print"
+          ],
+          [
+            "глобальная",
+            "локальная",
+            "встроенная"
+          ]
+        ]
+      },
+      "accepted": [
+        [
+          "параметры",
+          "аргументы",
+          "return",
+          "локальная"
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1281644": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "random.randint(a, b)",
+          "random.uniform(a, b)",
+          "random.random()",
+          "random.randrange(a, b)"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "conditionAddendum": "Рассматривайте функции модуля random. Целые границы включены."
+    },
+    "1281640": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "random.random()",
+          "random.randint(0, 1)",
+          "random.choice([0.0, 1.0])",
+          "random.randrange(0, 1)"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1281645": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "random.randint(a, b)",
+          "random.uniform(a, b)",
+          "random.random(a, b)",
+          "random.randrange(a, b)"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1281641": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "1",
+          "118",
+          "0",
+          "119",
+          "22.5",
+          "47"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          0,
+          5,
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1281642": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "-1",
+          "7.5",
+          "114",
+          "57",
+          "115",
+          "0"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          5,
+          3,
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1282180": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "81",
+          "25",
+          "80",
+          "9.5",
+          "9",
+          "8"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          4,
+          1,
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1282179": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "30",
+          "15",
+          "49",
+          "50",
+          "45",
+          "16"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          1,
+          0,
+          4
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1285015": {
+      "interaction": {
+        "kind": "matching",
+        "prompts": [
+          "random.random()",
+          "random.randint(a, b)",
+          "random.randrange(a, b, k)",
+          "random.choice(seq)",
+          "random.sample(seq, n)"
+        ],
+        "options": [
+          "вещественное число от 0 до 1, без 1",
+          "целое число с обеими включёнными границами",
+          "один элемент последовательности",
+          "один элемент из range(a, b, k)",
+          "список из n элементов, выбранных без возвращения"
+        ]
+      },
+      "accepted": [
+        [
+          0,
+          1,
+          3,
+          2,
+          4
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1311722": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "7",
+          "3",
+          "0",
+          "9",
+          "4",
+          "1"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          5,
+          1,
+          0
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1285017": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "0",
+          "10",
+          "2",
+          "8",
+          "3",
+          "5"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          2,
+          4,
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1311721": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "[1, 3, 6]",
+          "[2, 4, 7]",
+          "[9, 1, 6]",
+          "[2, 2, 7]",
+          "[9, 6]"
+        ],
+        "multiple": true
+      },
+      "accepted": [
+        [
+          2,
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1285414": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "6",
+          "8",
+          "7",
+          "100"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "conditionAddendum": "После каждой неудачной попытки программа сообщает, больше или меньше загаданное число."
+    },
+    "1280832": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "тетраэдр",
+          "икосаэдр",
+          "додекаэдр",
+          "октаэдр"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          1
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona"
+    },
+    "1300110": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "Да, но только если одинаковый сдвиг применяется повторно.",
+          "Да, потому что число возможных итоговых перестановок растёт с каждым сдвигом.",
+          "Да, потому что буква после второго сдвига перестаёт однозначно зависеть от исходной.",
+          "Нет, несколько сдвигов равносильны одному сдвигу на их сумму по модулю длины алфавита."
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          3
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "conditionAddendum": "Рассматривайте один и тот же алфавит и последовательное применение чистых сдвигов."
+    },
+    "1306966": {
+      "interaction": {
+        "kind": "choice",
+        "options": [
+          "ROT12",
+          "ROT1",
+          "ROT13",
+          "ROT25"
+        ],
+        "multiple": false
+      },
+      "accepted": [
+        [
+          2
+        ]
+      ],
+      "gradingOrigin": "ilmhona",
+      "materialOrigin": "ilmhona",
+      "conditionAddendum": "Выбирайте среди ненулевых сдвигов меньше длины алфавита."
+    }
+  }
+}

@@ -455,7 +455,8 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
             : imported ? <>
                 <StepikMaterial html={step.content} data={imported} />
                 {isInteraction && imported.interaction && <StepikExercise task={imported.interaction}
-                  checkedLocally={imported.gradingOrigin === 'ilmhona'}
+                  checkedLocally={imported.gradingOrigin === 'ilmhona'} adapted={imported.materialOrigin === 'ilmhona'}
+                  survey={imported.survey}
                   onCheck={canSubmit ? async answer => Boolean((await saveStep(step.id, answer)).stepCompleted) : undefined} />}
                 {isInteraction && !canSubmit && <aside className={s.importedNotice}>
                   <strong>Автопроверка в Ilmhona недоступна.</strong>
