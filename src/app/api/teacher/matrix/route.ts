@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { activeLessonStep, countsTowardLesson, progressStepSelect, summarizeLessonProgress } from '@/lib/lesson-steps';
+import { activeLessonStep, countsTowardLesson, progressStepSelect, measureStudy, summarizeLessonProgress } from '@/lib/lesson-steps';
 import { oldestGroupFirst } from '@/lib/teacher-scope';
 
 import { CPP_COURSE } from '@/lib/courses';
@@ -64,6 +64,7 @@ export async function GET(req: Request) {
         title: les.title,
         orderIndex: les.orderIndex,
         steps: les.steps.filter(countsTowardLesson),
+        allSteps: les.steps,
       }))
     );
 
@@ -77,6 +78,7 @@ export async function GET(req: Request) {
       select: {
         studentId: true,
         stepId: true,
+        score: true,
       },
     });
 
@@ -88,6 +90,9 @@ export async function GET(req: Request) {
 
     // Set of completed step keys: `${studentId}:${stepId}`
     const completedSet = new Set(stepProgresses.map((sp) => `${sp.studentId}:${sp.stepId}`));
+
+    const scores = new Map(stepProgresses.map(row => [`${row.studentId}:${row.stepId}`, row.score]));
+    const catalogSteps = allLessons.flatMap(lesson => lesson.allSteps);
 
     // Build matrix for each student
     const finalMatrix = students.map((st) => {
@@ -105,6 +110,7 @@ export async function GET(req: Request) {
         lessonsMap[les.id] = {
           lessonId: les.id,
           ...progress,
+          study: measureStudy(les.allSteps, isDone, id => scores.get(`${st.id}:${id}`) ?? 0),
           stoppedAt: progress.status === 'UNAVAILABLE' ? 'Нет доступных для зачёта шагов'
             : progress.isCompleted ? 'Завершён' : stoppedAt || 'Не начат',
         };
@@ -119,6 +125,7 @@ export async function GET(req: Request) {
         totalLessonsCount,
         totalCompletedSteps,
         overallPercent,
+        study: measureStudy(catalogSteps, id => completedSet.has(`${st.id}:${id}`), id => scores.get(`${st.id}:${id}`) ?? 0),
         lessons: lessonsMap,
       };
     });
@@ -134,6 +141,7 @@ export async function GET(req: Request) {
         totalSteps: l.steps.length,
       })),
       matrix: finalMatrix,
+      study: measureStudy(catalogSteps, () => false),
     });
   } catch (error) {
     console.error('teacher/matrix failed', error);

@@ -1,7 +1,8 @@
+import { combineStudyCounts } from '@/lib/study-metrics';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { activeLessonStep, countsTowardLesson, summarizeLessonProgress } from '@/lib/lesson-steps';
+import { activeLessonStep, countsTowardLesson, measureStudy, summarizeLessonProgress } from '@/lib/lesson-steps';
 import { studentsOf } from '@/lib/teacher-scope';
 
 export async function GET(
@@ -142,6 +143,7 @@ export async function GET(
           title: les.title,
           description: les.description,
           ...progress,
+          study: measureStudy(les.steps, id => !!stepProgressMap.get(id)?.isCompleted, id => stepProgressMap.get(id)?.score ?? 0),
           stoppedAtStep: progress.isCompleted || progress.status === 'UNAVAILABLE' ? null : firstIncompleteStepTitle || 'Не начат',
           stoppedAtOrder: firstIncompleteStepOrder,
           steps: stepsWithStatus,
@@ -164,6 +166,7 @@ export async function GET(
       student: {
         ...student,
         overallPercent,
+        study: combineStudyCounts(detailedModules.flatMap(module => module.lessons.map(lesson => lesson.study))),
         completedLessonsCount,
         totalLessonsCount,
         totalSolvedTasksCount,

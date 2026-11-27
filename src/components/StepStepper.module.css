@@ -65,3 +65,8 @@
 
 .step[data-unavailable]:not([aria-current]) { border-style: dashed; }
 .group button .unavailable { color: var(--text-muted); }
+
+.step[data-unavailable]:not([data-done]) { border-style: dashed; }
+.step[data-unavailable][aria-current] { outline: 1px dashed currentColor; outline-offset: -4px; }
+.legend { display: flex; gap: 1rem; flex-wrap: wrap; color: var(--text-muted); font-size: .8rem; }
+.legend span { display: inline-flex; align-items: center; gap: .35rem; }

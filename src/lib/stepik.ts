@@ -46,6 +46,20 @@ export function publicStepik(id: string, raw: string | null): StepikData | null 
   return { sourceId, kind, sourceUrl, grading, gradingOrigin, video, missing, interaction };
 }
 
+const decimalPattern = /^([+-]?)(?:(\d+)(?:[.,](\d*))?|[.,](\d+))(?:e([+-]?\d+))?$/i;
+
+function canonicalDecimal(text: string): string | null {
+  const match = text.match(decimalPattern);
+  if (!match) return null;
+  const [, sign, integer = '', afterInteger, afterSeparator, rawExponent = '0'] = match;
+  const fraction = afterInteger ?? afterSeparator ?? '';
+  const digits = (integer + fraction).replace(/^0+/, '');
+  if (!digits) return '0';
+  const significant = digits.replace(/0+$/, '');
+  const exponent = BigInt(rawExponent) - BigInt(fraction.length) + BigInt(digits.length - significant.length);
+  return (sign === '-' ? '-' : '') + significant + 'e' + exponent;
+}
+
 export function checkStepik(data: PrivateStepik | null, answer: unknown): boolean | null {
   const { interaction, accepted } = data ?? {};
   if (data?.grading !== 'verified' || !interaction || !accepted?.length) return null;
@@ -56,13 +70,19 @@ export function checkStepik(data: PrivateStepik | null, answer: unknown): boolea
     return typeof answer === 'string' && /^[0-9a-f]+$/i.test(answer.trim()) && accepted.includes(answer.trim().toUpperCase());
   }
   if (interaction.kind === 'string') {
-    return typeof answer === 'string' && accepted.includes(answer.replace(/\r\n/g, '\n').replace(/\n$/, ''));
+    if (typeof answer !== 'string') return false;
+    const normalized = answer.replace(/\r\n/g, '\n');
+    return accepted.includes(normalized) || accepted.includes(normalized.replace(/\n$/, ''));
   }
   if (interaction.kind === 'number') {
-    if (typeof answer !== 'string' || !/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:e[+-]?\d+)?$/i.test(answer.trim())) return false;
+    if (typeof answer !== 'string' || answer.length > 4096) return false;
+    const normalized = canonicalDecimal(answer.trim());
+    if (normalized === null) return false;
+    const tolerance = data.tolerance ?? 0;
+    if (!tolerance) return accepted.some(expected => typeof expected === 'string' && canonicalDecimal(expected) === normalized);
     const value = Number(answer.replace(',', '.'));
     return Number.isFinite(value) && accepted.some(expected =>
-      typeof expected === 'string' && Math.abs(value - Number(expected)) <= (data.tolerance ?? 0));
+      typeof expected === 'string' && Math.abs(value - Number(expected)) <= tolerance);
   }
   function canonical(value: unknown): string | undefined {
     if (interaction?.kind === 'choice' && Array.isArray(value) && value.every(Number.isInteger)) {

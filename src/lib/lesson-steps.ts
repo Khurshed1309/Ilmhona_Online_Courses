@@ -1,12 +1,13 @@
+import { summarizeStudyCounts } from './study-metrics';
 import { isStepikStep, readStepik } from './stepik';
 
 // Published lesson steps use nonnegative positions. Archived Python exercises
 // retain their IDs, attempts and teacher assignments, but not a place in the lesson.
 export const activeLessonStep = { orderIndex: { gte: 0 } };
 
-export const progressStepSelect = { id: true, stepType: true, quizData: true } as const;
+export const progressStepSelect = { id: true, stepType: true, quizData: true, maxScore: true } as const;
 
-type ProgressStep = { id: string; stepType: string; quizData: string | null };
+type ProgressStep = { id: string; stepType: string; quizData: string | null; maxScore?: number };
 
 // Active and credit-bearing are different; unavailable imported exercises
 // stay visible and keep their original positions and any stored history.
@@ -29,17 +30,31 @@ export function summarizeLessonProgress(
   return { totalSteps, completedSteps, percent, isCompleted, status } as const;
 }
 
+export function measureStudy(steps: readonly ProgressStep[], completed: (id: string) => boolean, score: (id: string) => number = () => 0) {
+  return summarizeStudyCounts(steps.map(step => ({
+    eligible: countsTowardLesson(step),
+    completed: completed(step.id),
+    exercise: !['THEORY', 'VIDEO', 'SUMMARY'].includes(step.stepType),
+    score: score(step.id),
+    maxScore: step.maxScore,
+  })));
+}
+
 export function trackedProgressStepSelect(studentId?: string) {
   return {
     ...progressStepSelect,
-    progress: { where: { studentId: { in: studentId ? [studentId] : [] }, isCompleted: true }, select: { stepId: true } },
+    progress: { where: { studentId: { in: studentId ? [studentId] : [] }, isCompleted: true }, select: { stepId: true, score: true } },
   } as const;
 }
 
 export function summarizeTrackedLesson(
-  steps: readonly (ProgressStep & { progress: readonly unknown[] })[],
+  steps: readonly (ProgressStep & { progress: readonly { score?: number }[] })[],
   previouslyCompleted = false,
 ) {
   const done = new Set(steps.filter(step => step.progress.length > 0).map(step => step.id));
-  return summarizeLessonProgress(steps.filter(countsTowardLesson), id => done.has(id), previouslyCompleted);
+  const scores = new Map(steps.map(step => [step.id, step.progress[0]?.score ?? 0]));
+  return {
+    ...summarizeLessonProgress(steps.filter(countsTowardLesson), id => done.has(id), previouslyCompleted),
+    study: measureStudy(steps, id => done.has(id), id => scores.get(id) ?? 0),
+  };
 }

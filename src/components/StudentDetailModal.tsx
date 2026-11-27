@@ -1,5 +1,8 @@
 'use client';
 
+import StudyMetrics from '@/components/StudyMetrics';
+import { studyPercent, type StudyCounts } from '@/lib/study-metrics';
+
 import PageSkeleton from '@/components/PageSkeleton';
 import LoadError from '@/components/LoadError';
 import { useEffect, useState } from 'react';
@@ -102,7 +105,7 @@ export default function StudentDetailModal({
                 <div className={s.stats}>
                   <div>
                     <span className="stat-label">Прогресс</span>
-                    <span className="stat-value">{st.overallPercent}<small>%</small></span>
+                    <span className="stat-value">{st.study ? studyPercent(st.study.completedAll, st.study.allSteps) : st.overallPercent}<small>%</small></span>
                   </div>
                   <div>
                     <span className="stat-label">Уроков пройдено</span>
@@ -110,7 +113,7 @@ export default function StudentDetailModal({
                   </div>
                   <div>
                     <span className="stat-label">Шагов пройдено</span>
-                    <span className="stat-value">{st.totalStepsDone}</span>
+                    <span className="stat-value">{st.study?.completedAll ?? st.totalStepsDone}</span>
                   </div>
                   <div>
                     <span className="stat-label">Задач решено</span>
@@ -130,7 +133,7 @@ export default function StudentDetailModal({
                               <span className={s.lessonMain}>
                                 <b>{les.title}</b>
                                 <span className="subtle">
-                                  {les.totalSteps > 0 ? `${les.completedSteps} из ${les.totalSteps} шагов` : 'Нет доступных для зачёта шагов'}
+                                  <StudyMetrics study={les.study} />
                                   {les.stoppedAtStep && les.status === 'IN_PROGRESS' && <> · остановился на «{les.stoppedAtStep}»</>}
                                 </span>
                               </span>

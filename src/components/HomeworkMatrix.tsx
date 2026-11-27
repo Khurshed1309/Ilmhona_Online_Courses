@@ -1,5 +1,8 @@
 'use client';
 
+import StudyMetrics from '@/components/StudyMetrics';
+import { studyPercent, type StudyCounts } from '@/lib/study-metrics';
+
 import { useState, useMemo } from 'react';
 import { Check, Search } from 'lucide-react';
 import StudentDetailModal from '@/components/StudentDetailModal';
@@ -34,6 +37,7 @@ interface StudentRow {
   totalLessonsCount: number;
   totalCompletedSteps: number;
   overallPercent: number;
+  study?: StudyCounts;
   lessons: Record<string, StudentLessonCell>;
 }
 
@@ -167,8 +171,7 @@ export default function HomeworkMatrix({ lessons = [], assignments, matrix }: Ho
                     <td key={les.id} className={s.cellTd}>{renderCell(row.lessons[les.id], row.student.id, les.id)}</td>
                   ))}
                   <td className={s.totalCol}>
-                    <b className="num">{row.completedLessons}/{row.totalLessonsCount}</b>
-                    <small>{row.overallPercent}%</small>
+                    <StudyMetrics study={row.study} />
                   </td>
                 </tr>
               ))

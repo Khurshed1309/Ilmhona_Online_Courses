@@ -111,3 +111,35 @@
 .sampleTable td { position: relative; min-width: 8rem; }
 .sampleTable td pre { margin: 0; padding-inline-end: 2rem; font-family: var(--font-mono); font-size: .875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .sampleTable td button { position: absolute; top: .4rem; right: .4rem; }
+
+.sidebar { display: none; }
+@media (min-width: 801px) {
+  .player[data-outline="pinned"] {
+    display: grid;
+    grid-template-columns: clamp(222px, 23vw, 292px) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    align-items: start;
+  }
+  .player[data-outline="pinned"] .top { grid-column: 1 / -1; }
+  .player[data-outline="pinned"] > :is(.workspace, .importedFlow, .reading, .sequence) { grid-column: 2; }
+  .player[data-outline="pinned"] > .workspace { align-self: stretch; }
+  .sidebar {
+    display: block;
+    grid-column: 1;
+    grid-row: 2 / span 2;
+    position: sticky;
+    top: var(--lesson-top, 100px);
+    max-height: calc(100dvh - var(--lesson-top, 100px));
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 18px 9px 20px;
+    margin: 0;
+    border-inline-end: 1px solid var(--border);
+    background: var(--surface-2);
+    scrollbar-width: thin;
+  }
+  .outlineModule summary { border-radius: var(--radius-xs); transition: background-color var(--motion-fast); }
+  .outlineModule a { transition: background-color var(--motion-fast), color var(--motion-fast); }
+  .outlineModule a small { flex: none; font-variant-numeric: tabular-nums; }
+}

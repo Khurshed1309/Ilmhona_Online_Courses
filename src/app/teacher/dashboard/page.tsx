@@ -1,5 +1,8 @@
 'use client';
 
+import StudyMetrics from '@/components/StudyMetrics';
+import { studyPercent, type StudyCounts } from '@/lib/study-metrics';
+
 import PageSkeleton from '@/components/PageSkeleton';
 import LoadError from '@/components/LoadError';
 import { useState, useEffect } from 'react';
@@ -86,18 +89,19 @@ export default function TeacherDashboardPage() {
           <dd>{data?.totalStudents || 0}</dd>
         </div>
         <div>
-          <dt>Средний прогресс</dt>
-          <dd>{data?.avgProgress || 0}<small>%</small></dd>
+          <dt>Средний прогресс по всем шагам</dt>
+          <dd>{students.length ? Math.round(students.reduce((sum, student) => sum + (student.study ? studyPercent(student.study.completedAll, student.study.allSteps) : student.percent), 0) / students.length * 10) / 10 : 0}<small>%</small></dd>
         </div>
         <div>
           <dt>Решено задач</dt>
           <dd>{data?.totalSolvedTasks || 0}</dd>
         </div>
         <div>
-          <dt>Пройдено этапов</dt>
+          <dt>Зачтено доступных шагов</dt>
           <dd>{data?.totalCompletedSteps || 0}<small> / {data?.totalStudentSteps || 0}</small></dd>
         </div>
       </dl>
+      {data?.study && <p className="muted">Доступно для прохождения: {data.study.availableSteps} из {data.study.allSteps} шагов · без проверки: {data.study.unavailableExercises}</p>}
 
       <section>
         <div className={s.listHead}>
@@ -123,8 +127,8 @@ export default function TeacherDashboardPage() {
                   </span>
                   {st.isLagging && <span className={s.attention}>Отстаёт</span>}
                   <span className={s.progressCol}>
-                    <span className="progress progress-thin progress-success"><span style={{ width: `${st.percent}%` }} /></span>
-                    <small><b className="num">{st.completedLessons}</b> из {data?.totalLessons ?? 0} уроков · {st.percent}%</small>
+                    <span className="progress progress-thin progress-success"><span style={{ width: `${st.study ? studyPercent(st.study.completedAll, st.study.allSteps) : st.percent}%` }} /></span>
+                    <StudyMetrics study={st.study} />
                   </span>
                 </button>
               </li>

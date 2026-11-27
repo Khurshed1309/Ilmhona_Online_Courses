@@ -50,7 +50,7 @@ def make_skeleton(step):
             task['segments'] = []
     else:
         task.update(rows=[], columns=[], multiple=False)
-    return {'sourceUrl': step['source_url'], 'interaction': task, 'accepted': []}
+    return {'sourceUrl': step['source_url'], 'interaction': task, 'accepted': [], 'gradingOrigin': 'stepik'}
 
 
 def download(directory, steps, limit):

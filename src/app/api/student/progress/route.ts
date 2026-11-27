@@ -1,3 +1,4 @@
+import { combineStudyCounts } from '@/lib/study-metrics';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
@@ -30,15 +31,15 @@ export async function GET() {
     });
 
     const weeklyProgress = modules.map((mod) => {
-      const availableLessons = mod.lessons
-        .map(les => summarizeTrackedLesson(les.steps, les.progress[0]?.isCompleted))
-        .filter(lesson => lesson.totalSteps > 0);
+      const summaries = mod.lessons.map(les => summarizeTrackedLesson(les.steps, les.progress[0]?.isCompleted));
+      const availableLessons = summaries.filter(lesson => lesson.totalSteps > 0);
       const completedLessons = availableLessons.filter(lesson => lesson.isCompleted).length;
       const totalLessons = availableLessons.length;
       const percent = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
 
       return {
         moduleId: mod.id,
+        study: combineStudyCounts(summaries.map(lesson => lesson.study)),
         courseTitle: mod.course.title,
         weekNumber: mod.weekNumber,
         title: mod.title,
@@ -156,6 +157,7 @@ export async function GET() {
           ? Math.round((acceptedSubmissionsCount / totalSubmissionsCount) * 100)
           : 0,
       weeklyProgress,
+      study: combineStudyCounts(weeklyProgress.map(module => module.study)),
       streak,
       lastWeek,
       xp,

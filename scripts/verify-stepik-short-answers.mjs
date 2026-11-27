@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { checkStepik } from '../src/lib/stepik.ts';
 import { runPythonCode } from '../src/lib/python-runner.ts';
 
 const location = new URL('../src/data/stepik-58852/', import.meta.url);
@@ -17,6 +18,34 @@ for (const [id, step] of Object.entries(manifest)) {
   keys[id] = { interaction: { kind: step.kind }, accepted: [key], comparison: step.comparison };
 }
 assert.equal(Object.keys(keys).length, 107);
+for (const [id, data] of Object.entries(keys)) {
+  const [key] = data.accepted;
+  const verified = { ...data, grading: 'verified' };
+  const check = reply => checkStepik(verified, reply);
+  assert.equal(check(key), true, id + ' exact');
+  assert.equal(check(null), false, id + ' invalid type');
+  assert.equal(check(''), key === '', id + ' empty');
+  if (data.comparison === 'literal') {
+    assert.equal(check(' ' + key + '\n'), true, id + ' outer whitespace');
+    assert.equal(check(key + '0'), false, id + ' different digit sequence');
+  } else if (data.comparison === 'hexadecimal') {
+    assert.equal(check(key.toLowerCase()), true, id + ' case');
+    assert.equal(check('0x' + key), false, id + ' unrequested prefix');
+  } else if (data.interaction.kind === 'number') {
+    assert.equal(check(key.replace('.', ',') + 'e0'), true, id + ' equivalent decimal');
+    assert.equal(check(key + '0'), key.includes('.') || /^-?0$/.test(key), id + ' decimal vs integer extension');
+    assert.equal(check(key + 'x'), false, id + ' invalid format');
+    assert.equal(check(key === '0' ? '1' : '0'), false, id + ' wrong numeric value');
+  } else {
+    assert.equal(check(key.replaceAll('\n', '\r\n') + '\r\n'), true, id + ' CRLF and final newline');
+    assert.equal(check(key + '\n\n'), false, id + ' extra line');
+    assert.equal(check(key + ' x'), false, id + ' different text');
+    if (key.toLowerCase() !== key) assert.equal(check(key.toLowerCase()), false, id + ' case');
+  }
+}
+const numeric = { grading: 'verified', interaction: { kind: 'number' }, accepted: ['9007199254740993'] };
+assert.equal(checkStepik(numeric, '9007199254740992'), false);
+assert.equal(checkStepik(numeric, '90071992547409930e-1'), true);
 const file = new URL('verified-short-answers.json', location);
 const verified = JSON.stringify(keys, null, 2) + '\n';
 if (process.argv.includes('--write')) writeFileSync(file, verified);

@@ -1,5 +1,8 @@
 'use client';
 
+import StudyMetrics from '@/components/StudyMetrics';
+import { type StudyCounts } from '@/lib/study-metrics';
+
 import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -29,6 +32,7 @@ interface Course {
   title: string;
   totalLessons: number;
   catalogLessonCount: number;
+  study: StudyCounts;
   completedLessons: number;
   modules: Module[];
 }
@@ -96,9 +100,8 @@ function CourseTree() {
             <div>
               <h1 className="h1">{course.title}</h1>
               {course.modules[0]?.id.startsWith("stepik-58852-section-") && <Link className="card-link" href="/student/course/stepik-attribution">Об учебных материалах</Link>}
-              <p>Пройдено {course.completedLessons} из {course.totalLessons} уроков
-                {course.catalogLessonCount > course.totalLessons && <> · {course.catalogLessonCount - course.totalLessons} пока без зачёта</>}</p>
-              <progress max={Math.max(1, course.totalLessons)} value={course.completedLessons} aria-label="Прогресс курса" />
+              <StudyMetrics study={course.study} />
+              <progress max={Math.max(1, course.study.allSteps)} value={course.study.completedAll} aria-label="Общий прогресс курса" />
             </div>
             <label className={s.search}>
               <Search size={16} aria-hidden />

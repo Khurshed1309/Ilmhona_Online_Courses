@@ -4,7 +4,7 @@ import { stepikLabels } from '@/lib/stepik';
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { BookOpen, Check, CircleDashed, HelpCircle, List, Terminal, Trophy } from 'lucide-react';
+import { BookOpen, Check, CircleDashed, HelpCircle, List, ListChecks, Terminal, Trophy, Video } from 'lucide-react';
 import StudyDrawer from './StudyDrawer';
 import s from './StepStepper.module.css';
 
@@ -39,9 +39,11 @@ export function noGrader(step: StepItem) {
 }
 function StepIcon({ step }: { step: StepItem }) {
   if (step.isCompleted) return <Check className={s.check} size={17} strokeWidth={2.8} aria-hidden />;
-  if (noGrader(step)) return <CircleDashed size={17} aria-hidden />;
-  const Icon = step.stepType === 'QUIZ' ? HelpCircle : step.stepType === 'CODE_PRACTICE'
-    ? Terminal : step.stepType === 'SUMMARY' ? Trophy : BookOpen;
+  const Icon = step.stepType === 'QUIZ' || step.stepType === 'STEPIK_CHOICE' ? HelpCircle
+    : step.stepType === 'CODE_PRACTICE' ? Terminal
+    : step.stepType === 'VIDEO' ? Video
+    : step.stepType.startsWith('STEPIK_') ? ListChecks
+    : step.stepType === 'SUMMARY' ? Trophy : BookOpen;
   return <Icon size={17} aria-hidden />;
 }
 
@@ -122,7 +124,7 @@ export default function StepStepper({ steps, currentStepIndex, onSelectStep }: {
         </ol>
         <div className={s.meta}>
           {current && <p>Шаг {currentStepIndex + 1} из {steps.length} <span>· {stepType(current)}</span></p>}
-          {eligible.length > 0 && <progress aria-label="Прогресс урока" value={completed} max={eligible.length} />}
+          {eligible.length > 0 && <progress aria-label="Прогресс по доступным шагам" value={completed} max={eligible.length} />}
           <button type="button" className={s.trigger} aria-label="Все шаги урока" title="Все шаги урока"
             aria-haspopup="dialog" onClick={() => { setTip(null); drawer.current?.showModal(); }}><List size={17} aria-hidden /></button>
         </div>
@@ -134,6 +136,10 @@ export default function StepStepper({ steps, currentStepIndex, onSelectStep }: {
         </div>, document.body)}
       <StudyDrawer ref={drawer} title="Шаги урока">
         <p className={s.progress}>{eligible.length ? `${completed} из ${eligible.length} доступных шагов пройдено` : 'Нет доступных для зачёта шагов'}{unavailable > 0 && ` · ${unavailable} без проверки`}</p>
+        <div className={s.legend} aria-label="Статусы шагов">
+          <span><Check size={14} aria-hidden /> Пройден</span>
+          <span><CircleDashed size={14} aria-hidden /> Проверка недоступна</span>
+        </div>
         {sections.map(({ title, items }, groupIndex) => (
           <section key={title + groupIndex} className={s.group}>
             <h3>{title}</h3>

@@ -1,3 +1,4 @@
+import { combineStudyCounts } from '@/lib/study-metrics';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
@@ -91,6 +92,7 @@ export async function GET(req: Request) {
         level: course.level,
         duration: course.duration,
         totalPercent,
+        study: combineStudyCounts(formattedModules.flatMap(module => module.lessons.map(lesson => lesson.study))),
         totalLessons,
         catalogLessonCount: formattedModules.reduce((sum, mod) => sum + mod.lessons.length, 0),
         completedLessons,

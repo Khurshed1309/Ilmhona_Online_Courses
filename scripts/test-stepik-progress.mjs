@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
+import { studyPercent } from '../src/lib/study-metrics.ts';
 import { PrismaClient } from '@prisma/client';
 
 const origin = new URL(process.env.STEP_PROGRESS_TEST_ORIGIN ?? 'http://127.0.0.1:3100');
@@ -66,6 +67,8 @@ try {
   const available = activeSteps.filter(fixtureEligible);
   const sample = activeSteps.filter(step => step.lessonId === lessonId);
   const sampleAvailable = sample.filter(fixtureEligible);
+  assert.equal(activeSteps.length, 994);
+  assert.equal(available.length, 631);
   assert.equal(sample.length, 11);
   assert.equal(sampleAvailable.length, 9);
   const blocked = sample.find(step => !fixtureEligible(step));
@@ -94,6 +97,8 @@ try {
   })).totalSteps, 11, 'Read must not rewrite historical records');
 
   const initial = await api(lessonEndpoint, { cookie: lastTheory.cookie });
+  const scoped = initial.data.sidebar.modules.flatMap(module => module.lessons).find(lesson => lesson.id === lessonId);
+  assert.deepEqual([scoped.study.completedAll, scoped.study.availableSteps, scoped.study.allSteps], [8, 9, 11]);
   assert.equal(initial.data.lesson.steps.length, 11);
   assert.equal(initial.data.lesson.steps.filter(step => step.progressEligible).length, 9);
   assert.equal(initial.data.sidebar.modules.flatMap(module => module.lessons).find(lesson => lesson.id === lessonId).completedSteps, 8);
@@ -116,6 +121,10 @@ try {
 
   const course = (await api(catalogEndpoint, { cookie: allDone.cookie })).data.course;
   assert.deepEqual([course.catalogLessonCount, course.completedLessons, course.totalLessons, course.totalPercent], [67, 65, 65, 100]);
+  assert.deepEqual([course.study.completedAll, course.study.completedAvailable, course.study.availableSteps, course.study.allSteps], [631, 631, 631, 994]);
+  assert.equal(studyPercent(course.study.completedAll, course.study.allSteps), 63.5);
+  assert.equal(course.study.unavailableExercises, 363);
+  assert.equal(course.study.completedExercises, 438);
   assert.equal(course.modules.flatMap(module => module.lessons).find(lesson => lesson.id === noCredit.id).status, 'UNAVAILABLE');
   const cpp = (await api('/api/course?course=cpp-for-beginners', { cookie: allDone.cookie })).data.course;
   assert.deepEqual([cpp.catalogLessonCount, cpp.totalLessons], [24, 24]);
@@ -124,15 +133,19 @@ try {
   const student = matrix.matrix.find(row => row.student.id === allDone.id);
   assert.deepEqual([student.completedLessons, student.totalLessonsCount, student.overallPercent], [65, 65, 100]);
   assert.deepEqual([student.lessons[lessonId].completedSteps, student.lessons[lessonId].totalSteps], [9, 9]);
+  assert.deepEqual(student.study, course.study);
   assert.equal(student.lessons[noCredit.id].status, 'UNAVAILABLE');
   const stats = (await api('/api/teacher/stats?course=python-lvl-0', { cookie: teacher.cookie })).data;
   const learner = stats.studentsProgress.find(row => row.id === allDone.id);
   assert.deepEqual([stats.totalLessons, learner.completedLessons, learner.percent, learner.isLagging], [65, 65, 100, false]);
+  assert.deepEqual(learner.study, course.study);
   const roster = (await api('/api/teacher/students', { cookie: teacher.cookie })).data;
   assert.equal(roster.students.find(row => row.id === allDone.id).completedLessons, 65);
   const learnerProgress = (await api('/api/student/progress', { cookie: allDone.cookie })).data;
   const pythonWeeks = learnerProgress.weeklyProgress.filter(module => module.courseTitle === course.title);
   assert.equal(pythonWeeks.reduce((sum, week) => sum + week.completedLessons, 0), 65);
+  assert.equal(pythonWeeks.reduce((sum, week) => sum + week.study.allSteps, 0), 994);
+  assert.equal(pythonWeeks.reduce((sum, week) => sum + week.study.completedAll, 0), 631);
   assert.equal(pythonWeeks.reduce((sum, week) => sum + week.totalLessons, 0), 65);
   const detail = (await api('/api/teacher/students/' + allDone.id, { cookie: teacher.cookie })).data;
   const details = detail.modules.flatMap(module => module.lessons);

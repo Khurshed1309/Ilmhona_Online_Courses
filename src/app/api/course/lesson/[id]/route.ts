@@ -1,3 +1,4 @@
+import { combineStudyCounts } from '@/lib/study-metrics';
 import { publicStepik } from '@/lib/stepik';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
@@ -149,6 +150,7 @@ export async function GET(
         nextLesson,
       },
       sidebar: {
+        study: combineStudyCounts(allModules.flatMap(module => module.lessons.map(lesson => lesson.study))),
         totalLessons: totalLessonsCount,
         completedLessons: completedLessonsCount,
         progressPercent:

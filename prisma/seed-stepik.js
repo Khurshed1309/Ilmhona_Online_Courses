@@ -11,6 +11,7 @@ const fixedOutputGrader = require('../src/data/stepik-58852/fixed-output-graders
 
 const expanded = require('../src/data/stepik-58852/expanded-graders.json');
 const verifiedExpanded = new Set(require('../src/data/stepik-58852/verified-expanded.json'));
+const platformCopy = require('../src/data/stepik-58852/platform-copy.json');
 const shortAnswers = require('../src/data/stepik-58852/verified-short-answers.json');
 
 const sourceDir = join(__dirname, '../src/data/stepik-58852');
@@ -142,6 +143,9 @@ function buildRevision({ verifyCandidates = false } = {}) {
         const multiple = Boolean(block.options?.is_multiple_choice);
         if (authorRecord) interactions.delete(String(sourceId));
         const record = authorRecord ?? shortAnswers[sourceId];
+        if (authorRecord?.gradingOrigin !== undefined) {
+          assert.ok(['stepik', 'ilmhona'].includes(authorRecord.gradingOrigin), 'Неизвестный источник ключа');
+        }
         const supplemental = record ? authorInteraction(kind, multiple, record) : null;
         const gradedInteraction = Boolean(supplemental?.accepted.length);
         const grading = solutionCode || gradedInteraction ? 'verified' : 'unavailable';
@@ -155,11 +159,16 @@ function buildRevision({ verifyCandidates = false } = {}) {
           if (sourceId === 1019986) changes.push('Только в открытом тесте 56 допускается конечный пробел из данных Stepik');
         }
         if (kind === 'video' && !video) missing.push('Разрешённый адрес видеопотока');
-        if ([5652002, 1015801, 1015802, 5272807, 3915770, 5766211, 1015807, 1015808].includes(sourceId)) {
+        if (Object.hasOwn(platformCopy, sourceId)) {
+          assert.equal(kind, 'text', 'Platform copy must only replace an explicitly audited organizational text step');
+          changes.push('В интерфейсе показана адаптированная служебная инструкция Ilmhona; исходный HTML сохранён');
+        }
+        if ([5652002, 5272807, 3915770, 5766211, 1015807, 1015808].includes(sourceId)) {
           changes.push('Пояснение Ilmhona о служебных элементах оригинала');
         }
         const metadata = { sourceId, sourceUrl: original.source_url, kind, grading, video, missing,
-          multiple, gradingOrigin: authorRecord ? 'stepik' : solutionCode || gradedInteraction ? 'ilmhona' : null, ...supplemental };
+          multiple, gradingOrigin: !solutionCode && !gradedInteraction ? null
+            : authorRecord ? authorRecord.gradingOrigin ?? 'stepik' : 'ilmhona', ...supplemental };
         if (isCode) Object.assign(metadata, { templateHeaderLines, templateFooterLines });
         steps.push({ id, lessonId, orderIndex, stepType: types[kind], title: heading(originalHtml, lesson.title + ' · ' + (orderIndex + 1)),
           content: html, starterCode, solutionCode, testCases: isCode ? JSON.stringify([...publicTests, ...checks]) : null,

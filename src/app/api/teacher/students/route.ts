@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { activeLessonStep, countsTowardLesson, progressStepSelect, summarizeLessonProgress } from '@/lib/lesson-steps';
+import { activeLessonStep, countsTowardLesson, progressStepSelect, measureStudy, summarizeLessonProgress } from '@/lib/lesson-steps';
 import bcrypt from 'bcryptjs';
 import { oldestGroupFirst, studentsOf } from '@/lib/teacher-scope';
 
@@ -29,7 +29,7 @@ export async function GET() {
             },
             stepProgress: {
               where: { isCompleted: true, step: { ...activeLessonStep, lesson: { module: { course: { isPublished: true } } } } },
-              select: { stepId: true },
+              select: { stepId: true, score: true },
             },
           },
         },
@@ -45,8 +45,10 @@ export async function GET() {
     const totalLessons = available.length;
     const totalCourseSteps = available.reduce((sum, item) => sum + item.steps.length, 0);
 
+    const catalogSteps = lessons.flatMap(item => item.steps);
     const students = (group?.students || []).map((s) => {
       const doneSteps = new Set(s.stepProgress.map(progress => progress.stepId));
+      const scores = new Map(s.stepProgress.map(row => [row.stepId, row.score]));
       const doneLessons = new Set(s.lessonProgress.map(progress => progress.lessonId));
       let completedLessons = 0;
       let completedSteps = 0;
@@ -68,6 +70,7 @@ export async function GET() {
         bio: s.bio,
         createdAt: s.createdAt,
         progressPercent,
+        study: measureStudy(catalogSteps, id => doneSteps.has(id), id => scores.get(id) ?? 0),
         completedLessons,
         totalLessons,
         completedSteps,

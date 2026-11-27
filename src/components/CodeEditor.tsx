@@ -6,6 +6,7 @@ import {
   ChevronDown, ChevronUp, CheckCircle2, Copy, CornerDownRight,
   Maximize2, Minimize2, Minus, MoreHorizontal, Play, Plus, RotateCcw, XCircle,
 } from 'lucide-react';
+import { useStudyPreference } from '@/lib/study-preferences';
 import { matchesPythonOutput } from '@/lib/python-output.cjs';
 import { useTheme } from '@/components/ThemeProvider';
 import { useDismissibleDetails } from './useDismissibleDetails';
@@ -14,6 +15,8 @@ import s from './CodeEditor.module.css';
 
 // Keep editor assets on the same origin; the plain editor remains available.
 if (typeof window !== 'undefined') loader.config({ paths: { vs: '/monaco/vs' } });
+
+const isEditorFontSize = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value >= 12 && value <= 22;
 
 export interface TestCase {
   input: string;
@@ -246,7 +249,7 @@ export default function CodeEditor({
   const [panelHeight, setPanelHeight] = useState(32);
   const [plainEditor, setPlainEditor] = useState(false);
   const [monacoReady, setMonacoReady] = useState(false);
-  const [fontSize, setFontSize] = useState(14);
+  const [fontSize, setFontSize] = useStudyPreference('editor-font-size', 14, isEditorFontSize);
   const [fullscreen, setFullscreen] = useState(false);
   const [isMac, setIsMac] = useState(false);
   const usePlain = touchEditor || plainEditor;
@@ -498,10 +501,10 @@ export default function CodeEditor({
               setPlainEditor(value => !value);
             }}>{usePlain ? 'Включить Monaco' : 'Текстовый редактор'}</button>}
             <div className={s.zoom} role="group" aria-label="Размер шрифта редактора">
-              <button type="button" onClick={() => setFontSize(size => Math.max(touchEditor ? 16 : 12, size - 1))}
+              <button type="button" onClick={() => setFontSize(Math.max(touchEditor ? 16 : 12, fontSize - 1))}
                 aria-label="Уменьшить шрифт"><Minus size={14} /></button>
               <span aria-live="polite">{touchEditor ? Math.max(16, fontSize) : fontSize} px</span>
-              <button type="button" onClick={() => setFontSize(size => Math.min(22, Math.max(touchEditor ? 16 : 12, size) + 1))}
+              <button type="button" onClick={() => setFontSize(Math.min(22, Math.max(touchEditor ? 16 : 12, fontSize) + 1))}
                 aria-label="Увеличить шрифт"><Plus size={14} /></button>
             </div>
           </div>

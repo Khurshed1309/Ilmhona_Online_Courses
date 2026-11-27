@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { activeLessonStep, countsTowardLesson, progressStepSelect, summarizeLessonProgress } from '@/lib/lesson-steps';
+import { activeLessonStep, countsTowardLesson, progressStepSelect, measureStudy, summarizeLessonProgress } from '@/lib/lesson-steps';
 import { CPP_COURSE } from '@/lib/courses';
 import { oldestGroupFirst } from '@/lib/teacher-scope';
 
@@ -48,7 +48,7 @@ export async function GET(req: Request) {
       ? await Promise.all([
           db.lesson.findMany({ where: lesson, select: { id: true, steps: { where: activeLessonStep, select: progressStepSelect } } }),
           db.lessonProgress.findMany({ where: { ...byStudent, lesson }, select: { studentId: true, lessonId: true } }),
-          db.stepProgress.findMany({ where: { ...byStudent, step }, select: { studentId: true, stepId: true } }),
+          db.stepProgress.findMany({ where: { ...byStudent, step }, select: { studentId: true, stepId: true, score: true } }),
         ])
       : [[], [], []] as const;
 
@@ -58,6 +58,8 @@ export async function GET(req: Request) {
     const totalCourseSteps = available.reduce((sum, item) => sum + item.steps.length, 0);
     const lessonKeys = new Set(lessonRecords.map(record => `${record.studentId}:${record.lessonId}`));
     const stepKeys = new Set(stepRecords.map(record => `${record.studentId}:${record.stepId}`));
+    const scores = new Map(stepRecords.map(row => [`${row.studentId}:${row.stepId}`, row.score]));
+    const catalogSteps = lessons.flatMap(item => item.steps);
     const studentsProgress = students.map((student) => {
       let completedLessons = 0;
       let completedSteps = 0;
@@ -72,6 +74,7 @@ export async function GET(req: Request) {
       const percent = totalCourseLessons ? Math.round((completedLessons / totalCourseLessons) * 100) : 0;
       return {
         ...student, completedLessons, percent, completedSteps, solvedTasks,
+        study: measureStudy(catalogSteps, isDone, id => scores.get(`${student.id}:${id}`) ?? 0),
         isLagging: totalCourseLessons > 0 && percent < 30,
       };
     });
@@ -85,6 +88,7 @@ export async function GET(req: Request) {
       selectedCourse: course?.slug ?? null,
       group: teacherGroup ? { id: teacherGroup.id, name: teacherGroup.name, code: teacherGroup.code } : null,
       totalStudents,
+      study: measureStudy(catalogSteps, () => false),
       totalLessons: totalCourseLessons,
       totalSteps: totalCourseSteps,
       totalStudentSteps: totalCourseSteps * totalStudents,
