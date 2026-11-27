@@ -314,7 +314,8 @@ export default function CodeEditor({
   const start = (kind: Busy) => {
     if (active.current || !draftReadyRef.current) return null;
     const controller = new AbortController();
-    const runTimeoutMs = language === 'python' ? 32_000 : 36_000;
+    // C++ can use 40 s for cold compilation and 4 s for execution.
+    const runTimeoutMs = language === 'python' ? 32_000 : 50_000;
     const timeout = setTimeout(() => controller.abort(), kind === 'run' ? runTimeoutMs : 75_000);
     const request = { kind, controller, timeout };
     active.current = request;
