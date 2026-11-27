@@ -147,3 +147,7 @@
 .inlineIO .stdin { min-height: 84px; }
 .inlineIO .results { min-height: 0; }
 .inlineActions { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px; border-top: 1px solid var(--border); }
+
+.resultsHead[data-accepted], .resultsHead[data-rejected] { padding: 8px 10px; border-radius: 8px; }
+.resultsHead[data-accepted] { background-color: var(--success-dim); }
+.resultsHead[data-rejected] { background-color: var(--danger-dim); color: var(--danger); }

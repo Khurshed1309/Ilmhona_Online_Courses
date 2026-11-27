@@ -5,6 +5,7 @@ import Prism from 'prismjs';
 import 'prismjs/components/prism-python';
 import 'prismjs/components/prism-c';
 import 'prismjs/components/prism-cpp';
+import LessonMarkup from './LessonMarkup';
 
 interface MarkdownViewProps {
   content: string;
@@ -160,12 +161,7 @@ export default function MarkdownView({ content, className = '' }: MarkdownViewPr
     return result;
   }, [content]);
 
-  return (
-    <div
-      className={`md-content ${className}`}
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
-  );
+  return <LessonMarkup html={html} className={className} />;
 }
 
 // Lines that start a block of their own and therefore end a paragraph

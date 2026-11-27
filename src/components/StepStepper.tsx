@@ -39,6 +39,7 @@ export function noGrader(step: StepItem) {
 }
 function StepIcon({ step }: { step: StepItem }) {
   if (step.isCompleted) return <Check className={s.check} size={17} strokeWidth={2.8} aria-hidden />;
+  if (noGrader(step)) return <CircleDashed size={17} aria-hidden />;
   const Icon = step.stepType === 'QUIZ' || step.stepType === 'STEPIK_CHOICE' ? HelpCircle
     : step.stepType === 'CODE_PRACTICE' ? Terminal
     : step.stepType === 'VIDEO' ? Video
@@ -72,9 +73,9 @@ export default function StepStepper({ steps, currentStepIndex, onSelectStep }: {
     };
     reveal(ready.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     ready.current = true;
-    const resize = () => reveal(false);
-    window.addEventListener('resize', resize);
-    return () => window.removeEventListener('resize', resize);
+    const resize = new ResizeObserver(() => reveal(false));
+    resize.observe(list);
+    return () => resize.disconnect();
   }, [currentStepIndex]);
 
   useEffect(() => {
@@ -124,7 +125,10 @@ export default function StepStepper({ steps, currentStepIndex, onSelectStep }: {
         </ol>
         <div className={s.meta}>
           {current && <p>Шаг {currentStepIndex + 1} из {steps.length} <span>· {stepType(current)}</span></p>}
-          {eligible.length > 0 && <progress aria-label="Прогресс по доступным шагам" value={completed} max={eligible.length} />}
+          {eligible.length > 0 && <div role="progressbar" aria-label="Прогресс по доступным шагам"
+            aria-valuemin={0} aria-valuemax={eligible.length} aria-valuenow={completed} className={s.meter}>
+            <span style={{ width: completed / eligible.length * 100 + '%' }} />
+          </div>}
           <button type="button" className={s.trigger} aria-label="Все шаги урока" title="Все шаги урока"
             aria-haspopup="dialog" onClick={() => { setTip(null); drawer.current?.showModal(); }}><List size={17} aria-hidden /></button>
         </div>

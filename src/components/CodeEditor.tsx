@@ -629,15 +629,15 @@ export default function CodeEditor({
             </div>
             {runResult && (
               <>
-                {(runResult.ok || runResult.output !== '') && <div className={s.consoleBlock}>
+                {(runResult.ok || runResult.output !== '') && <div className={`${s.consoleBlock} motion-enter`}>
                   <span>Вывод · stdout</span>
                   <pre className={s.ioText}>{runResult.output || <span>Программа ничего не вывела.</span>}</pre>
                   {/^\n+$/.test(runResult.output) && <small>Пустых строк: {runResult.output.length}</small>}
                 </div>}
-                {runResult.detail && <div className={s.consoleBlock}>
+                {runResult.detail && <div className={`${s.consoleBlock} motion-enter`}>
                   <span>Подробности</span><pre className={s.diagnostic}>{runResult.detail}</pre>
                 </div>}
-                {runResult.stderr && <div className={s.consoleBlock}>
+                {runResult.stderr && <div className={`${s.consoleBlock} motion-enter`}>
                   <span>Сообщения · stderr</span><pre className={s.diagnostic}>{runResult.stderr}</pre>
                 </div>}
               </>
@@ -645,7 +645,8 @@ export default function CodeEditor({
           </div>
         </section>
       <section className={s.results} aria-label="Результаты тестов" hidden={panel !== 'tests'}>
-        <div className={s.resultsHead} data-accepted={submitStatus === 'ACCEPTED' || undefined}>
+        <div className={s.resultsHead} data-accepted={submitStatus === 'ACCEPTED' || undefined}
+          data-rejected={Boolean(submitStatus && submitStatus !== 'ACCEPTED') || undefined}>
           <span role="status" aria-live="polite">
             {submitStatus === 'ACCEPTED' && <CheckCircle2 size={17} aria-hidden />}
             {busy === 'submit' ? 'Идёт проверка…' : submitStatus === 'ACCEPTED'
