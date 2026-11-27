@@ -2481,7 +2481,7 @@
     ]
   },
   "5821650": {
-    "solution": "def cleaned(s): return ''.join(c.lower() for c in s if c.isalpha())\nprint('YES' if cleaned(input())==cleaned(input()) else 'NO')\n",
+    "solution": "def cleaned(s): return [c.casefold() for c in s if c.isalpha()]\nprint('YES' if cleaned(input())==cleaned(input()) else 'NO')\n",
     "tests": [
       [
         "Ёж-3!\nёж",
@@ -2494,6 +2494,18 @@
       [
         "АбВ\nА23бв",
         "YES"
+      ],
+      [
+        "ß\nSS",
+        "NO"
+      ],
+      [
+        "Σ\nς",
+        "YES"
+      ],
+      [
+        "ı\nI",
+        "NO"
       ]
     ]
   },
@@ -3509,7 +3521,7 @@
     ]
   },
   "1221991": {
-    "solution": "# объявление функции\ndef is_palindrome(text):\n    s=''.join(c.lower() for c in text if c not in ' ,.!?-')\n    return s==s[::-1]\n\n# считываем данные\ntxt = input()\n\n# вызываем функцию\nprint(is_palindrome(txt))",
+    "solution": "# объявление функции\ndef is_palindrome(text):\n    s=[c.casefold() for c in text if c not in ' ,.!?-']\n    return s==s[::-1]\n\n# считываем данные\ntxt = input()\n\n# вызываем функцию\nprint(is_palindrome(txt))",
     "tests": [
       [
         "А роза упала на лапу Азора.",
@@ -3522,6 +3534,18 @@
       [
         "а1а",
         "True"
+      ],
+      [
+        "ßss",
+        "False"
+      ],
+      [
+        "Σ-ς",
+        "True"
+      ],
+      [
+        "ıI",
+        "False"
       ]
     ],
     "rules": [

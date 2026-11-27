@@ -1,0 +1,93 @@
+name: Stepik course checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stepik-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  grading:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [0, 1, 2]
+    env:
+      STEPIK_TEST_LANE: ${{ matrix.lane }}
+      STEPIK_TEST_LANES: 3
+      STEPIK_TEST_REPORT: grading.json
+      STEPIK_MUTATION_REPORT: mutations.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: node scripts/check-stepik.mjs
+      - run: node scripts/check-stepik-methods.mjs --mutations
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stepik-grading-${{ matrix.lane }}
+          path: |
+            grading.json
+            mutations.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  build-and-progress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ilmhona_ci
+          POSTGRES_USER: ilmhona_ci
+          POSTGRES_PASSWORD: ilmhona_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ilmhona_ci -d ilmhona_ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 15
+    env:
+      DATABASE_URL: postgresql://ilmhona_ci:ilmhona_ci@127.0.0.1:5432/ilmhona_ci
+      DATABASE_URL_UNPOOLED: postgresql://ilmhona_ci:ilmhona_ci@127.0.0.1:5432/ilmhona_ci
+      JWT_SECRET: test-fixture-only-ilmhona-ci-not-for-deployment
+      NEXT_TELEMETRY_DISABLED: '1'
+      STEP_PROGRESS_TEST_ORIGIN: http://127.0.0.1:3100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx --no-install prisma generate
+      - run: npm run build
+      - run: node scripts/verify-stepik-short-answers.mjs
+      - name: Test progress against isolated Postgres
+        run: |
+          npx --no-install prisma db push --skip-generate
+          node prisma/seed.js
+          node prisma/seed-stepik.js --activate
+          node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3100 > next-ci.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --retry 15 --retry-connrefused http://127.0.0.1:3100/api/course > /dev/null
+          node scripts/test-stepik-progress.mjs
+      - if: failure()
+        run: test ! -f next-ci.log || cat next-ci.log

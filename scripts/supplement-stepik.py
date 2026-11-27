@@ -1,5 +1,7 @@
 """Prepare a private ID-indexed supplement without making learner attempts."""
 import argparse
+import csv
+from collections import Counter
 import getpass
 import gzip
 import hashlib
@@ -87,6 +89,37 @@ def download(directory, steps, limit):
     print(f'Сохранено новых авторских записей: {downloaded}')
 
 
+def work_queue(path, steps):
+    os.umask(0o077)
+    with path.open('x', encoding='utf-8-sig', newline='') as file:
+        writer = csv.writer(file)
+        writer.writerow(['step_id', 'kind', 'original_url', 'required_fields'])
+        for step_id, step in steps.items():
+            task = make_skeleton(step)['interaction']
+            writer.writerow([step_id, task['kind'], step['source_url'], ', '.join(key for key in task if key != 'kind')])
+    print(dict(Counter(step['block']['name'] for step in steps.values())))
+
+
+def merge_packs(path, paths, digest, steps):
+    merged = {}
+    for source in paths:
+        pack = json.loads(source.read_text(encoding='utf-8'))
+        if pack.get('sourceDigest') != digest or not isinstance(pack.get('interactions'), dict):
+            raise ValueError(f'Пакет не соответствует исходному курсу: {source.name}')
+        for raw_id, record in pack['interactions'].items():
+            step = steps.get(int(raw_id))
+            if not step or record.get('sourceUrl') != step['source_url'] or record['interaction'].get('kind') != step['block']['name']:
+                raise ValueError(f'Несовпадение ID, ссылки или типа: {raw_id}')
+            if not isinstance(record.get('accepted', []), list):
+                raise ValueError(f'Поле accepted должно быть списком: {raw_id}')
+            key = str(step['id'])
+            if key in merged and merged[key] != record:
+                raise ValueError(f'Два разных варианта для шага {key}')
+            merged[key] = record
+    save(path, {'sourceDigest': digest, 'interactions': merged})
+    print(f'Собрано шагов: {len(merged)}; из них с ключами: {sum(bool(item.get("accepted")) for item in merged.values())}')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, default=ROOT / 'source.json.gz')
@@ -98,9 +131,15 @@ def main():
     author.add_argument('directory', type=Path)
     author.add_argument('--ids', nargs='+', type=int)
     author.add_argument('--limit', type=int)
+    queue = actions.add_parser('queue')
+    queue.add_argument('output', type=Path)
+    queue.add_argument('--ids', nargs='+', type=int)
+    merge = actions.add_parser('merge')
+    merge.add_argument('output', type=Path)
+    merge.add_argument('packs', nargs='+', type=Path)
     args = parser.parse_args()
     digest, steps = load_source(args.source)
-    if args.ids:
+    if getattr(args, 'ids', None):
         unknown = set(args.ids).difference(steps)
         if unknown:
             parser.error(f'Неизвестные или уже укомплектованные ID: {sorted(unknown)}')
@@ -109,6 +148,10 @@ def main():
         if args.limit is not None and args.limit < 1:
             parser.error('--limit должен быть положительным')
         download(args.directory, steps, args.limit)
+    elif args.action == 'queue':
+        work_queue(args.output, steps)
+    elif args.action == 'merge':
+        merge_packs(args.output, args.packs, digest, steps)
     else:
         save(args.output, {'sourceDigest': digest, 'interactions': {
             key: make_skeleton(step) for key, step in steps.items()
