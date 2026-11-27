@@ -17,10 +17,12 @@ function initial(task: StepikInteraction): Answer {
   }
 }
 
-export default function StepikExercise({ task, onCheck, checkedLocally = false }: {
+export default function StepikExercise({ task, onCheck, checkedLocally = false, adapted = false, survey = false }: {
   task: StepikInteraction;
   onCheck?: (answer: Answer) => Promise<boolean>;
   checkedLocally?: boolean;
+  adapted?: boolean;
+  survey?: boolean;
 }) {
   const [answer, setAnswer] = useState(() => initial(task));
   const [pending, setPending] = useState(false);
@@ -40,12 +42,12 @@ export default function StepikExercise({ task, onCheck, checkedLocally = false }
       const selected = answer as number[];
       fields = task.options.map((label, index) => <label key={index} className={s.option}>
         <input name="choice" type={task.multiple ? 'checkbox' : 'radio'} checked={selected.includes(index)}
-          onChange={() => setAnswer(toggle(selected, index, task.multiple))} />{label}
+          onChange={() => setAnswer(toggle(selected, index, task.multiple))} /><span>{label}</span>
       </label>);
       break;
     }
     case 'matching':
-      fields = task.prompts.map((label, index) => <label key={index} className={s.pair}>{label}
+      fields = task.prompts.map((label, index) => <label key={index} className={s.pair}><span>{label}</span>
         <select className="input" value={(answer as number[])[index]} required
           onChange={event => setAnswer((answer as number[]).map((item, i) => i === index ? Number(event.target.value) : item))}>
           <option value="-1" disabled>Выберите соответствие</option>
@@ -103,13 +105,15 @@ export default function StepikExercise({ task, onCheck, checkedLocally = false }
     if (task.kind === 'choice' && !(answer as number[]).length) { setResult('Выберите ответ.'); return; }
     if (task.kind === 'table' && !task.multiple && (answer as number[][]).some(row => row.length === 0)) { setResult('Ответьте в каждой строке.'); return; }
     setPending(true);
-    try { setResult(await onCheck(answer) ? 'Ответ принят.' : 'Ответ пока не принят. Попробуйте ещё раз.'); }
+    try { setResult(await onCheck(answer) ? survey ? 'Ответ сохранён. Опрос без баллов.' : 'Ответ принят.' : 'Ответ пока не принят. Попробуйте ещё раз.'); }
     catch (error) { setResult(error instanceof Error ? error.message : 'Проверка недоступна.'); }
     finally { setPending(false); }
   }}>
-    <fieldset disabled={pending}><legend>Ваш ответ</legend>{fields}</fieldset>
-    {onCheck && <button className="btn btn-primary btn-sm" disabled={pending}>{pending ? 'Проверяем…' : 'Проверить'}</button>}
-    {checkedLocally && <small className={s.checkSource}>Проверочные данные Ilmhona</small>}
+    <fieldset disabled={pending}><legend>{survey ? 'Опрос без баллов' : 'Ваш ответ'}</legend>{fields}</fieldset>
+    {onCheck && <button className="btn btn-primary btn-sm" disabled={pending}>{pending ? 'Сохраняем…' : survey ? 'Сохранить ответ' : 'Проверить'}</button>}
+    {(adapted || checkedLocally) && <small className={s.checkSource}>
+      {adapted ? 'Адаптация Ilmhona' : 'Проверочные данные Ilmhona'}
+    </small>}
     <div role="status">{result}</div>
   </form>;
 }

@@ -12,6 +12,7 @@ const fixedOutputGrader = require('../src/data/stepik-58852/fixed-output-graders
 const expanded = require('../src/data/stepik-58852/expanded-graders.json');
 const verifiedExpanded = new Set(require('../src/data/stepik-58852/verified-expanded.json'));
 const platformCopy = require('../src/data/stepik-58852/platform-copy.json');
+const ilmhonaPack = require('../src/data/stepik-58852/ilmhona-interactions.json');
 const shortAnswers = require('../src/data/stepik-58852/verified-short-answers.json');
 
 const sourceDir = join(__dirname, '../src/data/stepik-58852');
@@ -57,7 +58,9 @@ function buildRevision({ verifyCandidates = false } = {}) {
   const sourcePack = process.env.STEPIK_AUTHOR_PACK;
   const pack = sourcePack ? JSON.parse(readFileSync(sourcePack, 'utf8')) : null;
   if (pack) assert.equal(pack.sourceDigest, sourceDigest);
+  assert.equal(ilmhonaPack.sourceDigest, sourceDigest);
   const interactions = new Map(Object.entries(pack?.interactions ?? {}));
+  const ilmhonaInteractions = new Map(Object.entries(ilmhonaPack.interactions));
   const modules = [], lessons = [], steps = [], audit = [], closed = [];
   const declaredSections = indexById(source.sections);
   const declaredUnits = indexById(source.units);
@@ -90,7 +93,9 @@ function buildRevision({ verifyCandidates = false } = {}) {
         const isCode = kind === 'code';
         assert.ok(types[kind], 'Неподдерживаемый тип ' + kind);
         const originalHtml = block.text ?? '';
-        const { html, changes } = normalizeHtml(originalHtml, original.source_url);
+        const normalized = normalizeHtml(originalHtml, original.source_url);
+        let { html } = normalized;
+        const { changes } = normalized;
         const structured = block.options?.samples ?? [];
         const publicTests = isCode ? originalTests(block) : [];
         assert.deepEqual(publicTests.filter(test => test.origin === 'stepik-sample').map(test => [test.input, test.expectedOutput]), structured);
@@ -139,7 +144,23 @@ function buildRevision({ verifyCandidates = false } = {}) {
           changes.push('Проверка Ilmhona допускает погрешность 0,000000001 при сравнении вещественного результата');
         }
         if (solutionCode) assert.ok(isCode && publicTests.length + checks.length > 0);
-        const authorRecord = interactions.get(String(sourceId));
+        const key = String(sourceId);
+        const authorRecord = interactions.get(key) ?? ilmhonaInteractions.get(key);
+        ilmhonaInteractions.delete(key);
+        const survey = authorRecord?.survey === true;
+        const materialOrigin = authorRecord?.materialOrigin === 'ilmhona' ? 'ilmhona' : null;
+        if (materialOrigin) {
+          assert.ok(missingByType[kind] && kind !== 'string' && kind !== 'number');
+          const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+          changes.push(authorRecord.replacement
+            ? 'Ilmhona: адаптированное условие и варианты'
+            : 'Ilmhona: добавлены варианты к исходному условию');
+          if (authorRecord.replacement) html = '<p>' + escape(authorRecord.replacement) + '</p>';
+          if (authorRecord.conditionAddendum) {
+            html += '<p>' + escape(authorRecord.conditionAddendum) + '</p>';
+            changes.push('Ilmhona: уточнение к упражнению');
+          }
+        }
         const multiple = Boolean(block.options?.is_multiple_choice);
         if (authorRecord) interactions.delete(String(sourceId));
         const record = authorRecord ?? shortAnswers[sourceId];
@@ -148,9 +169,11 @@ function buildRevision({ verifyCandidates = false } = {}) {
         }
         const supplemental = record ? authorInteraction(kind, multiple, record) : null;
         const gradedInteraction = Boolean(supplemental?.accepted.length);
-        const grading = solutionCode || gradedInteraction ? 'verified' : 'unavailable';
+        if (survey) assert.ok(materialOrigin && kind === 'choice' && !gradedInteraction);
+        const available = gradedInteraction || survey;
+        const grading = solutionCode || available ? 'verified' : 'unavailable';
         const video = kind === 'video' ? videoSource(block, original.source_url) : null;
-        const missing = missingByType[kind] && !gradedInteraction ? [missingByType[kind]] : [];
+        const missing = missingByType[kind] && !available ? [missingByType[kind]] : [];
         if (isCode) {
           if (!structured.length) missing.push(solutionCode
             ? 'В выгрузке нет структурированных примеров; проверка Ilmhona по исходному условию'
@@ -167,7 +190,7 @@ function buildRevision({ verifyCandidates = false } = {}) {
           changes.push('Пояснение Ilmhona о служебных элементах оригинала');
         }
         const metadata = { sourceId, sourceUrl: original.source_url, kind, grading, video, missing,
-          multiple, gradingOrigin: !solutionCode && !gradedInteraction ? null
+          multiple, materialOrigin, survey, gradingOrigin: !solutionCode && !available ? null
             : authorRecord ? authorRecord.gradingOrigin ?? 'stepik' : 'ilmhona', ...supplemental };
         if (isCode) Object.assign(metadata, {
           templateHeaderLines, templateFooterLines,
@@ -175,15 +198,16 @@ function buildRevision({ verifyCandidates = false } = {}) {
         });
         steps.push({ id, lessonId, orderIndex, stepType: types[kind], title: heading(originalHtml, lesson.title + ' · ' + (orderIndex + 1)),
           content: html, starterCode, solutionCode, testCases: isCode ? JSON.stringify([...publicTests, ...checks]) : null,
-          quizData: JSON.stringify(metadata), maxScore: original.worth, timeLimitMs: 2500 });
+          quizData: JSON.stringify(metadata), maxScore: survey ? 0 : original.worth, timeLimitMs: 2500 });
         audit.push({ sourceId, sourceUrl: original.source_url, id, lessonId, orderIndex, kind, status: 'imported', grading: ['text', 'video'].includes(kind) ? 'not-applicable' : grading,
-          gradingOrigin: metadata.gradingOrigin ?? '',
+          gradingOrigin: metadata.gradingOrigin ?? '', materialOrigin: materialOrigin ?? '', survey,
           structuredSamples: structured.length, openTableTests: publicTests.filter(test => test.origin === 'stepik-open-table').length,
           localHiddenTests: checks.length, restrictions: [...codeRules].join(", "), hasStarter: Boolean(starterCode), templateHeaderLines, templateFooterLines,
           missing: missing.join('; '), originalHtmlSha256: hash(originalHtml), importedHtmlSha256: hash(html), changes: changes.join('; ') });
       }
     }
   }
+  assert.equal(ilmhonaInteractions.size, 0, 'В пакете Ilmhona есть неизвестные шаги');
   assert.equal(interactions.size, 0, 'В авторском пакете есть неизвестные шаги');
   assert.equal(new Set(modules.map(row => row.id)).size, source.sections.length);
   assert.equal(lessons.length + closed.length, source.units.length);

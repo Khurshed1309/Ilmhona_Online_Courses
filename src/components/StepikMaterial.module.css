@@ -36,3 +36,7 @@
 .checkSource { color: var(--text-muted); margin-inline-start: .75rem; }
 .option { border: 1px solid var(--border); border-radius: var(--radius-sm); transition: border-color var(--motion-fast), background-color var(--motion-fast); }
 .option:has(:checked) { background: var(--primary-dim); border-color: var(--primary-accessible); }
+
+.option > span, .pair > span, .sorting li > span, .blanks > span { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+.option > input { flex: 0 0 auto; }
+.option > span { flex: 1 1 12rem; }
