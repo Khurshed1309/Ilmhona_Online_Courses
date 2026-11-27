@@ -71,38 +71,51 @@ function runWorker(
 ): Promise<RunResult> {
   const started = Date.now();
   return new Promise(resolve => {
+    let deadlineExpired = false;
     const child = execFile(process.execPath, [
       '--max-old-space-size=96', '--wasm-max-mem-pages=2048',
       ...(mode === 'compile' ? ['--no-wasm-tier-up'] : []),
       path.join(process.cwd(), 'scripts/cpp-sandbox.mjs'), mode, artifact,
     ], {
       env: { NODE_ENV: 'production' },
-      timeout,
-      killSignal: 'SIGKILL',
       maxBuffer: 512 * 1024,
       windowsHide: true,
     }, (error, stdout) => {
-      if (error?.killed && error.signal === 'SIGKILL') {
+      clearTimeout(timer);
+      const elapsedMs = Date.now() - started;
+      if (deadlineExpired && error?.signal === 'SIGKILL') {
+        console.warn('[cpp-worker] deadline exceeded', { phase: mode, elapsedMs, limitMs: timeout });
+
         return resolve({
           status: 'TIME_LIMIT_EXCEEDED',
           error: mode === 'compile' ? 'Превышено время компиляции C++.' : 'Превышено время выполнения C++.',
-          executionTimeMs: Date.now() - started,
+          executionTimeMs: elapsedMs,
         });
       }
       if (!error) {
         try {
           const result = JSON.parse(stdout) as RunResult;
-          if (['SUCCESS', 'COMPILATION_ERROR', 'RUNTIME_ERROR'].includes(result.status)) return resolve(result);
+          if (['SUCCESS', 'COMPILATION_ERROR', 'RUNTIME_ERROR'].includes(result.status)) {
+            if (mode === 'compile' && elapsedMs >= 10_000) console.info('[cpp-worker] slow compilation', { status: result.status, elapsedMs });
+            return resolve(result);
+          }
         } catch {
           // Treat missing or invalid worker messages as an execution failure.
         }
       }
+      console.error('[cpp-worker] process failed', { phase: mode, elapsedMs,
+        code: error?.code, signal: error?.signal, invalidResponse: !error });
       resolve({
         status: 'RUNTIME_ERROR',
-        error: 'Не удалось запустить среду C++.',
+        error: mode === 'compile' ? 'Не удалось запустить компилятор C++.' : 'Не удалось запустить программу в среде C++.',
+
         executionTimeMs: Date.now() - started,
       });
     });
+    const timer = setTimeout(() => {
+      deadlineExpired = child.kill('SIGKILL');
+    }, timeout);
+    timer.unref();
     child.stdin?.on('error', () => undefined);
     child.stdin?.end(JSON.stringify(payload));
   });
