@@ -586,8 +586,8 @@ print((ord(min(a)[-1])*ord(max(a)[-1]))**2)
 a=list(iter(input,'КОНЕЦ'))
 print('Минимальная строка ⬇️:',min(a))
 print('Максимальная строка ⬆️:',max(a))
-@5821650 ["Ёж-3!\nёж","a_я\nя a","АбВ\nА23бв"]
-def cleaned(s): return ''.join(c.lower() for c in s if c.isalpha())
+@5821650 ["Ёж-3!\nёж","a_я\nя a","АбВ\nА23бв","ß\nSS","Σ\nς","ı\nI"]
+def cleaned(s): return [c.casefold() for c in s if c.isalpha()]
 print('YES' if cleaned(input())==cleaned(input()) else 'NO')
 @5821649 ["ёж\nкот\nдом","alpha\nAlfa\nZulu"]
 print(*sorted(input() for _ in range(3)))
@@ -802,8 +802,8 @@ print(*merged)
 @1221799 ["1\n3\n4","1\n1\n1","3\n1\n3"] body
 a,b,c=sorted((side1,side2,side3))
 return a+b>c
-@1221991 ["А роза упала на лапу Азора.","ДОМ?","а1а"] body
-s=''.join(c.lower() for c in text if c not in ' ,.!?-')
+@1221991 ["А роза упала на лапу Азора.","ДОМ?","а1а","ßss","Σ-ς","ıI"] body
+s=[c.casefold() for c in text if c not in ' ,.!?-']
 return s==s[::-1]
 @1210456 ["ab\nab","а\nб","q\nqq"] body
 return len(word1)==len(word2) and sum(a!=b for a,b in zip(word1,word2))==1

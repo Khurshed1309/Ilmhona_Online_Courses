@@ -1,0 +1,87 @@
+{
+  "1017268:comparison": {
+    "key": "80d442db4bdd456d2822e8006d756898d1b06674fde621666ce223e731a5a55f",
+    "classification": "equivalent",
+    "reason": "При равных границах оба направления выводят одно и то же число."
+  },
+  "1040086:comparison": {
+    "key": "611b84e050aa675b00d58d94e8840bfb4de76f5b861d8a07031fc68bb221faa9",
+    "classification": "equivalent",
+    "reason": "Ровно в 2 года обе формулы дают 21, числовое сравнение допускает 21.0."
+  },
+  "1109827:comparison": {
+    "key": "addc2cb4577e526f022c113ce819a5f458111b40a3ba62e42651ad5da7d0d29c",
+    "classification": "equivalent",
+    "reason": "При равенстве максимум сохраняет то же значение."
+  },
+  "1158109:arithmetic": {
+    "key": "36e40bf0c06c4077361a437f1f747ae33d3dbe968b7082c113910bc9f2c0781a",
+    "classification": "equivalent",
+    "reason": "Дополнительный внешний проход пуст и завершает цикл без сравнений."
+  },
+  "1158109:comparison": {
+    "key": "8499661b881053bd28280af0614e640e3252e5abed9c249adc6513a2f90e6313",
+    "classification": "method-review",
+    "reason": "Перестановки равных чисел не меняют вывод, но могут лишить алгоритм раннего выхода в отдельных случаях."
+  },
+  "1158109:range-end": {
+    "key": "326d739fbb49819c29ea79d404533656aace7207a481a46f9cc18f5e2bf7a6ab",
+    "classification": "fixed-input",
+    "reason": "Исходный фиксированный список остаётся отсортированным. Для произвольного списка последний проход иногда нужен."
+  },
+  "1184864:comparison": {
+    "key": "f082d8a48cfc48dc2bef2f806ba07cac3981f23f2f29b64f7995812742808daf",
+    "classification": "equivalent",
+    "reason": "Сортировка выбором даёт тот же результат при выборе последнего равного минимума."
+  },
+  "1184864:range-end": {
+    "key": "fda18f3a42d05fb7cca77e0baebd6139798f9c50940b6ec61be22e6be98bb284",
+    "classification": "fixed-input",
+    "reason": "Для конкретного исходного списка последние два элемента уже упорядочены. Общему алгоритму пропуск прохода не эквивалентен."
+  },
+  "1191505:range-end": {
+    "key": "6475a88828de006d97a1d163936ebab734ba8713fc6ceffdc61725e446171462",
+    "classification": "equivalent",
+    "reason": "Число 1000 не является палиндромом."
+  },
+  "1221991:string-method": {
+    "key": "de4d5bba08eda7739a2c2b66acffe4bdc7078f58922c575b8d181a270e877395",
+    "classification": "bug",
+    "reason": "После upper и join строка ßss искусственно становится палиндромом; нужен посимвольный регистронезависимый ключ."
+  },
+  "1222004:range-end": {
+    "key": "3db2d6e3723b7879899584ccbd4f5af79ba51ae47870d0b7dc08738c285f53cc",
+    "classification": "bug",
+    "reason": "Пропуск делителя, равного целому корню, ошибочно считает 4 и 49 простыми."
+  },
+  "5297142:string-method": {
+    "key": "aa173fa0580fa75dda46006ef6d058903f19022b3f0a198d0df34f3dbebaeee6",
+    "classification": "equivalent",
+    "reason": "strip и lstrip одинаково различают пустую или пробельную строку; выводится исходная строка."
+  },
+  "5821650:string-method": {
+    "key": "cee0da39deb63ea3c565e1cf8692cd8d482382eb4e3335f5777c3d2859d91642",
+    "classification": "bug",
+    "reason": "При посимвольном сравнении ß и SS не могут совпадать; upper с последующим join склеивает символы."
+  },
+  "9272741:comparison": {
+    "key": "e72a71cea6ccd73298eb04fbf05bd28a84e965812ecc16b4293c854b6cf7e813",
+    "classification": "equivalent",
+    "reason": "60 не является целой степенью при показателе выше 1; при показателе 1 часы не могут достичь 60."
+  },
+  "983911:comparison": {
+    "key": "9d69c9ae39dfea9c3b1a4b1913b9d60049b1269b885b739fcfe7b3e8b2485232",
+    "classification": "equivalent",
+    "reason": "Добавление нуля не меняет сумму."
+  },
+  "983913:comparison": {
+    "key": "763b36ddac8c6f3b4173e22f19ec798055d353dd51517a3a5b287ea348060f7a",
+    "classification": "equivalent",
+    "reason": "Два числа различны; выбор при равенстве не влияет на ответ."
+  },
+  "984114:comparison": {
+    "key": "d61dc9f709517225177aacceba3bfdd72e2c45302005ab0173b29a473dd21068",
+    "classification": "equivalent",
+    "reason": "Число 1000 не кратно ни 7, ни 17."
+  }
+}
