@@ -27,6 +27,7 @@ export default function StepikExercise({ task, onCheck, checkedLocally = false, 
   const [answer, setAnswer] = useState(() => initial(task));
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState('');
+  const [tone, setTone] = useState<'success' | 'error' | 'note'>('note');
   function toggle(indices: number[], index: number, multiple: boolean) {
     if (!multiple) return [index];
     return indices.includes(index) ? indices.filter(item => item !== index) : [...indices, index];
@@ -101,12 +102,19 @@ export default function StepikExercise({ task, onCheck, checkedLocally = false, 
   return <form className={s.exercise} onSubmit={async event => {
     event.preventDefault();
     if (pending || !onCheck) return;
+    setTone('note');
     if (task.kind === 'matching' && (answer as number[]).includes(-1)) { setResult('Установите все соответствия.'); return; }
     if (task.kind === 'choice' && !(answer as number[]).length) { setResult('Выберите ответ.'); return; }
     if (task.kind === 'table' && !task.multiple && (answer as number[][]).some(row => row.length === 0)) { setResult('Ответьте в каждой строке.'); return; }
     setPending(true);
-    try { setResult(await onCheck(answer) ? survey ? 'Ответ сохранён. Опрос без баллов.' : 'Ответ принят.' : 'Ответ пока не принят. Попробуйте ещё раз.'); }
-    catch (error) { setResult(error instanceof Error ? error.message : 'Проверка недоступна.'); }
+    try {
+      const accepted = await onCheck(answer);
+      setTone(accepted ? 'success' : 'error');
+      setResult(accepted ? survey ? 'Ответ сохранён. Опрос без баллов.' : 'Ответ принят.' : 'Ответ пока не принят. Попробуйте ещё раз.');
+    } catch (error) {
+      setTone('error');
+      setResult(error instanceof Error ? error.message : 'Проверка недоступна.');
+    }
     finally { setPending(false); }
   }}>
     <fieldset disabled={pending}><legend>{survey ? 'Опрос без баллов' : 'Ваш ответ'}</legend>{fields}</fieldset>
@@ -114,6 +122,6 @@ export default function StepikExercise({ task, onCheck, checkedLocally = false, 
     {(adapted || checkedLocally) && <small className={s.checkSource}>
       {adapted ? 'Адаптация Ilmhona' : 'Проверочные данные Ilmhona'}
     </small>}
-    <div role="status">{result}</div>
+    <div role="status">{result && <p key={result} data-tone={tone} className="motion-enter">{result}</p>}</div>
   </form>;
 }

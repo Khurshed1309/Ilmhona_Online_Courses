@@ -3,6 +3,7 @@ import Link from 'next/link';
 import platformCopy from '@/data/stepik-58852/platform-copy.json';
 import type { StepikData } from '@/lib/stepik';
 import s from './StepikMaterial.module.css';
+import LessonMarkup from './LessonMarkup';
 
 const interfaceNotes: Record<number, string> = {
   5652002: 'Это описание курса BEEGEEK на Stepik. Упомянутые сертификаты и награды относятся к оригинальной площадке.',
@@ -16,11 +17,15 @@ const interfaceNotes: Record<number, string> = {
 export default function StepikMaterial({ html, data }: { html: string; data: StepikData }) {
   const [failed, setFailed] = useState(false);
   const adaptation = (platformCopy as Record<string, string | undefined>)[data.sourceId];
-  return <div className={`md-content ${s.material}`}>
+  return <div className={s.material}>
     {interfaceNotes[data.sourceId] && <aside className={s.sourceNote}>{interfaceNotes[data.sourceId]}</aside>}
     {/* Imported HTML is sanitized by seed-stepik.js before storage. */}
-    {adaptation ? <p>{adaptation}</p> : <div onErrorCapture={event => { if (event.target instanceof HTMLImageElement) setFailed(true); }}
-      dangerouslySetInnerHTML={{ __html: html }} />}
+    {adaptation ? <p>{adaptation}</p> : <LessonMarkup html={html} onErrorCapture={event => {
+      if (event.target instanceof HTMLImageElement) {
+        event.target.dataset.failed = '';
+        setFailed(true);
+      }
+    }} />}
     {data.video && <video controls preload="none" playsInline onError={() => setFailed(true)} src={data.video} aria-label="Оригинальное видео Stepik" />}
     {failed && <p className={s.mediaNotice} role="status">Часть медиа не загрузилась. Откройте исходный шаг на Stepik.</p>}
     <p className={s.sourceLinks}><a href={data.sourceUrl} target="_blank" rel="noreferrer">Оригинал на Stepik ↗</a>
