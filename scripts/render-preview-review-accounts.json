@@ -1,0 +1,16 @@
+[
+  {
+    "id": "stepik-pr10-review-teacher",
+    "name": "Преподаватель · тест PR №10",
+    "email": "teacher-pr10@ilmhona.test",
+    "role": "TEACHER",
+    "passwordHash": "$2a$12$yUWxS0VlYuieX7YjrWFCU.S8Q9.xcXoOd2jnTFHnOSlUzKmAT.yUi"
+  },
+  {
+    "id": "stepik-pr10-review-student",
+    "name": "Ученик · тест PR №10",
+    "email": "student-pr10@ilmhona.test",
+    "role": "STUDENT",
+    "passwordHash": "$2a$12$Lmh4qOf0uf7tT33RzV3QwuTgky9qOvqU8HaadZod8djwcf7HawtHO"
+  }
+]
