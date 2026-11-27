@@ -169,7 +169,10 @@ function buildRevision({ verifyCandidates = false } = {}) {
         const metadata = { sourceId, sourceUrl: original.source_url, kind, grading, video, missing,
           multiple, gradingOrigin: !solutionCode && !gradedInteraction ? null
             : authorRecord ? authorRecord.gradingOrigin ?? 'stepik' : 'ilmhona', ...supplemental };
-        if (isCode) Object.assign(metadata, { templateHeaderLines, templateFooterLines });
+        if (isCode) Object.assign(metadata, {
+          templateHeaderLines, templateFooterLines,
+          methodReview: codeRules.size > 0 || [1158109, 1184864].includes(sourceId),
+        });
         steps.push({ id, lessonId, orderIndex, stepType: types[kind], title: heading(originalHtml, lesson.title + ' · ' + (orderIndex + 1)),
           content: html, starterCode, solutionCode, testCases: isCode ? JSON.stringify([...publicTests, ...checks]) : null,
           quizData: JSON.stringify(metadata), maxScore: original.worth, timeLimitMs: 2500 });

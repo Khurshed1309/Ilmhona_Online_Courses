@@ -16,6 +16,7 @@ export interface StepikData {
   video: string | null;
   gradingOrigin?: 'ilmhona' | 'stepik' | null;
   missing: string[];
+  methodReview?: boolean;
   interaction?: StepikInteraction;
 }
 
@@ -42,8 +43,8 @@ export function readStepik(id: string, raw: string | null): PrivateStepik | null
 export function publicStepik(id: string, raw: string | null): StepikData | null {
   const data = readStepik(id, raw);
   if (!data) return null;
-  const { sourceId, kind, sourceUrl, grading, gradingOrigin, video, missing, interaction } = data;
-  return { sourceId, kind, sourceUrl, grading, gradingOrigin, video, missing, interaction };
+  const { sourceId, kind, sourceUrl, grading, gradingOrigin, video, missing, interaction, methodReview } = data;
+  return { sourceId, kind, sourceUrl, grading, gradingOrigin, video, missing, interaction, methodReview };
 }
 
 const decimalPattern = /^([+-]?)(?:(\d+)(?:[.,](\d*))?|[.,](\d+))(?:e([+-]?\d+))?$/i;

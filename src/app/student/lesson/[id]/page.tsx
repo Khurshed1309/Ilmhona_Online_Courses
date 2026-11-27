@@ -390,6 +390,9 @@ function LessonPlayer({ lessonId }: { lessonId: string }) {
               <h1 ref={title} tabIndex={-1}>{imported ? lesson.title : task.heading}</h1>
               {task.difficulty && <p className={s.difficulty}>{task.difficulty}</p>}
               {imported ? <StepikMaterial html={step.content} data={imported} /> : <MarkdownView content={task.body} />}
+              {imported?.methodReview && canSubmit && <p className={s.context}>
+                Соблюдайте указанный в условии способ решения. Преподаватель может проверить алгоритм по вашему коду.
+              </p>}
               {imported && !canSubmit && <aside className={s.importedNotice}>
                 <strong>Зачёт пока недоступен</strong>
                 <p>Запускайте код с открытыми или своими данными. Можно перейти к следующему шагу.</p>

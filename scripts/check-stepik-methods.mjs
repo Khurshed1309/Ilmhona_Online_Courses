@@ -38,7 +38,12 @@ for (const { id, correct, wrong } of teachingChecks) {
   assert.equal((await submit(step, correct)).status, 'ACCEPTED', id + ' alternative');
   for (const variant of wrong) assert.equal((await submit(step, variant)).status, 'WRONG_ANSWER', id + ' wrong variant');
 }
-console.log('WASI: two independently written alternatives accepted and five realistic incorrect variants rejected.');
+const password = graded.find(step => step.id === '1222004');
+const skipsSquareRoot = password.source.replace('isqrt(b)+1', 'isqrt(b)');
+assert.notEqual(skipsSquareRoot, password.source);
+assert.equal((await submit(password, skipsSquareRoot)).status, 'WRONG_ANSWER', '1222004 missing square root divisor');
+
+console.log('WASI: two independently written alternatives accepted and six realistic incorrect variants rejected.');
 
 if (!process.argv.includes('--mutations')) process.exit(0);
 const lane = Number(process.env.STEPIK_TEST_LANE ?? 0);

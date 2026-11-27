@@ -825,7 +825,7 @@ for c in text:
     balance+=1 if c=='(' else -1
     if balance<0: return False
 return balance==0
-@1222004 ["101:2:2","11:1:2","11:13:3","11:13:2:2"] body
+@1222004 ["101:2:2","11:1:2","11:13:3","11:13:2:2","121:4:12","121:49:12","121:47:12"] body
 from math import isqrt
 parts=password.split(':')
 if len(parts)!=3 or not all(s.isdecimal() and int(s)>0 for s in parts): return False
