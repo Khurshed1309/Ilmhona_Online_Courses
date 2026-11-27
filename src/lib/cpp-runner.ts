@@ -44,8 +44,8 @@ export interface RunResult {
 const MAX_SOURCE_BYTES = 64 * 1024;
 const MAX_INPUT_BYTES = 16 * 1024;
 const MAX_TESTS = 32;
-// A cold Clang module on a small instance can take longer to initialize than the program to compile.
-const COMPILE_TIMEOUT_MS = 26_000;
+// Cold Clang compilation on the Render preview was measured at 24.46 s. Keep headroom for startup.
+const COMPILE_TIMEOUT_MS = 40_000;
 const GRADE_BUDGET_MS = 16_000;
 const state = globalThis as typeof globalThis & { ilmhonaCppActive?: boolean };
 
