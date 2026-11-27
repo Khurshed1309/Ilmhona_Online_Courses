@@ -72,6 +72,7 @@ const failures = [];
 for (const step of selected) {
   const mutations = [];
   const { mutations: candidates, alternative: [alternative, rewrite] } = variants[step.id];
+  if (!Object.keys(candidates).length) failures.push({ id: step.id, missingMutation: true });
   const correct = await submit(step, alternative);
   if (correct.status !== 'ACCEPTED') failures.push({ id: step.id, alternative: rewrite, status: correct.status });
   // A common per-exercise mistake: leaving debug text in the final output.

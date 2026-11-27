@@ -51,7 +51,12 @@ const busy = await runCppCode('int main() { return 0; }');
 assert.equal(busy.status, 'RUNTIME_ERROR');
 assert.match(busy.error ?? '', /занята/);
 assert.equal((await active).status, 'SUCCESS');
-console.log('Validated C++17, Unicode input/output, separated stderr, empty output, errors, grading, and concurrency.');
+const endless = await runCppCode('int main() { volatile unsigned i = 0; for (;;) ++i; }');
+assert.equal(endless.status, 'TIME_LIMIT_EXCEEDED', JSON.stringify(endless));
+assert.match(endless.error ?? '', /выполнения C\+\+/);
+console.log('Validated C++17, Unicode input/output, separated stderr, empty output, errors, grading, timeout, and concurrency.');
+
+if (process.argv.includes('--smoke')) process.exit(0);
 
 const coursePath = process.argv[2] ?? new URL('../src/data/curriculum-compiled.json', import.meta.url);
 const curriculum = JSON.parse(await readFile(coursePath, 'utf8'));

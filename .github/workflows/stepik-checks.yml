@@ -79,6 +79,8 @@ jobs:
       - run: npx --no-install prisma generate
       - run: npm run build
       - run: node scripts/verify-stepik-short-answers.mjs
+      - run: python3 scripts/test-stepik-collector.py
+      - run: node scripts/test-cpp-sandbox.mjs --smoke
       - name: Test progress against isolated Postgres
         run: |
           npx --no-install prisma db push --skip-generate
