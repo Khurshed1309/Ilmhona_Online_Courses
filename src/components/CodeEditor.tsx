@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useStudyPreference } from '@/lib/study-preferences';
 import { matchesPythonOutput } from '@/lib/python-output.cjs';
+import { executionLabels, executionStreamType, type ExecutionEvent } from '@/lib/execution-events';
 import { useTheme } from '@/components/ThemeProvider';
 import { useDismissibleDetails } from './useDismissibleDetails';
 import ResizeHandle from './ResizeHandle';
@@ -79,16 +80,40 @@ const PANELS: { id: Panel; label: string }[] = [
   { id: 'tests', label: 'Результаты тестов' },
 ];
 type Busy = 'run' | 'submit';
-type ActiveRequest = { kind: Busy; controller: AbortController; timeout: ReturnType<typeof setTimeout> };
+type ActiveRequest = { started: number; kind: Busy; controller: AbortController; timeout: ReturnType<typeof setTimeout> };
 
 const STARTER = '#include <iostream>\nusing namespace std;\n\nint main() {\n    // Ваше решение\n    return 0;\n}\n';
 const text = (value: unknown) => typeof value === 'string' ? value : '';
-const readJson = async (res: Response) => {
-  const data: unknown = await res.json().catch(() => null);
-  return data && typeof data === 'object' && !Array.isArray(data)
-    ? data as Record<string, unknown>
-    : null;
-};
+const asRecord = (data: unknown): Record<string, unknown> | null =>
+  data && typeof data === 'object' && !Array.isArray(data) ? data as Record<string, unknown> : null;
+
+async function readExecution(res: Response, onProgress: (event: ExecutionEvent) => void) {
+  if (!res.headers.get('content-type')?.includes(executionStreamType) || !res.body) {
+    return { ok: res.ok, data: asRecord(await res.json().catch(() => null)) };
+  }
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = '';
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) return { ok: false, data: null };
+      buffer += value;
+      const records = buffer.split('\n');
+      buffer = records.pop() ?? '';
+      for (const line of records) {
+        const message = JSON.parse(line);
+        if (message.type === 'progress' && Object.hasOwn(executionLabels, message.stage)) {
+          onProgress({ stage: message.stage, total: message.total, completed: message.completed });
+        } else if (message.type === 'result') {
+          return { ok: message.status >= 200 && message.status < 300, data: asRecord(message.data) };
+        }
+      }
+    }
+  } finally {
+    await reader.cancel().catch(() => undefined);
+    reader.releaseLock();
+  }
+}
 
 function displayComparable(value: string, language: 'cpp' | 'python') {
   const lines = value.replace(/\r\n?/g, '\n');
@@ -99,7 +124,7 @@ function displayComparable(value: string, language: 'cpp' | 'python') {
 
 function asRunState(
   data: Record<string, unknown> | null,
-  response: Response,
+  response: { ok: boolean },
   source: Source,
   language: 'python' | 'cpp',
 ): RunState {
@@ -265,6 +290,14 @@ export default function CodeEditor({
 
   const active = useRef<ActiveRequest | null>(null);
   const [busy, setBusy] = useState<Busy | null>(null);
+  const [stage, setStage] = useState<ExecutionEvent | null>(null);
+  const [waitingSeconds, setWaitingSeconds] = useState(0);
+  useEffect(() => {
+    const request = active.current;
+    if (!busy || !request) return;
+    const timer = setInterval(() => setWaitingSeconds(Math.floor((performance.now() - request.started) / 1000)), 250);
+    return () => clearInterval(timer);
+  }, [busy]);
   const [runSource, setRunSource] = useState<Source | null>(null);
   const [runResult, setRunResult] = useState<RunState | null>(null);
   const [submitStatus, setSubmitStatus] = useState<string | null>(null);
@@ -314,11 +347,12 @@ export default function CodeEditor({
   const start = (kind: Busy) => {
     if (active.current || !draftReadyRef.current) return null;
     const controller = new AbortController();
-    // C++ can use 40 s for cold compilation and 4 s for execution.
-    const runTimeoutMs = language === 'python' ? 32_000 : 50_000;
-    const timeout = setTimeout(() => controller.abort(), kind === 'run' ? runTimeoutMs : 75_000);
-    const request = { kind, controller, timeout };
+    // The client budget covers admission, the bounded server job and transport.
+    const timeout = setTimeout(() => controller.abort(), kind === 'run' ? 84_000 : 95_000);
+    const request = { kind, controller, timeout, started: performance.now() };
     active.current = request;
+    setStage(null);
+    setWaitingSeconds(0);
     setBusy(kind);
     return request;
   };
@@ -357,12 +391,14 @@ export default function CodeEditor({
     try {
       const res = await fetch('/api/code/run', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Accept: executionStreamType },
         body: JSON.stringify({ code, input: stdin, language }),
         signal: request.controller.signal,
       });
-      const data = await readJson(res);
-      if (active.current === request) setRunResult(asRunState(data, res, source, language));
+      const response = await readExecution(res, event => {
+        if (active.current === request && mounted.current) setStage(event);
+      });
+      if (active.current === request) setRunResult(asRunState(response.data, response, source, language));
     } catch {
       if (active.current === request) {
         const timedOut = request.controller.signal.aborted;
@@ -391,15 +427,17 @@ export default function CodeEditor({
     try {
       const res = await fetch('/api/code/submit', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Accept: executionStreamType },
         body: JSON.stringify({ code, stepId, assignmentId, taskIndex }),
         signal: request.controller.signal,
       });
-      const data = await readJson(res);
+      const { ok, data } = await readExecution(res, event => {
+        if (active.current === request && mounted.current) setStage(event);
+      });
       if (active.current !== request) return;
-      if (res.ok && data?.status === 'ACCEPTED') onSubmissionSuccess?.(typeof data.score === 'number' ? data.score : 10);
+      if (ok && data?.status === 'ACCEPTED') onSubmissionSuccess?.(typeof data.score === 'number' ? data.score : 10);
       if (!mounted.current) return;
-      if (!res.ok || !data || !text(data.status)) {
+      if (!ok || !data || !text(data.status)) {
         setSubmitStatus('NETWORK_ERROR');
         setSubmitCompiler(text(data?.error) || 'Сервер не вернул результат проверки.');
         return;
@@ -453,6 +491,9 @@ export default function CodeEditor({
           sample.unorderedLines, sample.ignoreFinalSpace, sample.ignoreEmptyArtifact, sample.numericRelativeTolerance)
       : displayComparable(runResult.output, language) === displayComparable(sample.expectedOutput, language)
     : null;
+  const stageLabel = stage ? executionLabels[stage.stage] : 'Соединяемся с сервером';
+  const testCounter = stage?.total && typeof stage.completed === 'number' ? ` · ${stage.completed}/${stage.total}` : '';
+  const elapsedStatus = <><span>{stageLabel}{testCounter}</span><span aria-hidden> · {waitingSeconds} с</span></>;
   const shortcut = `${isMac ? '⌘' : 'Ctrl'}+Enter`;
 
   const visiblePanel = inlineIO || (touchEditor ? mobileResult : panelOpen);
@@ -611,7 +652,7 @@ export default function CodeEditor({
           </div>
           <div className={s.panelBody} aria-busy={busy === 'run'}>
             <div className={s.runStatus} role="status" aria-live="polite" aria-atomic="true">
-              {busy === 'run' ? <span>Запускаем… {runSource?.label}</span>
+              {busy === 'run' ? elapsedStatus
                 : runResult ? (
                   <>
                     <b className="motion-enter" data-tone={runResult.ok ? 'normal' : 'error'}>
@@ -649,7 +690,7 @@ export default function CodeEditor({
           data-rejected={Boolean(submitStatus && submitStatus !== 'ACCEPTED') || undefined}>
           <span role="status" aria-live="polite">
             {submitStatus === 'ACCEPTED' && <CheckCircle2 size={17} aria-hidden />}
-            {busy === 'submit' ? 'Идёт проверка…' : submitStatus === 'ACCEPTED'
+            {busy === 'submit' ? elapsedStatus : submitStatus === 'ACCEPTED'
               ? `Принято${scoreAchieved !== null ? ` · +${scoreAchieved}` : ''}`
               : submitStatus === 'NETWORK_ERROR' ? 'Проверка недоступна'
                 : submitStatus ? 'Не пройдено' : 'Отправьте код, чтобы проверить решение.'}

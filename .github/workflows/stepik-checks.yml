@@ -83,6 +83,7 @@ jobs:
       - run: python3 scripts/build-stepik-interactions.py --check
       - run: node scripts/verify-stepik-interactions.mjs
       - run: node scripts/test-cpp-sandbox.mjs --smoke
+      - run: node scripts/test-execution-pooling.mjs
       - name: Test progress against isolated Postgres
         run: |
           npx --no-install prisma db push --skip-generate

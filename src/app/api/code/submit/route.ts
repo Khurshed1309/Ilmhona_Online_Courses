@@ -3,13 +3,26 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { refreshLessonProgress } from '@/lib/lesson-progress-store';
-import { cppRunnerBusy, submitCppCode, TestCase } from '@/lib/cpp-runner';
+import { submitCppCode, type TestCase } from '@/lib/cpp-runner';
 import { courseLanguage } from '@/lib/courses';
-import { pythonRunnerBusy, submitPythonCode } from '@/lib/python-runner';
+import { submitPythonCode } from '@/lib/python-runner';
 
-export async function POST(req: Request) {
+import { executionQueue } from '@/lib/execution-queue';
+import { executionResponse, executionJson } from '@/lib/execution-response';
+import type { ExecutionProgress } from '@/lib/execution-events';
+
+export const runtime = 'nodejs';
+
+export function POST(req: Request) {
+  return executionResponse(req, (progress, signal) => submitCode(req, progress, signal));
+}
+
+async function submitCode(req: Request, progress: ExecutionProgress, signal: AbortSignal) {
+  const started = performance.now();
   try {
+    progress({ stage: 'auth' });
     const user = await getCurrentUser();
+    const auth = performance.now() - started;
     if (!user) {
       return NextResponse.json(
         { error: 'Требуется авторизация для отправки решения' },
@@ -42,6 +55,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Выберите задачу' }, { status: 400 });
     }
 
+    progress({ stage: 'loading' });
+    const readStarted = performance.now();
     let language: 'cpp' | 'python' = 'cpp';
     let testCases: TestCase[] = [];
     let maxScore = 10;
@@ -51,7 +66,9 @@ export async function POST(req: Request) {
     if (stepId) {
       const step = await db.lessonStep.findUnique({
         where: { id: stepId },
-        include: { lesson: { include: { module: { include: { course: true } } } } },
+        select: { orderIndex: true, stepType: true, id: true, quizData: true, lessonId: true,
+          maxScore: true, timeLimitMs: true, testCases: true,
+          lesson: { select: { module: { select: { course: { select: { isPublished: true, slug: true } } } } } } },
       });
 
       if (!step?.lesson.module.course.isPublished || step.orderIndex < 0 || step.stepType !== 'CODE_PRACTICE') {
@@ -82,7 +99,9 @@ export async function POST(req: Request) {
     } else if (assignmentId) {
       const assignment = await db.assignment.findUnique({
         where: { id: assignmentId },
-        include: { step: true, module: { include: { course: true } } },
+        select: { groupId: true, maxScore: true, testCases: true,
+          step: { select: { id: true, quizData: true, testCases: true } },
+          module: { select: { course: { select: { isPublished: true, slug: true } } } } },
       });
 
       if (!assignment?.module.course.isPublished ||
@@ -128,117 +147,123 @@ export async function POST(req: Request) {
     if (Buffer.byteLength(code) > 65_536) {
       return NextResponse.json({ error: 'Код превышает 64 КБ' }, { status: 400 });
     }
-    if (pythonRunnerBusy() || (language === 'cpp' && cppRunnerBusy())) {
-      return NextResponse.json({ error: 'Проверка занята. Повторите через несколько секунд.' }, { status: 429 });
-    }
-    const result = await (language === 'python' ? submitPythonCode : submitCppCode)(code, testCases, maxScore, timeLimitMs);
+    const dbRead = performance.now() - readStarted;
+    const enqueued = performance.now();
+    const response = await executionQueue.schedule(user.userId, signal, progress, async () => {
+      const queue = performance.now() - enqueued;
+      const result = await (language === 'python' ? submitPythonCode : submitCppCode)(
+        code, testCases, maxScore, timeLimitMs, { owner: user.userId, progress });
+      progress({ stage: 'saving' });
+      const saveStarted = performance.now();
 
-    // Save submission to database
-    const submission = await db.submission.create({
-      data: {
-        studentId: user.userId,
-        stepId: stepId || undefined,
-        assignmentId: assignmentId || undefined,
-        code,
-        language,
-        status: result.status,
-        score: result.score || 0,
-        executionTimeMs: result.executionTimeMs,
-        compilerOutput: result.compilerOutput,
-        testResults: result.testResults ? JSON.stringify(result.testResults) : null,
-      },
-    });
-
-    const isAccepted = result.status === 'ACCEPTED';
-    const unlockedAchievements: string[] = [];
-    let lessonProgressInfo: Awaited<ReturnType<typeof refreshLessonProgress>> | null = null;
-
-    if (stepId) {
-      // Check existing progress to never revoke already accepted step
-      const existingProg = await db.stepProgress.findUnique({
-        where: {
-          studentId_stepId: {
-            studentId: user.userId,
-            stepId,
-          },
-        },
-      });
-
-      const stepCompleted = existingProg?.isCompleted || isAccepted;
-
-      // Update StepProgress
-      await db.stepProgress.upsert({
-        where: {
-          studentId_stepId: {
-            studentId: user.userId,
-            stepId,
-          },
-        },
-        update: {
-          isCompleted: stepCompleted,
-          score: Math.max(existingProg?.score || 0, result.score || 0),
-          lastCode: code,
-          completedAt: stepCompleted ? (existingProg?.completedAt || new Date()) : undefined,
-        },
-        create: {
+      // Save submission to database
+      const submission = await db.submission.create({
+        data: {
           studentId: user.userId,
-          stepId,
-          isCompleted: isAccepted,
+          stepId: stepId || undefined,
+          assignmentId: assignmentId || undefined,
+          code,
+          language,
+          status: result.status,
           score: result.score || 0,
-          lastCode: code,
-          completedAt: isAccepted ? new Date() : undefined,
+          executionTimeMs: result.executionTimeMs,
+          compilerOutput: result.compilerOutput,
+          testResults: result.testResults ? JSON.stringify(result.testResults) : null,
         },
       });
 
-      if (targetLessonId) {
-        lessonProgressInfo = await refreshLessonProgress(user.userId, targetLessonId);
-      }
-    }
+      const isAccepted = result.status === 'ACCEPTED';
+      const unlockedAchievements: string[] = [];
+      let lessonProgressInfo: Awaited<ReturnType<typeof refreshLessonProgress>> | null = null;
 
-    // Award Achievements
-    if (result.status !== 'COMPILATION_ERROR') {
-      const firstCodeAch = await db.achievement.findUnique({ where: { code: 'FIRST_CODE' } });
-      if (firstCodeAch) {
-        const hasIt = await db.userAchievement.findUnique({
-          where: { userId_achievementId: { userId: user.userId, achievementId: firstCodeAch.id } },
+      if (stepId) {
+        // Check existing progress to never revoke already accepted step
+        const existingProg = await db.stepProgress.findUnique({
+          where: {
+            studentId_stepId: {
+              studentId: user.userId,
+              stepId,
+            },
+          },
         });
-        if (!hasIt) {
-          await db.userAchievement.create({
-            data: { userId: user.userId, achievementId: firstCodeAch.id },
-          });
-          unlockedAchievements.push(firstCodeAch.title);
+
+        const stepCompleted = existingProg?.isCompleted || isAccepted;
+
+        // Update StepProgress
+        await db.stepProgress.upsert({
+          where: {
+            studentId_stepId: {
+              studentId: user.userId,
+              stepId,
+            },
+          },
+          update: {
+            isCompleted: stepCompleted,
+            score: Math.max(existingProg?.score || 0, result.score || 0),
+            lastCode: code,
+            completedAt: stepCompleted ? (existingProg?.completedAt || new Date()) : undefined,
+          },
+          create: {
+            studentId: user.userId,
+            stepId,
+            isCompleted: isAccepted,
+            score: result.score || 0,
+            lastCode: code,
+            completedAt: isAccepted ? new Date() : undefined,
+          },
+        });
+
+        if (targetLessonId) {
+          lessonProgressInfo = await refreshLessonProgress(user.userId, targetLessonId);
         }
       }
-    }
 
-    if (isAccepted) {
-      // Check total accepted submissions
-      const acceptedCount = await db.submission.count({
-        where: { studentId: user.userId, status: 'ACCEPTED' },
-      });
-
-      if (acceptedCount >= 10) {
-        const sol10 = await db.achievement.findUnique({ where: { code: 'SOLVER_10' } });
-        if (sol10) {
+      // Award Achievements
+      if (result.status !== 'COMPILATION_ERROR') {
+        const firstCodeAch = await db.achievement.findUnique({ where: { code: 'FIRST_CODE' } });
+        if (firstCodeAch) {
           const hasIt = await db.userAchievement.findUnique({
-            where: { userId_achievementId: { userId: user.userId, achievementId: sol10.id } },
+            where: { userId_achievementId: { userId: user.userId, achievementId: firstCodeAch.id } },
           });
           if (!hasIt) {
             await db.userAchievement.create({
-              data: { userId: user.userId, achievementId: sol10.id },
+              data: { userId: user.userId, achievementId: firstCodeAch.id },
             });
-            unlockedAchievements.push(sol10.title);
+            unlockedAchievements.push(firstCodeAch.title);
           }
         }
       }
-    }
 
-    return NextResponse.json({
-      ...result,
-      submissionId: submission.id,
-      lessonProgress: lessonProgressInfo,
-      unlockedAchievements,
+      if (isAccepted) {
+        // Check total accepted submissions
+        const acceptedCount = await db.submission.count({
+          where: { studentId: user.userId, status: 'ACCEPTED' },
+        });
+
+        if (acceptedCount >= 10) {
+          const sol10 = await db.achievement.findUnique({ where: { code: 'SOLVER_10' } });
+          if (sol10) {
+            const hasIt = await db.userAchievement.findUnique({
+              where: { userId_achievementId: { userId: user.userId, achievementId: sol10.id } },
+            });
+            if (!hasIt) {
+              await db.userAchievement.create({
+                data: { userId: user.userId, achievementId: sol10.id },
+              });
+              unlockedAchievements.push(sol10.title);
+            }
+          }
+        }
+      }
+
+      return executionJson({
+        ...result,
+        submissionId: submission.id,
+        lessonProgress: lessonProgressInfo,
+        unlockedAchievements,
+      }, { auth, dbRead, queue, persist: performance.now() - saveStarted, total: performance.now() - started });
     });
+    return response ?? NextResponse.json({ error: 'Очередь проверки занята. Повторите через несколько секунд.' }, { status: 429 });
   } catch {
     return NextResponse.json(
       { error: 'Не удалось проверить решение. Повторите попытку.' },
