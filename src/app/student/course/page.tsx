@@ -1,5 +1,6 @@
 'use client';
 
+import { lessonHref } from '@/lib/lesson-address.cjs';
 import StudyMetrics from '@/components/StudyMetrics';
 import LearningRing from '@/components/LearningRing';
 import { type StudyCounts } from '@/lib/study-metrics';
@@ -141,7 +142,7 @@ function CourseTree() {
               return (
                 <section key={module.id} id={`week-${module.weekNumber}`} className={s.module} data-current={active || undefined} data-complete={eligible > 0 && done === eligible || undefined} data-final={final || undefined}>
                   <h2>
-                    <button type="button" aria-expanded={open} aria-controls={`lessons-${module.id}`}
+                    <button type="button" aria-expanded={open} aria-controls={`lessons-${module.weekNumber}`}
                       disabled={!!term} onClick={() => setExpanded((prev) => ({ ...prev, [module.weekNumber]: !open }))}>
                       <span className={s.chapterIcon}><ChapterIcon size={23} aria-hidden /></span>
                       <span className={s.chapterName}>{module.title}
@@ -151,10 +152,10 @@ function CourseTree() {
                       <ChevronDown size={16} aria-hidden />
                     </button>
                   </h2>
-                  <div id={`lessons-${module.id}`} className={s.modulePanel} data-open={open || undefined} inert={!open}><div><ul>
+                  <div id={`lessons-${module.weekNumber}`} className={s.modulePanel} data-open={open || undefined} inert={!open}><div><ul>
                     {lessons.map((lesson) => (
                       <li key={lesson.id}>
-                        <Link href={`/student/lesson/${lesson.id}`} prefetch={false}
+                        <Link href={lessonHref(lesson.id)} prefetch={false}
                           aria-current={lesson.id === lastLesson ? 'location' : undefined}
                           data-state={lesson.totalSteps === 0 ? 'unavailable' : lesson.isCompleted ? 'done' : lesson.id === nextLesson?.id ? 'current' : lesson.completedSteps ? 'started' : 'new'}>
                           <span className={s.lessonIcon} aria-hidden>{lesson.totalSteps === 0 ? <CircleDashed size={17} /> : lesson.isCompleted ?

@@ -1,3 +1,4 @@
+import { storedLessonId } from '@/lib/lesson-address.cjs';
 import { combineStudyCounts } from '@/lib/study-metrics';
 import { publicStepik } from '@/lib/stepik';
 import { NextResponse } from 'next/server';
@@ -12,7 +13,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id: lessonId } = await params;
+    const lessonId = storedLessonId((await params).id);
     const user = await getCurrentUser();
 
     const lesson = await db.lesson.findUnique({

@@ -1,5 +1,6 @@
 'use client';
 
+import { lessonHref } from '@/lib/lesson-address.cjs';
 import LearningRing from '@/components/LearningRing';
 import Image from 'next/image';
 import { type StudyCounts } from '@/lib/study-metrics';
@@ -146,7 +147,7 @@ export default function StudentDashboard() {
                 <strong>{lesson.title}</strong>
                 <small>{remaining} {plural(remaining, 'шаг', 'шага', 'шагов')} до завершения урока</small>
               </div>
-              <Link href={`/student/lesson/${lesson.id}`} className="btn btn-primary">Продолжить обучение <ArrowRight size={19} aria-hidden /></Link>
+              <Link href={lessonHref(lesson.id)} className="btn btn-primary">Продолжить обучение <ArrowRight size={19} aria-hidden /></Link>
             </> : <p>{courses.length ? 'Все доступные уроки пройдены.' : 'Курсы пока не опубликованы.'}</p>}
           </div>
           <Image className={s.heroArt} src="/ilmhona-learning.webp" alt="" width={900} height={600} unoptimized priority />
@@ -193,7 +194,7 @@ export default function StudentDashboard() {
             <section className={s.panel} aria-labelledby="recent-topics">
               <header><Flag aria-hidden /><h2 id="recent-topics">Недавно пройдено</h2></header>
               {recent.length ? <ul className={s.list}>{recent.map(item => <li key={item.id}>
-                <Link href={`/student/lesson/${item.id}`}>{item.title}</Link>
+                <Link href={lessonHref(item.id)}>{item.title}</Link>
                 <span>{item.course === CPP_COURSE ? 'C++' : 'Python'}</span>
               </li>)}</ul> : <p>Здесь появятся завершённые уроки.</p>}
             </section>

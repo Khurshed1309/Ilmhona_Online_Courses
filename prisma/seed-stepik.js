@@ -3,6 +3,7 @@ const { createHash } = require('node:crypto');
 const { readFileSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { gunzipSync } = require('node:zlib');
+const { mediaHref } = require('../scripts/course-media.cjs');
 const { normalizeHtml, originalTests, heading, safeUrl } = require('../scripts/stepik-html.cjs');
 const graders = require('../src/data/stepik-58852/ilmhona-graders.cjs');
 const authorInteraction = require('../scripts/stepik-interactions.cjs');
@@ -48,7 +49,8 @@ function indexById(rows) {
 function videoSource(block, source) {
   const videos = (block.video?.urls ?? []).map(({ url, quality }) => ({ url: safeUrl(url, source), quality: Number(quality) }))
     .filter(({ url }) => url && /^https:\/\/cdn\.stepik\.net\/video\//.test(url));
-  return videos.sort((a, b) => b.quality - a.quality)[0]?.url ?? null;
+  const best = videos.sort((a, b) => b.quality - a.quality)[0];
+  return best ? mediaHref(best.url, 'video') : null;
 }
 
 function buildRevision({ verifyCandidates = false } = {}) {
@@ -96,11 +98,13 @@ function buildRevision({ verifyCandidates = false } = {}) {
         const originalHtml = block.text ?? '';
         const replacements = editorialCopy[sourceId] ?? [];
         const adapt = value => replacements.reduce((text, [before, after]) => text.replaceAll(before, after), value);
-        const displayHtml = adapt(originalHtml);
+        const replacement = platformCopy[sourceId];
+        const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+        const displayHtml = replacement ? replacement.split('\n\n').map(value => '<p>' + escape(value) + '</p>').join('') : adapt(originalHtml);
         const normalized = normalizeHtml(displayHtml, original.source_url, declaredLessons);
         let { html } = normalized;
         const { changes } = normalized;
-        if (displayHtml !== originalHtml) changes.push('Ilmhona: редакционная адаптация текста или примеров без изменения учебной цели');
+        if (!replacement && displayHtml !== originalHtml) changes.push('Ilmhona: редакционная адаптация текста или примеров без изменения учебной цели');
         const structured = block.options?.samples ?? [];
         const publicTests = isCode ? originalTests(block) : [];
         assert.deepEqual(publicTests.filter(test => test.origin === 'stepik-sample').map(test => [test.input, test.expectedOutput]), structured);
@@ -112,14 +116,15 @@ function buildRevision({ verifyCandidates = false } = {}) {
         }
         // Ilmhona runs Python 3.11. Use the nearest lower original template when present.
         const version = ['python3.10', 'python3.12', 'python3'].find(key => block.options?.code_templates?.[key]);
-        const starterCode = isCode ? block.options.code_templates?.[version] ?? '' : null;
+        const starterCode = isCode ? adapt(block.options.code_templates?.[version] ?? '') : null;
         const templateHeaderLines = block.options?.code_templates_header_lines_count?.[version] ?? 0;
         const templateFooterLines = block.options?.code_templates_footer_lines_count?.[version] ?? 0;
         const candidate = expanded[sourceId];
         const verified = candidate && (verifiedExpanded.has(sourceId) || verifyCandidates);
-        const [solutionCode = null, extraTests = []] = (verified ? [candidate.solution, candidate.tests] : null) ?? graders[sourceId] ?? functionGrader(sourceId, starterCode) ??
+        const [solution = null, extraTests = []] = (verified ? [candidate.solution, candidate.tests] : null) ?? graders[sourceId] ?? functionGrader(sourceId, starterCode) ??
           (isCode && !structured.length ? fixedOutputGrader(sourceId, starterCode) : null) ?? [];
-        const checks = extraTests.map(([input, expectedOutput]) => ({ input, expectedOutput, isHidden: true, origin: 'ilmhona' }));
+        const solutionCode = solution === null ? null : adapt(solution);
+        const checks = extraTests.map(([input, expectedOutput]) => ({ input: adapt(input), expectedOutput: adapt(expectedOutput), isHidden: true, origin: 'ilmhona' }));
         if (verified && candidate.numeric) {
           for (const test of [...publicTests, ...checks]) test.numericAbsoluteTolerance = 1e-9;
         }
@@ -162,7 +167,6 @@ function buildRevision({ verifyCandidates = false } = {}) {
         const materialOrigin = authorRecord?.materialOrigin === 'ilmhona' ? 'ilmhona' : null;
         if (materialOrigin) {
           assert.ok(missingByType[kind] && kind !== 'string' && kind !== 'number');
-          const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
           changes.push(authorRecord.replacement
             ? 'Ilmhona: адаптированное условие и варианты'
             : 'Ilmhona: добавлены варианты к исходному условию');
@@ -190,12 +194,12 @@ function buildRevision({ verifyCandidates = false } = {}) {
             ? 'В выгрузке нет структурированных примеров; проверка Ilmhona по исходному условию'
             : 'В выгрузке нет структурированных примеров');
           if (!solutionCode) missing.push('Комплект Ilmhona пока не прошёл проверку в WASI');
-          if (sourceId === 1019986) changes.push('Только в открытом тесте 56 допускается конечный пробел из данных Stepik');
+          if (sourceId === 1019986) changes.push('Только в открытом тесте 56 допускается конечный пробел из исходных данных');
         }
         if (kind === 'video' && !video) missing.push('Разрешённый адрес видеопотока');
         if (Object.hasOwn(platformCopy, sourceId)) {
           assert.equal(kind, 'text', 'Platform copy must only replace an explicitly audited organizational text step');
-          changes.push('В интерфейсе показана адаптированная служебная инструкция Ilmhona; исходный HTML сохранён');
+          changes.push('Служебная инструкция Ilmhona. Исходный HTML сохранён в архиве');
         }
         if ([5652002, 5272807, 3915770, 5766211, 1015807, 1015808].includes(sourceId)) {
           changes.push('Пояснение Ilmhona о служебных элементах оригинала');
@@ -207,7 +211,7 @@ function buildRevision({ verifyCandidates = false } = {}) {
           templateHeaderLines, templateFooterLines,
           methodReview: codeRules.size > 0 || [1158109, 1184864].includes(sourceId),
         });
-        steps.push({ id, lessonId, orderIndex, stepType: types[kind], title: heading(originalHtml, lesson.title + ' · ' + (orderIndex + 1)),
+        steps.push({ id, lessonId, orderIndex, stepType: types[kind], title: heading(adapt(originalHtml), lesson.title + ' · ' + (orderIndex + 1)),
           content: html, starterCode, solutionCode, testCases: isCode ? JSON.stringify([...publicTests, ...checks]) : null,
           quizData: JSON.stringify(metadata), maxScore: survey ? 0 : original.worth, timeLimitMs: 2500 });
         audit.push({ sourceId, sourceUrl: original.source_url, id, lessonId, orderIndex, kind, status: 'imported', grading: ['text', 'video'].includes(kind) ? 'not-applicable' : grading,
@@ -241,7 +245,7 @@ async function seedStepik(prisma, { activate = false, rollback = false } = {}) {
     }
     const isLive = active?.id === courseId;
     const course = { title: importedTitle, duration: revision.lessons.length + ' уроков',
-      description: 'Оригинальные учебные материалы BEEGEEK. Предыдущая редакция курса доступна в архиве Ilmhona.' };
+      description: 'Практика Python с нуля: ввод и вывод, условия, циклы, строки, списки и функции.' };
     if (activate && active && !isLive) {
       // Preserve the previous course and every related record under its archive address.
       assert.equal(await db.course.count({ where: { slug: archiveSlug } }), 0, 'Адрес архива уже занят');

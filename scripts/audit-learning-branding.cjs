@@ -1,27 +1,151 @@
 const assert = require('node:assert/strict');
 const { parseDocument } = require('htmlparser2');
 const { textContent } = require('domutils');
-const { buildRevision } = require('../prisma/seed-stepik.js');
-const copy = require('../src/data/stepik-58852/platform-copy.json');
+const { buildRevision, courseId } = require('../prisma/seed-stepik.js');
+const { lessonHref, storedLessonId } = require('../src/lib/lesson-address.cjs');
+const { mediaKey } = require('./course-media.cjs');
+const media = require('../src/data/stepik-58852/media-origin.json');
 
-const revision = buildRevision();
-assert.equal(revision.steps.length, 994);
-const brand = /stepik|stepic|степик|стэпик/iu;
-const failures = [];
-for (const row of [...revision.modules, ...revision.lessons]) {
-  if (brand.test(row.title) || brand.test(row.description ?? '')) failures.push([row.id, 'title/description']);
-}
-for (const step of revision.steps) {
-  const data = JSON.parse(step.quizData);
-  const display = Object.hasOwn(copy, data.sourceId) ? copy[data.sourceId] : textContent(parseDocument(step.content));
-  const fields = { title: step.title, display, starter: step.starterCode ?? '', solution: step.solutionCode ?? '',
-    interaction: JSON.stringify(data.interaction ?? null) };
-  for (const [key, value] of Object.entries(fields)) if (brand.test(value)) failures.push([step.id, key]);
-  for (const test of JSON.parse(step.testCases ?? '[]')) {
-    if (!test.isHidden && brand.test(test.input + '\n' + test.expectedOutput)) failures.push([step.id, 'visible example']);
+const brand = /stepi[ck]|ст[еэ]пик/iu;
+
+function hasBrand(value) {
+  if (typeof value !== 'string') return false;
+  for (let i = 0; i < 2; i++) {
+    try {
+      const decoded = decodeURIComponent(value);
+      if (decoded === value) break;
+      value = decoded;
+    } catch {
+      value = value.replace(/%([a-f\d]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+    }
   }
-  // External image and video URLs, author credits and source metadata are intentional.
+  return brand.test(value.normalize('NFKC').replace(/[\p{Cf}\u00ad]/gu, ''));
 }
-assert.deepEqual(failures, []);
-assert.equal(revision.audit.reduce((total, step) => total + step.structuredSamples, 0), 705);
-console.log('994 instructional steps audited: no third-party platform name in visible text or public examples.');
+
+function auditLearningRows(revision) {
+  const failures = [];
+  const usedMedia = new Set();
+  const check = (id, field, text) => {
+    if (hasBrand(text)) failures.push([id, field]);
+  };
+  function checkUrl(id, key, value) {
+    check(id, key, value);
+    if (value.startsWith('/learning-media/')) {
+      const asset = value.slice('/learning-media/'.length);
+      if (!Object.hasOwn(media, asset)) failures.push([id, 'media mapping']);
+      usedMedia.add(asset);
+    }
+  }
+  for (const row of [...revision.modules, ...revision.lessons]) {
+    check(row.id, 'title', row.title);
+    check(row.id, 'description', row.description);
+  }
+  for (const row of revision.lessons) {
+    const href = lessonHref(row.id);
+    check(row.id, 'public address', href);
+    assert.equal(storedLessonId(decodeURIComponent(href.split('/').at(-1))), row.id);
+  }
+
+  for (const step of revision.steps) {
+    const data = JSON.parse(step.quizData ?? '{}');
+    const html = parseDocument(step.content);
+    check(step.id, 'HTML text', textContent(html));
+    function visit(node) {
+      for (const [key, value] of Object.entries(node.attribs ?? {})) checkUrl(step.id, key, value);
+      for (const child of node.children ?? []) visit(child);
+    }
+    visit(html);
+    for (const [key, value] of Object.entries({
+      title: step.title,
+      starter: step.starterCode,
+      solution: step.solutionCode,
+      interaction: JSON.stringify(Array.isArray(data) ? data : data.interaction ?? data.questions ?? null),
+      accepted: JSON.stringify(data.accepted ?? null),
+      missing: JSON.stringify(data.missing ?? null),
+    })) check(step.id, key, value);
+    if (data.video) checkUrl(step.id, 'video', data.video);
+    const tests = JSON.parse(step.testCases ?? '[]');
+    check(step.id, 'test content', JSON.stringify(tests, (key, value) => key === 'origin' ? undefined : value));
+    // Source course URLs in archive/provenance fields, DB identifiers and grading enums
+    // are retained for attribution, reproducibility and a stable link to saved work.
+  }
+  assert.deepEqual(failures, [], 'Unexpected branded output');
+  return usedMedia;
+}
+
+async function auditRoutes(origin, revision) {
+  const base = new URL(origin);
+  assert(['localhost', '127.0.0.1'].includes(base.hostname), 'Route audit for the isolated local installation');
+  let count = 0;
+  for (const lesson of revision.lessons) {
+    const href = lessonHref(lesson.id);
+    const old = await fetch(new URL('/student/lesson/' + lesson.id + '?step=2', base), { redirect: 'manual' });
+    assert.equal(old.status, 308, lesson.id);
+    assert.equal(new URL(old.headers.get('location'), base).pathname, href);
+    assert.equal(new URL(old.headers.get('location'), base).search, '?step=2');
+    await old.body?.cancel();
+    const response = await fetch(new URL(href.replace('/student/', '/api/course/'), base));
+    assert.equal(response.status, 200, href);
+    const { lesson: live } = await response.json();
+    assert.equal(live.id, lesson.id);
+    assert(!hasBrand(live.title) && !hasBrand(live.description));
+    for (const step of live.steps) {
+      assert.equal(Object.hasOwn(step.stepik ?? {}, 'sourceUrl'), false, step.id);
+      assert(!hasBrand(textContent(parseDocument(step.content))));
+      count++;
+    }
+  }
+  assert.equal(count, 994);
+  const legacy = await fetch(new URL('/student/course/stepik-attribution', base), { redirect: 'manual' });
+  assert.equal(new URL(legacy.headers.get('location'), base).pathname, '/student/course/materials');
+  await legacy.body?.cancel();
+  const attribution = await fetch(new URL('/student/course/materials', base));
+  const html = await attribution.text();
+  assert(attribution.ok && /BEEGEEK/.test(html) && /creativecommons.org\/licenses\/by-sa\/4.0/.test(html));
+  console.log(revision.lessons.length, 'old→public lesson redirects and', count, 'delivered steps');
+}
+
+async function main() {
+  const revision = buildRevision();
+  assert.equal(revision.steps.length, 994);
+  assert.equal(revision.audit.reduce((sum, step) => sum + step.structuredSamples, 0), 705);
+  for (const [key, { url, kind }] of Object.entries(media)) assert.equal(mediaKey(url, kind), key);
+  assert(hasBrand('https://%73tepik.org/'));
+  assert(hasBrand('стэ\u200bпик'));
+  const assets = auditLearningRows(revision);
+  if (process.argv.includes('--database')) {
+    const { PrismaClient } = require('@prisma/client');
+    const db = new PrismaClient();
+    try {
+      const courses = await db.course.findMany({
+        where: { isPublished: true },
+        include: { modules: { include: { lessons: { include: { steps: { where: { orderIndex: { gte: 0 } } } } } } } },
+      });
+      const python = courses.find(course => course.id === courseId);
+      assert(python, 'The updated Python course must be published');
+      for (const course of courses) {
+        assert(!hasBrand(course.title) && !hasBrand(course.description));
+        const lessons = course.modules.flatMap(module => module.lessons);
+        const steps = lessons.flatMap(lesson => lesson.steps);
+        if (course === python) {
+          assert.equal(steps.length, 994);
+          const expected = new Map(revision.steps.map(row => [row.id, row]));
+          for (const step of steps) {
+            const row = expected.get(step.id);
+            assert(row, step.id);
+            for (const key of ['content', 'title', 'starterCode', 'solutionCode', 'testCases', 'quizData']) {
+              assert.equal(step[key], row[key], step.id + ' ' + key);
+            }
+          }
+        }
+        auditLearningRows({ modules: course.modules, lessons, steps });
+        console.log(course.slug, lessons.length, 'lessons;', steps.length, 'stored steps');
+      }
+    } finally { await db.$disconnect(); }
+  }
+  if (process.env.BRANDING_AUDIT_ORIGIN) await auditRoutes(process.env.BRANDING_AUDIT_ORIGIN, revision);
+  console.log(revision.steps.length, 'steps;', assets.size, 'neutral media addresses. No unexpected branding.');
+}
+
+if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });
+module.exports = { auditLearningRows, hasBrand };
