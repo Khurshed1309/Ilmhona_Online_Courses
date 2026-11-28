@@ -6,5 +6,5 @@ export default async function TeacherLayout({ children }: { children: ReactNode 
   const user = await getCurrentUser();
   if (!user) redirect('/login');
   if (user.role !== 'TEACHER') redirect('/student/dashboard');
-  return children;
+  return <div className="teacher-suite">{children}</div>;
 }

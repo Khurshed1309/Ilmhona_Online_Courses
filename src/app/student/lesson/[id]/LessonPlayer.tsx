@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleDashed, Clipboard, Columns3, MoreHorizontal, Search, Sun, Moon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleDashed, Clipboard, Columns3, MoreHorizontal, Search, Sun, Moon, Trophy, X } from 'lucide-react';
 import { useDismissibleDetails } from '@/components/useDismissibleDetails';
 import PageSkeleton from '@/components/PageSkeleton';
 import StepStepper, { noGrader, type StepItem } from '@/components/StepStepper';
@@ -118,6 +118,8 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
   const [failure, setFailure] = useState('');
   const [attempt, setAttempt] = useState(0);
   const [saveError, setSaveError] = useState('');
+  const [milestone, setMilestone] = useState<{ title: string; section: boolean } | null>(null);
+  const completion = useRef<{ id: string; done: boolean } | null>(null);
   const [pendingTheory, setPendingTheory] = useState<ReadonlySet<string>>(() => new Set());
   const [narrow, setNarrow] = useState(false);
   const [mobileView, setMobileView] = useState<MobileView>('task');
@@ -211,6 +213,25 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
       panel.scrollTop += active.getBoundingClientRect().top - panel.getBoundingClientRect().top - panel.clientHeight * .48;
     }
   }, [sidebar, narrow, lesson?.title]);
+
+  useEffect(() => {
+    if (!lesson) return;
+    const eligible = lesson.steps.filter(step => !noGrader(step));
+    const done = eligible.length > 0 && eligible.every(step => step.isCompleted);
+    const previous = completion.current;
+    completion.current = { id: lesson.id, done };
+    if (!done || previous?.id !== lesson.id || previous.done) return;
+    const others = outline?.modules.find(module => module.id === lesson.module.id)?.lessons;
+    const section = Boolean(others?.some(item => item.id === lesson.id) &&
+      others.every(item => item.id === lesson.id || !item.totalSteps || item.isCompleted));
+    setMilestone({ title: section ? lesson.module.title : lesson.title, section });
+  }, [lesson, outline]);
+
+  useEffect(() => {
+    if (!milestone) return;
+    const timer = setTimeout(() => setMilestone(null), 7000);
+    return () => clearTimeout(timer);
+  }, [milestone]);
 
   function markComplete(stepId: string, score: number) {
     setLesson(previous => previous && ({
@@ -380,7 +401,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
   </>;
 
   return (
-    <div data-outline={showSidebar ? 'pinned' : undefined} data-loading={changingLesson || undefined} className={`study-surface ${s.player}`}>
+    <div data-language={lesson.language} data-outline={showSidebar ? 'pinned' : undefined} data-loading={changingLesson || undefined} className={`study-surface ${s.player}`}>
       <header className={s.header}>
         <Link className={s.back} href={courseHref(lesson.courseSlug)} prefetch={false} aria-label="Курс">
           <ArrowLeft size={17} /> <span>Курс</span>
@@ -407,6 +428,11 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
           </details>
         </div>
       </header>
+      {milestone && <div className={s.milestone}>
+        <div role="status"><Trophy size={24} aria-hidden /><span><strong>{milestone.section ? 'Раздел завершён!' : 'Урок завершён!'}</strong>
+          <small>{milestone.title}</small></span></div>
+        <button className="icon-btn" aria-label="Закрыть поздравление" onClick={() => setMilestone(null)}><X size={17} aria-hidden /></button>
+      </div>}
       <div className={s.columns}>
         <div className={s.outlineSlot} inert={!showSidebar}>
           <aside ref={outlinePanel} className={s.sidebar} aria-label="Содержание курса">

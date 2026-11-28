@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import '@fontsource-variable/manrope';
 import '@fontsource-variable/inter';
-import '@fontsource-variable/literata';
 import '@fontsource-variable/jetbrains-mono';
 import './globals.css';
 import Navbar from '@/components/Navbar';

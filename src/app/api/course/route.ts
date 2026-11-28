@@ -33,7 +33,7 @@ export async function GET(req: Request) {
                 progress: user
                   ? {
                       where: { studentId: user.userId },
-                      select: { isCompleted: true, percent: true, completedSteps: true, totalSteps: true },
+                      select: { isCompleted: true, percent: true, completedSteps: true, totalSteps: true, completedAt: true },
                     }
                   : false,
               },
@@ -62,6 +62,7 @@ export async function GET(req: Request) {
           description: les.description,
           estimatedMinutes: les.estimatedMinutes,
           stepsCount: les.steps.length,
+          completedAt: progress.isCompleted ? les.progress?.[0]?.completedAt ?? null : null,
           ...progress,
           steps: les.steps.map(({ id, stepType, title, maxScore }) => ({ id, stepType, title, maxScore })),
         };
