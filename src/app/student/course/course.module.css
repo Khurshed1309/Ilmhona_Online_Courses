@@ -68,7 +68,7 @@
   border: 1px solid var(--border); border-radius: 19px; background: var(--surface); box-shadow: var(--shadow-sm);
 }
 .module:nth-child(3n + 2) { --chapter: var(--cpp); --chapter-wash: var(--cpp-wash); }
-.module:nth-child(3n), .module[data-final] { --chapter: var(--route-third); --chapter-wash: var(--route-third_wash); }
+.module:nth-child(3n), .module[data-final] { --chapter: var(--route-third); --chapter-wash: var(--route-third-wash); }
 .module[data-complete] { --chapter: var(--success); --chapter-wash: var(--success-dim); }
 .module h2 button, .module[data-current] h2 button { grid-template-columns: auto minmax(0,1fr) auto; min-height: 70px; border: 0; gap: 13px; padding: 12px 15px; border-radius: 18px; }
 .module h2 button:hover:not(:disabled), .module[data-current] h2 button { background: var(--chapter-wash); }
@@ -94,3 +94,8 @@
   .chapterIcon { width: 36px; height: 36px; }
 }
 .module a[aria-current='location'] { box-shadow: inset 3px 0 0 var(--primary); }
+.heading { background:var(--hero); border:0; color:white; }
+.heading :is(h1,p,.routeLabel) { color:white; }
+.heading :global(.learning-ring) { --course-color:var(--text); }
+.module a[data-state='current'] { background:var(--nav-current-bg); color:var(--nav-current-text); font-weight:800; }
+.module a[data-state='current'] .lessonStatus { color:inherit; }

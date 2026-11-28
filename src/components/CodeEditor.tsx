@@ -1,5 +1,6 @@
 'use client';
 
+import { mono } from '@/app/fonts';
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import Editor, { loader, type OnMount } from '@monaco-editor/react';
 import {
@@ -166,54 +167,29 @@ function asRunState(
 }
 // Темы Monaco под палитру платформы; регистрируются один раз и переиспользуются на странице проверки
 export function defineIlmhonaThemes(monaco: any) {
-  monaco.editor.defineTheme('ilmhona-light', {
-    base: 'vs',
-    inherit: true,
-    rules: [
-      { token: 'keyword', foreground: '673AB7' },
-      { token: 'type', foreground: '0274AD' },
-      { token: 'string', foreground: '137454' },
-      { token: 'number', foreground: 'B45309' },
-      { token: 'comment', foreground: '6B7A90', fontStyle: 'italic' },
-      { token: 'preprocessor', foreground: '9A4D1F' },
-      { token: 'operator', foreground: '0274AD' },
-      { token: 'delimiter', foreground: '55657B' },
-    ],
-    colors: {
-      'editor.background': '#FFFFFF',
-      'editor.foreground': '#24272B',
-      'editorLineNumber.foreground': '#666B72',
-      'editorLineNumber.activeForeground': '#24272B',
-      'editor.lineHighlightBackground': '#F4F5F7',
-      'editor.lineHighlightBorder': '#00000000',
-      'editorCursor.foreground': '#0967A4',
-      'editor.selectionBackground': '#C7E9F8',
-      'editorIndentGuide.background1': '#E9EAED',
-    },
-  });
-
-  monaco.editor.defineTheme('ilmhona-dark', {
-    base: 'vs-dark',
-    inherit: true,
-    rules: [
-      { token: 'keyword', foreground: 'C792EA' },
-      { token: 'type', foreground: '7DD3FC' },
-      { token: 'string', foreground: 'A7E8A0' },
-      { token: 'number', foreground: 'FFC77D' },
-      { token: 'comment', foreground: '8C9BB3', fontStyle: 'italic' },
-      { token: 'preprocessor', foreground: '89DDFF' },
-    ],
-    colors: {
-      'editor.background': '#1B1E22',
-      'editor.foreground': '#ECEEF0',
-      'editorLineNumber.foreground': '#A3AAB2',
-      'editorLineNumber.activeForeground': '#ECEEF0',
-      'editor.lineHighlightBackground': '#252A32',
-      'editor.lineHighlightBorder': '#00000000',
-      'editorCursor.foreground': '#75BFF0',
-      'editor.selectionBackground': '#2B4860',
-    },
-  });
+  for (const [name, background] of [['ilmhona-light', '#0d2742'], ['ilmhona-dark', '#0a0f17']]) {
+    monaco.editor.defineTheme(name, {
+      base: 'vs-dark',
+      inherit: true,
+      rules: [
+        { token: 'keyword', foreground: '8FD3FF' },
+        { token: 'type', foreground: '8FD3FF' },
+        { token: 'string', foreground: '7EE0B5' },
+        { token: 'function', foreground: 'FFC933' },
+        { token: 'number', foreground: 'FFC933' },
+        { token: 'comment', foreground: 'A4B4C5', fontStyle: 'italic' },
+      ],
+      colors: {
+        'editor.background': background,
+        'editor.foreground': '#E6EDF5',
+        'editorLineNumber.foreground': '#A4B4C5',
+        'editorLineNumber.activeForeground': '#FFFFFF',
+        'editor.lineHighlightBackground': '#19334A',
+        'editorCursor.foreground': '#FFFFFF',
+        'editor.selectionBackground': '#365875',
+      },
+    });
+  }
 }
 
 
@@ -580,7 +556,7 @@ export default function CodeEditor({
             </div>}
             options={{
               ariaLabel: 'Код программы', fontSize,
-              fontFamily: '"JetBrains Mono Variable", "Fira Code", Consolas, monospace',
+              fontFamily: mono.style.fontFamily,
               fontLigatures: true, minimap: { enabled: false }, scrollBeyondLastLine: false,
               automaticLayout: true, tabSize: 4, insertSpaces: true, lineNumbers: 'on',
               renderLineHighlight: 'line', padding: { top: 14, bottom: 14 }, wordWrap: 'off',

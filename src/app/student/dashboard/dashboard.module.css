@@ -71,3 +71,11 @@
   content: ''; position: absolute; right: -23px; bottom: -78px; z-index: -1; width: 154px; height: 154px;
   border: 25px solid color-mix(in srgb,var(--course-color) 9%,transparent); border-radius: 43px; rotate: 22deg;
 }
+.resume { border:0; border-radius:24px; background:var(--hero); color:white; }
+.resume :is(h1,.kicker,.next span,.next small) { color:white; }
+.resume :global(.btn-primary) { color:#10243a; background:var(--yellow); box-shadow:0 4px 0 #986700; }
+.heroArt { mix-blend-mode:normal; }
+.stats { background:var(--panel); }
+.stats dl div { border-top:4px solid var(--mint); padding-top:8px; }
+.stats dl div:nth-child(2) { border-color:var(--yellow); }
+.stats dl div:nth-child(3) { border-color:var(--coral); }

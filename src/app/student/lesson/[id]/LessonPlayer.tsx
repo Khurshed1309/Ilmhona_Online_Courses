@@ -367,7 +367,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
           value={search} onChange={event => setSearch(event.target.value)} />
       </label>
     </div>
-    {outline?.modules.map(module => {
+    {outline?.modules.map((module, moduleIndex) => {
       const items = module.lessons.filter(item => !key || module.title.toLocaleLowerCase('ru').includes(key) || item.title.toLocaleLowerCase('ru').includes(key));
       if (!items.length) return null;
       const moduleStates = module.lessons.map(lessonState);
@@ -375,6 +375,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
       const complete = moduleStates.filter(item => item.total > 0 && item.complete).length;
       return <details className={`${s.outlineModule} motion-disclosure`} key={module.id + ':' + Boolean(key) + ':' + (module.id === lesson.module.id)} open={Boolean(key) || module.id === lesson.module.id}>
         <summary>
+          <b aria-hidden className={s.moduleNumber} data-accent={moduleIndex % 4}>{moduleIndex + 1}</b>
           <span>{module.title}</span>
           {eligible > 0 && <small data-done={complete === eligible || undefined} aria-label={`Пройдено уроков: ${complete} из ${eligible}`}>{complete}/{eligible}</small>}
           <ChevronDown size={15} aria-hidden />
@@ -410,9 +411,9 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
           <ArrowLeft size={17} /> <span>Курс</span>
         </Link>
         <Link className={s.wordmark} href="/student/dashboard" prefetch={false} aria-label="Ilmhona · мои курсы">
-          ilmhona<span aria-hidden>.</span>
+          ilm<span>hona</span>
         </Link>
-        <span className={s.lessonTitle} title={lesson.title}>{lesson.title}</span>
+
         <div className={s.headerActions}>
           <button type="button" className={s.contents} aria-haspopup={narrow ? "dialog" : undefined}
             aria-expanded={narrow ? undefined : showSidebar} aria-label={showSidebar ? "Свернуть содержание курса" : "Содержание курса"}
@@ -444,8 +445,13 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
         </div>
         {narrow && <StudyDrawer ref={contents} title="Содержание курса">{courseOutline}</StudyDrawer>}
         <section className={s.lessonPane} aria-label="Учебная область" aria-busy={changingLesson}>
-          <StepStepper key={lessonId} steps={lesson.steps} currentStepIndex={index} onSelectStep={selectStep} />
           <div ref={lessonBody} className={s.lessonBody} inert={changingLesson} data-split={splitWorkspace || undefined}>
+          <div className={s.banner}>
+            <div className={s.bannerArt} aria-hidden="true"><i /><i /><i /></div>
+            <span>{stepikLabels[step.stepType] ?? (code ? 'Задача' : quiz ? 'Тест' : 'Теория')} · шаг {index + 1} из {lesson.steps.length}</span>
+            <h1>{imported || quiz ? lesson.title : cleanTitle(step.title)}</h1>
+          </div>
+          <StepStepper key={lessonId} steps={lesson.steps} currentStepIndex={index} onSelectStep={selectStep} />
       {code ? (
         <>
           {splitWorkspace && <div className={s.mobileTabs} role="group" aria-label="Рабочая область">
@@ -517,7 +523,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
       ) : (
         <article key={step.id} className={`${s.reading} motion-enter`}>
           <p className={s.context}>{lesson.module.title} <span aria-hidden> / </span> {imported ? (stepikLabels[step.stepType] ?? 'Практика') + ' · ' + stepProgressText : step.title.startsWith('ДЗ · ') ? 'Домашнее задание' : quiz ? 'Практика' : 'Теория'}</p>
-          {!quiz && <h1 ref={title} tabIndex={-1}>{imported ? lesson.title : cleanTitle(step.title)}</h1>}
+          {!quiz && <h2 className="sr-only" ref={title} tabIndex={-1}>{imported ? lesson.title : cleanTitle(step.title)}</h2>}
           {quiz
             ? <QuizStep key={step.id} language={lesson.language} headingRef={title} quizDataJson={step.quizData ?? ''} isCompleted={step.isCompleted}
                 onCheck={async answers => {

@@ -81,3 +81,30 @@
 .markup img { max-width: 100%; height: auto; }
 .markup img[data-inline-art] { float: inline-start; margin: .25em .7em .25em 0; }
 .markup img[data-failed] { display: none; }
+
+.markup { font-size:18px; line-height:1.55; --snippet-bg:var(--code-bg); --snippet-head:var(--code-bg); --snippet-text:#e6edf5; }
+.markup :not(pre) > code { background:var(--line); color:var(--text); }
+.markup :global(.code-block) { border-radius:14px; }
+.markup :global(.code-block) pre { font-size:13.5px; }
+.markup :is([data-snippet='python'],[data-snippet='cpp']) :global(.code-block-header)::before {
+  content:''; width:9px; height:9px; margin-right:25px; border-radius:50%; background:var(--coral); box-shadow:13px 0 var(--yellow),26px 0 var(--mint);
+}
+.markup pre :is(:global(.token.function),:global(.token.builtin)) { color:#ffc933 !important; }
+.markup pre :is(:global(.token.string),:global(.token.char)) { color:#7ee0b5 !important; }
+.markup pre :is(:global(.token.keyword),:global(.token.parameter)) { color:#8fd3ff !important; }
+.examplePair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-block:16px; }
+.examplePair section { min-width:0; padding:12px; border:2px solid var(--ok-text); color:var(--ok-text); background:var(--ok-bg); border-radius:20px; }
+.examplePair section + section { color:var(--bad-text); border-color:currentColor; background:var(--bad-bg); }
+.examplePair section > p { margin:0 0 10px; color:inherit; }
+.examplePair section > p strong { color:inherit; }
+.examplePair section > p::before {
+  content:''; display:inline-block; width:1em; height:1em; margin-right:4px; vertical-align:-.12em; background:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 12 5 5L20 6'/%3E%3C/svg%3E") center/contain;
+}
+.examplePair section + section > p::before {
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='m6 6 12 12M18 6 6 18'/%3E%3C/svg%3E");
+}
+.examplePair :global(.code-block) { margin:0; }
+.markup [data-note] { border:0; border-radius:16px; background:var(--tip-bg); color:var(--tip-text); }
+.markup [data-note]::before { content:'!'; display:inline-grid; place-items:center; width:24px; height:24px; margin-right:8px; background:var(--yellow); color:#342600; font-weight:900; border-radius:50%; }
+@media(max-width:650px) { .examplePair { grid-template-columns:minmax(0,1fr); } }
