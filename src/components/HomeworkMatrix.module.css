@@ -94,3 +94,6 @@
   .cell { height: 40px; }
 }
 .cell, .table tbody :is(th, td) { transition: background-color var(--motion-fast), color var(--motion-fast); }
+
+.table thead th { background: var(--surface-2); color: var(--text); }
+.table :is(.cellDone,.cellProgress) { border: 1px solid color-mix(in srgb,currentColor 25%,transparent); font-weight: 740; }

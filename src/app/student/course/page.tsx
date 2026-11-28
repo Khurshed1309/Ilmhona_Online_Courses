@@ -1,13 +1,14 @@
 'use client';
 
 import StudyMetrics from '@/components/StudyMetrics';
+import LearningRing from '@/components/LearningRing';
 import { type StudyCounts } from '@/lib/study-metrics';
 
 import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { ArrowRight, Check, ChevronDown, Search } from 'lucide-react';
-import { CPP_COURSE, courseHref } from '@/lib/courses';
+import { ArrowRight, BookOpen, Check, ChevronDown, CircleDashed, Flag, Route, Search, Trophy } from 'lucide-react';
+import { CPP_COURSE, courseHref, lastLessonKey } from '@/lib/courses';
 import PageSkeleton from '@/components/PageSkeleton';
 import s from './course.module.css';
 
@@ -44,6 +45,7 @@ function CourseTree() {
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
+  const [lastLesson, setLastLesson] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -51,16 +53,26 @@ function CourseTree() {
     setLoading(true);
     setCourse(null);
     setQuery('');
+    setLastLesson(null);
 
     async function load() {
       try {
-        const response = await fetch(`/api/course?course=${encodeURIComponent(slug)}`, { signal: controller.signal });
-        const data = await response.json();
+        const { signal } = controller;
+        const [data, account] = await Promise.all([
+          fetch(`/api/course?course=${encodeURIComponent(slug)}`, { signal }).then(response => response.json()),
+          fetch('/api/auth/me', { signal }).then(response => response.json()).catch(() => null),
+        ]);
         if (controller.signal.aborted) return;
         setCatalog(data.courses || []);
         if (!data.course) return;
         const modules: Module[] = data.course.modules;
-        const current = modules.find((m) => m.lessons.some((l) => l.totalSteps > 0 && !l.isCompleted));
+        let last: string | null = null;
+        if (account?.user?.id) {
+          try { last = localStorage.getItem(lastLessonKey(account.user.id)); } catch {}
+        }
+        setLastLesson(last);
+        const current = modules.find(module => module.lessons.some(lesson => lesson.id === last)) ??
+          modules.find(module => module.lessons.some(lesson => lesson.totalSteps > 0 && !lesson.isCompleted));
         const anchor = Number(window.location.hash.replace('#week-', ''));
         setCourse(data.course);
         setExpanded({ [current?.weekNumber ?? 1]: true, ...(anchor ? { [anchor]: true } : {}) });
@@ -77,7 +89,10 @@ function CourseTree() {
   }, [slug, attempt]);
 
   const term = query.trim().toLocaleLowerCase('ru');
-  const current = course?.modules.find((module) => module.lessons.some((lesson) => lesson.totalSteps > 0 && !lesson.isCompleted));
+  const allLessons = course?.modules.flatMap(module => module.lessons) ?? [];
+  const nextLesson = allLessons.find(lesson => lesson.id === lastLesson) ??
+    allLessons.find(lesson => lesson.totalSteps > 0 && !lesson.isCompleted);
+  const current = course?.modules.find(module => module.lessons.some(lesson => lesson.id === nextLesson?.id));
   const modules = course?.modules.flatMap((module) => {
     const matchesModule = module.title.toLocaleLowerCase('ru').includes(term);
     const lessons = matchesModule ? module.lessons : module.lessons.filter((lesson) =>
@@ -86,7 +101,7 @@ function CourseTree() {
   });
 
   return (
-    <div className={`page ${s.page}`}>
+    <div className={`page ${s.page}`} data-language={slug === CPP_COURSE ? 'cpp' : 'python'}>
       <nav aria-label="Курсы" className={s.switcher}>
         {catalog.map((item) => (
           <Link key={item.slug} href={courseHref(item.slug)} aria-current={item.slug === slug ? 'page' : undefined}>
@@ -98,11 +113,16 @@ function CourseTree() {
         <>
           <div className={s.heading}>
             <div>
+              <span className={s.routeLabel}><Route size={17} aria-hidden /> Маршрут курса</span>
               <h1 className="h1">{course.title}</h1>
               {course.modules[0]?.id.startsWith("stepik-58852-section-") && <Link className="card-link" href="/student/course/stepik-attribution">Об учебных материалах</Link>}
               <StudyMetrics study={course.study} />
-              <progress max={Math.max(1, course.study.allSteps)} value={course.study.completedAll} aria-label="Общий прогресс курса" />
+
             </div>
+            <LearningRing done={course.study.completedAll} total={course.study.allSteps} label="Общий прогресс курса" />
+          </div>
+          <div className={s.tools}>
+            <h2>Разделы курса</h2>
             <label className={s.search}>
               <Search size={16} aria-hidden />
               <span className="sr-only">Поиск урока</span>
@@ -115,25 +135,37 @@ function CourseTree() {
               const done = module.lessons.filter((lesson) => lesson.isCompleted).length;
               const open = !!term || !!expanded[module.weekNumber];
               const active = current?.id === module.id;
+              const eligible = module.lessons.filter(lesson => lesson.totalSteps > 0).length;
+              const final = /итогов|контрольн|экзамен/i.test(module.title);
+              const ChapterIcon = eligible > 0 && done === eligible ? Check : final ? Trophy : active ? Flag : BookOpen;
               return (
-                <section key={module.id} id={`week-${module.weekNumber}`} className={s.module} data-current={active || undefined}>
+                <section key={module.id} id={`week-${module.weekNumber}`} className={s.module} data-current={active || undefined} data-complete={eligible > 0 && done === eligible || undefined} data-final={final || undefined}>
                   <h2>
                     <button type="button" aria-expanded={open} aria-controls={`lessons-${module.id}`}
                       disabled={!!term} onClick={() => setExpanded((prev) => ({ ...prev, [module.weekNumber]: !open }))}>
-                      <span>{module.title}{active && <small className={s.current}>Текущий модуль</small>}</span>
-                      <small>{done} / {module.lessons.filter(lesson => lesson.totalSteps > 0).length}</small>
+                      <span className={s.chapterIcon}><ChapterIcon size={23} aria-hidden /></span>
+                      <span className={s.chapterName}>{module.title}
+                        <small>{active ? 'Текущий раздел · ' : final ? 'Итоговая работа · ' : ''}{module.lessons.length} ур. · {done}/{eligible} пройдено</small>
+                        {eligible > 0 && <progress max={eligible} value={done} aria-label="Завершённые уроки раздела" />}
+                      </span>
                       <ChevronDown size={16} aria-hidden />
                     </button>
                   </h2>
                   <div id={`lessons-${module.id}`} className={s.modulePanel} data-open={open || undefined} inert={!open}><div><ul>
                     {lessons.map((lesson) => (
                       <li key={lesson.id}>
-                        <Link href={`/student/lesson/${lesson.id}`} prefetch={false}>
+                        <Link href={`/student/lesson/${lesson.id}`} prefetch={false}
+                          aria-current={lesson.id === lastLesson ? 'location' : undefined}
+                          data-state={lesson.totalSteps === 0 ? 'unavailable' : lesson.isCompleted ? 'done' : lesson.id === nextLesson?.id ? 'current' : lesson.completedSteps ? 'started' : 'new'}>
+                          <span className={s.lessonIcon} aria-hidden>{lesson.totalSteps === 0 ? <CircleDashed size={17} /> : lesson.isCompleted ?
+                            <Check size={17} /> : lesson.id === nextLesson?.id ? <Flag size={17} /> : <BookOpen size={17} />}</span>
                           <strong>{lesson.title}</strong>
                           <span className={s.lessonStatus}>{lesson.totalSteps === 0 ? (
                             <small>Без зачёта</small>
                           ) : lesson.isCompleted ? (
                             <><Check size={16} aria-hidden /><span className="sr-only">Пройден</span></>
+                          ) : lesson.id === nextLesson?.id ? (
+                            <small>{lesson.id === lastLesson ? 'Текущий' : 'Следующий'}</small>
                           ) : lesson.completedSteps > 0 ? (
                             <span aria-label={`Пройдено ${lesson.completedSteps} из ${lesson.totalSteps} шагов`}>{lesson.completedSteps} / {lesson.totalSteps}</span>
                           ) : (
