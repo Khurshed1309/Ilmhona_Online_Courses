@@ -1,3 +1,4 @@
+const { materialsCredit } = require('./materials-credit.cjs');
 const reading = require('./reading');
 
 const difficulties = ['Очень простая', 'Простая', 'Средняя', 'Сложная', 'Повышенной сложности'];
@@ -56,7 +57,7 @@ function lesson(key, title, takeaway, notes, questions, tasks) {
         : []),
       ...(key === 'first-run' && index === 0
         ? ['', '### О программе', '',
-          'Порядок тем и форматы учебной практики адаптированы по [курсу «Поколение Python» команды BEEGEEK](https://stepik.org/course/58852/syllabus) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). Тексты, условия и примеры написаны для Ilmhona.']
+          materialsCredit]
         : []),
     ].join('\n'),
   }));
