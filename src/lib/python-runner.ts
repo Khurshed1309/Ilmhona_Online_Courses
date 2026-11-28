@@ -3,7 +3,9 @@ import { runIsolatedBatch } from './execution-worker.ts';
 import type { ExecutionOptions, RunResult, TestCase, TestResult } from './cpp-runner';
 
 const STARTUP_LIMIT_MS = 24_000;
-const GRADE_BUDGET_MS = 18_000;
+const MIN_GRADE_BUDGET_MS = 18_000;
+const MAX_GRADE_BUDGET_MS = 60_000;
+const GRADE_BUDGET_PER_TEST_MS = 1_200;
 type PythonRunResult = RunResult & { output: string; stderr: string; startupTimeMs?: number };
 
 export async function runPythonCode(code: string, input: string, timeLimitMs = 4500, options: ExecutionOptions = {}): Promise<PythonRunResult> {
@@ -81,11 +83,13 @@ export async function submitPythonCode(
       compilerOutput: 'Проверьте, что решение использует конструкции или объявляет функцию, которые указаны в оригинальном условии.' };
   }
   const rulesMs = performance.now() - started;
-  const remaining = Math.max(1, STARTUP_LIMIT_MS + GRADE_BUDGET_MS - rulesMs);
+  // Every case starts a fresh CPython instance, including on slow hosts.
+  const gradingMs = Math.min(MAX_GRADE_BUDGET_MS, Math.max(MIN_GRADE_BUDGET_MS, tests.length * GRADE_BUDGET_PER_TEST_MS));
+  const remaining = Math.max(1, STARTUP_LIMIT_MS + gradingMs - rulesMs);
   const batch = await runIsolatedBatch('python', {
     ...options, code, inputs: tests.map(test => test.input), grading: true,
     startupMs: Math.min(STARTUP_LIMIT_MS, remaining), deadlineMs: remaining,
-    gradingMs: GRADE_BUDGET_MS, perTestMs: timeLimitMs,
+    gradingMs, perTestMs: timeLimitMs,
   });
   const timings = { ...batch.timings, rules: Math.round(rulesMs) };
   if (batch.failure?.status === 'COMPILATION_ERROR' || (batch.failure && !batch.cases.length)) {
