@@ -25,7 +25,7 @@ function safeUrl(value, source) {
   } catch { return null; }
 }
 
-function normalizeHtml(original, source) {
+function normalizeHtml(original, source, lessonIndex) {
   const changes = new Set();
   const prepared = sanitize(original, {
     allowedTags: [...sanitize.defaults.allowedTags, 'img', 'details', 'summary', 'figure', 'figcaption', 'caption', 's', 'strike', 'u', 'del', 'mark', 'sub', 'sup'],
@@ -50,6 +50,29 @@ function normalizeHtml(original, source) {
       a(tag, attrs) {
         if (attrs.href?.startsWith('#')) return { tagName: tag, attribs: attrs };
         const href = attrs.href && safeUrl(attrs.href, source);
+        if (lessonIndex && href) {
+          const url = new URL(href);
+          if (url.hostname === 'stepik.org' || url.hostname === 'www.stepik.org') {
+            const match = /^\/lesson\/(\d+)(?:\/step\/(\d+))?\/?$/.exec(url.pathname);
+            if (match) {
+              const lesson = lessonIndex.get(Number(match[1]));
+              const position = Number(match[2] ?? 1);
+              if (lesson && position > 0 && position <= lesson.steps.length) {
+                changes.add('Ссылка на импортированный шаг заменена локальной навигацией');
+                return { tagName: tag, attribs: { ...attrs, href: '/student/lesson/stepik-58852-lesson-' + lesson.id + '?step=' + position } };
+              }
+              changes.add('Ссылка на недоступный в Ilmhona урок оставлена как текст');
+              return { tagName: 'span', attribs: { title: 'Этот урок пока недоступен в Ilmhona.' } };
+            }
+            if (/^\/course\/58852(?:\/|$)/.test(url.pathname)) {
+              return { tagName: tag, attribs: { ...attrs, href: '/student/course?course=python-lvl-0' } };
+            }
+            if (/^\/course\//.test(url.pathname)) {
+              changes.add('Необязательная ссылка на внешний курс оставлена как текст');
+              return { tagName: 'span', attribs: {} };
+            }
+          }
+        }
         if (href && href !== attrs.href) changes.add('Относительная ссылка разрешена по адресу оригинала');
         return { tagName: tag, attribs: href ? { ...attrs, href, rel: 'noreferrer noopener' } : {} };
       },

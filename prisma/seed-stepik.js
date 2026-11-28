@@ -12,6 +12,7 @@ const fixedOutputGrader = require('../src/data/stepik-58852/fixed-output-graders
 const expanded = require('../src/data/stepik-58852/expanded-graders.json');
 const verifiedExpanded = new Set(require('../src/data/stepik-58852/verified-expanded.json'));
 const platformCopy = require('../src/data/stepik-58852/platform-copy.json');
+const editorialCopy = require('../src/data/stepik-58852/editorial-copy.json');
 const ilmhonaPack = require('../src/data/stepik-58852/ilmhona-interactions.json');
 const shortAnswers = require('../src/data/stepik-58852/verified-short-answers.json');
 
@@ -93,12 +94,22 @@ function buildRevision({ verifyCandidates = false } = {}) {
         const isCode = kind === 'code';
         assert.ok(types[kind], 'Неподдерживаемый тип ' + kind);
         const originalHtml = block.text ?? '';
-        const normalized = normalizeHtml(originalHtml, original.source_url);
+        const replacements = editorialCopy[sourceId] ?? [];
+        const adapt = value => replacements.reduce((text, [before, after]) => text.replaceAll(before, after), value);
+        const displayHtml = adapt(originalHtml);
+        const normalized = normalizeHtml(displayHtml, original.source_url, declaredLessons);
         let { html } = normalized;
         const { changes } = normalized;
+        if (displayHtml !== originalHtml) changes.push('Ilmhona: редакционная адаптация текста или примеров без изменения учебной цели');
         const structured = block.options?.samples ?? [];
         const publicTests = isCode ? originalTests(block) : [];
         assert.deepEqual(publicTests.filter(test => test.origin === 'stepik-sample').map(test => [test.input, test.expectedOutput]), structured);
+        // Keep the original archive and sample count; apply the same reviewed replacements
+        // to visible examples and their server-side expected values.
+        for (const test of publicTests) {
+          test.input = adapt(test.input);
+          test.expectedOutput = adapt(test.expectedOutput);
+        }
         // Ilmhona runs Python 3.11. Use the nearest lower original template when present.
         const version = ['python3.10', 'python3.12', 'python3'].find(key => block.options?.code_templates?.[key]);
         const starterCode = isCode ? block.options.code_templates?.[version] ?? '' : null;

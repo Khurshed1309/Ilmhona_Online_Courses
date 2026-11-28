@@ -115,7 +115,7 @@ function CourseTree() {
             <div>
               <span className={s.routeLabel}><Route size={17} aria-hidden /> Маршрут курса</span>
               <h1 className="h1">{course.title}</h1>
-              {course.modules[0]?.id.startsWith("stepik-58852-section-") && <Link className="card-link" href="/student/course/stepik-attribution">Об учебных материалах</Link>}
+              {course.modules[0]?.id.startsWith("stepik-58852-section-") && <Link className="card-link" href="/student/course/materials">Об учебных материалах</Link>}
               <StudyMetrics study={course.study} />
 
             </div>
