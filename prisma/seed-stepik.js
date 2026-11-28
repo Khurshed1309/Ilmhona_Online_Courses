@@ -3,6 +3,7 @@ const { createHash } = require('node:crypto');
 const { readFileSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { gunzipSync } = require('node:zlib');
+const { legacyCredit, materialsCredit } = require('../src/data/python-course/materials-credit.cjs');
 const { mediaHref } = require('../scripts/course-media.cjs');
 const { normalizeHtml, originalTests, heading, safeUrl } = require('../scripts/stepik-html.cjs');
 const graders = require('../src/data/stepik-58852/ilmhona-graders.cjs');
@@ -235,6 +236,14 @@ async function seedStepik(prisma, { activate = false, rollback = false } = {}) {
   return prisma.$transaction(async db => {
     await db.$queryRaw`SELECT pg_advisory_xact_lock(714128410362214051)::text`;
     const active = await db.course.findUnique({ where: { slug: liveSlug } });
+    // Previously published Ilmhona rows are not regenerated during this import.
+    const legacy = await db.lessonStep.findUnique({
+      where: { id: 'python-1ae5ccf308fa838babdc01a0645ed09b-il26-theory-1' },
+      select: { id: true, content: true },
+    });
+    if (legacy?.content.includes(legacyCredit)) {
+      await db.lessonStep.update({ where: { id: legacy.id }, data: { content: legacy.content.replace(legacyCredit, materialsCredit) } });
+    }
     if (rollback) {
       if (active?.id !== courseId) return false;
       const archive = await db.course.findUnique({ where: { slug: archiveSlug } });
