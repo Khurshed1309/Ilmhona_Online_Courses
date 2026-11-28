@@ -33,3 +33,8 @@
 .overview dd { color: var(--primary-accessible); font-family: var(--font-display); }
 .students { background: var(--surface); padding: clamp(11px,2.6vw,21px); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow-sm); margin-top: 20px; }
 .studentRow { border-radius: 9px; }
+.header { border-left:6px solid var(--blue); background:var(--panel); }
+.overview > div { border-top:3px solid var(--blue); }
+.overview > div:nth-child(2) { border-color:var(--mint); }
+.overview > div:nth-child(3) { border-color:var(--yellow); }
+.who small { font-family:var(--font-sans); }

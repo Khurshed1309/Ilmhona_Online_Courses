@@ -4,15 +4,22 @@
 
 /* Shared surfaces and type for the Ilmhona study interface. */
 :root {
-  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: var(--nunito), system-ui, sans-serif;
   --font-reading: var(--font-sans);
-  --font-display: 'Manrope Variable', var(--font-sans);
-  --font-mono: 'JetBrains Mono Variable', 'Fira Code', Consolas, monospace;
-
-  --radius-xs: 6px;
-  --radius-sm: 9px;
-  --radius: 13px;
-  --radius-lg: 18px;
+  --font-display: var(--font-sans);
+  --font-mono: var(--jetbrains), monospace;
+  --radius-xs: 8px;
+  --radius-sm: 16px;
+  --radius: 20px;
+  --radius-lg: 24px;
+  --blue: #00a8e8;
+  --blue-deep: #0a6cc4;
+  --blue-pressed: #064a8a;
+  --sky: #bfe9fb;
+  --yellow: #ffc933;
+  --coral: #ff6b57;
+  --mint: #2fcf9b;
+  --hero: var(--blue-deep);
 
   /* Отступы */
   --space-1: 4px;
@@ -40,37 +47,37 @@ html.light,
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg:             #f6f5fc;
-  --surface:        #ffffff;
-  --surface-2:      #efecfb;
-  --surface-3:      #faf9ff;
-  --surface-raised: #ffffff;
-  --surface-hover:  #e9e4fb;
+  --bg: #eef7fd;
+  --surface: var(--panel);
+  --surface-2: var(--bg);
+  --surface-3: var(--bg);
+  --surface-raised: var(--panel);
+  --surface-hover: var(--line);
 
-  --border:         #ded8ef;
-  --border-subtle:  #eeeaf6;
-  --border-strong:  #9586b1;
+  --border: var(--line);
+  --border-subtle: var(--line);
+  --border-strong: var(--muted);
 
-  --text:           #221939;
-  --text-muted:     #55476d;
-  --text-3:         #655777;   /* 4.6:1+ на всех светлых фонах */
-  --code-bg:        #edeafb;
-  --text-inv:       #ffffff;
+  --text: #10243a;
+  --text-muted: var(--muted);
+  --text-3: var(--muted);   /* 4.6:1+ на всех светлых фонах */
+  --code-bg: #0d2742;
+  --text-inv: #fff;
 
-  --primary:            #613dcb;
-  --primary-hover:      #502bb9;
-  --primary-edge:       #422394;
-  --primary-accessible: #5330aa;
-  --primary-dim:        #e9e0ff;
-  --primary-ring:       rgba(102, 69, 205, .29);
+  --primary: var(--blue-deep);
+  --primary-hover: var(--blue-pressed);
+  --primary-edge: var(--blue-pressed);
+  --primary-accessible: var(--blue-pressed);
+  --primary-dim: var(--line);
+  --primary-ring: var(--blue);
 
-  --success:      #146647;
+  --success: var(--ok-text);
   --success-edge: #0d5138;
-  --success-dim:  #e2f7ed;
-  --warning:      #785019;
-  --warning-dim:  #fff0d9;
-  --danger:       #a12851;
-  --danger-dim:   #ffe8ee;
+  --success-dim: var(--ok-bg);
+  --warning: var(--tip-text);
+  --warning-dim: var(--tip-bg);
+  --danger: var(--bad-text);
+  --danger-dim: var(--bad-bg);
   --streak:       #974617;
   --streak-dim:   rgba(255, 122, 26, 0.13);
   --sun:          #ffc93c;
@@ -87,13 +94,25 @@ html.light,
   --shadow-sm: 0 1px 2px rgba(16, 32, 54, 0.05);
   --shadow-md: 0 8px 24px -12px rgba(16, 32, 54, 0.18);
   --shadow-lg: 0 24px 48px -20px rgba(16, 32, 54, 0.30);
-  --hero-bg: #ebe6ff;
-  --python: #4f35a0;
-  --python-wash: #ede5ff;
+  --hero-bg: var(--panel);
+  --python: var(--primary-accessible);
+  --python-wash: var(--line);
   --cpp: #086950;
   --cpp-wash: #dff8ee;
   --route-third: #925019;
   --route-third-wash: #fff0dc;
+  --panel: #ffffff;
+  --muted: #4d6578;
+  --line: #d5e6f2;
+  --tip-bg: #fff3c4;
+  --tip-text: #5a4300;
+  --ok-bg: #d7f6e8;
+  --ok-text: #0b6b45;
+  --bad-bg: #ffe1dc;
+  --bad-text: #a3261a;
+  --nav-current-bg: #0a6cc4;
+  --nav-current-text: #ffffff;
+  --step-empty: var(--line);
 }
 
 /* ─── DARK ─── */
@@ -101,37 +120,37 @@ html.dark,
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --bg:             #171326;
-  --surface:        #221c34;
-  --surface-2:      #2c2343;
-  --surface-3:      #201a31;
-  --surface-raised: #312648;
-  --surface-hover:  #3b2e54;
+  --bg: #0e1520;
+  --surface: var(--panel);
+  --surface-2: var(--bg);
+  --surface-3: var(--bg);
+  --surface-raised: var(--panel);
+  --surface-hover: var(--line);
 
-  --border:         #463a62;
-  --border-subtle:  #382e4e;
-  --border-strong:  #8676a4;
+  --border: var(--line);
+  --border-subtle: var(--line);
+  --border-strong: var(--muted);
 
-  --text:           #f6efff;
-  --text-muted:     #d0c2e4;
-  --text-3:         #b7a9ce;   /* 5.5:1+ на всех тёмных фонах */
-  --code-bg:        #32284c;   /* на тон светлее карточки */
-  --text-inv:       #1d1531;
+  --text: #eaf2fa;
+  --text-muted: var(--muted);
+  --text-3: var(--muted);   /* 5.5:1+ на всех тёмных фонах */
+  --code-bg: #0a0f17;   /* на тон светлее карточки */
+  --text-inv: #fff;
 
-  --primary:            #bfabff;
-  --primary-hover:      #d4c4ff;
-  --primary-edge:       #8668d8;
-  --primary-accessible: #d1bdff;
-  --primary-dim:        #40315c;
-  --primary-ring:       rgba(186, 161, 252, .37);
+  --primary: var(--blue-deep);
+  --primary-hover: var(--blue-pressed);
+  --primary-edge: var(--blue-pressed);
+  --primary-accessible: var(--text);
+  --primary-dim: var(--line);
+  --primary-ring: var(--blue);
 
-  --success:      #85e0bb;
+  --success: var(--ok-text);
   --success-edge: #58b98e;
-  --success-dim:  #21493e;
-  --warning:      #ffd087;
-  --warning-dim:  #45331f;
-  --danger:       #ffacc4;
-  --danger-dim:   #442435;
+  --success-dim: var(--ok-bg);
+  --warning: var(--tip-text);
+  --warning-dim: var(--tip-bg);
+  --danger: var(--bad-text);
+  --danger-dim: var(--bad-bg);
   --streak:       #ff9548;
   --streak-dim:   rgba(255, 149, 72, 0.14);
   --sun:          #ffc93c;
@@ -147,13 +166,25 @@ html.dark,
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 8px 24px -12px rgba(0, 0, 0, 0.6);
   --shadow-lg: 0 24px 48px -20px rgba(0, 0, 0, 0.7);
-  --hero-bg: #352756;
-  --python: #d4bfff;
-  --python-wash: #392b59;
+  --hero-bg: var(--panel);
+  --python: var(--primary-accessible);
+  --python-wash: var(--line);
   --cpp: #91eacd;
   --cpp-wash: #1c433c;
   --route-third: #ffd098;
   --route-third-wash: #432d25;
+  --panel: #172131;
+  --muted: #9db0c4;
+  --line: #26354a;
+  --tip-bg: #3a3010;
+  --tip-text: #ffe08a;
+  --ok-bg: #123a2b;
+  --ok-text: #7ee0b5;
+  --bad-bg: #44201c;
+  --bad-text: #ffa99c;
+  --nav-current-bg: #00a8e8;
+  --nav-current-text: #0c1016;
+  --step-empty: var(--line);
 }
 
 /* Старые имена переменных, которые ещё встречаются в компонентах */
@@ -874,3 +905,11 @@ html { scrollbar-gutter: stable; }
 .teacher-suite .table-scroll { border-radius: var(--radius); box-shadow: var(--shadow-sm); }
 .teacher-suite .form-card { border-color: var(--border); background: var(--surface); }
 .teacher-suite .page-head .h1 { font-weight: 820; }
+
+.btn { border-radius:16px; }
+.tag-brand { background:var(--sky); color:#103f61; }
+.tag-warning { background:var(--tip-bg); color:var(--tip-text); }
+.md-content code:not(pre code) { background:var(--line); color:var(--text); }
+.md-cell-code { color:#e6edf5; }
+.homework-overview { border-top:6px solid var(--yellow); border-radius:20px; }
+html.dark .btn-success { color:var(--ok-bg); }

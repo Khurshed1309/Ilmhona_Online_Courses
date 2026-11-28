@@ -90,3 +90,16 @@
   .track { padding-block: 4px; }
   .step { width: 38px; height: 38px; }
 }
+
+.rail { position:sticky; top:0; z-index:3; flex:none; margin:auto; width:calc(100% - 2 * var(--study-gutter)); max-width:var(--study-width); background:var(--bg); border:0; padding:8px 0; }
+.track { gap:4px; padding:4px; }
+.track li { flex:1 0 14px; }
+.track .step,.track .step:is([aria-current],[data-done],[data-unavailable]) { width:100%; height:36px; background:transparent; border:0; box-shadow:none; outline:0; }
+.segment { width:100%; height:12px; background:var(--step-empty); border-radius:2px; }
+.step[data-done] .segment { background:var(--mint); }
+.step[data-unavailable] .segment { border:1px dashed var(--muted); }
+.step[aria-current] .segment { height:18px; border-radius:6px; outline:3px solid var(--sky); background:var(--blue); }
+.track .step:focus-visible .segment { outline:3px solid var(--text); outline-offset:2px; }
+.meta .meter,.meta p span { display:none; }
+.meta { font-weight:800; }
+@media(max-width:800px) { .rail { grid-template-columns:minmax(0,1fr) auto; gap:6px; } .track { order:0; } .track li { min-width:24px; } }

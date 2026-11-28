@@ -7,6 +7,12 @@ import 'prismjs/components/prism-c';
 import 'prismjs/components/prism-cpp';
 import s from './LessonMarkup.module.css';
 
+// Prism also supports Python 2, where print is a keyword. The course uses Python 3.
+Prism.languages.insertBefore('python', 'keyword', {
+  'print-function': { pattern: /\bprint(?=\s*\()/, alias: 'function' },
+  'named-argument': { pattern: /([,(]\s*)[a-zA-Z_]\w*(?=\s*=(?!=))/, lookbehind: true, alias: 'parameter' },
+});
+
 function variant(pre: HTMLPreElement, code: HTMLElement | null) {
   const classes = [code?.className, pre.className, pre.closest('.code-block')?.className].join(' ');
   if (/\b(?:language|lang|code-block)-(?:python|py)\b/.test(classes)) return 'python';
@@ -51,13 +57,30 @@ function prepareBlocks(root: HTMLElement) {
     header.append(button);
     pre.tabIndex = 0;
   }
+  // Pair only explicitly labelled, adjacent teaching examples.
+  for (const label of root.querySelectorAll('p')) {
+    if (!/^Правильно[:.]?$/iu.test(label.textContent?.trim() ?? '')) continue;
+    const good = label.nextElementSibling;
+    const other = good?.nextElementSibling;
+    const bad = other?.nextElementSibling;
+    if (!good?.matches('.code-block') || !other?.matches('p') ||
+        !/^Неправильно[:.]?$/iu.test(other.textContent?.trim() ?? '') || !bad?.matches('.code-block')) continue;
+    const pair = document.createElement('div');
+    pair.className = s.examplePair;
+    label.before(pair);
+    for (const [heading, snippet] of [[label, good], [other, bad]]) {
+      const card = document.createElement('section');
+      pair.append(card);
+      card.append(heading, snippet);
+    }
+  }
   for (const paragraph of root.querySelectorAll<HTMLParagraphElement>('p')) {
     const label = paragraph.textContent?.trimStart() ?? '';
     const lead = paragraph.firstElementChild;
     if (label && lead instanceof HTMLImageElement && lead.width <= 64 && lead.width > 0 && !lead.alt) {
       lead.dataset.inlineArt = '';
     }
-    if (/^(?:примечани[ея]|совет)(?:\s|[.!:])/iu.test(label)) paragraph.dataset.note = 'note';
+    if (/^(?:примечани[ея]|совет|запомните)(?:\s|[.!:])/iu.test(label)) paragraph.dataset.note = 'note';
     if (/^(?:внимание|важно|предупреждение)(?:\s|[.!:])/iu.test(label)) paragraph.dataset.note = 'warning';
   }
   for (const details of root.querySelectorAll('details')) details.classList.add('motion-disclosure');

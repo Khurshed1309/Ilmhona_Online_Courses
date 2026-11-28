@@ -4,7 +4,7 @@ import { stepikLabels } from '@/lib/stepik';
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { BookOpen, Check, CircleDashed, HelpCircle, List, ListChecks, Terminal, Trophy, Video } from 'lucide-react';
+import { Check, CircleDashed, List } from 'lucide-react';
 import StudyDrawer from './StudyDrawer';
 import s from './StepStepper.module.css';
 
@@ -37,17 +37,6 @@ export function noGrader(step: StepItem) {
   return step.progressEligible === false ||
     (step.stepik?.grading === 'unavailable' && !['text', 'video'].includes(step.stepik.kind));
 }
-function StepIcon({ step }: { step: StepItem }) {
-  if (step.isCompleted) return <Check className={s.check} size={17} strokeWidth={2.8} aria-hidden />;
-  if (noGrader(step)) return <CircleDashed size={17} aria-hidden />;
-  const Icon = step.stepType === 'QUIZ' || step.stepType === 'STEPIK_CHOICE' ? HelpCircle
-    : step.stepType === 'CODE_PRACTICE' ? Terminal
-    : step.stepType === 'VIDEO' ? Video
-    : step.stepType.startsWith('STEPIK_') ? ListChecks
-    : step.stepType === 'SUMMARY' ? Trophy : BookOpen;
-  return <Icon size={17} aria-hidden />;
-}
-
 export default function StepStepper({ steps, currentStepIndex, onSelectStep }: {
   steps: StepItem[];
   currentStepIndex: number;
@@ -119,7 +108,7 @@ export default function StepStepper({ steps, currentStepIndex, onSelectStep }: {
               onMouseEnter={event => { if (window.matchMedia('(hover: hover)').matches) showTip(index, event.currentTarget); }}
               onMouseLeave={() => setTip(null)}
               onClick={() => { setTip(null); onSelectStep(index); }}>
-              <StepIcon step={step} />
+              <span className={s.segment} aria-hidden />
             </button></li>
           ))}
         </ol>
