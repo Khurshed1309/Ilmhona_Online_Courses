@@ -1,5 +1,6 @@
 'use client';
 
+import { lessonHref, publicLessonId, storedLessonId } from '@/lib/lesson-address.cjs';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -102,7 +103,7 @@ function CopyText({ value, label }: { value: string; label: string }) {
 }
 
 export default function LessonPlayerPage() {
-  const lessonId = useParams().id as string;
+  const lessonId = storedLessonId(useParams().id as string);
   return <LessonPlayer requestedLessonId={lessonId} />;
 }
 
@@ -150,7 +151,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
 
     async function load() {
       try {
-        const res = await fetch('/api/course/lesson/' + encodeURIComponent(requestedLessonId), { signal: controller.signal });
+        const res = await fetch('/api/course/lesson/' + encodeURIComponent(publicLessonId(requestedLessonId)), { signal: controller.signal });
         const data = await res.json();
         if (!res.ok || !data.lesson) throw new Error(data.error || 'Не удалось открыть урок.');
         if (controller.signal.aborted) return;
@@ -165,7 +166,9 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
           : steps.findIndex(step => !step.isCompleted);
         const lastStep = readStudyPreference(stepPreference(requestedLessonId, data.lesson.draftOwner), '', isStudyString);
         const restored = steps.findIndex(step => step.id === lastStep);
-        setIndex(restored >= 0 ? restored : Math.max(0, resume));
+        const requestedPosition = Number(new URLSearchParams(window.location.search).get('step'));
+        const linkedIndex = Number.isInteger(requestedPosition) && requestedPosition > 0 && requestedPosition <= steps.length ? requestedPosition - 1 : -1;
+        setIndex(linkedIndex >= 0 ? linkedIndex : restored >= 0 ? restored : Math.max(0, resume));
       } catch (error) {
         if (!controller.signal.aborted) {
           setLesson(null);
@@ -310,13 +313,13 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
       }
       if (selected !== navigation.current) return;
     }
-    if (last) router.push(lesson.nextLesson ? '/student/lesson/' + lesson.nextLesson.id : courseHref(lesson.courseSlug));
+    if (last) router.push(lesson.nextLesson ? lessonHref(lesson.nextLesson.id) : courseHref(lesson.courseSlug));
     else selectStep(index + 1);
   }
 
   function previous() {
     if (index > 0) selectStep(index - 1);
-    else if (lesson?.prevLesson) router.push('/student/lesson/' + lesson.prevLesson.id);
+    else if (lesson?.prevLesson) router.push(lessonHref(lesson.prevLesson.id));
   }
 
   const nav = (
@@ -380,7 +383,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
           {items.map(item => {
             const { state, done, total } = lessonState(item);
             const current = item.id === lessonId;
-            return <Link key={item.id} href={'/student/lesson/' + item.id} prefetch={false}
+            return <Link key={item.id} href={lessonHref(item.id)} prefetch={false}
               aria-current={current ? 'page' : undefined} data-state={state}
               onClick={() => contents.current?.close()}>
               <span className={s.lessonMark} aria-hidden>
@@ -530,7 +533,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
                   onCheck={canSubmit ? async answer => Boolean((await saveStep(step.id, answer)).stepCompleted) : undefined} />}
                 {isInteraction && !canSubmit && <aside className={s.importedNotice}>
                   <strong>Автопроверка в Ilmhona недоступна.</strong>
-                  <p>Откройте оригинал по ссылке выше или перейдите к следующему шагу. Зачёт по этому заданию не начисляется.</p>
+                  <p>Перейдите к следующему шагу или обратитесь к преподавателю. Зачёт по этому заданию пока не начисляется.</p>
                 </aside>}
               </> : <MarkdownView content={step.content} />}
           {imported && <StudyMetrics study={study} />}

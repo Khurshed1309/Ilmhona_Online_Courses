@@ -11,7 +11,6 @@ export type StepikInteraction =
 export interface StepikData {
   sourceId: number;
   kind: StepikKind;
-  sourceUrl: string;
   grading: 'verified' | 'unavailable';
   video: string | null;
   gradingOrigin?: 'ilmhona' | 'stepik' | null;
@@ -23,7 +22,7 @@ export interface StepikData {
 }
 
 type Key = string | (string | number | number[])[];
-type PrivateStepik = StepikData & { accepted?: Key[]; tolerance?: number; comparison?: 'literal' | 'hexadecimal' };
+type PrivateStepik = StepikData & { sourceUrl: string; accepted?: Key[]; tolerance?: number; comparison?: 'literal' | 'hexadecimal' };
 
 export const stepikLabels: Record<string, string> = {
   THEORY: 'Теория', VIDEO: 'Видео', CODE_PRACTICE: 'Программирование',
@@ -45,8 +44,8 @@ export function readStepik(id: string, raw: string | null): PrivateStepik | null
 export function publicStepik(id: string, raw: string | null): StepikData | null {
   const data = readStepik(id, raw);
   if (!data) return null;
-  const { sourceId, kind, sourceUrl, grading, gradingOrigin, materialOrigin, survey, video, missing, interaction, methodReview } = data;
-  return { sourceId, kind, sourceUrl, grading, gradingOrigin, materialOrigin, survey, video, missing, interaction, methodReview };
+  const { sourceId, kind, grading, gradingOrigin, materialOrigin, survey, video, missing, interaction, methodReview } = data;
+  return { sourceId, kind, grading, gradingOrigin, materialOrigin, survey, video, missing, interaction, methodReview };
 }
 
 const decimalPattern = /^([+-]?)(?:(\d+)(?:[.,](\d*))?|[.,](\d+))(?:e([+-]?\d+))?$/i;

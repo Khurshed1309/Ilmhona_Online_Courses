@@ -6,7 +6,10 @@ const katex = require('katex');
 const Prism = require('prismjs');
 require('prismjs/components/prism-python');
 
-const IMAGE_HOST = 'ucarecdn.stepik.net';
+const { mediaHref } = require('./course-media.cjs');
+const { lessonHref } = require('../src/lib/lesson-address.cjs');
+const mediaEditorial = require('../src/data/stepik-58852/media-editorial.json');
+const brandHost = /(?:^|\.)stepi[ck]\.(?:org|net|com)$/i;
 
 function elements(root, tag) {
   const result = [];
@@ -25,7 +28,7 @@ function safeUrl(value, source) {
   } catch { return null; }
 }
 
-function normalizeHtml(original, source) {
+function normalizeHtml(original, source, lessonIndex) {
   const changes = new Set();
   const prepared = sanitize(original, {
     allowedTags: [...sanitize.defaults.allowedTags, 'img', 'details', 'summary', 'figure', 'figcaption', 'caption', 's', 'strike', 'u', 'del', 'mark', 'sub', 'sup'],
@@ -50,13 +53,46 @@ function normalizeHtml(original, source) {
       a(tag, attrs) {
         if (attrs.href?.startsWith('#')) return { tagName: tag, attribs: attrs };
         const href = attrs.href && safeUrl(attrs.href, source);
+        if (lessonIndex && href) {
+          const url = new URL(href);
+          if (brandHost.test(url.hostname)) {
+            const match = /^\/lesson\/(\d+)(?:\/step\/(\d+))?\/?$/.exec(url.pathname);
+            if (match) {
+              const lesson = lessonIndex.get(Number(match[1]));
+              const position = Number(match[2] ?? 1);
+              if (lesson && position > 0 && position <= lesson.steps.length) {
+                changes.add('Ссылка на импортированный шаг заменена локальной навигацией');
+                return { tagName: tag, attribs: { ...attrs, href: lessonHref('stepik-58852-lesson-' + lesson.id) + '?step=' + position } };
+              }
+              changes.add('Ссылка на недоступный в Ilmhona урок оставлена как текст');
+              return { tagName: 'span', attribs: { title: 'Этот урок пока недоступен в Ilmhona.' } };
+            }
+            if (/^\/course\/58852(?:\/|$)/.test(url.pathname)) {
+              return { tagName: tag, attribs: { ...attrs, href: '/student/course?course=python-lvl-0' } };
+            }
+            const media = mediaHref(href, 'image');
+            if (media) return { tagName: tag, attribs: { href: media } };
+            changes.add('Ссылка на исходную площадку удалена; атрибуция доступна на отдельной странице');
+            return { tagName: 'span', attribs: {} };
+          }
+        }
         if (href && href !== attrs.href) changes.add('Относительная ссылка разрешена по адресу оригинала');
         return { tagName: tag, attribs: href ? { ...attrs, href, rel: 'noreferrer noopener' } : {} };
       },
       img(tag, attrs) {
         const url = attrs.src && safeUrl(attrs.src, source);
-        if (url && new URL(url).hostname === IMAGE_HOST && url.startsWith('https://')) {
-          return { tagName: tag, attribs: { ...attrs, src: url, loading: 'lazy', referrerpolicy: 'no-referrer' } };
+        const src = url && mediaHref(url, 'image');
+        if (src) {
+          const note = mediaEditorial[src.split('/').at(-1)];
+          if (note) {
+            changes.add('Скриншот старого интерфейса заменён пояснением Ilmhona');
+            return { tagName: 'span', attribs: {}, text: note };
+          }
+          return { tagName: tag, attribs: { ...attrs, src, loading: 'lazy', referrerpolicy: 'no-referrer' } };
+        }
+        if (url && brandHost.test(new URL(url).hostname)) {
+          changes.add('Недоступное медиа заменено описанием');
+          return { tagName: 'span', attribs: {}, text: attrs.alt || 'Иллюстрация недоступна' };
         }
         changes.add('Стороннее изображение заменено ссылкой до проверки прав');
         return url ? { tagName: 'a', attribs: { href: url, rel: 'noreferrer' }, text: attrs.alt || 'Изображение в оригинале' }
@@ -65,7 +101,7 @@ function normalizeHtml(original, source) {
       iframe(tag, attrs) {
         changes.add('Внешнее встраивание заменено ссылкой');
         const href = attrs.src && safeUrl(attrs.src, source);
-        return href ? { tagName: 'a', attribs: { href, rel: 'noreferrer' }, text: attrs.title || 'Открыть внешний материал' }
+        return href && !brandHost.test(new URL(href).hostname) ? { tagName: 'a', attribs: { href, rel: 'noreferrer' }, text: attrs.title || 'Открыть внешний материал' }
           : { tagName: 'span', attribs: {}, text: 'Внешний материал' };
       },
     },
