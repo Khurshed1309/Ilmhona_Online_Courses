@@ -12,6 +12,10 @@ model User {
   id           String      @id @default(uuid())
   email        String      @unique
   passwordHash String
+  emailVerifiedAt DateTime?
+  sessionVersion Int @default(0)
+  googleSubject String? @unique
+  profilePending Boolean @default(false)
   name         String
   role         String      @default("STUDENT") // STUDENT | TEACHER | ADMIN
   avatar       String?
@@ -219,3 +223,24 @@ model Feedback {
   createdAt    DateTime   @default(now())
 }
 
+
+model AuthChallenge {
+  id        String   @id
+  purpose   String
+  email     String
+  subject   String?
+  digest    String
+  attempts  Int      @default(0)
+  expiresAt DateTime
+  sentAt    DateTime @default(now())
+
+  @@index([expiresAt])
+}
+
+model AuthRateLimit {
+  id        String   @id
+  count     Int
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}

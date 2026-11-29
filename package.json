@@ -30,6 +30,7 @@
     "clsx": "^2.1.1",
     "dom-serializer": "^2.0.0",
     "domutils": "^3.2.2",
+    "google-auth-library": "^11.3.4",
     "htmlparser2": "^10.1.0",
     "jsonwebtoken": "^9.0.2",
     "katex": "^0.16.28",
