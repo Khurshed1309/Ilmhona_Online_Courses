@@ -1,9 +1,8 @@
-import { NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
 import { AUTH_COOKIE_NAME } from '@/lib/auth';
+import { authPost } from '@/lib/auth-security';
 
-export async function POST() {
-  const response = NextResponse.json({ success: true });
-  response.cookies.delete(AUTH_COOKIE_NAME);
-  return response;
-}
-
+export const POST = authPost(async () => {
+  (await cookies()).delete(AUTH_COOKIE_NAME);
+  return { success: true };
+});

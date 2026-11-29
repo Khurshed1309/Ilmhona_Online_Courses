@@ -1,129 +1,15 @@
-'use client';
-
-import { Suspense, useState, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
-import { Mail, Key, ShieldAlert, ArrowRight, Sparkles } from 'lucide-react';
+import { AuthCard, GoogleButton } from '@/components/AuthCard';
+import { googleEnabled } from '@/lib/auth-google';
+import LoginForm from './LoginForm';
 import s from '../auth.module.css';
 
-const demoAccounts = [
-  { label: 'Студент · Дмитрий Иванов', email: 'dmitry@cpp-edu.ru', password: 'student123', initials: 'ДИ', tone: 'student' },
-  { label: 'Преподаватель · Алексей Смирнов', email: 'teacher@cpp-edu.ru', password: 'teacher123', initials: 'АС', tone: 'teacher' },
-];
-
-function LoginForm() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    const demo = searchParams.get('demo');
-    if (demo === 'teacher') {
-      login('teacher@cpp-edu.ru', 'teacher123');
-    } else if (demo === 'student') {
-      login('dmitry@cpp-edu.ru', 'student123');
-    }
-  }, [searchParams]);
-
-  const login = async (loginEmail: string, loginPassword: string) => {
-    setEmail(loginEmail);
-    setPassword(loginPassword);
-    setError(null);
-    setLoading(true);
-
-    try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: loginEmail, password: loginPassword }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok || data.error) {
-        setError(data.error || 'Ошибка входа');
-        setLoading(false);
-        return;
-      }
-
-      router.push(data.user.role === 'TEACHER' ? '/teacher/dashboard' : '/student/dashboard');
-      router.refresh();
-    } catch (err: any) {
-      setError(`Ошибка связи с сервером: ${err.message}`);
-      setLoading(false);
-    }
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    login(email, password);
-  };
-
-  return (
-    <div className={s.box}>
-      <div className={`card ${s.card}`}>
-        <div className={s.head}>
-          <h1>Вход</h1>
-          <p>Практика Python и C++</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className={s.form}>
-          {error && (
-            <div className="alert alert-danger"><ShieldAlert /><span>{error}</span></div>
-          )}
-
-          <div className="field">
-            <label htmlFor="email">Электронная почта</label>
-            <div className="input-icon">
-              <Mail />
-              <input id="email" className="input" type="email" required placeholder="name@example.com"
-                value={email} onChange={(e) => setEmail(e.target.value)} />
-            </div>
-          </div>
-
-          <div className="field">
-            <label htmlFor="password">Пароль</label>
-            <div className="input-icon">
-              <Key />
-              <input id="password" className="input" type="password" required placeholder="••••••••"
-                value={password} onChange={(e) => setPassword(e.target.value)} />
-            </div>
-          </div>
-
-          <button type="submit" disabled={loading} className="btn btn-primary btn-lg btn-block">
-            {loading ? 'Входим…' : 'Войти'}
-          </button>
-        </form>
-
-        <div className={s.switch}>
-          Нет аккаунта? <Link href="/register">Зарегистрироваться</Link>
-        </div>
-      </div>
-
-      <div className={`card ${s.demo}`}>
-        <p><Sparkles size={15} /> Быстрый вход для проверки (демо-аккаунты)</p>
-        {demoAccounts.map((a) => (
-          <button key={a.email} type="button" className={`${s.demoRow} ${a.tone === 'teacher' ? s.demoTeacher : s.demoStudent}`} onClick={() => login(a.email, a.password)} disabled={loading}>
-            <span className="avatar">{a.initials}</span>
-            <span><b>{a.label}</b><small>{a.email}</small></span>
-            <ArrowRight />
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export default function LoginPage() {
-  return (
-    <div className={s.screen}>
-      <Suspense fallback={<div className="spinner" />}>
-        <LoginForm />
-      </Suspense>
-    </div>
-  );
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ google?: string }> }) {
+  const { google } = await searchParams;
+  return <AuthCard title="Войти в Ilmhona" intro="Откройте свои уроки и продолжите практику.">
+    {google && <p role="alert" className="alert alert-danger">
+      {google === 'unavailable' ? 'Вход через Google пока недоступен.' : 'Не удалось завершить вход через Google. Попробуйте снова.'}
+    </p>}
+    {googleEnabled() && <div className={s.provider}><GoogleButton /><span>или войдите по почте</span></div>}
+    <LoginForm />
+  </AuthCard>;
 }

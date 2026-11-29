@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { activeLessonStep, countsTowardLesson, progressStepSelect, measureStudy, summarizeLessonProgress } from '@/lib/lesson-steps';
-import bcrypt from 'bcryptjs';
 import { oldestGroupFirst, studentsOf } from '@/lib/teacher-scope';
 
 export async function GET() {
@@ -90,55 +89,11 @@ export async function GET() {
   }
 }
 
-// Add new student directly to teacher's group
-export async function POST(req: Request) {
-  try {
-    const user = await getCurrentUser();
-    if (!user || user.role !== 'TEACHER') {
-      return NextResponse.json({ error: 'Доступ запрещен' }, { status: 403 });
-    }
-
-    const { name, email, password } = (await req.json().catch(() => null)) ?? {};
-
-    if (typeof name !== 'string' || !name.trim() || name.trim().length > 100
-      || typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
-      || typeof password !== 'string' || password.length < 8 || Buffer.byteLength(password) > 72) {
-      return NextResponse.json({ error: 'Укажите имя, действительный email и пароль (от 8 символов, до 72 байт)' }, { status: 400 });
-    }
-
-    const group = await db.group.findFirst({
-      where: { teacherId: user.userId },
-      orderBy: oldestGroupFirst,
-    });
-
-    if (!group) {
-      return NextResponse.json({ error: 'Группа не найдена' }, { status: 404 });
-    }
-
-    const normalizedEmail = email.toLowerCase().trim();
-    // Existing accounts belong to their holders and must not be reassigned by email.
-    const passwordHash = await bcrypt.hash(password, 10);
-
-    const newStudent = await db.user.create({
-      data: {
-        name: name.trim(),
-        email: normalizedEmail,
-        passwordHash,
-        role: 'STUDENT',
-        groupId: group.id,
-        groupCode: group.code,
-      },
-      select: { id: true, name: true, email: true },
-    });
-
-    return NextResponse.json({ success: true, student: newStudent });
-  } catch (error) {
-    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002') {
-      return NextResponse.json({ error: 'Этот email уже зарегистрирован. Существующий аккаунт нельзя переместить таким способом.' }, { status: 409 });
-    }
-    console.error('Student creation failed', error);
-    return NextResponse.json({ error: 'Не удалось добавить студента' }, { status: 500 });
-  }
+// Existing clients should guide teachers to the group invitation flow.
+export async function POST() {
+  const user = await getCurrentUser();
+  if (user?.role !== 'TEACHER') return NextResponse.json({ error: 'Доступ запрещён.' }, { status: 403 });
+  return NextResponse.json({ error: 'Передайте ученику код группы. Ученик зарегистрируется и подтвердит свою почту.' }, { status: 410 });
 }
 
 // Remove student from group
