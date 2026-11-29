@@ -1,24 +1,82 @@
-import { demoEmailAllowed } from '@/lib/auth-demo';
+import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { db } from '@/lib/db';
-import { createSession, isUserRole } from '@/lib/auth';
-import { AuthError, authPost, clientAddress, emailAddress, rate } from '@/lib/auth-security';
+import { signToken, AUTH_COOKIE_NAME, isUserRole, sessionsConfigured } from '@/lib/auth';
 
-const placeholder = '$2a$10$qF3AifoeEj2hyIAGQs/9cOyE9YMz4R8UnY7bvq59RnnIGjei.dVV2';
+const INVALID_LOGIN = 'Неверный email или пароль';
 
-export const POST = authPost(async (request, data) => {
-  const email = emailAddress(data.email);
-  const password = data.password;
-  if (typeof password !== 'string' || !password || password.length > 256) throw new AuthError('Укажите пароль.');
-  await rate('login-client', clientAddress(request), 90, 15);
-  await rate('login-address', email, 10, 15);
-  const user = !demoEmailAllowed(email) ? null : await db.user.findUnique({ where: { email }, include: { group: true } });
-  const matched = await bcrypt.compare(password, user?.passwordHash ?? placeholder);
-  if (!matched || !user || !isUserRole(user.role)) throw new AuthError('Неверный email или пароль.', 401);
-  await createSession(user);
-  return { success: true, user: {
-    id: user.id, email: user.email, name: user.name, role: user.role, avatar: user.avatar,
-    profilePending: user.profilePending, emailVerifiedAt: user.emailVerifiedAt,
-    group: user.group ? { id: user.group.id, name: user.group.name, code: user.group.code } : null,
-  } };
-});
+export async function POST(req: Request) {
+  try {
+    if (!sessionsConfigured()) {
+      return NextResponse.json({ error: 'Вход временно недоступен' }, { status: 503 });
+    }
+    const { email, password } = (await req.json().catch(() => null)) ?? {};
+
+    if (typeof email !== 'string' || !email.trim() || email.length > 254
+      || typeof password !== 'string' || !password || password.length > 256) {
+      return NextResponse.json(
+        { error: 'Укажите email и пароль' },
+        { status: 400 }
+      );
+    }
+
+    const user = await db.user.findUnique({
+      where: { email: email.toLowerCase().trim() },
+      include: { group: true },
+    });
+
+    if (!user || !isUserRole(user.role)) {
+      return NextResponse.json(
+        { error: INVALID_LOGIN },
+        { status: 401 }
+      );
+    }
+
+    const isMatch = await bcrypt.compare(password, user.passwordHash);
+    if (!isMatch) {
+      return NextResponse.json(
+        { error: INVALID_LOGIN },
+        { status: 401 }
+      );
+    }
+
+    const token = signToken({
+      userId: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      groupId: user.groupId,
+      sessionVersion: user.sessionVersion,
+    });
+
+    const response = NextResponse.json({
+      success: true,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        avatar: user.avatar,
+        group: user.group ? { id: user.group.id, name: user.group.name, code: user.group.code } : null,
+      },
+    });
+
+    // Set HTTP-only cookie
+    response.cookies.set(AUTH_COOKIE_NAME, token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 7 * 24 * 60 * 60, // 7 days
+    });
+
+    return response;
+  } catch (error) {
+    console.error('Login failed', error);
+    return NextResponse.json(
+      { error: 'Не удалось войти' },
+      { status: 500 }
+    );
+  }
+}
+

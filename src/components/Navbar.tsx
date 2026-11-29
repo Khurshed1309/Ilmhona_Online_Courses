@@ -51,7 +51,7 @@ export default function Navbar() {
     loggingOut.current = true;
     setLogoutError(false);
     try {
-      const response = await fetch('/api/auth/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const response = await fetch('/api/auth/logout', { method: 'POST' });
       if (!response.ok) throw new Error();
       setUser(null);
       router.push('/login');
@@ -91,7 +91,6 @@ export default function Navbar() {
                 <nav className={s.mobileNav} aria-label="Основная навигация">{navigation}</nav>
                 <button type="button" onClick={toggleTheme}><ThemeIcon size={16} aria-hidden /> {themeLabel}</button>
                 <Link href="/login" prefetch={false}>Сменить аккаунт</Link>
-                <Link href="/account">Профиль и безопасность</Link>
                 <button type="button" onClick={logout}>Выйти</button>
                 {logoutError && <small role="alert">Не удалось выйти. Повторите попытку.</small>}
               </div>
