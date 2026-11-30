@@ -933,7 +933,7 @@ export default function CodeEditor({
         </section>
       <section className={s.results} aria-label="Результаты тестов" hidden={panel !== 'tests'}>
         <div className={s.resultsHead} data-accepted={!resultStale && submitStatus === 'ACCEPTED' || undefined}
-          data-rejected={!resultStale && Boolean(submitStatus && submitStatus !== 'ACCEPTED' && submitStatus !== 'AUTH_REQUIRED') || undefined}
+          data-rejected={!resultStale && Boolean(submitStatus && submitStatus !== 'ACCEPTED' && submitStatus !== 'AUTH_REQUIRED' && submitStatus !== 'PENDING') || undefined}
           data-stale={resultStale || undefined}>
           <span role="status" aria-live="polite">
             {!resultStale && submitStatus === 'ACCEPTED' && <CheckCircle2 size={17} aria-hidden />}
