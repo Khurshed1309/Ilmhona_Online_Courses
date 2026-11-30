@@ -940,7 +940,8 @@ export default function CodeEditor({
             {busy === 'submit' ? elapsedStatus : resultStale ? 'Код изменён после проверки' : submitStatus === 'ACCEPTED'
               ? `Принято${scoreAchieved !== null ? ` · +${scoreAchieved}` : ''}`
               : submitStatus === 'AUTH_REQUIRED' ? 'Войдите, чтобы проверить и сохранить результат.'
-              : submitStatus === 'NETWORK_ERROR' ? 'Проверка недоступна'
+              : submitStatus === 'PENDING' ? 'Отправлено на проверку преподавателю'
+               : submitStatus === 'NETWORK_ERROR' ? 'Проверка недоступна'
                 : submitStatus ? 'Не пройдено' : 'Отправьте код, чтобы проверить решение.'}
             {!resultStale && testCounts && ` · ${testCounts.passed}/${testCounts.total}`}
           </span>
