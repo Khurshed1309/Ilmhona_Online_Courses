@@ -14,6 +14,8 @@ const fixedOutputGrader = require('../src/data/stepik-58852/fixed-output-graders
 const expanded = require('../src/data/stepik-58852/expanded-graders.json');
 const verifiedExpanded = new Set(require('../src/data/stepik-58852/verified-expanded.json'));
 const platformCopy = require('../src/data/stepik-58852/platform-copy.json');
+const courseGuide = require('../src/data/stepik-58852/course-guide.json');
+const guideSteps = new Map(courseGuide.steps.map((step, index) => [step.id, { ...step, index }]));
 const editorialCopy = require('../src/data/stepik-58852/editorial-copy.json');
 const ilmhonaPack = require('../src/data/stepik-58852/ilmhona-interactions.json');
 const shortAnswers = require('../src/data/stepik-58852/verified-short-answers.json');
@@ -76,7 +78,7 @@ function buildRevision({ verifyCandidates = false } = {}) {
     assert.equal(section.course, source.course_id);
     const moduleId = 'stepik-58852-section-' + sectionId;
     modules.push({ id: moduleId, courseId, weekNumber: section.position, orderIndex: section.position - 1,
-      title: section.title, description: section.is_exam ? 'Проверочная работа' : '' });
+      title: sectionId === courseGuide.sectionId ? 'Как пользоваться курсом' : section.title, description: section.is_exam ? 'Проверочная работа' : '' });
     for (const unitId of section.units) {
       const unit = declaredUnits.get(unitId);
       assert.equal(unit.section, sectionId);
@@ -87,7 +89,10 @@ function buildRevision({ verifyCandidates = false } = {}) {
       }
       const lessonId = 'stepik-58852-lesson-' + lesson.id;
       const lessonTitle = ({ 363342: 'Как пользоваться Ilmhona', 1602702: 'Как отслеживать результат', 363346: 'Источники учебных материалов', 982609: 'Содержание курса Python' })[lesson.id] ?? lesson.title;
-      lessons.push({ id: lessonId, moduleId, title: lessonTitle, description: '', orderIndex: unit.position - 1 });
+      const archivedIntro = sectionId === courseGuide.sectionId && lesson.id !== courseGuide.lessonId;
+      lessons.push({ id: lessonId, moduleId, title: lessonTitle, description: '',
+        orderIndex: archivedIntro ? -unit.position : lesson.id === courseGuide.lessonId ? 0 : unit.position - 1,
+        ...(lesson.id === courseGuide.lessonId ? { estimatedMinutes: 5 } : {}) });
       for (const [orderIndex, sourceId] of lesson.steps.entries()) {
         const original = declaredSteps.get(sourceId);
         assert.equal(original.lesson, lesson.id);
@@ -215,7 +220,17 @@ function buildRevision({ verifyCandidates = false } = {}) {
           templateHeaderLines, templateFooterLines,
           methodReview: codeRules.size > 0 || [1158109, 1184864].includes(sourceId),
         });
-        steps.push({ id, lessonId, orderIndex, stepType: types[kind], title: replacement?.title ?? (survey && authorRecord?.replacement ? authorRecord.replacement : heading(adapt(originalHtml), lessonTitle + ' · ' + (orderIndex + 1))),
+        const guideStep = lesson.id === courseGuide.lessonId ? guideSteps.get(sourceId) : undefined;
+        const visibleOrder = sectionId === courseGuide.sectionId
+          ? guideStep?.index ?? -(orderIndex + 1)
+          : orderIndex;
+        if (guideStep) {
+          assert.equal(kind, 'text');
+          html += '<figure class="course-guide-figure"><a href="/guide/' + guideStep.image + '" target="_blank" rel="noopener noreferrer"><img src="/guide/' + guideStep.image + '" loading="lazy" alt="' + escape(guideStep.caption) + '" /></a><figcaption>' + escape(guideStep.caption) + ' · Нажмите на изображение, чтобы увеличить.</figcaption></figure>';
+          if (guideStep.link) html += '<p><a href="' + guideStep.link.href + '">' + escape(guideStep.link.label) + '</a></p>';
+          changes.push('Краткая инструкция и снимок интерфейса Ilmhona');
+        }
+        steps.push({ id, lessonId, orderIndex: visibleOrder, stepType: types[kind], title: replacement?.title ?? (survey && authorRecord?.replacement ? authorRecord.replacement : heading(adapt(originalHtml), lessonTitle + ' · ' + (orderIndex + 1))),
           content: html, starterCode, solutionCode, testCases: isCode ? JSON.stringify([...publicTests, ...checks]) : null,
           quizData: JSON.stringify(metadata), maxScore: survey ? 0 : original.worth, timeLimitMs: 2500 });
         audit.push({ sourceId, sourceUrl: original.source_url, id, lessonId, orderIndex, kind, status: 'imported', grading: ['text', 'video'].includes(kind) ? 'not-applicable' : grading,
@@ -256,7 +271,7 @@ async function seedStepik(prisma, { activate = false, rollback = false } = {}) {
       return true;
     }
     const isLive = active?.id === courseId;
-    const course = { title: importedTitle, duration: revision.lessons.length + ' уроков',
+    const course = { title: importedTitle, duration: revision.lessons.filter(lesson => lesson.orderIndex >= 0).length + ' уроков',
       description: 'Практика Python с нуля: ввод и вывод, условия, циклы, строки, списки и функции.' };
     if (activate && active && !isLive) {
       // Preserve the previous course and every related record under its archive address.

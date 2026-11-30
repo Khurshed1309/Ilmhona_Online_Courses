@@ -36,7 +36,7 @@ export async function GET(
       },
     });
 
-    if (!lesson?.module.course.isPublished) {
+    if (!lesson?.module.course.isPublished || lesson.orderIndex < 0) {
       return NextResponse.json({ error: 'Урок не найден' }, { status: 404 });
     }
 
@@ -46,6 +46,7 @@ export async function GET(
       orderBy: { orderIndex: 'asc' },
       include: {
         lessons: {
+            where: { orderIndex: { gte: 0 } },
           orderBy: { orderIndex: 'asc' },
           include: {
             steps: { where: activeLessonStep, select: trackedProgressStepSelect(user?.userId) },

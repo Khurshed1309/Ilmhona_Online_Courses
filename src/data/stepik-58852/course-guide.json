@@ -1,0 +1,58 @@
+{
+  "sectionId": 110207,
+  "lessonId": 363342,
+  "steps": [
+    {
+      "id": 1351416,
+      "title": "Откройте урок",
+      "image": "course.jpg",
+      "caption": "Список разделов и уроков курса Python",
+      "link": {
+        "href": "/student/course?course=python-lvl-0",
+        "label": "Открыть уроки"
+      }
+    },
+    {
+      "id": 1356487,
+      "title": "Изучите теорию и выполните упражнение",
+      "image": "exercise.jpg",
+      "caption": "Полоса шагов и упражнение с выбором ответа",
+      "link": {
+        "href": "/student/lesson/python-265081?step=4",
+        "label": "Посмотреть упражнение"
+      }
+    },
+    {
+      "id": 7978108,
+      "title": "Напишите и запустите код",
+      "image": "editor.jpg",
+      "caption": "Редактор Python, кнопки запуска и консоль",
+      "link": {
+        "href": "/student/lesson/python-265081?step=15",
+        "label": "Открыть задачу с кодом"
+      }
+    },
+    {
+      "id": 7978123,
+      "title": "Проверьте решение",
+      "image": "results.jpg",
+      "caption": "Результат успешной проверки кода"
+    },
+    {
+      "id": 7978105,
+      "title": "Войдите и сохраняйте работу",
+      "image": "guest.jpg",
+      "caption": "Гостевой режим: вход с сохранением черновика"
+    },
+    {
+      "id": 7978100,
+      "title": "Продолжайте обучение и следите за прогрессом",
+      "image": "progress.jpg",
+      "caption": "Страница успеваемости ученика",
+      "link": {
+        "href": "/student/progress",
+        "label": "Открыть успеваемость"
+      }
+    }
+  ]
+}

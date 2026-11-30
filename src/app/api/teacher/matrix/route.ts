@@ -47,6 +47,7 @@ export async function GET(req: Request) {
       orderBy: { orderIndex: 'asc' },
       include: {
         lessons: {
+            where: { orderIndex: { gte: 0 } },
           orderBy: { orderIndex: 'asc' },
           include: {
             steps: {

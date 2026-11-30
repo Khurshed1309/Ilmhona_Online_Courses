@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export default async function HomePage() {
   const catalog = await db.course.findMany({
     where: { isPublished: true },
-    select: { slug: true, title: true, description: true, modules: { select: { _count: { select: { lessons: true } } } } },
+    select: { slug: true, title: true, description: true, modules: { select: { _count: { select: { lessons: { where: { orderIndex: { gte: 0 } } } } } } } },
     orderBy: { title: 'asc' },
   }).catch(() => null);
   const courses = catalog?.map(({ modules, ...course }) => ({

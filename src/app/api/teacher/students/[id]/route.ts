@@ -43,6 +43,7 @@ export async function GET(
       include: {
         course: { select: { title: true } },
         lessons: {
+            where: { orderIndex: { gte: 0 } },
           orderBy: { orderIndex: 'asc' },
           include: {
             steps: {

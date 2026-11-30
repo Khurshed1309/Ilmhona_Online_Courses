@@ -13,7 +13,7 @@ export async function GET(req: Request) {
     const requested = new URL(req.url).searchParams.get('course') || DEFAULT_COURSE;
     const courses = await db.course.findMany({
       where: { isPublished: true },
-      select: { slug: true, title: true, description: true, modules: { select: { _count: { select: { lessons: true } } } } },
+      select: { slug: true, title: true, description: true, modules: { select: { _count: { select: { lessons: { where: { orderIndex: { gte: 0 } } } } } } } },
       orderBy: { title: 'asc' },
     });
     const course = await db.course.findFirst({
@@ -23,6 +23,7 @@ export async function GET(req: Request) {
           orderBy: { orderIndex: 'asc' },
           include: {
             lessons: {
+            where: { orderIndex: { gte: 0 } },
               orderBy: { orderIndex: 'asc' },
               include: {
                 steps: {

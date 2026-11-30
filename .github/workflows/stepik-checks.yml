@@ -104,6 +104,7 @@ jobs:
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           curl --fail --silent --retry 15 --retry-connrefused http://127.0.0.1:3100/api/course > /dev/null
           BRANDING_AUDIT_ORIGIN=http://127.0.0.1:3100 node scripts/audit-learning-branding.cjs
+          node scripts/capture-course-guide.mjs
           node scripts/test-stepik-progress.mjs
           node scripts/test-study-usability.mjs
       - if: failure()

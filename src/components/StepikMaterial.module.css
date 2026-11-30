@@ -77,3 +77,8 @@
 .exercise .sorting { padding-left: 0; list-style: none; }
 .exercise .sorting li { display: grid; grid-template-columns: auto minmax(0,1fr) auto auto; align-items: center; gap: 6px; }
 .exercise .sorting li :is(span,button) { margin-inline-end: 0; }
+
+.material :global(.course-guide-figure) { margin: 18px 0 12px; }
+.material :global(.course-guide-figure) a { display: block; }
+.material :global(.course-guide-figure) img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); }
+.material :global(.course-guide-figure) figcaption { margin-top: 8px; font-size: 13px; color: var(--text-muted); }

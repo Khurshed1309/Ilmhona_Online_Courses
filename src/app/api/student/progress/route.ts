@@ -24,6 +24,7 @@ export async function GET() {
       include: {
         course: { select: { title: true, slug: true } },
         lessons: {
+            where: { orderIndex: { gte: 0 } },
           include: {
             steps: { where: activeLessonStep, select: trackedProgressStepSelect(studentId) },
             progress: {
