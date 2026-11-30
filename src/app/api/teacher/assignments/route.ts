@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { assignmentsOf, oldestGroupFirst, studentsOf } from '@/lib/teacher-scope';
+import { courseLanguage } from '@/lib/courses';
 
 export async function GET() {
   try {
@@ -74,7 +75,7 @@ export async function POST(req: Request) {
       deadline,
       maxScore = 100,
       isAutoChecked = true,
-      starterCode = '#include <iostream>\n\nint main() {\n    return 0;\n}',
+      starterCode,
       testCases = '[]',
     } = await req.json();
 
@@ -92,7 +93,7 @@ export async function POST(req: Request) {
 
     const module = await db.module.findFirst({
       where: { id: moduleId, course: { isPublished: true }, ...(lessonId ? { lessons: { some: { id: lessonId } } } : {}) },
-      select: { id: true },
+      select: { id: true, course: { select: { slug: true } } },
     });
     if (!module) return NextResponse.json({ error: 'Модуль или урок не найден' }, { status: 404 });
 
@@ -106,7 +107,9 @@ export async function POST(req: Request) {
         deadline: deadline ? new Date(deadline) : null,
         maxScore: Number(maxScore) || 100,
         isAutoChecked: Boolean(isAutoChecked),
-        starterCode,
+        starterCode: starterCode ?? (courseLanguage(module.course.slug) === 'python'
+          ? '# Напишите решение на Python\n'
+          : '#include <iostream>\n\nint main() {\n    return 0;\n}'),
         testCases: typeof testCases === 'string' ? testCases : JSON.stringify(testCases),
       },
     });

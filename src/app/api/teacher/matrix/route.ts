@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { activeLessonStep } from '@/lib/lesson-steps';
+import { activeLessonStep, countsTowardLesson, progressStepSelect, measureStudy, summarizeLessonProgress } from '@/lib/lesson-steps';
 import { oldestGroupFirst } from '@/lib/teacher-scope';
 
-import { CPP_COURSE } from '@/lib/courses';
+import { DEFAULT_COURSE } from '@/lib/courses';
 
 export async function GET(req: Request) {
   try {
@@ -13,7 +13,7 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: 'Доступ запрещен' }, { status: 403 });
     }
 
-    const teacherGroup = await db.group.findFirst({
+    const teacherGroups = await db.group.findMany({
       where: { teacherId: user.userId },
       orderBy: oldestGroupFirst,
       include: {
@@ -23,32 +23,38 @@ export async function GET(req: Request) {
           select: {
             id: true,
             name: true,
-            email: true,
+            login: true,
+            isBlocked: true,
             avatar: true,
           },
         },
       },
     });
 
-    const students = teacherGroup?.students || [];
+    const teacherGroup = teacherGroups[0];
+    const students = teacherGroups.flatMap(group => group.students).sort((a,b) => a.name.localeCompare(b.name, 'ru'));
     const studentIds = students.map((s) => s.id);
 
-    const slug = new URL(req.url).searchParams.get('course') || CPP_COURSE;
+    const slug = new URL(req.url).searchParams.get('course') || DEFAULT_COURSE;
     const courses = await db.course.findMany({
       where: { isPublished: true },
       select: { slug: true, title: true },
       orderBy: { title: 'asc' },
     });
+    if (!courses.some(course => course.slug === slug)) {
+      return NextResponse.json({ error: 'Курс не найден', courses }, { status: 404 });
+    }
     const modules = await db.module.findMany({
       where: { course: { slug, isPublished: true } },
       orderBy: { orderIndex: 'asc' },
       include: {
         lessons: {
+            where: { orderIndex: { gte: 0 } },
           orderBy: { orderIndex: 'asc' },
           include: {
             steps: {
               where: activeLessonStep,
-              select: { id: true, title: true, stepType: true, orderIndex: true },
+              select: { ...progressStepSelect, title: true },
               orderBy: { orderIndex: 'asc' },
             },
           },
@@ -63,8 +69,8 @@ export async function GET(req: Request) {
         moduleTitle: m.title,
         title: les.title,
         orderIndex: les.orderIndex,
-        totalSteps: les.steps.length,
-        steps: les.steps,
+        steps: les.steps.filter(countsTowardLesson),
+        allSteps: les.steps,
       }))
     );
 
@@ -78,6 +84,7 @@ export async function GET(req: Request) {
       select: {
         studentId: true,
         stepId: true,
+        score: true,
       },
     });
 
@@ -90,6 +97,9 @@ export async function GET(req: Request) {
     // Set of completed step keys: `${studentId}:${stepId}`
     const completedSet = new Set(stepProgresses.map((sp) => `${sp.studentId}:${sp.stepId}`));
 
+    const scores = new Map(stepProgresses.map(row => [`${row.studentId}:${row.stepId}`, row.score]));
+    const catalogSteps = allLessons.flatMap(lesson => lesson.allSteps);
+
     // Build matrix for each student
     const finalMatrix = students.map((st) => {
       let completedLessons = 0;
@@ -97,37 +107,22 @@ export async function GET(req: Request) {
       const lessonsMap: Record<string, any> = {};
 
       allLessons.forEach((les) => {
-        let doneSteps = 0;
-        let stoppedAt: string | null = null;
-
-        for (const stp of les.steps) {
-          if (completedSet.has(`${st.id}:${stp.id}`)) {
-            doneSteps++;
-            totalCompletedSteps++;
-          } else if (!stoppedAt) {
-            stoppedAt = stp.title;
-          }
-        }
-
-        const totalSteps = les.totalSteps;
-        const percent = totalSteps > 0 ? Math.round((doneSteps / totalSteps) * 100) : 0;
-        const isCompleted = completedLessonsSet.has(`${st.id}:${les.id}`) || (totalSteps > 0 && doneSteps === totalSteps);
-        if (isCompleted) completedLessons++;
-
-        const status = isCompleted ? 'COMPLETED' : doneSteps > 0 ? 'IN_PROGRESS' : 'NOT_STARTED';
+        const isDone = (id: string) => completedSet.has(`${st.id}:${id}`);
+        const progress = summarizeLessonProgress(les.steps, isDone, completedLessonsSet.has(`${st.id}:${les.id}`));
+        if (progress.isCompleted) completedLessons++;
+        totalCompletedSteps += progress.completedSteps;
+        const stoppedAt = les.steps.find(step => !isDone(step.id))?.title;
 
         lessonsMap[les.id] = {
           lessonId: les.id,
-          completedSteps: doneSteps,
-          totalSteps,
-          percent,
-          status,
-          isCompleted,
-          stoppedAt: isCompleted ? 'Завершён' : stoppedAt || 'Не начат',
+          ...progress,
+          study: measureStudy(les.allSteps, isDone, id => scores.get(`${st.id}:${id}`) ?? 0),
+          stoppedAt: progress.status === 'UNAVAILABLE' ? 'Нет доступных для зачёта шагов'
+            : progress.isCompleted ? 'Завершён' : stoppedAt || 'Не начат',
         };
       });
 
-      const totalLessonsCount = allLessons.length;
+      const totalLessonsCount = allLessons.filter(lesson => lesson.steps.length > 0).length;
       const overallPercent = totalLessonsCount > 0 ? Math.round((completedLessons / totalLessonsCount) * 100) : 0;
 
       return {
@@ -136,21 +131,23 @@ export async function GET(req: Request) {
         totalLessonsCount,
         totalCompletedSteps,
         overallPercent,
+        study: measureStudy(catalogSteps, id => completedSet.has(`${st.id}:${id}`), id => scores.get(`${st.id}:${id}`) ?? 0),
         lessons: lessonsMap,
       };
     });
 
     return NextResponse.json({
       courses,
-      group: teacherGroup ? { id: teacherGroup.id, name: teacherGroup.name, code: teacherGroup.code } : null,
+      group: teacherGroup ? { id: teacherGroup.id, name: 'Ученики Ilmhona' } : null,
       lessons: allLessons.map((l) => ({
         id: l.id,
         weekNumber: l.weekNumber,
         moduleTitle: l.moduleTitle,
         title: l.title,
-        totalSteps: l.totalSteps,
+        totalSteps: l.steps.length,
       })),
       matrix: finalMatrix,
+      study: measureStudy(catalogSteps, () => false),
     });
   } catch (error) {
     console.error('teacher/matrix failed', error);

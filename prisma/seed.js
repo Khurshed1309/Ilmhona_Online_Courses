@@ -28,6 +28,7 @@ async function main() {
   await prisma.lesson.deleteMany();
   await prisma.module.deleteMany();
   await prisma.course.deleteMany();
+  await prisma.platformOwner.deleteMany();
   await prisma.user.deleteMany();
   await prisma.group.deleteMany();
 
@@ -118,7 +119,7 @@ async function main() {
       description: 'Интерактивная платформа для самостоятельного изучения C++ от образовательного центра Ilmhona. 8 недель, 24 интерактивные темы, пошаговые этапы теории, практические задачи с компилятором в браузере и контрольные тесты.',
       level: 'С нуля (начинающий)',
       duration: '8 недель (24 темы)',
-      isPublished: true,
+      isPublished: false,
     },
   });
 

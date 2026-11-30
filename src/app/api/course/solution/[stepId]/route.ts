@@ -18,7 +18,7 @@ export async function GET(
       step: {
         orderIndex: { gte: 0 },
         stepType: 'CODE_PRACTICE',
-        lesson: { module: { course: { slug: PYTHON_COURSE, isPublished: true } } },
+        lesson: { module: { course: { slug: { in: [PYTHON_COURSE, 'python-ilmhona-archive'] }, isPublished: true } } },
       },
     },
     select: { step: { select: { solutionCode: true } } },

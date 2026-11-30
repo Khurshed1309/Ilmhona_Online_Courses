@@ -25,3 +25,16 @@
   .studentRow { gap: 6px 10px; grid-template-columns: auto minmax(0, 1fr) auto; }
   .progressCol { grid-column: 2 / -1; }
 }
+
+.header { padding: clamp(17px,3vw,28px); border-radius: 20px; background: var(--surface-2); border: 1px solid var(--border); }
+.eyebrow { display: inline-flex; align-items: center; gap: 7px; color: var(--primary-accessible); font-size: .8rem; font-weight: 760; margin-bottom: 5px; }
+.invite { padding: 8px 11px; background: var(--surface); border-radius: 13px; flex-wrap: wrap; }
+.overview > div { background: var(--surface); border-radius: 14px; }
+.overview dd { color: var(--primary-accessible); font-family: var(--font-display); }
+.students { background: var(--surface); padding: clamp(11px,2.6vw,21px); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow-sm); margin-top: 20px; }
+.studentRow { border-radius: 9px; }
+.header { border-left:6px solid var(--blue); background:var(--panel); }
+.overview > div { border-top:3px solid var(--blue); }
+.overview > div:nth-child(2) { border-color:var(--mint); }
+.overview > div:nth-child(3) { border-color:var(--yellow); }
+.who small { font-family:var(--font-sans); }

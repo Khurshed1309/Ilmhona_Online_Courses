@@ -1,8 +1,10 @@
 'use client';
 
+import { stepikLabels } from '@/lib/stepik';
+
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { BookOpen, Check, HelpCircle, List, Terminal, Trophy } from 'lucide-react';
+import { BookOpen, Check, CircleDashed, CircleHelp, Code2, FileText, List, Play } from 'lucide-react';
 import StudyDrawer from './StudyDrawer';
 import s from './StepStepper.module.css';
 
@@ -11,12 +13,14 @@ export interface StepItem {
   stepType: string;
   title: string;
   isCompleted?: boolean;
+  progressEligible?: boolean;
+  stepik?: Pick<import('@/lib/stepik').StepikData, 'grading' | 'kind'> | null;
 }
 
 function stepGroup(step: StepItem) {
   if (step.title.startsWith('ДЗ · ')) return 'Домашнее задание';
   if (step.id.includes('-self-study-applied-') || step.id.includes('-self-study-challenge-')) return 'Ещё задачи';
-  if (step.stepType === 'CODE_PRACTICE' || step.stepType === 'QUIZ') return 'Практика';
+  if (step.stepType === 'CODE_PRACTICE' || step.stepType === 'QUIZ' || step.stepType.startsWith('STEPIK_')) return 'Практика';
   return 'Теория';
 }
 
@@ -25,16 +29,23 @@ function stepType(step: StepItem) {
   if (step.stepType === 'QUIZ') return 'Тест';
   if (step.stepType === 'CODE_PRACTICE') return 'Задача';
   if (step.stepType === 'SUMMARY') return 'Итоги';
+  if (stepikLabels[step.stepType]) return stepikLabels[step.stepType];
   return 'Теория';
 }
 
-function StepIcon({ step }: { step: StepItem }) {
-  if (step.isCompleted) return <Check className={s.check} size={17} strokeWidth={2.8} aria-hidden />;
-  const Icon = step.stepType === 'QUIZ' ? HelpCircle : step.stepType === 'CODE_PRACTICE'
-    ? Terminal : step.stepType === 'SUMMARY' ? Trophy : BookOpen;
-  return <Icon size={17} aria-hidden />;
+function StepTypeIcon({ step }: { step: StepItem }) {
+  const Icon = step.stepType === 'CODE_PRACTICE' ? Code2
+    : step.stepType === 'QUIZ' || step.stepType.startsWith('STEPIK_') ? CircleHelp
+    : step.stepType === 'VIDEO' ? Play
+    : step.stepType === 'SUMMARY' ? FileText
+    : BookOpen;
+  return <Icon size={16} aria-hidden />;
 }
 
+export function noGrader(step: StepItem) {
+  return step.progressEligible === false ||
+    (step.stepik?.grading === 'unavailable' && !['text', 'video'].includes(step.stepik.kind));
+}
 export default function StepStepper({ steps, currentStepIndex, onSelectStep }: {
   steps: StepItem[];
   currentStepIndex: number;
@@ -60,9 +71,9 @@ export default function StepStepper({ steps, currentStepIndex, onSelectStep }: {
     };
     reveal(ready.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     ready.current = true;
-    const resize = () => reveal(false);
-    window.addEventListener('resize', resize);
-    return () => window.removeEventListener('resize', resize);
+    const resize = new ResizeObserver(() => reveal(false));
+    resize.observe(list);
+    return () => resize.disconnect();
   }, [currentStepIndex]);
 
   useEffect(() => {
@@ -81,7 +92,9 @@ export default function StepStepper({ steps, currentStepIndex, onSelectStep }: {
     const x = Math.max(half + 12, Math.min(window.innerWidth - half - 12, left + width / 2));
     setTip({ index, x, y: bottom + 8 });
   }
-  const completed = steps.filter(step => step.isCompleted).length;
+  const eligible = steps.filter(step => !noGrader(step));
+  const completed = eligible.filter(step => step.isCompleted).length;
+  const unavailable = steps.length - eligible.length;
   const sections = steps.reduce<{ title: string; items: { step: StepItem; index: number }[] }[]>((result, step, index) => {
     const title = stepGroup(step);
     if (result.at(-1)?.title !== title) result.push({ title, items: [] });
@@ -96,21 +109,24 @@ export default function StepStepper({ steps, currentStepIndex, onSelectStep }: {
       }}>
         <ol ref={track} className={s.track} aria-label="Шаги урока">
           {steps.map((step, index) => (
-            <li key={step.id}><button type="button" className={s.step} data-done={step.isCompleted || undefined}
+            <li key={step.id}><button type="button" className={s.step} data-done={step.isCompleted || undefined} data-unavailable={noGrader(step) || undefined}
               aria-current={index === currentStepIndex ? 'step' : undefined}
-              aria-label={`Шаг ${index + 1} · ${stepType(step)}: ${step.title}${step.isCompleted ? ' (пройден)' : ''}`}
+              aria-label={`Шаг ${index + 1} · ${stepType(step)}: ${step.title}${step.isCompleted ? ' (пройден)' : noGrader(step) ? ' (проверка недоступна)' : ''}`}
               onFocus={event => { if (event.currentTarget.matches(':focus-visible')) showTip(index, event.currentTarget); }}
               onBlur={() => setTip(null)}
               onMouseEnter={event => { if (window.matchMedia('(hover: hover)').matches) showTip(index, event.currentTarget); }}
               onMouseLeave={() => setTip(null)}
               onClick={() => { setTip(null); onSelectStep(index); }}>
-              <StepIcon step={step} />
+              <span className={s.segment} aria-hidden><StepTypeIcon step={step} /></span>
             </button></li>
           ))}
         </ol>
         <div className={s.meta}>
           {current && <p>Шаг {currentStepIndex + 1} из {steps.length} <span>· {stepType(current)}</span></p>}
-          <progress aria-label="Прогресс урока" value={completed} max={Math.max(1, steps.length)} />
+          {eligible.length > 0 && <div role="progressbar" aria-label="Прогресс по доступным шагам"
+            aria-valuemin={0} aria-valuemax={eligible.length} aria-valuenow={completed} className={s.meter}>
+            <span style={{ width: completed / eligible.length * 100 + '%' }} />
+          </div>}
           <button type="button" className={s.trigger} aria-label="Все шаги урока" title="Все шаги урока"
             aria-haspopup="dialog" onClick={() => { setTip(null); drawer.current?.showModal(); }}><List size={17} aria-hidden /></button>
         </div>
@@ -121,7 +137,11 @@ export default function StepStepper({ steps, currentStepIndex, onSelectStep }: {
           {steps[tip.index].title}
         </div>, document.body)}
       <StudyDrawer ref={drawer} title="Шаги урока">
-        <p className={s.progress}>{completed} из {steps.length} пройдено</p>
+        <p className={s.progress}>{eligible.length ? `${completed} из ${eligible.length} доступных шагов пройдено` : 'Нет доступных для зачёта шагов'}{unavailable > 0 && ` · ${unavailable} без проверки`}</p>
+        <div className={s.legend} aria-label="Статусы шагов">
+          <span><Check size={14} aria-hidden /> Пройден</span>
+          <span><CircleDashed size={14} aria-hidden /> Проверка недоступна</span>
+        </div>
         {sections.map(({ title, items }, groupIndex) => (
           <section key={title + groupIndex} className={s.group}>
             <h3>{title}</h3>
@@ -135,7 +155,7 @@ export default function StepStepper({ steps, currentStepIndex, onSelectStep }: {
                     }}>
                     <span className={s.index}>{index + 1}</span>
                     <span>{step.title.replace(/^ДЗ · /, '').replace(/^\p{Extended_Pictographic}️?\s*/u, '')}</span>
-                    {step.isCompleted && <Check size={16} aria-label="Пройден" />}
+                    {step.isCompleted ? <Check size={16} aria-label="Пройден" /> : noGrader(step) && <CircleDashed className={s.unavailable} size={16} aria-label="Проверка недоступна" />}
                   </button>
                 </li>
               ))}
