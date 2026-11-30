@@ -9,7 +9,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Войдите как ученик.' }, { status: 401 });
     }
     const payload = await req.json().catch(() => null);
-    const code = typeof payload?.code === 'string' ? payload.code.trim() : '';
+    const code = typeof payload?.code === 'string' ? payload.code.trim().toUpperCase() : '';
     if (!code || code.length > 80) {
       return NextResponse.json({ error: 'Введите действительный код группы.' }, { status: 400 });
     }
