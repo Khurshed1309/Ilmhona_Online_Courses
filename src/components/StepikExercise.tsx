@@ -48,6 +48,8 @@ export default function StepikExercise({ task, onCheck, checkedLocally = false, 
     const [item] = items.splice(position, 1);
     items.splice(next, 0, item);
     setAnswer(items);
+    setTone('note');
+    setResult('');
   }
   let fields: ReactNode;
   switch (task.kind) {
