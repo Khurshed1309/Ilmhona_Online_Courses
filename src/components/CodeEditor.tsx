@@ -789,7 +789,7 @@ export default function CodeEditor({
             <pre>{choice.draft.code || '(пустой код)'}</pre>
           </details>
           <button type="button" className="btn btn-primary btn-sm" onClick={() => chooseDraft(choice.draft.code, choice.draft)}>
-            {choice.kind === 'guest' ? 'Продолжить черновик перед входом' : choice.kind === 'tab' ? 'Оставить код этой вкладки' : 'Восстановить сохранённый код'}
+            {choice.kind === 'guest' ? 'Продолжить черновик перед входом' : choice.kind === 'tab' ? 'Оставить код этой вкладки' : 'Восстановить черновик'}
           </button>
         </div>)}
       </section>}
