@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { activeLessonStep, countsTowardLesson, progressStepSelect, measureStudy, summarizeLessonProgress } from '@/lib/lesson-steps';
-import { CPP_COURSE } from '@/lib/courses';
+import { DEFAULT_COURSE } from '@/lib/courses';
 import { oldestGroupFirst } from '@/lib/teacher-scope';
 
 export async function GET(req: Request) {
@@ -33,7 +33,7 @@ export async function GET(req: Request) {
     ]);
     const course = requested
       ? courses.find((candidate) => candidate.slug === requested)
-      : courses.find((candidate) => candidate.slug === CPP_COURSE) ?? courses[0];
+      : courses.find((candidate) => candidate.slug === DEFAULT_COURSE) ?? courses[0];
     const courseOptions = courses.map(({ slug, title }) => ({ slug, title }));
     if (requested && !course) {
       return NextResponse.json({ error: 'Курс не найден', courses: courseOptions }, { status: 404 });

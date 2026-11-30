@@ -4,13 +4,13 @@ import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { activeLessonStep, summarizeTrackedLesson, trackedProgressStepSelect } from '@/lib/lesson-steps';
 
-import { CPP_COURSE } from '@/lib/courses';
+import { DEFAULT_COURSE } from '@/lib/courses';
 
 export async function GET(req: Request) {
   try {
     const user = await getCurrentUser();
 
-    const requested = new URL(req.url).searchParams.get('course') || CPP_COURSE;
+    const requested = new URL(req.url).searchParams.get('course') || DEFAULT_COURSE;
     const courses = await db.course.findMany({
       where: { isPublished: true },
       select: { slug: true, title: true, description: true, modules: { select: { _count: { select: { lessons: true } } } } },

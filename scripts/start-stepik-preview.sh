@@ -11,4 +11,5 @@ else
   if [ "$status" -ne 10 ]; then exit "$status"; fi
 fi
 node prisma/seed-stepik.js --activate
+node scripts/pause-cpp-course.cjs
 exec node node_modules/next/dist/bin/next start -H 0.0.0.0

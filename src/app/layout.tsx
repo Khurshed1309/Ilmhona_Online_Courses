@@ -8,7 +8,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, inte
 
 export const metadata: Metadata = {
   title: 'Ilmhona — практика программирования',
-  description: 'Практические задачи по Python и C++ с автоматической проверкой кода.',
+  description: 'Практические задачи по Python с автоматической проверкой кода.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
