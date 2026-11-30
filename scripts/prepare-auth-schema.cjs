@@ -9,6 +9,8 @@ async function prepare() {
     if (!table.name) return;
     await tx.$executeRaw`ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "googleSubject" TEXT`;
     await tx.$executeRaw`CREATE UNIQUE INDEX IF NOT EXISTS "User_googleSubject_key" ON "User" ("googleSubject")`;
+    await tx.$executeRaw`ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "login" TEXT`;
+    await tx.$executeRaw`CREATE UNIQUE INDEX IF NOT EXISTS "User_login_key" ON "User" ("login")`;
   });
 }
 
