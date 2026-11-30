@@ -23,6 +23,7 @@ import { summarizeStudyCounts } from '@/lib/study-metrics';
 import { isStudyBoolean, isStudyString, readStudyPreference, useStudyPreference, writeStudyPreference } from '@/lib/study-preferences';
 import StudyDrawer from '@/components/StudyDrawer';
 import { courseHref, lastLessonKey } from '@/lib/courses';
+import { plural } from '@/lib/format';
 import { useTheme } from '@/components/ThemeProvider';
 import { prepareGuestDraftHandoff } from '@/lib/code-drafts';
 import { authHref, safeAuthReturnTo } from '@/lib/auth-return';
@@ -441,7 +442,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
   const currentFinished = availableSteps.length > 0 && finishedSteps === availableSteps.length;
   const ungradedSteps = lesson.steps.length - availableSteps.length;
   const stepProgressText = availableSteps.length > 0
-    ? `Пройдено ${finishedSteps} из ${availableSteps.length} шагов${ungradedSteps ? ` · ${ungradedSteps} без зачёта` : ''}`
+    ? `Пройдено ${finishedSteps} из ${availableSteps.length} ${plural(availableSteps.length, 'шага', 'шагов', 'шагов')}${ungradedSteps ? ` · ${ungradedSteps} без зачёта` : ''}`
     : 'Шаги доступны для изучения без зачёта';
   const wasFinished = outline?.modules.some(module => module.lessons.some(item => item.id === lessonId && item.isCompleted));
   const finishedLessons = (outline?.completedLessons ?? 0) + (currentFinished && !wasFinished ? 1 : 0);
