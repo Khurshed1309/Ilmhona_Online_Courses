@@ -5,7 +5,7 @@ import LoadError from '@/components/LoadError';
 import { Suspense, useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { RefreshCw } from 'lucide-react';
-import { CPP_COURSE } from '@/lib/courses';
+import { DEFAULT_COURSE } from '@/lib/courses';
 import HomeworkMatrix from '@/components/HomeworkMatrix';
 
 export default function TeacherMatrixPage() {
@@ -16,7 +16,7 @@ function TeacherMatrix() {
   const query = useSearchParams();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const slug = query.get('course') || CPP_COURSE;
+  const slug = query.get('course') || DEFAULT_COURSE;
   const router = useRouter();
   const [attempt, setAttempt] = useState(0);
   const [error, setError] = useState('');

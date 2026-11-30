@@ -4,7 +4,7 @@ import { db } from '@/lib/db';
 import { activeLessonStep, countsTowardLesson, progressStepSelect, measureStudy, summarizeLessonProgress } from '@/lib/lesson-steps';
 import { oldestGroupFirst } from '@/lib/teacher-scope';
 
-import { CPP_COURSE } from '@/lib/courses';
+import { DEFAULT_COURSE } from '@/lib/courses';
 
 export async function GET(req: Request) {
   try {
@@ -33,12 +33,15 @@ export async function GET(req: Request) {
     const students = teacherGroup?.students || [];
     const studentIds = students.map((s) => s.id);
 
-    const slug = new URL(req.url).searchParams.get('course') || CPP_COURSE;
+    const slug = new URL(req.url).searchParams.get('course') || DEFAULT_COURSE;
     const courses = await db.course.findMany({
       where: { isPublished: true },
       select: { slug: true, title: true },
       orderBy: { title: 'asc' },
     });
+    if (!courses.some(course => course.slug === slug)) {
+      return NextResponse.json({ error: 'Курс не найден', courses }, { status: 404 });
+    }
     const modules = await db.module.findMany({
       where: { course: { slug, isPublished: true } },
       orderBy: { orderIndex: 'asc' },

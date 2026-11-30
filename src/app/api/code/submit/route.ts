@@ -6,6 +6,7 @@ import { refreshLessonProgress } from '@/lib/lesson-progress-store';
 import { submitCppCode, type TestCase } from '@/lib/cpp-runner';
 import { courseLanguage } from '@/lib/courses';
 import { submitPythonCode } from '@/lib/python-runner';
+import { publishedSubmissionWhere } from '@/lib/published-study';
 
 import { executionQueue } from '@/lib/execution-queue';
 import { executionResponse, executionJson } from '@/lib/execution-response';
@@ -219,7 +220,7 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
       }
 
       // Award Achievements
-      if (result.status !== 'COMPILATION_ERROR') {
+      if (language === 'cpp' && result.status !== 'COMPILATION_ERROR') {
         const firstCodeAch = await db.achievement.findUnique({ where: { code: 'FIRST_CODE' } });
         if (firstCodeAch) {
           const hasIt = await db.userAchievement.findUnique({
@@ -237,7 +238,7 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
       if (isAccepted) {
         // Check total accepted submissions
         const acceptedCount = await db.submission.count({
-          where: { studentId: user.userId, status: 'ACCEPTED' },
+          where: { studentId: user.userId, status: 'ACCEPTED', ...publishedSubmissionWhere },
         });
 
         if (acceptedCount >= 10) {

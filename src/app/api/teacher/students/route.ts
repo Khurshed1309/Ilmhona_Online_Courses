@@ -4,6 +4,7 @@ import { db } from '@/lib/db';
 import { activeLessonStep, countsTowardLesson, progressStepSelect, measureStudy, summarizeLessonProgress } from '@/lib/lesson-steps';
 import bcrypt from 'bcryptjs';
 import { oldestGroupFirst, studentsOf } from '@/lib/teacher-scope';
+import { publishedSubmissionWhere } from '@/lib/published-study';
 
 export async function GET() {
   try {
@@ -21,6 +22,7 @@ export async function GET() {
           orderBy: { name: 'asc' },
           include: {
             submissions: {
+              where: publishedSubmissionWhere,
               select: { id: true, status: true, score: true, createdAt: true },
             },
             lessonProgress: {
