@@ -1,4 +1,6 @@
 .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px; align-items: start; }
+.signIn p { color: var(--text-muted); max-width: 60ch; line-height: 1.6; }
+.signInActions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 
 .weeks { list-style: none; margin: 0; padding: 0; }
 .weeks li { display: flex; align-items: center; gap: 14px; padding: 11px 0; }

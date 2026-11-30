@@ -13,6 +13,10 @@
 .heroArt { width: 100%; height: 100%; position: absolute; inset: 0 0 0 auto; max-width: 55%; object-fit: cover; object-position: center 55%; mix-blend-mode: multiply; mask-image: linear-gradient(to right, transparent, #000 17%); }
 :global(html.dark) .heroArt { mix-blend-mode: normal; opacity: .86; mask-image: linear-gradient(to right, transparent, #000 25%); }
 .board { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); align-items: start; gap: 22px; }
+.board[data-guest] { grid-template-columns: minmax(0, 1fr); }
+.guestIntro { margin: 0 0 20px; max-width: 42ch; line-height: 1.6; }
+.guestActions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
+.guestRegister { color: inherit; font-size: .9rem; font-weight: 650; text-underline-offset: 3px; }
 .flow { display: grid; gap: 22px; min-width: 0; }
 .flow h2 { font: 800 1.24rem/1.22 var(--font-display); margin: 0; letter-spacing: -.026em; }
 .catalog { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 15px; margin-top: 12px; }
@@ -25,6 +29,7 @@
   transition: transform var(--motion-normal) var(--motion-ease), box-shadow var(--motion-normal);
 }
 .course[data-language='cpp'] { --course-color: var(--cpp); --course-wash: var(--cpp-wash); }
+.course:only-child { grid-column: 1 / -1; }
 .course:hover { transform: translateY(-3px); box-shadow: 0 7px 0 color-mix(in srgb,var(--course-color) 24%,transparent); }
 .course:active { transform: translateY(2px); }
 .course > strong { font: 800 clamp(1rem,2vw,1.25rem)/1.2 var(--font-display); }
@@ -62,7 +67,7 @@
   .heroArt { max-width: initial; width: 100%; height: 170px; inset: auto 0 0; position: relative; mask-image: linear-gradient(to bottom,transparent,#000 24%); }
   :global(html.dark) .heroArt { mask-image: linear-gradient(to bottom,transparent,#000 26%); }
   .intro { padding-bottom: 6px; }
-  .catalog { gap: 10px; }
+  .catalog { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .course { padding: 13px; }
 }
 @media(prefers-reduced-motion: reduce) { .course:hover,.course:active { transform: none; } }

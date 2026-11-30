@@ -176,6 +176,7 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
       const isAccepted = result.status === 'ACCEPTED';
       const unlockedAchievements: string[] = [];
       let lessonProgressInfo: Awaited<ReturnType<typeof refreshLessonProgress>> | null = null;
+      let userCodeUpdatedAt: string | null = null;
 
       if (stepId) {
         // Check existing progress to never revoke already accepted step
@@ -191,7 +192,7 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
         const stepCompleted = existingProg?.isCompleted || isAccepted;
 
         // Update StepProgress
-        await db.stepProgress.upsert({
+        const savedProgress = await db.stepProgress.upsert({
           where: {
             studentId_stepId: {
               studentId: user.userId,
@@ -213,6 +214,7 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
             completedAt: isAccepted ? new Date() : undefined,
           },
         });
+        userCodeUpdatedAt = savedProgress.updatedAt.toISOString();
 
         if (targetLessonId) {
           lessonProgressInfo = await refreshLessonProgress(user.userId, targetLessonId);
@@ -260,6 +262,7 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
       return executionJson({
         ...result,
         submissionId: submission.id,
+        userCodeUpdatedAt,
         lessonProgress: lessonProgressInfo,
         unlockedAchievements,
       }, { auth, dbRead, queue, persist: performance.now() - saveStarted, total: performance.now() - started });

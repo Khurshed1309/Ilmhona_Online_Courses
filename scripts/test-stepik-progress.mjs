@@ -147,6 +147,13 @@ try {
   })).totalSteps, 11, 'Read must not rewrite historical records');
 
   const initial = await api(lessonEndpoint, { cookie: lastTheory.cookie });
+  const initialCode = initial.data.lesson.steps.find(step => step.id === code.id);
+  assert.equal(initialCode.userCode, null, 'A starter template is not a saved submission');
+  assert.equal(initialCode.userCodeUpdatedAt, null);
+  const guestLesson = (await api(lessonEndpoint)).data.lesson;
+  assert.equal(guestLesson.draftOwner, undefined);
+  assert(guestLesson.steps.every(step => step.userCode === null && step.userCodeUpdatedAt === null),
+    'Guest lesson responses must not contain another student\'s code or version');
   const scoped = initial.data.sidebar.modules.flatMap(module => module.lessons).find(lesson => lesson.id === lessonId);
   assert.deepEqual([scoped.study.completedAll, scoped.study.availableSteps, scoped.study.allSteps], [10, 11, 11]);
   assert.equal(initial.data.lesson.steps.length, 11);
@@ -159,10 +166,20 @@ try {
   const wrong = (await api('/api/code/submit', { cookie: lastCode.cookie,
     body: { stepId: code.id, code: 'print("definitely-wrong-output")' } })).data;
   assert.equal(wrong.status, 'WRONG_ANSWER');
+  assert(Number.isFinite(Date.parse(wrong.userCodeUpdatedAt)), 'Every saved attempt exposes its server version');
+  const rejectedCode = (await api(lessonEndpoint, { cookie: lastCode.cookie })).data.lesson.steps.find(step => step.id === code.id);
+  assert.equal(rejectedCode.userCode, 'print("definitely-wrong-output")');
+  assert.equal(rejectedCode.userCodeUpdatedAt, wrong.userCodeUpdatedAt);
   assert.deepEqual([wrong.lessonProgress.completedSteps, wrong.lessonProgress.totalSteps, wrong.lessonProgress.isCompleted],
     [10, 11, false]);
   const codeResult = (await api('/api/code/submit', { cookie: lastCode.cookie, body: { stepId: code.id, code: code.solutionCode } })).data;
   assert.equal(codeResult.status, 'ACCEPTED');
+  const acceptedCode = (await api(lessonEndpoint, { cookie: lastCode.cookie })).data.lesson.steps.find(step => step.id === code.id);
+  assert.equal(acceptedCode.userCode, code.solutionCode);
+  assert.equal(acceptedCode.userCodeUpdatedAt, codeResult.userCodeUpdatedAt);
+  assert(Date.parse(codeResult.userCodeUpdatedAt) >= Date.parse(wrong.userCodeUpdatedAt));
+  const otherStudentCode = (await api(lessonEndpoint, { cookie: lastTheory.cookie })).data.lesson.steps.find(step => step.id === code.id);
+  assert.equal(otherStudentCode.userCode, null, 'Draft versions remain scoped to the signed-in student');
   const { completedSteps, totalSteps, percent, isCompleted } = codeResult.lessonProgress;
   assert.deepEqual([completedSteps, totalSteps, percent, isCompleted], [11, 11, 100, true]);
   assert.equal(await db.lessonProgress.count({ where: { lessonId, isCompleted: true, studentId: { in: [lastTheory.id, lastCode.id] } } }), 2);
