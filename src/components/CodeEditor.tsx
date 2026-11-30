@@ -601,7 +601,7 @@ export default function CodeEditor({
         body: JSON.stringify({ code: snapshot, stepId, assignmentId, taskIndex, expectedUserId: draftOwner }),
         signal: request.controller.signal,
       });
-      const { ok, data, status } = await readExecution(res, event => {
+      const { ok, data, status: transportStatus } = await readExecution(res, event => {
         if (active.current === request && mounted.current) setStage(event);
       });
       if (active.current !== request) return;
@@ -617,8 +617,8 @@ export default function CodeEditor({
         if (!saved && mounted.current) setStorageNotice('Браузер не сохранил черновик. Скопируйте код перед закрытием страницы.');
       }
       if (!mounted.current) return;
-      if (status === 409) { setSessionMismatch(true); setSubmitStatus('NETWORK_ERROR'); setSubmitCompiler('Аккаунт изменился в другой вкладке. Обновите страницу.'); return; }
-      if (status === 401 && draftId) {
+      if (transportStatus === 409) { setSessionMismatch(true); setSubmitStatus('NETWORK_ERROR'); setSubmitCompiler('Аккаунт изменился в другой вкладке. Обновите страницу.'); return; }
+      if (transportStatus === 401 && draftId) {
         setAuthRequired(true);
         setSubmitStatus('AUTH_REQUIRED');
         setSubmitCompiler(null);
