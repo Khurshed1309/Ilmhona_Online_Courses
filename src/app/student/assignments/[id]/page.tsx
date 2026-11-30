@@ -55,12 +55,13 @@ export default function AssignmentDetailPage() {
       {task.description || 'Условие задания не заполнено преподавателем.'}
       {task.teacherFeedback && <p className="alert alert-success">{task.teacherFeedback}</p>}
     </article>
-    {!task.hasTests && <p className="alert alert-danger" role="status">Преподаватель ещё не добавил проверочные тесты. Код можно написать и запустить; отправка на автопроверку пока недоступна.</p>}
+    {!task.isAutoChecked && <p className="alert alert-success" role="status">Это задание проверяет преподаватель. Отправьте решение кнопкой «Проверить».</p>}
+    {task.isAutoChecked && !task.hasTests && <p className="alert alert-danger" role="status">Преподаватель ещё не добавил проверочные тесты. Код можно написать и запустить; отправка на автопроверку пока недоступна.</p>}
     <section aria-label="Редактор решения" className="card" style={{ overflow: 'hidden' }}>
       <CodeEditor key={task.id} assignmentId={task.id} language={task.language} draftOwner={owner}
         starterCode={task.starterCode ?? undefined} initialCode={task.lastCode ?? task.starterCode ?? undefined}
         userCode={task.lastCode} userCodeUpdatedAt={task.lastSubmittedAt}
-        canSubmit={task.isAutoChecked && task.hasTests} inlineIO
+        canSubmit={!task.isAutoChecked || task.hasTests} inlineIO
         returnTo={'/student/assignments/' + encodeURIComponent(task.id)} />
     </section>
   </main>;
