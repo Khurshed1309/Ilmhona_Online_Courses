@@ -49,7 +49,7 @@ async function runCode(req: Request, progress: ExecutionProgress, signal: AbortS
     const enqueued = performance.now();
     const response = await executionQueue.schedule(user.userId, signal, progress, async () => {
       const queue = performance.now() - enqueued;
-      const options = { owner: user.userId, progress };
+      const options = { owner: user.userId, progress, signal };
       const result = await (language === 'python' ? runPythonCode(code, input, 4500, options) : runCppCode(code, input, options));
       return executionJson(result, { auth, queue, total: performance.now() - started });
     });
