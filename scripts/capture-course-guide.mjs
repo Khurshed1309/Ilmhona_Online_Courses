@@ -70,9 +70,9 @@ try {
   const guest = await browser.newContext({ viewport: { width: 1366, height: 900 }, reducedMotion: 'reduce', deviceScaleFactor: 1 });
   const guestPage = await guest.newPage();
   await go(route + '15', guestPage);
-  await guestPage.getByRole('region', { name: 'Гостевой режим' }).waitFor();
+  await guestPage.locator('aside[aria-label="Гостевой режим"]').waitFor();
   await guestPage.getByRole('button', { name: 'Разделённый экран', exact: true }).click();
-  await guestPage.getByRole('button', { name: 'Войти и продолжить', exact: true }).waitFor();
+  await guestPage.locator('[aria-label="Рабочая область кода"]').getByRole('button', { name: 'Войти и продолжить', exact: true }).waitFor();
   await capture('guest.jpg', guestPage);
   await guest.close();
 } finally {

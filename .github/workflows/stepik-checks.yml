@@ -107,5 +107,12 @@ jobs:
           node scripts/capture-course-guide.mjs
           node scripts/test-stepik-progress.mjs
           node scripts/test-study-usability.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ilmhona-guide-screenshots
+          path: guide-screenshots/*.jpg
+          if-no-files-found: warn
+          retention-days: 7
       - if: failure()
         run: test ! -f next-ci.log || cat next-ci.log
