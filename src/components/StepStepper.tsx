@@ -4,7 +4,7 @@ import { stepikLabels } from '@/lib/stepik';
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, CircleDashed, List } from 'lucide-react';
+import { BookOpen, Check, CircleDashed, CircleHelp, Code2, FileText, List, Play } from 'lucide-react';
 import StudyDrawer from './StudyDrawer';
 import s from './StepStepper.module.css';
 
@@ -31,6 +31,15 @@ function stepType(step: StepItem) {
   if (step.stepType === 'SUMMARY') return 'Итоги';
   if (stepikLabels[step.stepType]) return stepikLabels[step.stepType];
   return 'Теория';
+}
+
+function StepTypeIcon({ step }: { step: StepItem }) {
+  const Icon = step.stepType === 'CODE_PRACTICE' ? Code2
+    : step.stepType === 'QUIZ' || step.stepType.startsWith('STEPIK_') ? CircleHelp
+    : step.stepType === 'VIDEO' ? Play
+    : step.stepType === 'SUMMARY' ? FileText
+    : BookOpen;
+  return <Icon size={16} aria-hidden />;
 }
 
 export function noGrader(step: StepItem) {
@@ -108,7 +117,7 @@ export default function StepStepper({ steps, currentStepIndex, onSelectStep }: {
               onMouseEnter={event => { if (window.matchMedia('(hover: hover)').matches) showTip(index, event.currentTarget); }}
               onMouseLeave={() => setTip(null)}
               onClick={() => { setTip(null); onSelectStep(index); }}>
-              <span className={s.segment} aria-hidden />
+              <span className={s.segment} aria-hidden><StepTypeIcon step={step} /></span>
             </button></li>
           ))}
         </ol>
