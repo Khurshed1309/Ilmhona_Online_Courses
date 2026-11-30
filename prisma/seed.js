@@ -3,12 +3,14 @@ const bcrypt = require('bcryptjs');
 const path = require('path');
 const { randomBytes } = require('node:crypto');
 const { assertRenderPreviewDatabase } = require('../scripts/render-preview-database.cjs');
+const { assertNorthflankPreviewDatabase } = require('../scripts/northflank-preview-database.cjs');
 const curriculum = require('../src/data/curriculum-compiled.json');
 
 const { seedPython } = require('./seed-python');
 const prisma = new PrismaClient();
 
-const renderPreview = process.argv.includes('--render-preview');
+const northflankPreview = process.argv.includes('--northflank-preview');
+const preview = northflankPreview || process.argv.includes('--render-preview');
 
 function assertLocalDatabase() {
   const rawDatabase = process.env.DATABASE_URL;
@@ -23,7 +25,7 @@ async function seedDemo(prisma) {
   console.log('--- Инициализация образовательной платформы Ilmhona ---');
   console.log(`Загружено ${curriculum.length} уроков из учебной программы.`);
 
-  if (!renderPreview) {
+  if (!preview) {
     // Очистка таблиц
     await prisma.feedback.deleteMany();
     await prisma.submission.deleteMany();
@@ -42,8 +44,8 @@ async function seedDemo(prisma) {
   }
 
   const salt = await bcrypt.genSalt(10);
-  const teacherPassword = await bcrypt.hash(renderPreview ? randomBytes(32).toString('hex') : 'teacher123', salt);
-  const studentPassword = await bcrypt.hash(renderPreview ? randomBytes(32).toString('hex') : 'student123', salt);
+  const teacherPassword = await bcrypt.hash(preview ? randomBytes(32).toString('hex') : 'teacher123', salt);
+  const studentPassword = await bcrypt.hash(preview ? randomBytes(32).toString('hex') : 'student123', salt);
 
   // 1. Преподаватель Ilmhona
   const teacher = await prisma.user.create({
@@ -504,14 +506,15 @@ async function seedDemo(prisma) {
 }
 
 async function main() {
-  if (!renderPreview) {
+  if (!preview) {
     assertLocalDatabase();
     await seedDemo(prisma);
     await seedPython(prisma);
     return;
   }
 
-  assertRenderPreviewDatabase();
+  if (northflankPreview) assertNorthflankPreviewDatabase();
+  else assertRenderPreviewDatabase();
   await prisma.$transaction(async tx => {
     await tx.$queryRaw`SELECT pg_advisory_xact_lock(714128410362214052)::text`;
     if (await tx.course.findUnique({ where: { slug: 'cpp-for-beginners' } })) return;
