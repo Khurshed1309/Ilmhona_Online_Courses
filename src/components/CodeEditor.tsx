@@ -94,7 +94,7 @@ const PANELS: { id: Panel; label: string }[] = [
 ];
 type Busy = 'run' | 'submit';
 type ActiveRequest = { started: number; kind: Busy; controller: AbortController; timeout: ReturnType<typeof setTimeout> };
-type DraftChoice = { kind: 'local' | 'guest'; draft: CodeDraft };
+type DraftChoice = { kind: 'local' | 'guest' | 'tab'; draft: CodeDraft };
 
 const STARTER = '#include <iostream>\nusing namespace std;\n\nint main() {\n    // Ваше решение\n    return 0;\n}\n';
 const text = (value: unknown) => typeof value === 'string' ? value : '';
@@ -103,14 +103,14 @@ const asRecord = (data: unknown): Record<string, unknown> | null =>
 
 async function readExecution(res: Response, onProgress: (event: ExecutionEvent) => void) {
   if (!res.headers.get('content-type')?.includes(executionStreamType) || !res.body) {
-    return { ok: res.ok, data: asRecord(await res.json().catch(() => null)) };
+    return { ok: res.ok, status: res.status, data: asRecord(await res.json().catch(() => null)) };
   }
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = '';
   try {
     while (true) {
       const { value, done } = await reader.read();
-      if (done) return { ok: false, data: null };
+      if (done) return { ok: false, status: 502, data: null };
       buffer += value;
       const records = buffer.split('\n');
       buffer = records.pop() ?? '';
@@ -119,7 +119,7 @@ async function readExecution(res: Response, onProgress: (event: ExecutionEvent) 
         if (message.type === 'progress' && Object.hasOwn(executionLabels, message.stage)) {
           onProgress({ stage: message.stage, total: message.total, completed: message.completed });
         } else if (message.type === 'result') {
-          return { ok: message.status >= 200 && message.status < 300, data: asRecord(message.data) };
+          return { ok: message.status >= 200 && message.status < 300, status: message.status, data: asRecord(message.data) };
         }
       }
     }
@@ -233,7 +233,8 @@ export default function CodeEditor({
   const { theme } = useTheme();
   const uid = useId();
   const template = starterCode ?? (language === 'python' ? '# Ваше решение\n' : STARTER);
-  const draftKey = stepId ? (draftOwner ? userDraftKey(draftOwner, stepId) : guestDraftKey(stepId)) : null;
+  const draftId = stepId ?? (assignmentId ? `assignment:${assignmentId}` : null);
+  const draftKey = draftId ? (draftOwner ? userDraftKey(draftOwner, draftId) : guestDraftKey(draftId)) : null;
   const [code, setCode] = useState(initialCode ?? template);
   const [draftReady, setDraftReady] = useState(!draftKey);
   const draftReadyRef = useRef(!draftKey);
@@ -246,14 +247,28 @@ export default function CodeEditor({
   const [recoveries, setRecoveries] = useState<CodeDraft[]>([]);
   const [storageNotice, setStorageNotice] = useState('');
   const [authRequired, setAuthRequired] = useState(false);
-  const requiresSignIn = Boolean(stepId && !draftOwner) || authRequired;
+  const [sessionMismatch, setSessionMismatch] = useState(false);
+  const requiresSignIn = Boolean(draftId && !draftOwner) || authRequired;
   const signInReturnTo = safeAuthReturnTo(returnTo)
     ?? (typeof window !== 'undefined' ? safeAuthReturnTo(window.location.pathname + window.location.search + window.location.hash) : null);
   const draftStorage = () => draftOwner ? localDraftStorage() : sessionDraftStorage();
 
   function persistDraft(draft: CodeDraft) {
-    draftRef.current = draft;
-    const saved = !draftKey || writeCodeDraft(draftStorage(), draftKey, draft);
+    const storage = draftStorage();
+    const existing = draftKey ? readCodeDraft(storage, draftKey) : null;
+    const previous = draftRef.current;
+    if (draftKey && existing && previous && existing.code !== previous.code &&
+        existing.code !== draft.code && (existing.updatedAt ?? 0) >= (previous.updatedAt ?? 0)) {
+      const archived = saveDraftRecovery(storage, draftKey, [draft, existing, ...readDraftRecovery(storage, draftKey)]);
+      setRecoveries(archived.drafts);
+      conflictRef.current = true;
+      setDraftChoices([{ kind: 'tab', draft }, { kind: 'local', draft: existing }]);
+      setStorageNotice(archived.saved ? 'Код изменён в другой вкладке. Выберите нужную версию.' :
+        'Версии кода расходятся. Скопируйте свой код перед продолжением.');
+      return false;
+    }
+    const saved = !draftKey || writeCodeDraft(storage, draftKey, draft);
+    if (saved) draftRef.current = draft;
     setStorageNotice(saved ? '' : 'Браузер не сохранил черновик. Скопируйте код перед закрытием страницы.');
     return saved;
   }
@@ -262,13 +277,17 @@ export default function CodeEditor({
     if (!draftKey || !stepId) return;
     const storage = draftStorage();
     let saved = readCodeDraft(storage, draftKey);
-    if (initialCode !== undefined && initialCode !== (userCode ?? template) && saved?.code !== initialCode) {
+    if (initialCode !== undefined && initialCode !== (userCode ?? template) && !saved) {
       saved = { version: 1, code: initialCode, updatedAt: null, baseCode: saved?.baseCode ?? null, baseUpdatedAt: saved?.baseUpdatedAt ?? null };
     }
     const handoff = draftOwner && signInReturnTo ? readGuestDraftHandoff(draftOwner, stepId, signInReturnTo) : null;
     pendingHandoff.current = handoff;
     setRecoveries(readDraftRecovery(storage, draftKey));
     const choices: DraftChoice[] = [];
+    if (initialCode !== undefined && saved && initialCode !== saved.code && initialCode !== (userCode ?? template)) {
+      choices.push({ kind: 'tab', draft: createCodeDraft(initialCode, userCode, userCodeUpdatedAt) });
+      choices.push({ kind: 'local', draft: saved });
+    }
     if (handoff) {
       if ((saved && saved.code !== handoff.draft.code) || (userCode !== null && userCode !== handoff.draft.code)) {
         choices.push({ kind: 'guest', draft: handoff.draft });
@@ -331,6 +350,7 @@ export default function CodeEditor({
       }
       setRecoveries(recovery.drafts);
     }
+    draftRef.current = draftKey ? readCodeDraft(draftStorage(), draftKey) : draftRef.current;
     conflictRef.current = false;
     setDraftChoices([]);
     codeRef.current = value;
@@ -344,16 +364,55 @@ export default function CodeEditor({
   }
 
   function signInAndContinue() {
-    if (!stepId || !signInReturnTo) return;
+    if (!draftId || !signInReturnTo) return;
     if (!draftOwner) {
       const hasDraft = draftRef.current !== null || codeRef.current !== template;
-      if (!prepareGuestDraftHandoff({ stepId, returnTo: signInReturnTo, code: hasDraft ? codeRef.current : undefined })) {
+      if (!prepareGuestDraftHandoff({ stepId: draftId, returnTo: signInReturnTo, code: hasDraft ? codeRef.current : undefined })) {
         setStorageNotice('Не удалось сохранить код для входа. Скопируйте его и повторите переход.');
         return;
       }
     } else if (!persistDraft(createCodeDraft(codeRef.current, serverVersion.current.code, serverVersion.current.updatedAt))) return;
     router.push(authHref('login', signInReturnTo));
   }
+
+  useEffect(() => {
+    if (!draftKey || !draftOwner) return;
+    let disposed = false;
+    const checkSession = async () => {
+      try {
+        const res = await fetch('/api/auth/me', { cache: 'no-store' });
+        if (!res.ok || disposed) return;
+        const identity = (await res.json()).user?.id ?? null;
+        if (!disposed && identity !== draftOwner) {
+          setSessionMismatch(true);
+          setStorageNotice('В другой вкладке изменился аккаунт. Этот черновик оставлен для прежнего ученика. Обновите страницу.');
+        }
+      } catch { /* Connection errors are handled when submitting. */ }
+    };
+    const onFocus = () => { void checkSession(); };
+    const onVisibility = () => { if (!document.hidden) void checkSession(); };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== draftKey || !event.newValue || !draftReadyRef.current) return;
+      const incoming = readCodeDraft(localDraftStorage(), draftKey);
+      const previous = draftRef.current;
+      if (!incoming || !previous || incoming.code === codeRef.current ||
+          (incoming.updatedAt ?? 0) < (previous.updatedAt ?? 0)) return;
+      conflictRef.current = true;
+      setDraftChoices([{ kind: 'tab', draft: createCodeDraft(codeRef.current, serverVersion.current.code, serverVersion.current.updatedAt) },
+        { kind: 'local', draft: incoming }]);
+      setStorageNotice('Другая вкладка изменила код. Сравните версии, прежде чем продолжить.');
+    };
+    void checkSession();
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      disposed = true;
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, [draftKey, draftOwner]);
 
   const [copyState, setCopyState] = useState<'none' | 'copied' | 'failed'>('none');
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -482,6 +541,8 @@ export default function CodeEditor({
   }
 
   const handleRun = async () => {
+    if (sessionMismatch) return;
+    if (requiresSignIn) { signInAndContinue(); return; }
     const request = start('run');
     if (!request) return;
     showPanel('console', true);
@@ -494,13 +555,17 @@ export default function CodeEditor({
       const res = await fetch('/api/code/run', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: executionStreamType },
-        body: JSON.stringify({ code, input: stdin, language }),
+        body: JSON.stringify({ code, input: stdin, language, expectedUserId: draftOwner }),
         signal: request.controller.signal,
       });
       const response = await readExecution(res, event => {
         if (active.current === request && mounted.current) setStage(event);
       });
-      if (active.current === request) setRunResult(asRunState(response.data, response, source, language));
+      if (active.current === request) {
+        if (response.status === 401) setAuthRequired(true);
+        if (response.status === 409) setSessionMismatch(true);
+        setRunResult(asRunState(response.data, response, source, language));
+      }
     } catch {
       if (active.current === request) {
         const timedOut = request.controller.signal.aborted;
@@ -517,7 +582,7 @@ export default function CodeEditor({
   runRef.current = () => { void handleRun(); };
 
   const handleSubmit = async () => {
-    if (!canSubmit) return;
+    if (!canSubmit || sessionMismatch) return;
     if (requiresSignIn) { signInAndContinue(); return; }
     const request = start('submit');
     if (!request) return;
@@ -533,10 +598,10 @@ export default function CodeEditor({
       const res = await fetch('/api/code/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: executionStreamType },
-        body: JSON.stringify({ code: snapshot, stepId, assignmentId, taskIndex }),
+        body: JSON.stringify({ code: snapshot, stepId, assignmentId, taskIndex, expectedUserId: draftOwner }),
         signal: request.controller.signal,
       });
-      const { ok, data } = await readExecution(res, event => {
+      const { ok, data, status } = await readExecution(res, event => {
         if (active.current === request && mounted.current) setStage(event);
       });
       if (active.current !== request) return;
@@ -552,7 +617,8 @@ export default function CodeEditor({
         if (!saved && mounted.current) setStorageNotice('Браузер не сохранил черновик. Скопируйте код перед закрытием страницы.');
       }
       if (!mounted.current) return;
-      if (res.status === 401 && stepId) {
+      if (status === 409) { setSessionMismatch(true); setSubmitStatus('NETWORK_ERROR'); setSubmitCompiler('Аккаунт изменился в другой вкладке. Обновите страницу.'); return; }
+      if (status === 401 && draftId) {
         setAuthRequired(true);
         setSubmitStatus('AUTH_REQUIRED');
         setSubmitCompiler(null);
@@ -618,16 +684,16 @@ export default function CodeEditor({
   const shortcut = `${isMac ? '⌘' : 'Ctrl'}+Enter`;
 
   const visiblePanel = effectiveInlineIO || (effectiveTouch ? mobileResult : panelOpen);
-  const editingEnabled = draftReady && draftChoices.length === 0;
+  const editingEnabled = draftReady && draftChoices.length === 0 && !sessionMismatch;
   const resultStale = submittedCode !== null && submittedCode !== code;
   const otherRecoveries = recoveries.filter(draft => draft.code !== code);
   const closeSettings = () => { if (settings.current) settings.current.open = false; };
 
   const actions = <>
         <button type="button" onClick={() => void handleRun()} disabled={Boolean(busy) || !editingEnabled}
-          className="btn btn-secondary btn-sm" title={`Запустить (${shortcut})`}
+          className="btn btn-secondary btn-sm" title={requiresSignIn ? 'Войти и продолжить' : `Запустить (${shortcut})`}
           aria-keyshortcuts="Control+Enter Meta+Enter">
-          {busy === 'run' ? <span className="button-spinner" aria-hidden /> : <Play size={15} aria-hidden />} {busy === 'run' ? 'Запуск…' : 'Запустить'}
+          {busy === 'run' ? <span className="button-spinner" aria-hidden /> : <Play size={15} aria-hidden />} {busy === 'run' ? 'Запуск…' : requiresSignIn ? 'Войти и продолжить' : 'Запустить'}
         </button>
         <button type="button" onClick={handleSubmit} disabled={!canSubmit || Boolean(busy) || !editingEnabled}
           title={!canSubmit ? 'Автопроверка пока недоступна' : undefined}
@@ -704,6 +770,8 @@ export default function CodeEditor({
         </span>}
       </div>
 
+      {sessionMismatch && <p className={s.storageNotice} role="alert">Аккаунт изменился в другой вкладке. Код сохранён отдельно. Обновите страницу, чтобы продолжить в текущем аккаунте.</p>}
+      {authRequired && <button type="button" className="btn btn-primary btn-sm" onClick={signInAndContinue}>Войти и продолжить с кодом</button>}
       {draftChoices.length > 0 && <section className={s.draftNotice} aria-label="Выбор версии кода">
         <strong>Найдены разные версии кода</strong>
         <p>Выберите, с какой продолжить. Остальные черновики останутся в сохранённых версиях.</p>
@@ -717,11 +785,11 @@ export default function CodeEditor({
         </button>
         {draftChoices.map(choice => <div key={choice.kind}>
           <details>
-            <summary>{choice.kind === 'guest' ? 'Черновик перед входом' : 'Черновик с этого устройства'}</summary>
+            <summary>{choice.kind === 'guest' ? 'Черновик перед входом' : choice.kind === 'tab' ? 'Код из этой вкладки' : 'Сохранённый код из другой вкладки'}</summary>
             <pre>{choice.draft.code || '(пустой код)'}</pre>
           </details>
           <button type="button" className="btn btn-primary btn-sm" onClick={() => chooseDraft(choice.draft.code, choice.draft)}>
-            {choice.kind === 'guest' ? 'Продолжить черновик перед входом' : 'Восстановить черновик'}
+            {choice.kind === 'guest' ? 'Продолжить черновик перед входом' : choice.kind === 'tab' ? 'Оставить код этой вкладки' : 'Восстановить сохранённый код'}
           </button>
         </div>)}
       </section>}
