@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { lessonStepHref } from '@/lib/lesson-address.cjs';
 import { useEffect, useState } from 'react';
 import { authHref } from '@/lib/auth-return';
 import PageSkeleton from '@/components/PageSkeleton';
@@ -51,7 +52,7 @@ export default function StudentAssignmentsPage() {
           <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{item.description || 'Условие находится в задании.'}</p>
           {item.teacherFeedback && <p className="alert alert-success">{item.teacherFeedback}</p>}
           <Link className="btn btn-primary" href={item.lessonId && item.stepId
-            ? '/student/lesson/' + encodeURIComponent(item.lessonId) + '?stepId=' + encodeURIComponent(item.stepId)
+            ? lessonStepHref(item.lessonId, item.stepId)
             : '/student/assignments/' + encodeURIComponent(item.id)}>Открыть задание</Link>
         </article>)}
       </div>}

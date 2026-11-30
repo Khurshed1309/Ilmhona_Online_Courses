@@ -13,4 +13,16 @@ function lessonHref(id) {
   return '/student/lesson/' + encodeURIComponent(publicLessonId(id));
 }
 
-module.exports = { publicLessonId, storedLessonId, lessonHref };
+function publicStepId(id) {
+  return id.replace(/^stepik-58852-step-(\d+)$/, 'python-step-$1');
+}
+
+function storedStepId(id) {
+  return id.replace(/^python-step-(\d+)$/, 'stepik-58852-step-$1');
+}
+
+function lessonStepHref(lessonId, stepId) {
+  return lessonHref(lessonId) + '?stepId=' + encodeURIComponent(publicStepId(stepId));
+}
+
+module.exports = { publicLessonId, storedLessonId, lessonHref, publicStepId, storedStepId, lessonStepHref };

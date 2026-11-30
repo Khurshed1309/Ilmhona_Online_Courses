@@ -1,6 +1,6 @@
 'use client';
 
-import { lessonHref, publicLessonId, storedLessonId } from '@/lib/lesson-address.cjs';
+import { lessonHref, publicLessonId, storedLessonId, storedStepId } from '@/lib/lesson-address.cjs';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -89,7 +89,7 @@ function withoutRepeatedHeading(html: string, heading: string) {
 
 function stepFromSearch(search: string, count: number, steps?: Step[]) {
   const direct = new URLSearchParams(search).get('stepId');
-  const exact = direct ? steps?.findIndex(step => step.id === direct) ?? -1 : -1;
+  const exact = direct ? steps?.findIndex(step => step.id === storedStepId(direct)) ?? -1 : -1;
   if (exact >= 0) return exact;
   const value = new URLSearchParams(search).get('step');
   const position = value && /^\d+$/.test(value) ? Number(value) : 0;

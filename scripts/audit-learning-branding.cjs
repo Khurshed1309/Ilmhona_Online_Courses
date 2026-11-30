@@ -2,9 +2,10 @@ const assert = require('node:assert/strict');
 const { parseDocument } = require('htmlparser2');
 const { textContent } = require('domutils');
 const { buildRevision, courseId } = require('../prisma/seed-stepik.js');
-const { lessonHref, storedLessonId } = require('../src/lib/lesson-address.cjs');
+const { lessonHref, storedLessonId, lessonStepHref, storedStepId, publicStepId } = require('../src/lib/lesson-address.cjs');
 const { mediaKey } = require('./course-media.cjs');
 const media = require('../src/data/stepik-58852/media-origin.json');
+const platformCopy = require('../src/data/stepik-58852/platform-copy.json');
 
 const brand = /stepi[ck]|ст[еэ]пик/iu;
 
@@ -46,7 +47,18 @@ function auditLearningRows(revision) {
     assert.equal(storedLessonId(decodeURIComponent(href.split('/').at(-1))), row.id);
   }
 
+  const obsoleteGuide = /форум решений|как отсортировать комментарии|как прикрепить изображение|как найти user id|достижения курсов поколения|как поменять версию языка|магазин мерча|поколени[ея] python/iu;
   for (const step of revision.steps) {
+    const copy = platformCopy[step.id.split('-').at(-1)];
+    if (copy) {
+      assert.equal(step.title, copy.title, step.id + ' guidance title');
+      const actual = textContent(parseDocument(step.content));
+      assert(actual.includes(copy.title), step.id + ' heading');
+      assert(!obsoleteGuide.test(step.title + ' ' + actual), step.id + ' old platform instructions');
+    }
+    const href = lessonStepHref(step.lessonId, step.id);
+    check(step.id, 'public step address', href);
+    assert.equal(storedStepId(publicStepId(step.id)), step.id);
     const data = JSON.parse(step.quizData ?? '{}');
     const html = parseDocument(step.content);
     check(step.id, 'HTML text', textContent(html));

@@ -86,7 +86,8 @@ function buildRevision({ verifyCandidates = false } = {}) {
         continue;
       }
       const lessonId = 'stepik-58852-lesson-' + lesson.id;
-      lessons.push({ id: lessonId, moduleId, title: lesson.title, description: '', orderIndex: unit.position - 1 });
+      const lessonTitle = ({ 363342: 'Как пользоваться Ilmhona', 1602702: 'Как отслеживать результат', 363346: 'Источники учебных материалов', 982609: 'Содержание курса Python' })[lesson.id] ?? lesson.title;
+      lessons.push({ id: lessonId, moduleId, title: lessonTitle, description: '', orderIndex: unit.position - 1 });
       for (const [orderIndex, sourceId] of lesson.steps.entries()) {
         const original = declaredSteps.get(sourceId);
         assert.equal(original.lesson, lesson.id);
@@ -101,7 +102,9 @@ function buildRevision({ verifyCandidates = false } = {}) {
         const adapt = value => replacements.reduce((text, [before, after]) => text.replaceAll(before, after), value);
         const replacement = platformCopy[sourceId];
         const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-        const displayHtml = replacement ? replacement.split('\n\n').map(value => '<p>' + escape(value) + '</p>').join('') : adapt(originalHtml);
+        const displayHtml = replacement
+          ? '<h2>' + escape(replacement.title) + '</h2>' + replacement.body.split('\n\n').map(value => '<p>' + escape(value) + '</p>').join('')
+          : adapt(originalHtml);
         const normalized = normalizeHtml(displayHtml, original.source_url, declaredLessons);
         let { html } = normalized;
         const { changes } = normalized;
@@ -212,7 +215,7 @@ function buildRevision({ verifyCandidates = false } = {}) {
           templateHeaderLines, templateFooterLines,
           methodReview: codeRules.size > 0 || [1158109, 1184864].includes(sourceId),
         });
-        steps.push({ id, lessonId, orderIndex, stepType: types[kind], title: heading(adapt(originalHtml), lesson.title + ' · ' + (orderIndex + 1)),
+        steps.push({ id, lessonId, orderIndex, stepType: types[kind], title: replacement?.title ?? (survey && authorRecord?.replacement ? authorRecord.replacement : heading(adapt(originalHtml), lessonTitle + ' · ' + (orderIndex + 1))),
           content: html, starterCode, solutionCode, testCases: isCode ? JSON.stringify([...publicTests, ...checks]) : null,
           quizData: JSON.stringify(metadata), maxScore: survey ? 0 : original.worth, timeLimitMs: 2500 });
         audit.push({ sourceId, sourceUrl: original.source_url, id, lessonId, orderIndex, kind, status: 'imported', grading: ['text', 'video'].includes(kind) ? 'not-applicable' : grading,
