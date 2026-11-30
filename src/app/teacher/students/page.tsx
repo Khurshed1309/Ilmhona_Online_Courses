@@ -58,7 +58,7 @@ export default function TeacherStudentsPage() {
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
-      setListError('Не удалось скопировать код. Выделите его и скопируйте вручную.');
+      setAddError('Не удалось скопировать код. Выделите его и скопируйте вручную.');
     }
   };
 
