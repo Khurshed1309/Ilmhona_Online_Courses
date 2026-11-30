@@ -358,9 +358,10 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
       signal: AbortSignal.timeout(18_000),
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ stepId, answers }),
+      body: JSON.stringify({ stepId, answers, expectedUserId: lesson?.draftOwner }),
     });
     const data = await res.json().catch(() => null);
+    if (res.status === 401) { signInAndContinue(); throw new Error('Сессия завершилась. Войдите, чтобы сохранить ответ.'); }
     if (!res.ok || !data?.success) throw new Error(data?.error || 'Не удалось сохранить результат шага.');
     if (data.stepCompleted) markComplete(stepId, data.score);
     return data;
