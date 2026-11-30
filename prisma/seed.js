@@ -36,6 +36,7 @@ async function seedDemo(prisma) {
     await prisma.lesson.deleteMany();
     await prisma.module.deleteMany();
     await prisma.course.deleteMany();
+    await prisma.platformOwner.deleteMany();
     await prisma.user.deleteMany();
     await prisma.group.deleteMany();
   }

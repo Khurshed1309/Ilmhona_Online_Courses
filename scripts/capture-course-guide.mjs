@@ -35,7 +35,7 @@ const capture = async (name, target = page) => {
 try {
   user = await db.user.create({ data: { email, name: 'Ученик', role: 'STUDENT', passwordHash: await bcrypt.hash(password, 8) } });
   await go('/login');
-  await page.getByLabel('Электронная почта', { exact: true }).fill(email);
+  await page.getByLabel('Логин', { exact: true }).fill(email);
   await page.getByLabel('Пароль', { exact: true }).fill(password);
   await Promise.all([
     page.waitForURL(url => url.pathname === '/student/dashboard'),

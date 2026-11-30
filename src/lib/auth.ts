@@ -6,7 +6,8 @@ const TOKEN_NAME = 'cpp_auth_token';
 
 export interface UserJwtPayload {
   userId: string;
-  email: string;
+  email: string | null;
+  login?: string | null;
   name: string;
   role: 'STUDENT' | 'TEACHER' | 'ADMIN';
   groupId?: string | null;
@@ -28,7 +29,7 @@ export function isUserRole(role: unknown): role is UserJwtPayload['role'] {
 export function signToken(payload: UserJwtPayload & { sessionVersion?: number }): string {
   const secret = sessionSecret();
   if (!secret) throw new Error('JWT_SECRET is required');
-  return jwt.sign(payload, secret, { algorithm: 'HS256', expiresIn: '7d' });
+  return jwt.sign({ userId: payload.userId, sessionVersion: payload.sessionVersion ?? 0 }, secret, { algorithm: 'HS256', audience: TOKEN_NAME, expiresIn: '7d' });
 }
 
 function verifyToken(token: string): { id: string; sessionVersion: number } | null {
@@ -48,6 +49,15 @@ function verifyToken(token: string): { id: string; sessionVersion: number } | nu
   }
 }
 
+/** A stored role is necessary, but never sufficient, for teacher access. */
+export async function permittedAccount(user: { id: string; role: string; isBlocked: boolean }): Promise<boolean> {
+  if (user.isBlocked) return false;
+  if (user.role === 'STUDENT') return true;
+  if (user.role !== 'TEACHER') return false;
+  const owner = await db.platformOwner.findUnique({ where: { id: 'owner' }, select: { userId: true } });
+  return owner?.userId === user.id;
+}
+
 export async function getCurrentUser(): Promise<UserJwtPayload | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(TOKEN_NAME)?.value;
@@ -55,10 +65,10 @@ export async function getCurrentUser(): Promise<UserJwtPayload | null> {
   if (!session) return null;
   const user = await db.user.findUnique({
     where: session,
-    select: { id: true, email: true, name: true, role: true, groupId: true },
+    select: { id: true, email: true, login: true, name: true, role: true, groupId: true, isBlocked: true },
   });
-  if (!user || !isUserRole(user.role)) return null;
-  return { userId: user.id, email: user.email, name: user.name, role: user.role, groupId: user.groupId };
+  if (!user || user.isBlocked || !isUserRole(user.role) || !(await permittedAccount(user))) return null;
+  return { userId: user.id, email: user.email, login: user.login, name: user.name, role: user.role, groupId: user.groupId };
 }
 
 export async function getCurrentUserWithProfile() {

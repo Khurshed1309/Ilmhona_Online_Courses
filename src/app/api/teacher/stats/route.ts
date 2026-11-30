@@ -13,14 +13,14 @@ export async function GET(req: Request) {
     }
 
     const requested = new URL(req.url).searchParams.get('course');
-    const [teacherGroup, courses] = await Promise.all([
-      db.group.findFirst({
+    const [teacherGroups, courses] = await Promise.all([
+      db.group.findMany({
         where: { teacherId: user.userId },
         orderBy: oldestGroupFirst,
         include: {
           students: {
             where: { role: 'STUDENT' },
-            select: { id: true, name: true, email: true, avatar: true },
+            select: { id: true, name: true, login: true, isBlocked: true, avatar: true },
             orderBy: [{ name: 'asc' }, { id: 'asc' }],
           },
         },
@@ -39,7 +39,8 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: 'Курс не найден', courses: courseOptions }, { status: 404 });
     }
 
-    const students = teacherGroup?.students ?? [];
+    const teacherGroup = teacherGroups[0];
+    const students = teacherGroups.flatMap(group => group.students).sort((a,b) => a.name.localeCompare(b.name, 'ru'));
     const studentIds = students.map((student) => student.id);
     const lesson = { module: { courseId: course?.id } };
     const step = { ...activeLessonStep, lesson };
@@ -86,7 +87,7 @@ export async function GET(req: Request) {
     return NextResponse.json({
       courses: courseOptions,
       selectedCourse: course?.slug ?? null,
-      group: teacherGroup ? { id: teacherGroup.id, name: teacherGroup.name, code: teacherGroup.code } : null,
+      group: teacherGroup ? { id: teacherGroup.id, name: 'Ученики Ilmhona' } : null,
       totalStudents,
       study: measureStudy(catalogSteps, () => false),
       totalLessons: totalCourseLessons,

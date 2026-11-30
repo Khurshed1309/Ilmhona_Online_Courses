@@ -13,7 +13,7 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: 'Доступ запрещен' }, { status: 403 });
     }
 
-    const teacherGroup = await db.group.findFirst({
+    const teacherGroups = await db.group.findMany({
       where: { teacherId: user.userId },
       orderBy: oldestGroupFirst,
       include: {
@@ -23,14 +23,16 @@ export async function GET(req: Request) {
           select: {
             id: true,
             name: true,
-            email: true,
+            login: true,
+            isBlocked: true,
             avatar: true,
           },
         },
       },
     });
 
-    const students = teacherGroup?.students || [];
+    const teacherGroup = teacherGroups[0];
+    const students = teacherGroups.flatMap(group => group.students).sort((a,b) => a.name.localeCompare(b.name, 'ru'));
     const studentIds = students.map((s) => s.id);
 
     const slug = new URL(req.url).searchParams.get('course') || DEFAULT_COURSE;
@@ -136,7 +138,7 @@ export async function GET(req: Request) {
 
     return NextResponse.json({
       courses,
-      group: teacherGroup ? { id: teacherGroup.id, name: teacherGroup.name, code: teacherGroup.code } : null,
+      group: teacherGroup ? { id: teacherGroup.id, name: 'Ученики Ilmhona' } : null,
       lessons: allLessons.map((l) => ({
         id: l.id,
         weekNumber: l.weekNumber,

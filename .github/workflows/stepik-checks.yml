@@ -106,5 +106,6 @@ jobs:
           BRANDING_AUDIT_ORIGIN=http://127.0.0.1:3100 node scripts/audit-learning-branding.cjs
           node scripts/test-stepik-progress.mjs
           node scripts/test-study-usability.mjs
+          node scripts/test-single-teacher-auth.mjs
       - if: failure()
         run: test ! -f next-ci.log || cat next-ci.log
