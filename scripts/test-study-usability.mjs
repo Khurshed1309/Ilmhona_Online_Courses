@@ -128,9 +128,17 @@ try {
   await page.waitForURL(url => url.pathname === '/register');
   assert.equal(new URL(page.url()).searchParams.get('returnTo'), taskPath);
   await page.locator('a[href^="/login?returnTo="]').click();
+  await page.waitForURL(url => url.pathname === '/login');
+  await page.getByRole('heading', { name: 'Вход', exact: true }).waitFor();
   await page.getByLabel('Электронная почта', { exact: true }).fill(email);
   await page.getByLabel('Пароль', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Войти', exact: true }).click();
+  const [loginResponse] = await Promise.all([
+    page.waitForResponse(response => new URL(response.url()).pathname === '/api/auth/login' && response.request().method() === 'POST'),
+    page.getByRole('button', { name: 'Войти', exact: true }).click(),
+  ]);
+  const loginResult = await loginResponse.json();
+  assert.equal(loginResponse.status(), 200, loginResult.error || 'Fixture sign-in failed');
+  assert.equal(loginResult.user.id, user.id);
   await page.waitForURL(url => url.pathname === path && url.searchParams.get('step') === '15');
   await assertTextCode(guestCode);
 
@@ -239,6 +247,14 @@ try {
   }
   assert.deepEqual(errors, []);
   console.log('Study usability passed: guest handoff, versioned drafts, stale results, fullscreen, navigation, catalog and narrow layouts.');
+} catch (error) {
+  console.error('Study UI failure context:', JSON.stringify({
+    url: page.url(),
+    headings: await page.locator('h1, h2').allTextContents().catch(() => []),
+    alerts: await page.getByRole('alert').allTextContents().catch(() => []),
+    pageErrors: errors,
+  }));
+  throw error;
 } finally {
   releaseSubmit?.();
   await page.unrouteAll({ behavior: 'wait' });
