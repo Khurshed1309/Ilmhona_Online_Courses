@@ -28,6 +28,7 @@ async function configureSingleTeacher(prisma, env = process.env) {
       const user = existing
         ? await tx.user.update({ where: { id: existing.id }, data: { login, passwordHash, isBlocked: false, sessionVersion: { increment: 1 } } })
         : await tx.user.create({ data: { login, name: 'Преподаватель', passwordHash, role: 'TEACHER' } });
+      await tx.authAttempt.deleteMany({ where: { userId: user.id } });
       owner = await tx.platformOwner.create({ data: { id: 'owner', userId: user.id }, include: { user: true } });
     }
     if (owner && (owner.user.role !== 'TEACHER' || owner.user.isBlocked ||

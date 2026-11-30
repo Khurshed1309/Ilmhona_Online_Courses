@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { PrismaClient } from '@prisma/client';
+import setup from './configure-single-teacher.cjs';
+const { configureSingleTeacher } = setup;
 
 const origin = new URL(process.env.STEP_PROGRESS_TEST_ORIGIN ?? 'http://127.0.0.1:3100');
 const local = ['127.0.0.1','localhost'];
@@ -24,6 +26,36 @@ async function fixture(role, prefix) {
   ids.push(user.id); return user;
 }
 try {
+  assert.equal(await db.platformOwner.count(), 0);
+  // Exercise the actual migration in a rollback-only transaction. No existing fixture is changed.
+  const rollback = new Error('rollback migration verification');
+  await assert.rejects(db.$transaction(async tx => {
+    const facade = { $transaction: fn => fn(tx) };
+    const hash = await bcrypt.hash(password, 8);
+    const previousTeacher = await tx.user.create({ data: { email: 'old-owner-' + suffix + '@example.test', name: 'Old owner', role: 'TEACHER', passwordHash: hash } });
+    const historical = await tx.user.create({ data: { email: 'legacy-' + suffix + '@example.test', name: 'Legacy', role: 'STUDENT', passwordHash: hash } });
+    const second = await tx.user.create({ data: { email: 'legacy-' + suffix + '@example.org', name: 'Legacy 2', role: 'STUDENT', passwordHash: hash } });
+    const without = await configureSingleTeacher(facade, {});
+    assert.equal(without.ownerConfigured, false);
+    assert.equal(await tx.platformOwner.count(), 0);
+    const previous = await tx.user.findUnique({ where: { id: historical.id } });
+    assert(previous.login && previous.passwordHash === hash);
+    assert.notEqual(previous.login, (await tx.user.findUnique({ where: { id: second.id } })).login);
+    const ownerLogin = 'verified-' + suffix;
+    const env = { ILMHONA_OWNER_LOGIN: ownerLogin, ILMHONA_OWNER_PASSWORD: password, ILMHONA_OWNER_USER_ID: previousTeacher.id };
+    assert.equal((await configureSingleTeacher(facade, env)).ownerConfigured, true);
+    assert.equal((await tx.platformOwner.findUnique({ where: { id: 'owner' } })).userId, previousTeacher.id);
+    const preserved = await tx.user.findUnique({ where: { id: historical.id } });
+    assert.equal(preserved.id, historical.id);
+    assert.equal(preserved.login, previous.login);
+    assert.equal(preserved.passwordHash, hash);
+    assert(preserved.groupId);
+    assert.equal((await tx.group.findUnique({ where: { id: preserved.groupId } })).teacherId, previousTeacher.id);
+    const ownerHash = (await tx.user.findUnique({ where: { id: previousTeacher.id } })).passwordHash;
+    await configureSingleTeacher(facade, { ...env, ILMHONA_OWNER_PASSWORD: randomBytes(18).toString('hex') });
+    assert.equal((await tx.user.findUnique({ where: { id: previousTeacher.id } })).passwordHash, ownerHash, 'Startup must not reset an established password');
+    throw rollback;
+  }, { timeout: 180_000 }), error => error === rollback);
   assert.equal(await db.platformOwner.count(), 0);
   const owner = await fixture('TEACHER','owner'); ownerId = owner.id;
   await db.platformOwner.create({ data: { id: 'owner', userId: owner.id } });

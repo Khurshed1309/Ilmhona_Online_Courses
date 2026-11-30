@@ -199,7 +199,7 @@ try {
   assert.deepEqual([course.study.completedAll, course.study.completedAvailable, course.study.availableSteps, course.study.allSteps], [967, 967, 967, 967]);
   assert.equal(studyPercent(course.study.completedAll, course.study.allSteps), 100);
   assert.equal(course.study.unavailableExercises, 0);
-  assert.equal(course.study.completedExercises, 801);
+  assert.equal(course.study.completedExercises, 798); // Three archived introductory surveys are no longer exercises.
   // Pausing C++ hides its API surface without deleting its curriculum or history.
   const cpp = await db.course.findUnique({ where: { slug: 'cpp-for-beginners' } });
   assert(cpp);
