@@ -19,7 +19,7 @@ const studentLinks = [
   { href: '/student/progress', label: 'Успеваемость' },
 ];
 const teacherLinks = [
-  { href: '/teacher/dashboard', label: 'Группа' },
+  { href: '/teacher/dashboard', label: 'Обзор' },
   { href: '/teacher/matrix', label: 'Матрица' },
   { href: '/teacher/students', label: 'Студенты' },
 ];

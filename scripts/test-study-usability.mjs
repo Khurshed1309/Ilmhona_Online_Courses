@@ -73,7 +73,7 @@ async function startCheck() {
 }
 
 try {
-  user = await db.user.create({ data: { email, name: 'Study usability fixture', role: 'STUDENT',
+  user = await db.user.create({ data: { email, login: 'ui-' + nonce, name: 'Study usability fixture', role: 'STUDENT',
     passwordHash: await bcrypt.hash(password, 8) } });
   const catalog = await (await context.request.get(new URL('/api/course', origin).href)).json();
   const python = catalog.courses.find(course => course.slug === 'python-lvl-0');
@@ -130,7 +130,7 @@ try {
   await page.locator('a[href^="/login?returnTo="]').click();
   await page.waitForURL(url => url.pathname === '/login');
   await page.getByRole('heading', { name: 'Вход', exact: true }).waitFor();
-  await page.getByLabel('Электронная почта', { exact: true }).fill(email);
+  await page.getByLabel('Логин', { exact: true }).fill('ui-' + nonce);
   await page.getByLabel('Пароль', { exact: true }).fill(password);
   const [loginResponse] = await Promise.all([
     page.waitForResponse(response => new URL(response.url()).pathname === '/api/auth/login' && response.request().method() === 'POST'),

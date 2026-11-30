@@ -39,7 +39,8 @@ async function addUser(role, name) {
     groupId: role === 'STUDENT' ? groupId : undefined,
   } });
   userIds.push(user.id);
-  const response = await api('/api/auth/login', { body: { email, password } });
+  if (role === 'TEACHER') await db.platformOwner.create({ data: { id: 'owner', userId: user.id } });
+  const response = await api('/api/auth/login', { body: { login: email, password } });
   assert(response.cookie);
   return { ...user, cookie: response.cookie };
 }
@@ -321,6 +322,6 @@ try {
   if (groupId) await db.assignment.deleteMany({ where: { groupId } });
   for (const id of userIds.slice(1)) await db.user.delete({ where: { id } });
   if (groupId) await db.group.delete({ where: { id: groupId } });
-  if (userIds[0]) await db.user.delete({ where: { id: userIds[0] } });
+  if (userIds[0]) { await db.platformOwner.deleteMany({ where: { userId: userIds[0] } }); await db.user.delete({ where: { id: userIds[0] } }); }
   await db.$disconnect();
 }
