@@ -274,13 +274,13 @@ export default function CodeEditor({
   }
 
   useEffect(() => {
-    if (!draftKey || !stepId) return;
+    if (!draftKey || !draftId) return;
     const storage = draftStorage();
     let saved = readCodeDraft(storage, draftKey);
     if (initialCode !== undefined && initialCode !== (userCode ?? template) && !saved) {
-      saved = { version: 1, code: initialCode, updatedAt: null, baseCode: saved?.baseCode ?? null, baseUpdatedAt: saved?.baseUpdatedAt ?? null };
+      saved = { version: 1, code: initialCode, updatedAt: null, baseCode: null, baseUpdatedAt: null };
     }
-    const handoff = draftOwner && signInReturnTo ? readGuestDraftHandoff(draftOwner, stepId, signInReturnTo) : null;
+    const handoff = draftOwner && signInReturnTo ? readGuestDraftHandoff(draftOwner, draftId, signInReturnTo) : null;
     pendingHandoff.current = handoff;
     setRecoveries(readDraftRecovery(storage, draftKey));
     const choices: DraftChoice[] = [];
