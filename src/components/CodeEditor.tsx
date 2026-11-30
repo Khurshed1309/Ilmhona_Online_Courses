@@ -691,9 +691,9 @@ export default function CodeEditor({
 
   const actions = <>
         <button type="button" onClick={() => void handleRun()} disabled={Boolean(busy) || !editingEnabled}
-          className="btn btn-secondary btn-sm" title={requiresSignIn ? 'Войти и продолжить' : `Запустить (${shortcut})`}
+          className="btn btn-secondary btn-sm" title={requiresSignIn ? 'Войти для запуска' : `Запустить (${shortcut})`}
           aria-keyshortcuts="Control+Enter Meta+Enter">
-          {busy === 'run' ? <span className="button-spinner" aria-hidden /> : <Play size={15} aria-hidden />} {busy === 'run' ? 'Запуск…' : requiresSignIn ? 'Войти и продолжить' : 'Запустить'}
+          {busy === 'run' ? <span className="button-spinner" aria-hidden /> : <Play size={15} aria-hidden />} {busy === 'run' ? 'Запуск…' : requiresSignIn ? 'Войти для запуска' : 'Запустить'}
         </button>
         <button type="button" onClick={handleSubmit} disabled={!canSubmit || Boolean(busy) || !editingEnabled}
           title={!canSubmit ? 'Автопроверка пока недоступна' : undefined}
