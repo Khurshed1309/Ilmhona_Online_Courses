@@ -99,3 +99,5 @@
 .heading :global(.learning-ring) { --course-color:var(--text); }
 .module a[data-state='current'] { background:var(--nav-current-bg); color:var(--nav-current-text); font-weight:800; }
 .module a[data-state='current'] .lessonStatus { color:inherit; }
+
+.heading :global(.card-link) { color: #fff; text-decoration: underline; text-underline-offset: 3px; }

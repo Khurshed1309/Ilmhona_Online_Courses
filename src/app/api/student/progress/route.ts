@@ -68,7 +68,7 @@ export async function GET() {
       orderBy: { createdAt: 'desc' },
       take: 20,
       include: {
-        step: { select: { title: true } },
+        step: { select: { title: true, lessonId: true } },
         assignment: { select: { title: true } },
       },
     });
@@ -172,6 +172,9 @@ export async function GET() {
       achievements: achievementsList,
       recentSubmissions: submissions.map((s) => ({
         id: s.id,
+        stepId: s.stepId,
+        lessonId: s.step?.lessonId,
+        assignmentId: s.assignmentId,
         title: s.step?.title || s.assignment?.title || 'Практическая задача',
         status: s.status,
         language: s.language,

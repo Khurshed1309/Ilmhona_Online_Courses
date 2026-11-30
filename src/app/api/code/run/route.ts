@@ -32,7 +32,10 @@ async function runCode(req: Request, progress: ExecutionProgress, signal: AbortS
     if (!request || typeof request !== 'object' || Array.isArray(request)) {
       return NextResponse.json({ error: 'Некорректный запрос запуска.' }, { status: 400 });
     }
-    const { code, input = '', language } = request;
+    const { code, input = '', language, expectedUserId } = request;
+    if (expectedUserId !== undefined && expectedUserId !== user.userId) {
+      return NextResponse.json({ error: 'Аккаунт изменился. Обновите страницу.' }, { status: 409 });
+    }
     if (language !== 'python' && language !== 'cpp') {
       return NextResponse.json({ error: 'Выберите поддерживаемый язык.' }, { status: 400 });
     }
@@ -46,7 +49,7 @@ async function runCode(req: Request, progress: ExecutionProgress, signal: AbortS
     const enqueued = performance.now();
     const response = await executionQueue.schedule(user.userId, signal, progress, async () => {
       const queue = performance.now() - enqueued;
-      const options = { owner: user.userId, progress };
+      const options = { owner: user.userId, progress, signal };
       const result = await (language === 'python' ? runPythonCode(code, input, 4500, options) : runCppCode(code, input, options));
       return executionJson(result, { auth, queue, total: performance.now() - started });
     });

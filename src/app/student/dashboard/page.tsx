@@ -51,6 +51,10 @@ export default function StudentDashboard() {
   const [courses, setCourses] = useState<CourseSummary[] | null>(null);
   const [name, setName] = useState('');
   const [guest, setGuest] = useState(false);
+  const [groupId, setGroupId] = useState<string | null | undefined>(undefined);
+  const [inviteCode, setInviteCode] = useState('');
+  const [joinError, setJoinError] = useState('');
+  const [joining, setJoining] = useState(false);
   const [assignments, setAssignments] = useState<Assignment[] | null>(null);
   const [recentCourse, setRecentCourse] = useState<string>();
   const [failed, setFailed] = useState(false);
@@ -112,6 +116,7 @@ export default function StudentDashboard() {
         });
         setName(typeof account?.user?.name === 'string' ? account.user.name.trim().split(/\s+/)[0] : '');
         setGuest(!accountId);
+        setGroupId(accountId ? account.user?.groupId ?? null : undefined);
         setRecentCourse(lastCourse);
         setCourses(summaries);
       } catch {
@@ -122,6 +127,23 @@ export default function StudentDashboard() {
     load();
     return () => controller.abort();
   }, [attempt]);
+
+  async function joinGroup(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (joining || !inviteCode.trim()) return;
+    setJoinError(''); setJoining(true);
+    try {
+      const response = await fetch('/api/student/group', { method: 'POST',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: inviteCode }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Не удалось присоединиться.');
+      setGroupId(data.group.id);
+      setInviteCode('');
+      setAttempt(value => value + 1);
+    } catch (error) {
+      setJoinError(error instanceof Error ? error.message : 'Не удалось присоединиться.');
+    } finally { setJoining(false); }
+  }
 
   const active = courses?.find((course) => course.slug === recentCourse && course.nextLesson)
     ?? courses?.find((course) => course.nextLesson?.completedSteps)
@@ -147,6 +169,19 @@ export default function StudentDashboard() {
       {failed && <LoadError message="Не удалось загрузить курсы." onRetry={() => setAttempt(value => value + 1)} />}
       {!failed && !courses && <PageSkeleton label="Загрузка курсов" />}
       {!failed && courses && <>
+        {!guest && groupId === null && <section className="card card-pad" style={{ marginBottom: 16 }}>
+          <h2 className="h2">Вступить в группу преподавателя</h2>
+          <p className="muted">Если вы уже зарегистрированы, введите код преподавателя. Ваши решения и прогресс сохранятся.</p>
+          <form onSubmit={joinGroup} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <input className="input" aria-label="Код группы" placeholder="Код группы"
+              style={{ flex: '1 1 200px', maxWidth: 340 }} value={inviteCode}
+              onChange={event => setInviteCode(event.target.value)} required maxLength={80} />
+            <button type="submit" className="btn btn-primary" disabled={joining}>
+              {joining ? 'Присоединяемся…' : 'Вступить в группу'}
+            </button>
+          </form>
+          {joinError && <p role="alert" className="alert alert-danger" style={{ marginTop: 12 }}>{joinError}</p>}
+        </section>}
         <section className={s.resume} aria-label={guest ? 'Гостевой просмотр' : 'Продолжение обучения'}>
           <div className={s.intro}>
             <span className={s.kicker}><Terminal size={17} aria-hidden /> {guest ? 'Гостевой просмотр' : 'Личный кабинет'}</span>

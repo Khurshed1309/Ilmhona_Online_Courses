@@ -40,7 +40,10 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
     if (!request || typeof request !== 'object' || Array.isArray(request)) {
       return NextResponse.json({ error: 'Некорректный запрос проверки' }, { status: 400 });
     }
-    const { code, stepId, assignmentId, taskIndex } = request;
+    const { code, stepId, assignmentId, taskIndex, expectedUserId } = request;
+    if (expectedUserId !== undefined && expectedUserId !== user.userId) {
+      return NextResponse.json({ error: 'Аккаунт изменился. Обновите страницу.' }, { status: 409 });
+    }
 
     if (!code || typeof code !== 'string') {
       return NextResponse.json(
@@ -63,6 +66,7 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
     let maxScore = 10;
     let timeLimitMs = 2000;
     let targetLessonId: string | null = null;
+    let manualReview = false;
 
     if (stepId) {
       const step = await db.lessonStep.findUnique({
@@ -100,7 +104,7 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
     } else if (assignmentId) {
       const assignment = await db.assignment.findUnique({
         where: { id: assignmentId },
-        select: { groupId: true, maxScore: true, testCases: true,
+        select: { groupId: true, maxScore: true, testCases: true, isAutoChecked: true,
           step: { select: { id: true, quizData: true, testCases: true } },
           module: { select: { course: { select: { isPublished: true, slug: true } } } } },
       });
@@ -112,6 +116,7 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
 
       language = courseLanguage(assignment.module.course.slug);
       maxScore = assignment.maxScore;
+      manualReview = !assignment.isAutoChecked;
       if (assignment.testCases) {
         try {
           const parsed = JSON.parse(assignment.testCases);
@@ -142,6 +147,15 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
       }
     }
 
+    if (manualReview && assignmentId) {
+      if (Buffer.byteLength(code) > 65_536) return NextResponse.json({ error: 'Код превышает 64 КБ' }, { status: 400 });
+      const submission = await db.submission.create({
+        data: { studentId: user.userId, assignmentId, code, language,
+          status: 'PENDING', score: 0, executionTimeMs: 0 },
+      });
+      return NextResponse.json({ status: 'PENDING', score: 0, submissionId: submission.id,
+        message: 'Решение отправлено преподавателю.' });
+    }
     if (!Array.isArray(testCases) || testCases.length === 0) {
       return NextResponse.json({ error: 'Для задачи ещё нет проверочных тестов' }, { status: 422 });
     }
@@ -153,7 +167,8 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
     const response = await executionQueue.schedule(user.userId, signal, progress, async () => {
       const queue = performance.now() - enqueued;
       const result = await (language === 'python' ? submitPythonCode : submitCppCode)(
-        code, testCases, maxScore, timeLimitMs, { owner: user.userId, progress });
+        code, testCases, maxScore, timeLimitMs, { owner: user.userId, progress, signal });
+      if (signal.aborted) return NextResponse.json({ error: 'Проверка была отменена.' }, { status: 408 });
       progress({ stage: 'saving' });
       const saveStarted = performance.now();
 

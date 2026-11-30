@@ -46,7 +46,7 @@ const MAX_TESTS = 32;
 const COMPILE_TIMEOUT_MS = 40_000;
 const GRADE_BUDGET_MS = 16_000;
 
-export type ExecutionOptions = { owner?: string; progress?: ExecutionProgress };
+export type ExecutionOptions = { owner?: string; progress?: ExecutionProgress; signal?: AbortSignal };
 
 function normalizeOutput(str: string): string {
   return str.replace(/\r\n?/g, '\n').split('\n').map(line => line.trimEnd()).join('\n').trim();

@@ -17,7 +17,7 @@ type Worker = {
 type Batch = { cases: RunResult[]; failure?: RunResult; timings: Record<string, number> };
 type Request = {
   code: string; inputs: string[]; owner?: string; grading?: boolean;
-  deadlineMs: number; startupMs: number; gradingMs?: number; perTestMs: number; progress?: ExecutionProgress;
+  deadlineMs: number; startupMs: number; gradingMs?: number; perTestMs: number; progress?: ExecutionProgress; signal?: AbortSignal;
 };
 const limits = {
   python: { idle: 120_000, batches: 128, idleRss: 150, activeRss: 190 },
@@ -115,6 +115,7 @@ function failure(status: RunResult['status'], error: string): RunResult {
 }
 
 export async function runIsolatedBatch(language: Language, request: Request): Promise<Batch> {
+  if (request.signal?.aborted) return { cases: [], timings: {}, failure: failure('RUNTIME_ERROR', 'Запуск отменён.') };
   if (active.size > 0) {
     return { cases: [], timings: {}, failure: failure('RUNTIME_ERROR', 'Среда занята. Повторите через несколько секунд.') };
   }
@@ -179,10 +180,16 @@ export async function runIsolatedBatch(language: Language, request: Request): Pr
         clearTimeout(startup);
         clearTimeout(gradingDeadline);
         clearTimeout(perCase);
+        request.signal?.removeEventListener('abort', abortExecution);
         child.off('message', receive);
         child.off('disconnect', disconnected);
         timings.workerTotal = Math.round(performance.now() - started);
         resolve({ cases, timings, failure: error });
+      }
+
+      function abortExecution() {
+        current.retiring = true;
+        finish(failure('RUNTIME_ERROR', 'Запуск отменён.'));
       }
 
       function disconnected() {
@@ -228,6 +235,8 @@ export async function runIsolatedBatch(language: Language, request: Request): Pr
         }
       }
 
+      request.signal?.addEventListener('abort', abortExecution, { once: true });
+      if (request.signal?.aborted) { abortExecution(); return; }
       child.on('message', receive);
       child.once('disconnect', disconnected);
       const { code, inputs, owner, grading } = request;

@@ -50,11 +50,15 @@ export default function TeacherStudentsPage() {
     fetchStudents();
   }, []);
 
-  const handleCopyInvite = () => {
-    if (group?.code) {
-      navigator.clipboard.writeText(group.code);
+  const handleCopyInvite = async () => {
+    if (!group?.code) return;
+    try {
+      await navigator.clipboard.writeText(group.code);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+      setAddError('Не удалось скопировать код. Выделите его и скопируйте вручную.');
     }
   };
 
