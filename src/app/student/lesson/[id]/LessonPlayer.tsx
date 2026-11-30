@@ -87,7 +87,10 @@ function withoutRepeatedHeading(html: string, heading: string) {
   return html.slice(0, first.startIndex) + html.slice(first.endIndex + 1);
 }
 
-function stepFromSearch(search: string, count: number) {
+function stepFromSearch(search: string, count: number, steps?: Step[]) {
+  const direct = new URLSearchParams(search).get('stepId');
+  const exact = direct ? steps?.findIndex(step => step.id === direct) ?? -1 : -1;
+  if (exact >= 0) return exact;
   const value = new URLSearchParams(search).get('step');
   const position = value && /^\d+$/.test(value) ? Number(value) : 0;
   return Number.isSafeInteger(position) && position > 0 && position <= count ? position - 1 : null;
@@ -96,6 +99,7 @@ function stepFromSearch(search: string, count: number) {
 function locationForStep(index: number) {
   const url = new URL(window.location.href);
   url.searchParams.set('step', String(index + 1));
+  url.searchParams.delete('stepId');
   return url.pathname + url.search + url.hash;
 }
 
@@ -234,7 +238,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
           : steps.findIndex(step => !step.isCompleted);
         const lastStep = readStudyPreference(stepPreference(requestedLessonId, data.lesson.draftOwner), '', isStudyString);
         const restored = steps.findIndex(step => step.id === lastStep);
-        const linkedIndex = stepFromSearch(window.location.search, steps.length);
+        const linkedIndex = stepFromSearch(window.location.search, steps.length, steps);
         const selected = linkedIndex ?? (restored >= 0 ? restored : Math.max(0, resume));
         loadedPath.current = requestPath;
         const destination = locationForStep(selected);
@@ -260,7 +264,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
     const restore = () => {
       if (!lesson || changingLesson || window.location.pathname !== loadedPath.current) return;
       // History traversal restores position only; it never calls next() or writes course progress.
-      selectStep(stepFromSearch(window.location.search, lesson.steps.length) ?? 0, 'restore');
+      selectStep(stepFromSearch(window.location.search, lesson.steps.length, lesson.steps) ?? 0, 'restore');
     };
     const syncHash = () => {
       if (lesson && !changingLesson && window.location.pathname === loadedPath.current) setReturnTo(locationForStep(activeStep.current));
