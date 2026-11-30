@@ -48,7 +48,7 @@ jobs:
 
   build-and-progress:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:16
@@ -85,6 +85,14 @@ jobs:
       - run: node scripts/verify-stepik-interactions.mjs
       - run: node scripts/test-cpp-sandbox.mjs --smoke
       - run: node scripts/test-execution-pooling.mjs
+      - name: Test draft versions and safe sign-in return paths
+        run: |
+          node scripts/test-code-drafts.mjs
+          node scripts/test-auth-return.mjs
+      - name: Install browser regression runtime
+        run: |
+          npm install --no-save --package-lock=false playwright@1.65.1
+          node node_modules/playwright/cli.js install --with-deps chromium
       - name: Test progress against isolated Postgres
         run: |
           npx --no-install prisma db push --skip-generate
@@ -97,5 +105,6 @@ jobs:
           curl --fail --silent --retry 15 --retry-connrefused http://127.0.0.1:3100/api/course > /dev/null
           BRANDING_AUDIT_ORIGIN=http://127.0.0.1:3100 node scripts/audit-learning-branding.cjs
           node scripts/test-stepik-progress.mjs
+          node scripts/test-study-usability.mjs
       - if: failure()
         run: test ! -f next-ci.log || cat next-ci.log

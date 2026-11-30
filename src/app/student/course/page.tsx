@@ -66,7 +66,7 @@ function CourseTree() {
         if (controller.signal.aborted) return;
         setCatalog(data.courses || []);
         if (!data.course) return;
-        const modules: Module[] = data.course.modules;
+        const modules: Module[] = data.course.modules.filter((module: Module) => module.lessons.length > 0);
         let last: string | null = null;
         if (account?.user?.id) {
           try { last = localStorage.getItem(lastLessonKey(account.user.id)); } catch {}
@@ -75,8 +75,8 @@ function CourseTree() {
         const current = modules.find(module => module.lessons.some(lesson => lesson.id === last)) ??
           modules.find(module => module.lessons.some(lesson => lesson.totalSteps > 0 && !lesson.isCompleted));
         const anchor = Number(window.location.hash.replace('#week-', ''));
-        setCourse(data.course);
-        setExpanded({ [current?.weekNumber ?? 1]: true, ...(anchor ? { [anchor]: true } : {}) });
+        setCourse({ ...data.course, modules });
+        setExpanded({ [current?.weekNumber ?? modules[0]?.weekNumber ?? 1]: true, ...(anchor ? { [anchor]: true } : {}) });
         if (anchor) requestAnimationFrame(() => document.getElementById(`week-${anchor}`)?.scrollIntoView());
       } catch {
         if (!controller.signal.aborted) setCourse(null);
@@ -94,11 +94,11 @@ function CourseTree() {
   const nextLesson = allLessons.find(lesson => lesson.id === lastLesson) ??
     allLessons.find(lesson => lesson.totalSteps > 0 && !lesson.isCompleted);
   const current = course?.modules.find(module => module.lessons.some(lesson => lesson.id === nextLesson?.id));
-  const modules = course?.modules.flatMap((module) => {
+  const modules = course?.modules.flatMap((module, index) => {
     const matchesModule = module.title.toLocaleLowerCase('ru').includes(term);
     const lessons = matchesModule ? module.lessons : module.lessons.filter((lesson) =>
       `${lesson.title} ${lesson.description ?? ''}`.toLocaleLowerCase('ru').includes(term));
-    return lessons.length || !term ? [{ module, lessons }] : [];
+    return lessons.length || !term ? [{ module, lessons, number: index + 1 }] : [];
   });
 
   return (
@@ -132,7 +132,7 @@ function CourseTree() {
           </div>
           <div className={s.modules}>
             {!modules?.length && <p role="status">Уроки не найдены.</p>}
-            {modules?.map(({ module, lessons }) => {
+            {modules?.map(({ module, lessons, number }) => {
               const done = module.lessons.filter((lesson) => lesson.isCompleted).length;
               const open = !!term || !!expanded[module.weekNumber];
               const active = current?.id === module.id;
@@ -146,7 +146,7 @@ function CourseTree() {
                       disabled={!!term} onClick={() => setExpanded((prev) => ({ ...prev, [module.weekNumber]: !open }))}>
                       <span className={s.chapterIcon}><ChapterIcon size={23} aria-hidden /></span>
                       <span className={s.chapterName}>{module.title}
-                        <small>{active ? 'Текущий раздел · ' : final ? 'Итоговая работа · ' : ''}{module.lessons.length} ур. · {done}/{eligible} пройдено</small>
+                        <small>Раздел {number}{active ? ' · Текущий' : final ? ' · Итоговая работа' : ''} · {module.lessons.length} ур. · {done}/{eligible} пройдено</small>
                         {eligible > 0 && <progress max={eligible} value={done} aria-label="Завершённые уроки раздела" />}
                       </span>
                       <ChevronDown size={16} aria-hidden />

@@ -1,13 +1,16 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { ShieldAlert } from 'lucide-react';
+import { authHref, safeAuthReturnTo } from '@/lib/auth-return';
+import { claimGuestDraftHandoff } from '@/lib/code-drafts';
 import s from '../auth.module.css';
 
-export default function RegisterPage() {
+function RegisterForm() {
   const router = useRouter();
+  const returnTo = safeAuthReturnTo(useSearchParams().get('returnTo'));
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -43,7 +46,9 @@ export default function RegisterPage() {
         return;
       }
 
-      router.push(data.user.role === 'TEACHER' ? '/teacher/dashboard' : '/student/dashboard');
+      const destination = safeAuthReturnTo(returnTo, data.user.role);
+      claimGuestDraftHandoff(data.user.id, destination);
+      router.push(destination ?? (data.user.role === 'TEACHER' ? '/teacher/dashboard' : '/student/dashboard'));
       router.refresh();
     } catch (err: any) {
       setError(`Ошибка: ${err.message}`);
@@ -52,12 +57,11 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className={s.screen}>
       <div className={s.box}>
         <div className={`card ${s.card}`}>
           <div className={s.head}>
             <h1>Регистрация</h1>
-            <p>Практика Python</p>
+            <p>{returnTo ? 'Создайте аккаунт и продолжите с того же места.' : 'Практика Python'}</p>
           </div>
 
           <form onSubmit={handleRegister} className={s.form}>
@@ -110,10 +114,15 @@ export default function RegisterPage() {
           </form>
 
           <div className={s.switch}>
-            Уже есть аккаунт? <Link href="/login">Войти</Link>
+            Уже есть аккаунт? <Link href={authHref('login', returnTo)}>Войти</Link>
           </div>
         </div>
       </div>
-    </div>
   );
+}
+
+export default function RegisterPage() {
+  return <div className={s.screen}>
+    <Suspense fallback={<div className="spinner" />}><RegisterForm /></Suspense>
+  </div>;
 }

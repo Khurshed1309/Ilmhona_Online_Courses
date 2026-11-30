@@ -6,11 +6,21 @@
   height: 100%;
   min-width: 0;
   min-height: 0;
+  position: relative;
+  inset: auto;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
   background: var(--surface);
   color: var(--text);
 }
+.editor:not([open]) { display: none; }
 .editor [hidden] { display: none; }
-.fullscreen { position: fixed; inset: 0; z-index: 20; height: 100dvh; }
+.fullscreen { position: fixed; inset: 0; width: 100vw; height: 100dvh; overflow: hidden; }
+.fullscreen::backdrop { background: var(--surface); }
 .toolbar {
   position: relative;
   display: flex;
@@ -151,3 +161,21 @@
 .resultsHead[data-accepted], .resultsHead[data-rejected] { padding: 8px 10px; border-radius: 8px; }
 .resultsHead[data-accepted] { background-color: var(--success-dim); }
 .resultsHead[data-rejected] { background-color: var(--danger-dim); color: var(--danger); }
+.resultsHead[data-stale] { padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 8px; color: var(--text); }
+.resultsHead p { margin: 6px 0 0; font-size: 12px; color: var(--text-muted); }
+.draftNotice, .recovery {
+  flex: 0 1 auto; min-height: 0; max-height: 45vh; overflow: auto;
+  padding: 12px; border-bottom: 1px solid var(--border); background: var(--surface-2);
+  color: var(--text); font-size: 13px;
+}
+.draftNotice { display: grid; gap: 8px; }
+.draftNotice p { margin: 0; color: var(--text-muted); }
+.draftNotice > div { display: grid; gap: 6px; }
+.draftNotice button, .recovery button { justify-self: start; }
+.draftNotice summary, .recovery summary { cursor: pointer; min-height: 28px; }
+.draftNotice pre, .recovery pre {
+  max-height: 150px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+  margin: 5px 0; padding: 8px; background: var(--surface); border-radius: var(--radius-xs); font: 12px/1.5 var(--font-mono);
+}
+.recovery > div + div { margin-top: 12px; }
+.storageNotice { flex: none; margin: 0; padding: 8px 12px; color: var(--text); background: var(--surface-2); border-bottom: 1px solid var(--border); font-size: 12px; }

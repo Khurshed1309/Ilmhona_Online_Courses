@@ -1,9 +1,11 @@
 'use client';
 
 import { lessonHref, publicLessonId, storedLessonId } from '@/lib/lesson-address.cjs';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { parseDocument } from 'htmlparser2';
+import { findOne, textContent } from 'domutils';
 import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleDashed, Clipboard, Columns3, MoreHorizontal, Search, Sun, Moon, Trophy, X } from 'lucide-react';
 import { useDismissibleDetails } from '@/components/useDismissibleDetails';
 import PageSkeleton from '@/components/PageSkeleton';
@@ -22,6 +24,8 @@ import { isStudyBoolean, isStudyString, readStudyPreference, useStudyPreference,
 import StudyDrawer from '@/components/StudyDrawer';
 import { courseHref, lastLessonKey } from '@/lib/courses';
 import { useTheme } from '@/components/ThemeProvider';
+import { prepareGuestDraftHandoff } from '@/lib/code-drafts';
+import { authHref, safeAuthReturnTo } from '@/lib/auth-return';
 import s from './lesson.module.css';
 
 const NARROW_QUERY = '(max-width: 800px)';
@@ -38,7 +42,8 @@ interface Step extends StepItem {
   testCases?: string;
   quizData?: string;
   hasSolution?: boolean;
-  userCode?: string;
+  userCode?: string | null;
+  userCodeUpdatedAt?: string | null;
   starterCode?: string;
   stepik?: StepikData;
 }
@@ -63,6 +68,37 @@ interface Lesson {
 }
 
 const cleanTitle = (value: string) => value.replace(/^\p{Extended_Pictographic}️?\s*/u, '');
+const normalizedHeading = (value: string) => cleanTitle(value).normalize('NFKC')
+  .replace(/[\u200b-\u200d\ufeff]/g, '').replace(/\s+/gu, ' ').trim().toLocaleLowerCase('ru');
+
+function withoutRepeatedHeading(html: string, heading: string) {
+  const document = parseDocument(html, { withStartIndices: true, withEndIndices: true });
+  const first = findOne(node => /^h[1-6]$/.test(node.name), document.children, true);
+  if (!first || first.startIndex === null || first.endIndex === null ||
+      normalizedHeading(textContent(first)) !== normalizedHeading(heading)) return html;
+  // Remove only a leading text heading; links, media and preceding material retain their meaning.
+  const meaningfulElement: Parameters<typeof findOne>[0] = node =>
+    /^(?:img|svg|math|video|audio|iframe|canvas|object|embed|input|table|pre|ul|ol|blockquote|hr)$/.test(node.name) ||
+    node.name === 'a' && Boolean(node.attribs.href);
+  const before = parseDocument(html.slice(0, first.startIndex));
+  if (textContent(before).trim() || findOne(meaningfulElement, before.children, true) ||
+      findOne(meaningfulElement, first.children, true)) return html;
+  return html.slice(0, first.startIndex) + html.slice(first.endIndex + 1);
+}
+
+function stepFromSearch(search: string, count: number) {
+  const value = new URLSearchParams(search).get('step');
+  const position = value && /^\d+$/.test(value) ? Number(value) : 0;
+  return Number.isSafeInteger(position) && position > 0 && position <= count ? position - 1 : null;
+}
+
+function locationForStep(index: number) {
+  const url = new URL(window.location.href);
+  url.searchParams.set('step', String(index + 1));
+  return url.pathname + url.search + url.hash;
+}
+
+const currentLocation = () => window.location.pathname + window.location.search + window.location.hash;
 
 function taskCopy(step: Step) {
   const heading = cleanTitle(step.title);
@@ -115,10 +151,13 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
   const changingLesson = lesson !== null && lesson.id !== requestedLessonId;
   const [outline, setOutline] = useState<Outline | null>(null);
   const [index, setIndex] = useState(0);
+  const activeStep = useRef(0);
   const [loading, setLoading] = useState(true);
   const [failure, setFailure] = useState('');
   const [attempt, setAttempt] = useState(0);
   const [saveError, setSaveError] = useState('');
+  const [returnTo, setReturnTo] = useState('');
+  const [guestHandoffError, setGuestHandoffError] = useState('');
   const [milestone, setMilestone] = useState<{ title: string; section: boolean } | null>(null);
   const completion = useRef<{ id: string; done: boolean } | null>(null);
   const [pendingTheory, setPendingTheory] = useState<ReadonlySet<string>>(() => new Set());
@@ -136,16 +175,44 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
   const title = useRef<HTMLHeadingElement>(null);
   const navigation = useRef(0);
   const drafts = useRef(new Map<string, string>());
+  const loadedPath = useRef('');
   const savePending = useRef(new Set<string>());
   const settings = useDismissibleDetails();
   useEffect(() => () => { navigation.current++; }, []);
 
+  const selectStep = useCallback((next: number, historyMode: 'push' | 'restore' = 'push') => {
+    if (!lesson || changingLesson) return;
+    const nextStep = lesson.steps[next];
+    if (!nextStep) return;
+    const changed = next !== activeStep.current;
+    const destination = locationForStep(next);
+    if (destination !== currentLocation()) {
+      if (historyMode === 'push' && changed) window.history.pushState(window.history.state, '', destination);
+      else window.history.replaceState(window.history.state, '', destination);
+    }
+    setReturnTo(destination);
+    if (changed || historyMode === 'restore') navigation.current++;
+    if (!changed) return;
+    writeStudyPreference(stepPreference(lessonId, lesson.draftOwner), nextStep.id);
+    activeStep.current = next;
+    setIndex(next);
+    setSaveError('');
+    setGuestHandoffError('');
+    setMobileView('task');
+    statement.current?.scrollTo({ top: 0 });
+    lessonBody.current?.scrollTo({ top: 0, behavior: 'instant' });
+    const selected = navigation.current;
+    requestAnimationFrame(() => { if (selected === navigation.current) title.current?.focus({ preventScroll: true }); });
+  }, [lesson, lessonId, changingLesson]);
+
   useEffect(() => {
     const controller = new AbortController();
+    const requestPath = window.location.pathname;
     navigation.current++;
     setLoading(true);
     setFailure('');
     setSaveError('');
+    setGuestHandoffError('');
     setMobileView('task');
     setSearch('');
 
@@ -154,7 +221,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
         const res = await fetch('/api/course/lesson/' + encodeURIComponent(publicLessonId(requestedLessonId)), { signal: controller.signal });
         const data = await res.json();
         if (!res.ok || !data.lesson) throw new Error(data.error || 'Не удалось открыть урок.');
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted || window.location.pathname !== requestPath) return;
         if (data.lesson.draftOwner) {
           try { localStorage.setItem(lastLessonKey(data.lesson.draftOwner), requestedLessonId); } catch {}
         }
@@ -166,9 +233,15 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
           : steps.findIndex(step => !step.isCompleted);
         const lastStep = readStudyPreference(stepPreference(requestedLessonId, data.lesson.draftOwner), '', isStudyString);
         const restored = steps.findIndex(step => step.id === lastStep);
-        const requestedPosition = Number(new URLSearchParams(window.location.search).get('step'));
-        const linkedIndex = Number.isInteger(requestedPosition) && requestedPosition > 0 && requestedPosition <= steps.length ? requestedPosition - 1 : -1;
-        setIndex(linkedIndex >= 0 ? linkedIndex : restored >= 0 ? restored : Math.max(0, resume));
+        const linkedIndex = stepFromSearch(window.location.search, steps.length);
+        const selected = linkedIndex ?? (restored >= 0 ? restored : Math.max(0, resume));
+        loadedPath.current = requestPath;
+        const destination = locationForStep(selected);
+        // Give the initial history entry an exact step, so Back never falls back to a newer preference.
+        if (destination !== currentLocation()) window.history.replaceState(window.history.state, '', destination);
+        setReturnTo(destination);
+        activeStep.current = selected;
+        setIndex(selected);
       } catch (error) {
         if (!controller.signal.aborted) {
           setLesson(null);
@@ -181,6 +254,23 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
     void load();
     return () => controller.abort();
   }, [requestedLessonId, attempt]);
+
+  useEffect(() => {
+    const restore = () => {
+      if (!lesson || changingLesson || window.location.pathname !== loadedPath.current) return;
+      // History traversal restores position only; it never calls next() or writes course progress.
+      selectStep(stepFromSearch(window.location.search, lesson.steps.length) ?? 0, 'restore');
+    };
+    const syncHash = () => {
+      if (lesson && !changingLesson && window.location.pathname === loadedPath.current) setReturnTo(locationForStep(activeStep.current));
+    };
+    window.addEventListener('popstate', restore);
+    window.addEventListener('hashchange', syncHash);
+    return () => {
+      window.removeEventListener('popstate', restore);
+      window.removeEventListener('hashchange', syncHash);
+    };
+  }, [lesson, changingLesson, selectStep]);
 
   useEffect(() => {
     lessonBody.current?.scrollTo({ top: 0, behavior: 'instant' });
@@ -245,6 +335,19 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
     }));
   }
 
+  function rememberServerCode(savedLesson: string, stepId: string, code: string, updatedAt: string) {
+    const savedTime = Date.parse(updatedAt);
+    if (!Number.isFinite(savedTime)) return;
+    setLesson(previous => {
+      if (!previous || previous.id !== savedLesson) return previous;
+      const savedStep = previous.steps.find(item => item.id === stepId);
+      if (!savedStep || savedStep.userCodeUpdatedAt && Date.parse(savedStep.userCodeUpdatedAt) > savedTime) return previous;
+      return { ...previous, steps: previous.steps.map(item => item.id === stepId
+        ? { ...item, userCode: code, userCodeUpdatedAt: updatedAt }
+        : item) };
+    });
+  }
+
   async function saveStep(stepId: string, answers?: unknown) {
     const res = await fetch('/api/student/step-complete', {
       signal: AbortSignal.timeout(18_000),
@@ -256,20 +359,6 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
     if (!res.ok || !data?.success) throw new Error(data?.error || 'Не удалось сохранить результат шага.');
     if (data.stepCompleted) markComplete(stepId, data.score);
     return data;
-  }
-
-  function selectStep(next: number) {
-    const nextStep = lesson?.steps[next];
-    if (!nextStep || next === index) return;
-    writeStudyPreference(stepPreference(lessonId, lesson.draftOwner), nextStep.id);
-    navigation.current++;
-    setIndex(next);
-    setSaveError('');
-    setMobileView('task');
-    statement.current?.scrollTo({ top: 0 });
-    lessonBody.current?.scrollTo({ top: 0, behavior: 'instant' });
-    const selected = navigation.current;
-    requestAnimationFrame(() => { if (selected === navigation.current) title.current?.focus({ preventScroll: true }); });
   }
 
   if (loading && !lesson) return <PageSkeleton label="Загрузка урока" variant="lesson" />;
@@ -293,8 +382,23 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
   const canSubmit = !imported || imported.grading === 'verified';
   const visibleExamples = imported ? cases.filter(sample => sample.origin === 'stepik-sample') : cases;
   const task = imported ? { heading: step.title, difficulty: null, body: step.content } : taskCopy(step);
+  const taskHeading = imported && step.title.startsWith(lesson.title + ' · ') ? lesson.title : task.heading;
+  const taskHtml = imported && code ? withoutRepeatedHeading(step.content, taskHeading) : step.content;
   const last = index === lesson.steps.length - 1;
   const nextLabel = last ? (lesson.nextLesson ? 'Следующий урок' : 'К курсу') : 'Дальше';
+
+  function signInAndContinue() {
+    const destination = safeAuthReturnTo(locationForStep(index));
+    if (!destination) {
+      setGuestHandoffError('Не удалось определить адрес возврата. Скопируйте код перед входом.');
+      return;
+    }
+    if (code && !prepareGuestDraftHandoff({ stepId: step.id, returnTo: destination, code: drafts.current.get(step.id) })) {
+      setGuestHandoffError('Не удалось сохранить черновик. Скопируйте код перед входом.');
+      return;
+    }
+    router.push(authHref('login', destination));
+  }
 
   async function next() {
     if (savePending.current.has(step.id) || !lesson) return;
@@ -335,9 +439,10 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
   const availableSteps = lesson.steps.filter(item => !noGrader(item));
   const finishedSteps = availableSteps.filter(item => item.isCompleted).length;
   const currentFinished = availableSteps.length > 0 && finishedSteps === availableSteps.length;
+  const ungradedSteps = lesson.steps.length - availableSteps.length;
   const stepProgressText = availableSteps.length > 0
-    ? `${finishedSteps}/${availableSteps.length} доступных шагов`
-    : 'Нет доступных для зачёта шагов';
+    ? `Пройдено ${finishedSteps} из ${availableSteps.length} шагов${ungradedSteps ? ` · ${ungradedSteps} без зачёта` : ''}`
+    : 'Шаги доступны для изучения без зачёта';
   const wasFinished = outline?.modules.some(module => module.lessons.some(item => item.id === lessonId && item.isCompleted));
   const finishedLessons = (outline?.completedLessons ?? 0) + (currentFinished && !wasFinished ? 1 : 0);
 
@@ -367,7 +472,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
           value={search} onChange={event => setSearch(event.target.value)} />
       </label>
     </div>
-    {outline?.modules.map((module, moduleIndex) => {
+    {outline?.modules.filter(module => module.lessons.length > 0).map((module, moduleIndex) => {
       const items = module.lessons.filter(item => !key || module.title.toLocaleLowerCase('ru').includes(key) || item.title.toLocaleLowerCase('ru').includes(key));
       if (!items.length) return null;
       const moduleStates = module.lessons.map(lessonState);
@@ -445,12 +550,17 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
         </div>
         {narrow && <StudyDrawer ref={contents} title="Содержание курса">{courseOutline}</StudyDrawer>}
         <section className={s.lessonPane} aria-label="Учебная область" aria-busy={changingLesson}>
-          <div ref={lessonBody} className={s.lessonBody} inert={changingLesson} data-split={splitWorkspace || undefined}>
+          <div ref={lessonBody} className={s.lessonBody} inert={changingLesson} data-split={splitWorkspace || undefined} data-practice={code || undefined}>
           <div className={s.banner}>
             <div className={s.bannerArt} aria-hidden="true"><i /><i /><i /></div>
             <span>{stepikLabels[step.stepType] ?? (code ? 'Задача' : quiz ? 'Тест' : 'Теория')} · шаг {index + 1} из {lesson.steps.length}</span>
             <h1>{imported || quiz ? lesson.title : cleanTitle(step.title)}</h1>
           </div>
+          {!lesson.draftOwner && <aside className={s.guestNotice} aria-label="Гостевой режим">
+            <p>Гостевой режим · прогресс не сохраняется.</p>
+            <button type="button" className="card-link" onClick={signInAndContinue}>Войти и продолжить</button>
+            {guestHandoffError && <p role="alert">{guestHandoffError}</p>}
+          </aside>}
           <StepStepper key={lessonId} steps={lesson.steps} currentStepIndex={index} onSelectStep={selectStep} />
       {code ? (
         <>
@@ -462,13 +572,13 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
           <div ref={region} className={singleColumn ? s.importedFlow : s.workspace} style={{ '--statement': split + '%' } as CSSProperties}>
             <article ref={statement} key={step.id} className={`${s.statement} motion-enter`} hidden={splitWorkspace && narrow && mobileView !== 'task'}>
               {imported && <div className={s.importedLayout}>
-                <p className={s.context}>{stepProgressText} · {study.completedAll}/{study.allSteps} всего</p>
+                <p className={s.context}>{stepProgressText}</p>
                 {!narrow && <button type="button" className="btn btn-ghost btn-sm" aria-pressed={splitStepik}
                   onClick={() => setSplitStepik(!splitStepik)}>{splitStepik ? 'Вертикальный режим' : 'Разделённый экран'}</button>}
               </div>}
-              <h1 ref={title} tabIndex={-1}>{imported && step.title.startsWith(lesson.title + ' · ') ? lesson.title : task.heading}</h1>
+              <h1 ref={title} tabIndex={-1}>{taskHeading}</h1>
               {task.difficulty && <p className={s.difficulty}>{task.difficulty}</p>}
-              {imported ? <StepikMaterial html={step.content} data={imported} /> : <MarkdownView content={task.body} />}
+              {imported ? <StepikMaterial html={taskHtml} data={imported} /> : <MarkdownView content={task.body} />}
               {imported?.methodReview && canSubmit && <p className={s.context}>
                 Соблюдайте указанный в условии способ решения. Преподаватель может проверить алгоритм по вашему коду.
               </p>}
@@ -512,8 +622,11 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
               <CodeEditor key={step.id} stepId={step.id} language={lesson.language}
                 draftOwner={lesson.draftOwner} touchEditor={narrow} inlineIO={singleColumn} canSubmit={canSubmit}
                 mobileResult={splitWorkspace && narrow && mobileView === 'result'} onShowResults={() => setMobileView('result')}
-                initialCode={drafts.current.get(step.id) ?? (step.userCode || step.starterCode)} starterCode={step.starterCode}
+                initialCode={drafts.current.get(step.id) ?? step.userCode ?? step.starterCode} starterCode={step.starterCode}
+                userCode={step.userCode} userCodeUpdatedAt={step.userCodeUpdatedAt}
+                returnTo={returnTo || lessonHref(lessonId) + '?step=' + (index + 1)}
                 onDraftChange={code => drafts.current.set(step.id, code)}
+                onServerCodeSaved={(code, updatedAt) => rememberServerCode(lessonId, step.id, code, updatedAt)}
                 testCases={cases} onSubmissionSuccess={score => markComplete(step.id, score)}
                 reference={step.hasSolution && step.isCompleted ? <PythonReference key={step.id} stepId={step.id} /> : null} />
             </div>

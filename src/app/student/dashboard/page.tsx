@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Award, BookOpen, Braces, Check, ClipboardList, Code2, Flag, Terminal, Trophy } from 'lucide-react';
 import { CPP_COURSE, courseHref, lastLessonKey } from '@/lib/courses';
+import { authHref } from '@/lib/auth-return';
 import { plural } from '@/lib/format';
 import s from './dashboard.module.css';
 
@@ -26,6 +27,7 @@ interface CourseSummary {
   slug: string;
   title: string;
   totalLessons: number;
+  catalogLessonCount: number;
   completedLessons: number;
   nextLesson?: LessonSummary;
   recent: LessonSummary[];
@@ -48,6 +50,7 @@ interface Assignment {
 export default function StudentDashboard() {
   const [courses, setCourses] = useState<CourseSummary[] | null>(null);
   const [name, setName] = useState('');
+  const [guest, setGuest] = useState(false);
   const [assignments, setAssignments] = useState<Assignment[] | null>(null);
   const [recentCourse, setRecentCourse] = useState<string>();
   const [failed, setFailed] = useState(false);
@@ -56,6 +59,7 @@ export default function StudentDashboard() {
   useEffect(() => {
     const controller = new AbortController();
     setFailed(false);
+    setAssignments(null);
     const { signal } = controller;
     async function readCourse(url: string): Promise<CourseResponse> {
       const response = await fetch(url, { signal });
@@ -66,18 +70,22 @@ export default function StudentDashboard() {
 
     async function load() {
       try {
-        fetch('/api/student/assignments', { signal })
-          .then(response => response.ok ? response.json() : null)
-          .then(data => { if (!signal.aborted && Array.isArray(data?.assignments)) setAssignments(data.assignments); })
-          .catch(() => undefined);
         const [initial, account] = await Promise.all([
           readCourse('/api/course'),
-          fetch('/api/auth/me', { signal }).then((response) => response.json()).catch(() => null),
+          fetch('/api/auth/me', { signal }).then((response) => {
+            if (response.status === 401) return { user: null };
+            if (!response.ok) throw new Error('Не удалось проверить вход');
+            return response.json();
+          }),
         ]);
         const accountId: string | undefined = account?.user?.id;
         let recentLessonId: string | null = null;
         if (accountId) {
           try { recentLessonId = localStorage.getItem(lastLessonKey(accountId)); } catch {}
+          fetch('/api/student/assignments', { signal })
+            .then(response => response.ok ? response.json() : null)
+            .then(data => { if (!signal.aborted && Array.isArray(data?.assignments)) setAssignments(data.assignments); })
+            .catch(() => undefined);
         }
         const results = await Promise.all(initial.courses.map(({ slug }) =>
           slug === initial.course?.slug ? initial : readCourse(`/api/course?course=${encodeURIComponent(slug)}`),
@@ -103,6 +111,7 @@ export default function StudentDashboard() {
           }];
         });
         setName(typeof account?.user?.name === 'string' ? account.user.name.trim().split(/\s+/)[0] : '');
+        setGuest(!accountId);
         setRecentCourse(lastCourse);
         setCourses(summaries);
       } catch {
@@ -137,12 +146,18 @@ export default function StudentDashboard() {
     <div className={`page ${s.dashboard}`}>
       {failed && <LoadError message="Не удалось загрузить курсы." onRetry={() => setAttempt(value => value + 1)} />}
       {!failed && !courses && <PageSkeleton label="Загрузка курсов" />}
-      {courses && <>
-        <section className={s.resume} aria-label="Продолжение обучения">
+      {!failed && courses && <>
+        <section className={s.resume} aria-label={guest ? 'Гостевой просмотр' : 'Продолжение обучения'}>
           <div className={s.intro}>
-            <span className={s.kicker}><Terminal size={17} aria-hidden /> Личный кабинет</span>
-            <h1>{name ? `Привет, ${name}!` : 'Привет!'}</h1>
-            {active && lesson ? <>
+            <span className={s.kicker}><Terminal size={17} aria-hidden /> {guest ? 'Гостевой просмотр' : 'Личный кабинет'}</span>
+            <h1>{guest ? 'Учитесь в Ilmhona' : name ? `Привет, ${name}!` : 'Привет!'}</h1>
+            {guest ? <>
+              <p className={s.guestIntro}>Материалы курса открыты. Войдите, чтобы проверять решения и сохранять прогресс.</p>
+              <div className={s.guestActions}>
+                <Link href={authHref('login', '/student/dashboard')} className="btn btn-primary">Войти <ArrowRight size={19} aria-hidden /></Link>
+                <Link href={authHref('register', '/student/dashboard')} className={s.guestRegister}>Создать аккаунт</Link>
+              </div>
+            </> : active && lesson ? <>
               <div className={s.next}><span>{active.slug === CPP_COURSE ? 'C++' : 'Python'} · Следующий урок</span>
                 <strong>{lesson.title}</strong>
                 <small>{remaining} {plural(remaining, 'шаг', 'шага', 'шагов')} до завершения урока</small>
@@ -152,30 +167,33 @@ export default function StudentDashboard() {
           </div>
           <Image className={s.heroArt} src="/ilmhona-learning.webp" alt="" width={900} height={600} unoptimized priority />
         </section>
-        <div className={s.board}>
+        <div className={s.board} data-guest={guest || undefined}>
           <div className={s.flow}>
             {!!courses.length && <section aria-labelledby="my-courses">
-              <h2 id="my-courses">Мои курсы</h2>
+              <h2 id="my-courses">{guest ? 'Доступные курсы' : 'Мои курсы'}</h2>
               <div className={s.catalog}>{courses.map((course) => (
                 <Link key={course.slug} href={courseHref(course.slug)} className={s.course} data-language={course.slug === CPP_COURSE ? 'cpp' : 'python'}>
                   <div className={s.cardTop}>
                     <span className={s.courseIcon}>{course.slug === CPP_COURSE ? <Braces aria-hidden /> : <Code2 aria-hidden />}</span>
-                    <LearningRing done={course.study.completedAll} total={course.study.allSteps} label="Шаги курса" />
+                    {!guest && <LearningRing done={course.study.completedAll} total={course.study.allSteps} label="Шаги курса" />}
                   </div>
                   <strong>{course.title}</strong>
-                  <span className={s.cardBottom}><span>{course.completedLessons} из {course.totalLessons} уроков</span><ArrowRight size={19} aria-hidden /></span>
+                  <span className={s.cardBottom}><span>{guest
+                    ? `${course.catalogLessonCount} ${plural(course.catalogLessonCount, 'урок', 'урока', 'уроков')} · Посмотреть уроки`
+                    : `${course.completedLessons} из ${course.totalLessons} уроков`}</span><ArrowRight size={19} aria-hidden /></span>
                 </Link>
               ))}</div>
             </section>}
-            <section className={s.panel} aria-labelledby="student-assignments">
+            {!courses.length && guest && <p>Курсы пока не опубликованы.</p>}
+            {!guest && <section className={s.panel} aria-labelledby="student-assignments">
               <header><ClipboardList aria-hidden /><h2 id="student-assignments">Задания от преподавателя</h2></header>
               {pending.length ? <ul className={s.list}>{pending.slice(0, 3).map(item => <li key={item.id}>
                 <strong>{item.title}</strong><span>{item.statusLabel}{item.deadline ? ' · до ' + new Date(item.deadline).toLocaleDateString('ru-RU') : ''}</span>
               </li>)}</ul> : <p>{assignments ? 'Нет заданий, ожидающих выполнения.' : 'Список заданий доступен на отдельной странице.'}</p>}
               <Link href="/student/assignments" className={s.panelLink}>Открыть задания <ArrowRight size={16} aria-hidden /></Link>
-            </section>
+            </section>}
           </div>
-          <aside className={s.flow} aria-label="Мой прогресс">
+          {!guest && <aside className={s.flow} aria-label="Мой прогресс">
             <section className={`${s.panel} ${s.stats}`} aria-labelledby="study-numbers">
               <header><BookOpen aria-hidden /><h2 id="study-numbers">Мой прогресс</h2></header>
               <dl><div><dt>Уроков</dt><dd>{completed}</dd></div><div><dt>Заданий</dt><dd>{exercises}</dd></div><div><dt>Разделов</dt><dd>{finishedModules}</dd></div></dl>
@@ -198,7 +216,7 @@ export default function StudentDashboard() {
                 <span>{item.course === CPP_COURSE ? 'C++' : 'Python'}</span>
               </li>)}</ul> : <p>Здесь появятся завершённые уроки.</p>}
             </section>
-          </aside>
+          </aside>}
         </div>
       </>}
     </div>

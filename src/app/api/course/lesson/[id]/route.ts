@@ -125,7 +125,8 @@ export async function GET(
         hasSolution: Boolean(solutionCode),
         isCompleted: progress?.isCompleted ?? false,
         score: progress?.score ?? 0,
-        userCode: progress?.lastCode ?? step.starterCode ?? '',
+        userCode: progress?.lastCode ?? null,
+        userCodeUpdatedAt: progress?.lastCode != null ? progress.updatedAt.toISOString() : null,
       };
     });
 

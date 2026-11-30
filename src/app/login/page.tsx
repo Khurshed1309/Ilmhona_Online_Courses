@@ -4,6 +4,8 @@ import { Suspense, useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Mail, Key, ShieldAlert, ArrowRight, Sparkles } from 'lucide-react';
+import { authHref, safeAuthReturnTo } from '@/lib/auth-return';
+import { claimGuestDraftHandoff } from '@/lib/code-drafts';
 import s from '../auth.module.css';
 
 const demoAccounts = [
@@ -14,6 +16,7 @@ const demoAccounts = [
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const returnTo = safeAuthReturnTo(searchParams.get('returnTo'));
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -50,7 +53,9 @@ function LoginForm() {
         return;
       }
 
-      router.push(data.user.role === 'TEACHER' ? '/teacher/dashboard' : '/student/dashboard');
+      const destination = safeAuthReturnTo(returnTo, data.user.role);
+      claimGuestDraftHandoff(data.user.id, destination);
+      router.push(destination ?? (data.user.role === 'TEACHER' ? '/teacher/dashboard' : '/student/dashboard'));
       router.refresh();
     } catch (err: any) {
       setError(`Ошибка связи с сервером: ${err.message}`);
@@ -68,19 +73,19 @@ function LoginForm() {
       <div className={`card ${s.card}`}>
         <div className={s.head}>
           <h1>Вход</h1>
-          <p>Практика Python</p>
+          <p>{returnTo ? 'Войдите, чтобы продолжить с того же места.' : 'Практика Python'}</p>
         </div>
 
         <form onSubmit={handleSubmit} className={s.form}>
           {error && (
-            <div className="alert alert-danger"><ShieldAlert /><span>{error}</span></div>
+            <div className="alert alert-danger" role="alert"><ShieldAlert aria-hidden /><span>{error}</span></div>
           )}
 
           <div className="field">
             <label htmlFor="email">Электронная почта</label>
             <div className="input-icon">
               <Mail />
-              <input id="email" className="input" type="email" required placeholder="name@example.com"
+              <input id="email" className="input" type="email" autoComplete="email" required placeholder="name@example.com"
                 value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
           </div>
@@ -89,7 +94,7 @@ function LoginForm() {
             <label htmlFor="password">Пароль</label>
             <div className="input-icon">
               <Key />
-              <input id="password" className="input" type="password" required placeholder="••••••••"
+              <input id="password" className="input" type="password" autoComplete="current-password" required placeholder="••••••••"
                 value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
           </div>
@@ -100,7 +105,7 @@ function LoginForm() {
         </form>
 
         <div className={s.switch}>
-          Нет аккаунта? <Link href="/register">Зарегистрироваться</Link>
+          Нет аккаунта? <Link href={authHref('register', returnTo)}>Зарегистрироваться</Link>
         </div>
       </div>
 
