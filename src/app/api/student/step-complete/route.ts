@@ -15,6 +15,9 @@ export async function POST(req: Request) {
 
     const payload = await req.json().catch(() => null);
     const stepId = payload?.stepId;
+    if (payload?.expectedUserId !== undefined && payload.expectedUserId !== user.userId) {
+      return NextResponse.json({ error: 'Аккаунт изменился. Обновите страницу.' }, { status: 409 });
+    }
 
     if (typeof stepId !== 'string' || !stepId) {
       return NextResponse.json({ error: 'stepId не указан' }, { status: 400 });
