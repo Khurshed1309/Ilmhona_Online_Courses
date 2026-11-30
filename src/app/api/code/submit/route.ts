@@ -156,7 +156,8 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
     const response = await executionQueue.schedule(user.userId, signal, progress, async () => {
       const queue = performance.now() - enqueued;
       const result = await (language === 'python' ? submitPythonCode : submitCppCode)(
-        code, testCases, maxScore, timeLimitMs, { owner: user.userId, progress });
+        code, testCases, maxScore, timeLimitMs, { owner: user.userId, progress, signal });
+      if (signal.aborted) return NextResponse.json({ error: 'Проверка была отменена.' }, { status: 408 });
       progress({ stage: 'saving' });
       const saveStarted = performance.now();
 
