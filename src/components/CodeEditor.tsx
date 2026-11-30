@@ -644,6 +644,22 @@ export default function CodeEditor({
       aria-modal={fullscreen || undefined}
       onCancel={event => { event.preventDefault(); setFullscreen(false); }}
       onKeyDown={event => {
+        if (fullscreen && event.key === 'Tab' && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.altKey) {
+          const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
+            'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable="true"]',
+          )).filter(control => control.tabIndex >= 0 && !control.matches(':disabled')
+            && !control.closest('[inert], [hidden], [aria-hidden="true"]')
+            && control.getClientRects().length > 0 && getComputedStyle(control).visibility === 'visible');
+          controls.sort((a, b) => (a.tabIndex > 0 ? a.tabIndex : Infinity) - (b.tabIndex > 0 ? b.tabIndex : Infinity));
+          const first = controls[0];
+          const last = controls[controls.length - 1];
+          const boundary = event.shiftKey ? first : last;
+          const destination = event.shiftKey ? last : first;
+          if (destination && document.activeElement === boundary) {
+            event.preventDefault();
+            destination.focus();
+          }
+        }
         if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && !event.repeat) {
           event.preventDefault();
           runRef.current();
