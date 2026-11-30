@@ -187,6 +187,11 @@ export async function runIsolatedBatch(language: Language, request: Request): Pr
         resolve({ cases, timings, failure: error });
       }
 
+      function abortExecution() {
+        current.retiring = true;
+        finish(failure('RUNTIME_ERROR', 'Запуск отменён.'));
+      }
+
       function disconnected() {
         finish(failure('RUNTIME_ERROR', 'Среда выполнения завершилась с ошибкой.'));
       }
@@ -230,6 +235,8 @@ export async function runIsolatedBatch(language: Language, request: Request): Pr
         }
       }
 
+      request.signal?.addEventListener('abort', abortExecution, { once: true });
+      if (request.signal?.aborted) { abortExecution(); return; }
       child.on('message', receive);
       child.once('disconnect', disconnected);
       const { code, inputs, owner, grading } = request;
