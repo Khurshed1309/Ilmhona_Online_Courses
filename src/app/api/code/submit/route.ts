@@ -40,7 +40,10 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
     if (!request || typeof request !== 'object' || Array.isArray(request)) {
       return NextResponse.json({ error: 'Некорректный запрос проверки' }, { status: 400 });
     }
-    const { code, stepId, assignmentId, taskIndex } = request;
+    const { code, stepId, assignmentId, taskIndex, expectedUserId } = request;
+    if (expectedUserId !== undefined && expectedUserId !== user.userId) {
+      return NextResponse.json({ error: 'Аккаунт изменился. Обновите страницу.' }, { status: 409 });
+    }
 
     if (!code || typeof code !== 'string') {
       return NextResponse.json(
