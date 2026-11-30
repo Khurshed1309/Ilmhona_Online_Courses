@@ -226,9 +226,9 @@ function buildRevision({ verifyCandidates = false } = {}) {
           : orderIndex;
         if (guideStep) {
           assert.equal(kind, 'text');
-          html += '<figure class="course-guide-figure"><a href="/guide/' + guideStep.image + '" target="_blank" rel="noopener noreferrer"><img src="/guide/' + guideStep.image + '" loading="lazy" alt="' + escape(guideStep.caption) + '" /></a><figcaption>' + escape(guideStep.caption) + ' · Нажмите на изображение, чтобы увеличить.</figcaption></figure>';
+          if (guideStep.image) html += '<figure class="course-guide-figure"><a href="/guide/' + guideStep.image + '" target="_blank" rel="noopener noreferrer"><img src="/guide/' + guideStep.image + '" loading="lazy" alt="' + escape(guideStep.caption) + '" /></a><figcaption>' + escape(guideStep.caption) + ' · Нажмите на изображение, чтобы увеличить.</figcaption></figure>';
           if (guideStep.link) html += '<p><a href="' + guideStep.link.href + '">' + escape(guideStep.link.label) + '</a></p>';
-          changes.push('Краткая инструкция и снимок интерфейса Ilmhona');
+          changes.push(guideStep.image ? 'Краткая инструкция и снимок интерфейса Ilmhona' : 'Краткая инструкция Ilmhona');
         }
         steps.push({ id, lessonId, orderIndex: visibleOrder, stepType: types[kind], title: replacement?.title ?? (survey && authorRecord?.replacement ? authorRecord.replacement : heading(adapt(originalHtml), lessonTitle + ' · ' + (orderIndex + 1))),
           content: html, starterCode, solutionCode, testCases: isCode ? JSON.stringify([...publicTests, ...checks]) : null,

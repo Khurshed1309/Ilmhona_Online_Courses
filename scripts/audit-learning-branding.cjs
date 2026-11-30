@@ -118,6 +118,11 @@ async function auditRoutes(origin, revision) {
   const intro = catalog.course.modules.find(module => module.id.endsWith('-' + courseGuide.sectionId));
   assert.equal(intro.lessons.length, 1);
   assert.equal(intro.lessons[0].stepsCount, 6);
+  for (const item of courseGuide.steps.filter(item => item.image)) {
+    const response = await fetch(new URL('/guide/' + item.image, base));
+    assert(response.ok && response.headers.get('content-type')?.includes('image/jpeg'), item.image + ' must be served');
+    assert((await response.arrayBuffer()).byteLength > 1000, item.image + ' must not be empty');
+  }
   assert.equal(catalog.course.catalogLessonCount, 64);
   const legacy = await fetch(new URL('/student/course/stepik-attribution', base), { redirect: 'manual' });
   assert.equal(new URL(legacy.headers.get('location'), base).pathname, '/student/course/materials');
@@ -135,7 +140,19 @@ async function main() {
   assert.equal(revision.lessons.filter(lesson => lesson.orderIndex >= 0).length, 64);
   const guide = revision.steps.filter(step => step.lessonId.endsWith('-' + courseGuide.lessonId) && step.orderIndex >= 0).sort((a,b) => a.orderIndex-b.orderIndex);
   assert.deepEqual(guide.map(step => step.id), courseGuide.steps.map(step => 'stepik-58852-step-' + step.id));
-  for (const [index, row] of guide.entries()) assert(row.content.includes('/guide/' + courseGuide.steps[index].image), row.id);
+  const { readFileSync } = require('node:fs');
+  const { join } = require('node:path');
+  for (const [index, row] of guide.entries()) {
+    const image = courseGuide.steps[index].image;
+    if (!image) {
+      assert(!row.content.includes('/guide/'), row.id + ' must not reference a missing screenshot');
+      continue;
+    }
+    assert(row.content.includes('/guide/' + image), row.id);
+    const bytes = readFileSync(join(__dirname, '..', 'public', 'guide', image));
+    assert(bytes.length > 1000 && bytes[0] === 255 && bytes[1] === 216 &&
+      bytes[bytes.length - 2] === 255 && bytes[bytes.length - 1] === 217, image + ' must be a complete JPEG');
+  }
   assert.equal(revision.audit.reduce((sum, step) => sum + step.structuredSamples, 0), 705);
   for (const [key, { url, kind }] of Object.entries(media)) assert.equal(mediaKey(url, kind), key);
   assert(hasBrand('https://%73tepik.org/'));
