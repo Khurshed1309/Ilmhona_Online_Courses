@@ -2,9 +2,11 @@ const assert = require('node:assert/strict');
 const { parseDocument } = require('htmlparser2');
 const { textContent } = require('domutils');
 const { buildRevision, courseId } = require('../prisma/seed-stepik.js');
-const { lessonHref, storedLessonId } = require('../src/lib/lesson-address.cjs');
+const { lessonHref, storedLessonId, lessonStepHref, storedStepId, publicStepId } = require('../src/lib/lesson-address.cjs');
 const { mediaKey } = require('./course-media.cjs');
 const media = require('../src/data/stepik-58852/media-origin.json');
+const platformCopy = require('../src/data/stepik-58852/platform-copy.json');
+const courseGuide = require('../src/data/stepik-58852/course-guide.json');
 
 const brand = /stepi[ck]|ст[еэ]пик/iu;
 
@@ -46,7 +48,18 @@ function auditLearningRows(revision) {
     assert.equal(storedLessonId(decodeURIComponent(href.split('/').at(-1))), row.id);
   }
 
+  const obsoleteGuide = /форум решений|как отсортировать комментарии|как прикрепить изображение|как найти user id|достижения курсов поколения|как поменять версию языка|магазин мерча|поколени[ея] python/iu;
   for (const step of revision.steps) {
+    const copy = platformCopy[step.id.split('-').at(-1)];
+    if (copy) {
+      assert.equal(step.title, copy.title, step.id + ' guidance title');
+      const actual = textContent(parseDocument(step.content));
+      assert(actual.includes(copy.title), step.id + ' heading');
+      assert(!obsoleteGuide.test(step.title + ' ' + actual), step.id + ' old platform instructions');
+    }
+    const href = lessonStepHref(step.lessonId, step.id);
+    check(step.id, 'public step address', href);
+    assert.equal(storedStepId(publicStepId(step.id)), step.id);
     const data = JSON.parse(step.quizData ?? '{}');
     const html = parseDocument(step.content);
     check(step.id, 'HTML text', textContent(html));
@@ -77,7 +90,7 @@ async function auditRoutes(origin, revision) {
   const base = new URL(origin);
   assert(['localhost', '127.0.0.1'].includes(base.hostname), 'Route audit for the isolated local installation');
   let count = 0;
-  for (const lesson of revision.lessons) {
+  for (const lesson of revision.lessons.filter(lesson => lesson.orderIndex >= 0)) {
     const href = lessonHref(lesson.id);
     const old = await fetch(new URL('/student/lesson/' + lesson.id + '?step=2', base), { redirect: 'manual' });
     assert.equal(old.status, 308, lesson.id);
@@ -95,19 +108,51 @@ async function auditRoutes(origin, revision) {
       count++;
     }
   }
-  assert.equal(count, 994);
+  assert.equal(count, 967);
+  for (const lesson of revision.lessons.filter(row => row.orderIndex < 0)) {
+    const response = await fetch(new URL(lessonHref(lesson.id).replace('/student/', '/api/course/'), base));
+    assert.equal(response.status, 404, 'Archived introduction must not be accessible');
+    await response.body?.cancel();
+  }
+  const catalog = await (await fetch(new URL('/api/course?course=python-lvl-0', base))).json();
+  const intro = catalog.course.modules.find(module => module.id.endsWith('-' + courseGuide.sectionId));
+  assert.equal(intro.lessons.length, 1);
+  assert.equal(intro.lessons[0].stepsCount, 6);
+  for (const item of courseGuide.steps.filter(item => item.image)) {
+    const response = await fetch(new URL('/guide/' + item.image, base));
+    assert(response.ok && response.headers.get('content-type')?.includes('image/jpeg'), item.image + ' must be served');
+    assert((await response.arrayBuffer()).byteLength > 1000, item.image + ' must not be empty');
+  }
+  assert.equal(catalog.course.catalogLessonCount, 64);
   const legacy = await fetch(new URL('/student/course/stepik-attribution', base), { redirect: 'manual' });
   assert.equal(new URL(legacy.headers.get('location'), base).pathname, '/student/course/materials');
   await legacy.body?.cancel();
   const attribution = await fetch(new URL('/student/course/materials', base));
   const html = await attribution.text();
   assert(attribution.ok && /BEEGEEK/.test(html) && /creativecommons.org\/licenses\/by-sa\/4.0/.test(html));
-  console.log(revision.lessons.length, 'old→public lesson redirects and', count, 'delivered steps');
+  console.log(revision.lessons.filter(lesson => lesson.orderIndex >= 0).length, 'old→public lesson redirects and', count, 'delivered steps');
 }
 
 async function main() {
   const revision = buildRevision();
   assert.equal(revision.steps.length, 994);
+  assert.equal(revision.steps.filter(step => step.orderIndex >= 0).length, 967);
+  assert.equal(revision.lessons.filter(lesson => lesson.orderIndex >= 0).length, 64);
+  const guide = revision.steps.filter(step => step.lessonId.endsWith('-' + courseGuide.lessonId) && step.orderIndex >= 0).sort((a,b) => a.orderIndex-b.orderIndex);
+  assert.deepEqual(guide.map(step => step.id), courseGuide.steps.map(step => 'stepik-58852-step-' + step.id));
+  const { readFileSync } = require('node:fs');
+  const { join } = require('node:path');
+  for (const [index, row] of guide.entries()) {
+    const image = courseGuide.steps[index].image;
+    if (!image) {
+      assert(!row.content.includes('/guide/'), row.id + ' must not reference a missing screenshot');
+      continue;
+    }
+    assert(row.content.includes('/guide/' + image), row.id);
+    const bytes = readFileSync(join(__dirname, '..', 'public', 'guide', image));
+    assert(bytes.length > 1000 && bytes[0] === 255 && bytes[1] === 216 &&
+      bytes[bytes.length - 2] === 255 && bytes[bytes.length - 1] === 217, image + ' must be a complete JPEG');
+  }
   assert.equal(revision.audit.reduce((sum, step) => sum + step.structuredSamples, 0), 705);
   for (const [key, { url, kind }] of Object.entries(media)) assert.equal(mediaKey(url, kind), key);
   assert(hasBrand('https://%73tepik.org/'));
@@ -128,7 +173,9 @@ async function main() {
         const lessons = course.modules.flatMap(module => module.lessons);
         const steps = lessons.flatMap(lesson => lesson.steps);
         if (course === python) {
-          assert.equal(steps.length, 994);
+          assert.equal(steps.length, 967);
+          assert.equal(lessons.filter(lesson => lesson.orderIndex >= 0).length, 64);
+          assert.equal(await db.lessonStep.count({ where: { lesson: { module: { courseId } } } }), 994);
           const expected = new Map(revision.steps.map(row => [row.id, row]));
           for (const step of steps) {
             const row = expected.get(step.id);

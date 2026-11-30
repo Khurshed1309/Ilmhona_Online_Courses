@@ -1,6 +1,6 @@
 const RETURN_ORIGIN = 'https://ilmhona.invalid';
 const unsafeCharacters = /[\u0000-\u001f\u007f-\u009f\u2028\u2029\\]/;
-const studentPage = /^\/student\/(?:dashboard|progress|assignments|course(?:\/materials)?|lesson\/[a-zA-Z0-9_-]+)\/?$/;
+const studentPage = /^\/student\/(?:dashboard|progress|assignments(?:\/[a-zA-Z0-9_-]+)?|course(?:\/materials)?|lesson\/[a-zA-Z0-9_-]+)\/?$/;
 const teacherPage = /^\/teacher\/(?:dashboard|students|matrix|assignments|review\/[a-zA-Z0-9_-]+)\/?$/;
 
 /** Return only a known local page, never an API, auth page or external URL. */

@@ -69,15 +69,15 @@ try {
   const available = activeSteps.filter(fixtureEligible);
   const sample = activeSteps.filter(step => step.lessonId === lessonId);
   const sampleAvailable = sample.filter(fixtureEligible);
-  assert.equal(activeSteps.length, 994);
-  assert.equal(available.length, 994);
+  assert.equal(activeSteps.length, 967);
+  assert.equal(available.length, 967);
   assert.equal(sample.length, 11);
   assert.equal(sampleAvailable.length, 11);
   const theory = sampleAvailable.find(step => step.stepType === 'THEORY');
   const code = sampleAvailable.find(step => step.stepType === 'CODE_PRACTICE' && step.solutionCode);
   assert(theory && code);
   const authored = activeSteps.filter(step => JSON.parse(step.quizData ?? '{}').materialOrigin === 'ilmhona');
-  assert.equal(authored.length, 363);
+  assert.equal(authored.length, 360);
   const wrongAnswer = (task, correct) => {
     switch (task.kind) {
       case 'choice': {
@@ -113,7 +113,7 @@ try {
     if (!refreshed.has(step.stepType)) refreshed.set(step.stepType, step);
   }
   const saved = await db.stepProgress.findMany({ where: { studentId: interactive.id } });
-  assert.equal(saved.length, 363);
+  assert.equal(saved.length, 360);
   const savedById = new Map(saved.map(row => [row.stepId, row]));
   for (const step of authored) {
     const record = savedById.get(step.id);
@@ -125,12 +125,21 @@ try {
     assert.equal(publicStep.isCompleted, true);
     assert.equal(JSON.stringify(publicStep).includes('"accepted":'), false);
   }
-  const catalogIds = await db.lesson.findMany({ where: { module: { courseId: 'stepik-58852-course' } }, select: { id: true } });
+  const catalogIds = await db.lesson.findMany({ where: { orderIndex: { gte: 0 }, module: { courseId: 'stepik-58852-course' } }, select: { id: true } });
   const availableLessons = new Set(available.map(step => step.lessonId));
   const noCredit = catalogIds.find(item => !availableLessons.has(item.id));
-  assert.equal(catalogIds.length, 67);
-  assert.equal(availableLessons.size, 67);
+  assert.equal(catalogIds.length, 64);
+  assert.equal(availableLessons.size, 64);
   assert.equal(noCredit, undefined);
+  const hiddenIntro = await db.lesson.findMany({ where: { orderIndex: { lt: 0 }, module: { courseId: 'stepik-58852-course' } }, include: { steps: true } });
+  assert.equal(hiddenIntro.length, 3);
+  assert.equal(await db.lessonStep.count({ where: { orderIndex: { lt: 0 }, lesson: { module: { courseId: 'stepik-58852-course' } } } }), 27);
+  const hiddenSurvey = hiddenIntro.flatMap(lesson => lesson.steps).find(step => JSON.parse(step.quizData ?? '{}').survey);
+  assert(hiddenSurvey);
+  await db.stepProgress.create({ data: toRecord(interactive, hiddenSurvey) });
+  await api('/api/student/step-complete', { cookie: interactive.cookie, body: { stepId: hiddenSurvey.id, answers: [0] }, expected: 404 });
+  await api('/api/course/lesson/' + hiddenSurvey.lessonId, { cookie: interactive.cookie, expected: 404 });
+  assert(await db.stepProgress.findUnique({ where: { studentId_stepId: { studentId: interactive.id, stepId: hiddenSurvey.id } } }), 'Archived survey history must survive');
   await db.stepProgress.createMany({ data: [
     ...sampleAvailable.filter(step => step.id !== theory.id).map(step => toRecord(lastTheory, step)),
     ...sampleAvailable.filter(step => step.id !== code.id).map(step => toRecord(lastCode, step)),
@@ -185,8 +194,8 @@ try {
   assert.equal(await db.lessonProgress.count({ where: { lessonId, isCompleted: true, studentId: { in: [lastTheory.id, lastCode.id] } } }), 2);
 
   const course = (await api(catalogEndpoint, { cookie: allDone.cookie })).data.course;
-  assert.deepEqual([course.catalogLessonCount, course.completedLessons, course.totalLessons, course.totalPercent], [67, 67, 67, 100]);
-  assert.deepEqual([course.study.completedAll, course.study.completedAvailable, course.study.availableSteps, course.study.allSteps], [994, 994, 994, 994]);
+  assert.deepEqual([course.catalogLessonCount, course.completedLessons, course.totalLessons, course.totalPercent], [64, 64, 64, 100]);
+  assert.deepEqual([course.study.completedAll, course.study.completedAvailable, course.study.availableSteps, course.study.allSteps], [967, 967, 967, 967]);
   assert.equal(studyPercent(course.study.completedAll, course.study.allSteps), 100);
   assert.equal(course.study.unavailableExercises, 0);
   assert.equal(course.study.completedExercises, 801);
@@ -287,27 +296,27 @@ try {
 
   const matrix = (await api('/api/teacher/matrix?course=python-lvl-0', { cookie: teacher.cookie })).data;
   const student = matrix.matrix.find(row => row.student.id === allDone.id);
-  assert.deepEqual([student.completedLessons, student.totalLessonsCount, student.overallPercent], [67, 67, 100]);
+  assert.deepEqual([student.completedLessons, student.totalLessonsCount, student.overallPercent], [64, 64, 100]);
   assert.deepEqual([student.lessons[lessonId].completedSteps, student.lessons[lessonId].totalSteps], [11, 11]);
   assert.deepEqual(student.study, course.study);
   const stats = (await api('/api/teacher/stats?course=python-lvl-0', { cookie: teacher.cookie })).data;
   const learner = stats.studentsProgress.find(row => row.id === allDone.id);
-  assert.deepEqual([stats.totalLessons, learner.completedLessons, learner.percent, learner.isLagging], [67, 67, 100, false]);
+  assert.deepEqual([stats.totalLessons, learner.completedLessons, learner.percent, learner.isLagging], [64, 64, 100, false]);
   assert.deepEqual(learner.study, course.study);
   const roster = (await api('/api/teacher/students', { cookie: teacher.cookie })).data;
-  assert.equal(roster.students.find(row => row.id === allDone.id).completedLessons, 67);
+  assert.equal(roster.students.find(row => row.id === allDone.id).completedLessons, 64);
   const hiddenLearner = roster.students.find(row => row.id === historical.id);
   assert.deepEqual([hiddenLearner.totalSubmissions, hiddenLearner.acceptedSubmissions], [0, 0]);
   const learnerProgress = (await api('/api/student/progress', { cookie: allDone.cookie })).data;
   const pythonWeeks = learnerProgress.weeklyProgress.filter(module => module.courseTitle === course.title);
-  assert.equal(pythonWeeks.reduce((sum, week) => sum + week.completedLessons, 0), 67);
-  assert.equal(pythonWeeks.reduce((sum, week) => sum + week.study.allSteps, 0), 994);
-  assert.equal(pythonWeeks.reduce((sum, week) => sum + week.study.completedAll, 0), 994);
-  assert.equal(pythonWeeks.reduce((sum, week) => sum + week.totalLessons, 0), 67);
+  assert.equal(pythonWeeks.reduce((sum, week) => sum + week.completedLessons, 0), 64);
+  assert.equal(pythonWeeks.reduce((sum, week) => sum + week.study.allSteps, 0), 967);
+  assert.equal(pythonWeeks.reduce((sum, week) => sum + week.study.completedAll, 0), 967);
+  assert.equal(pythonWeeks.reduce((sum, week) => sum + week.totalLessons, 0), 64);
   const detail = (await api('/api/teacher/students/' + allDone.id, { cookie: teacher.cookie })).data;
   const details = detail.modules.flatMap(module => module.lessons);
   assert.equal(details.find(lesson => lesson.id === lessonId).completedSteps, 11);
-  console.log('Stepik progress: correct and incorrect submissions on 363 steps, zero-point surveys, persisted scores, teacher views, Python WASI and preserved hidden C++ history.');
+  console.log('Stepik progress: correct and incorrect submissions on 360 steps, preserved archived surveys, persisted scores, teacher views, Python WASI and preserved hidden C++ history.');
 } finally {
   if (groupId) await db.assignment.deleteMany({ where: { groupId } });
   for (const id of userIds.slice(1)) await db.user.delete({ where: { id } });

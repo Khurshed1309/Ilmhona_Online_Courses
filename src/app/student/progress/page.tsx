@@ -7,6 +7,7 @@ import PageSkeleton from '@/components/PageSkeleton';
 import LoadError from '@/components/LoadError';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { lessonStepHref } from '@/lib/lesson-address.cjs';
 import { Check } from 'lucide-react';
 import { authHref } from '@/lib/auth-return';
 import { submissionStatus } from '@/lib/status';
@@ -130,7 +131,7 @@ export default function StudentProgressPage() {
                     return (
                       <tr key={sub.id}>
                         <td className={s.subTitle}>
-                          {sub.lessonId && sub.stepId ? <Link className="card-link" href={`/student/lesson/${encodeURIComponent(sub.lessonId)}?stepId=${encodeURIComponent(sub.stepId)}`}>{sub.title}</Link> : sub.assignmentId ? <Link className="card-link" href={`/student/assignments/${encodeURIComponent(sub.assignmentId)}`}>{sub.title}</Link> : sub.title} <small className="muted">· {sub.language === 'python' ? 'Python' : 'C++'}</small>
+                          {sub.lessonId && sub.stepId ? <Link className="card-link" href={lessonStepHref(sub.lessonId, sub.stepId)}>{sub.title}</Link> : sub.assignmentId ? <Link className="card-link" href={`/student/assignments/${encodeURIComponent(sub.assignmentId)}`}>{sub.title}</Link> : sub.title} <small className="muted">· {sub.language === 'python' ? 'Python' : 'C++'}</small>
                           {sub.teacherFeedback && <span className={s.feedback}>{sub.teacherFeedback}</span>}
                         </td>
                         <td><span className={`tag ${st.tag}`}>{st.label}</span></td>
