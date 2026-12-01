@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client';
+import { publishedAssignmentWhere, publishedSubmissionWhere } from './published-study';
 
 export const oldestGroupFirst = [{ createdAt: 'asc' }, { id: 'asc' }] satisfies Prisma.GroupOrderByWithRelationInput[];
 
@@ -7,12 +8,15 @@ export function studentsOf(teacherId: string): Prisma.UserWhereInput {
 }
 
 export function assignmentsOf(teacherId: string): Prisma.AssignmentWhereInput {
-  return { group: { teacherId } };
+  return { group: { teacherId }, ...publishedAssignmentWhere };
 }
 
 export function submissionsOf(teacherId: string): Prisma.SubmissionWhereInput {
   return {
     student: studentsOf(teacherId),
-    OR: [{ assignmentId: null }, { assignment: assignmentsOf(teacherId) }],
+    AND: [
+      publishedSubmissionWhere,
+      { OR: [{ assignmentId: null }, { assignment: assignmentsOf(teacherId) }] },
+    ],
   };
 }

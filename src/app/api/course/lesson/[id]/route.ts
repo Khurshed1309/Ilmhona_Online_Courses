@@ -1,7 +1,10 @@
+import { storedLessonId } from '@/lib/lesson-address.cjs';
+import { combineStudyCounts } from '@/lib/study-metrics';
+import { publicStepik } from '@/lib/stepik';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { activeLessonStep } from '@/lib/lesson-steps';
+import { activeLessonStep, countsTowardLesson, summarizeTrackedLesson, trackedProgressStepSelect } from '@/lib/lesson-steps';
 import { readQuiz } from '@/lib/quizzes';
 import { courseLanguage } from '@/lib/courses';
 
@@ -10,7 +13,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id: lessonId } = await params;
+    const lessonId = storedLessonId((await params).id);
     const user = await getCurrentUser();
 
     const lesson = await db.lesson.findUnique({
@@ -28,35 +31,34 @@ export async function GET(
       },
     });
 
-    if (!lesson?.module.course.isPublished) {
+    if (!lesson?.module.course.isPublished || lesson.orderIndex < 0) {
       return NextResponse.json({ error: 'Урок не найден' }, { status: 404 });
     }
 
-    // Independent reads: run sidebar counts and student progress in parallel.
+    // Fetch all course modules and lessons for left navigation sidebar
     const [allModulesRaw, stepProgresses, historicalProgress] = await Promise.all([
       db.module.findMany({
-        where: { courseId: lesson.module.courseId },
-        orderBy: { orderIndex: 'asc' },
-        select: {
-          id: true, weekNumber: true, title: true, description: true,
-          lessons: {
-            orderBy: { orderIndex: 'asc' },
-            select: {
-              id: true, title: true, orderIndex: true,
-              _count: { select: { steps: { where: activeLessonStep } } },
-              progress: user
-                ? {
-                    where: { studentId: user.userId },
-                    select: { isCompleted: true, percent: true, completedSteps: true },
-                  }
-                : false,
-            },
+      where: { courseId: lesson.module.courseId },
+      orderBy: { orderIndex: 'asc' },
+      include: {
+        lessons: {
+            where: { orderIndex: { gte: 0 } },
+          orderBy: { orderIndex: 'asc' },
+          include: {
+            steps: { where: activeLessonStep, select: trackedProgressStepSelect(user?.userId) },
+            progress: user
+              ? {
+                  where: { studentId: user.userId },
+                  select: { isCompleted: true, percent: true, completedSteps: true, totalSteps: true },
+                }
+              : false,
           },
         },
+      },
       }),
       user ? db.stepProgress.findMany({
         where: { studentId: user.userId, stepId: { in: lesson.steps.map(step => step.id) } },
-        select: { stepId: true, isCompleted: true, score: true, lastCode: true },
+        select: { stepId: true, isCompleted: true, score: true, lastCode: true, updatedAt: true },
       }) : [],
       user && lesson.module.course.slug === 'python-lvl-0'
         ? db.stepProgress.count({
@@ -74,20 +76,15 @@ export async function GET(
       title: m.title,
       description: m.description,
       lessons: m.lessons.map((les) => {
-        totalLessonsCount++;
-        const isDone = les.progress?.[0]?.isCompleted ?? false;
-        if (isDone) completedLessonsCount++;
-        const totalSteps = les._count.steps || 1;
-        const compSteps = les.progress?.[0]?.completedSteps ?? (isDone ? totalSteps : 0);
+        const progress = summarizeTrackedLesson(les.steps, les.progress?.[0]?.isCompleted);
+        if (progress.totalSteps > 0) totalLessonsCount++;
+        if (progress.isCompleted) completedLessonsCount++;
 
         return {
           id: les.id,
           title: les.title,
           orderIndex: les.orderIndex,
-          isCompleted: isDone,
-          percent: les.progress?.[0]?.percent ?? 0,
-          completedSteps: compSteps,
-          totalSteps,
+          ...progress,
         };
       }),
     }));
@@ -118,13 +115,16 @@ export async function GET(
       return {
         ...step,
         testCases: JSON.stringify(publicTests),
+        stepik: publicStepik(step.id, quizData),
+        progressEligible: countsTowardLesson({ ...step, quizData }),
         quizData: step.stepType === 'QUIZ'
           ? JSON.stringify(readQuiz(quizData).map(({ question, options, multiple, code }) => ({ question, options, multiple, code })))
           : null,
         hasSolution: Boolean(solutionCode),
         isCompleted: progress?.isCompleted ?? false,
         score: progress?.score ?? 0,
-        userCode: progress?.lastCode ?? step.starterCode ?? '',
+        userCode: progress?.lastCode ?? null,
+        userCodeUpdatedAt: progress?.lastCode != null ? progress.updatedAt.toISOString() : null,
       };
     });
 
@@ -150,6 +150,7 @@ export async function GET(
         nextLesson,
       },
       sidebar: {
+        study: combineStudyCounts(allModules.flatMap(module => module.lessons.map(lesson => lesson.study))),
         totalLessons: totalLessonsCount,
         completedLessons: completedLessonsCount,
         progressPercent:

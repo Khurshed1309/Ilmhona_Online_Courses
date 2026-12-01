@@ -1,7 +1,10 @@
+import { combineStudyCounts } from '@/lib/study-metrics';
 import { NextResponse } from 'next/server';
+import { randomBytes } from 'node:crypto';
+import bcrypt from 'bcryptjs';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { activeLessonStep } from '@/lib/lesson-steps';
+import { activeLessonStep, countsTowardLesson, measureStudy, summarizeLessonProgress } from '@/lib/lesson-steps';
 import { studentsOf } from '@/lib/teacher-scope';
 
 export async function GET(
@@ -21,12 +24,13 @@ export async function GET(
       select: {
         id: true,
         name: true,
-        email: true,
+        login: true,
+        isBlocked: true,
         avatar: true,
         bio: true,
         createdAt: true,
         group: {
-          select: { id: true, name: true, code: true },
+          select: { id: true, name: true },
         },
       },
     });
@@ -42,6 +46,7 @@ export async function GET(
       include: {
         course: { select: { title: true } },
         lessons: {
+            where: { orderIndex: { gte: 0 } },
           orderBy: { orderIndex: 'asc' },
           include: {
             steps: {
@@ -97,9 +102,13 @@ export async function GET(
 
     const detailedModules = modules.map((mod) => {
       const lessons = mod.lessons.map((les) => {
-        totalLessonsCount++;
-        const totalSteps = les.steps.length;
-        let completedSteps = 0;
+        const available = les.steps.filter(countsTowardLesson);
+        const availableIds = new Set(available.map(step => step.id));
+        const progress = summarizeLessonProgress(available, id => stepProgressMap.get(id)?.isCompleted ?? false,
+          lessonProgressMap.get(les.id)?.isCompleted);
+        if (progress.totalSteps > 0) totalLessonsCount++;
+        if (progress.isCompleted) completedLessonsCount++;
+        totalStepsDone += progress.completedSteps;
         let firstIncompleteStepTitle: string | null = null;
         let firstIncompleteStepOrder: number | null = null;
 
@@ -108,13 +117,9 @@ export async function GET(
           const subs = submissionsByStep.get(st.id) || [];
           const isDone = !!prog?.isCompleted;
 
-          if (isDone) {
-            completedSteps++;
-            totalStepsDone++;
-            if (st.stepType === 'CODE_PRACTICE') {
-              totalSolvedTasksCount++;
-            }
-          } else if (!firstIncompleteStepTitle) {
+          const progressEligible = availableIds.has(st.id);
+          if (progressEligible && isDone && st.stepType === 'CODE_PRACTICE') totalSolvedTasksCount++;
+          if (progressEligible && !isDone && !firstIncompleteStepTitle) {
             firstIncompleteStepTitle = st.title;
             firstIncompleteStepOrder = st.orderIndex;
           }
@@ -126,6 +131,7 @@ export async function GET(
             title: st.title,
             maxScore: st.maxScore,
             isCompleted: isDone,
+            progressEligible,
             score: prog?.score || 0,
             completedAt: prog?.completedAt || null,
             lastCode: prog?.lastCode || subs[0]?.code || null,
@@ -134,23 +140,15 @@ export async function GET(
           };
         });
 
-        const percent = totalSteps > 0 ? Math.round((completedSteps / totalSteps) * 100) : 0;
-        const isLessonDone = Boolean(lessonProgressMap.get(les.id)?.isCompleted) || (totalSteps > 0 && completedSteps === totalSteps);
-        if (isLessonDone) completedLessonsCount++;
-
-        const status = isLessonDone ? 'COMPLETED' : completedSteps > 0 ? 'IN_PROGRESS' : 'NOT_STARTED';
 
         return {
           id: les.id,
           orderIndex: les.orderIndex,
           title: les.title,
           description: les.description,
-          totalSteps,
-          completedSteps,
-          percent,
-          status,
-          isCompleted: isLessonDone,
-          stoppedAtStep: isLessonDone ? null : firstIncompleteStepTitle || 'Не начат',
+          ...progress,
+          study: measureStudy(les.steps, id => !!stepProgressMap.get(id)?.isCompleted, id => stepProgressMap.get(id)?.score ?? 0),
+          stoppedAtStep: progress.isCompleted || progress.status === 'UNAVAILABLE' ? null : firstIncompleteStepTitle || 'Не начат',
           stoppedAtOrder: firstIncompleteStepOrder,
           steps: stepsWithStatus,
         };
@@ -172,6 +170,7 @@ export async function GET(
       student: {
         ...student,
         overallPercent,
+        study: combineStudyCounts(detailedModules.flatMap(module => module.lessons.map(lesson => lesson.study))),
         completedLessonsCount,
         totalLessonsCount,
         totalSolvedTasksCount,
@@ -185,3 +184,29 @@ export async function GET(
   }
 }
 
+
+export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const owner = await getCurrentUser();
+    if (!owner || owner.role !== 'TEACHER') return NextResponse.json({ error: 'Доступ запрещен' }, { status: 403 });
+    const { id } = await params;
+    const { action } = (await req.json().catch(() => null)) ?? {};
+    if (!['block', 'unblock', 'reset-password'].includes(action)) return NextResponse.json({ error: 'Неизвестное действие' }, { status: 400 });
+    const where = { id, ...studentsOf(owner.userId) };
+    if (!(await db.user.findFirst({ where, select: { id: true } }))) return NextResponse.json({ error: 'Студент не найден' }, { status: 404 });
+    const temporaryPassword = action === 'reset-password' ? randomBytes(18).toString('base64url') : null;
+    const data = temporaryPassword
+      ? { passwordHash: await bcrypt.hash(temporaryPassword, 10), sessionVersion: { increment: 1 } }
+      : { isBlocked: action === 'block', sessionVersion: { increment: 1 } };
+    const changed = await db.$transaction(async tx => {
+      const update = await tx.user.updateMany({ where, data });
+      if (update.count) await tx.authAttempt.deleteMany({ where: { userId: id } });
+      return update.count;
+    });
+    if (!changed) return NextResponse.json({ error: 'Студент не найден' }, { status: 404 });
+    return NextResponse.json({ success: true, ...(temporaryPassword ? { temporaryPassword } : {}) }, { headers: { 'Cache-Control': 'no-store' } });
+  } catch {
+    console.error('Student account operation failed');
+    return NextResponse.json({ error: 'Не удалось обновить аккаунт' }, { status: 500 });
+  }
+}

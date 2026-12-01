@@ -1,6 +1,10 @@
+import { combineStudyCounts } from '@/lib/study-metrics';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { activeLessonStep, summarizeTrackedLesson, trackedProgressStepSelect } from '@/lib/lesson-steps';
+import { CPP_COURSE, CPP_ACHIEVEMENT_CODES } from '@/lib/courses';
+import { publishedStepWhere, publishedSubmissionWhere } from '@/lib/published-study';
 
 export async function GET() {
   try {
@@ -10,68 +14,38 @@ export async function GET() {
     }
 
     const studentId = session.userId;
+    const studentSteps = { studentId, step: publishedStepWhere };
+    const studentSubmissions = { studentId, ...publishedSubmissionWhere };
 
-    // Independent aggregates and lightweight projections; avoid fetching lesson steps
-    // or source code/test payloads that the progress page never displays.
-    const [
-      modules, completedPracticeCount, submissions, submissionCounts,
-      allAchievements, userAchievements, stepDates, submissionDates, xpAgg,
-    ] = await Promise.all([
-      db.module.findMany({
-        where: { course: { isPublished: true } },
-        orderBy: [{ course: { title: 'asc' } }, { orderIndex: 'asc' }],
-        select: {
-          id: true, title: true, weekNumber: true,
-          course: { select: { title: true } },
-          lessons: {
-            select: {
-              progress: { where: { studentId }, select: { isCompleted: true } },
+    // 1. All modules with lessons and student's progress
+    const modules = await db.module.findMany({
+      where: { course: { isPublished: true } },
+      orderBy: [{ course: { title: 'asc' } }, { orderIndex: 'asc' }],
+      include: {
+        course: { select: { title: true, slug: true } },
+        lessons: {
+            where: { orderIndex: { gte: 0 } },
+          include: {
+            steps: { where: activeLessonStep, select: trackedProgressStepSelect(studentId) },
+            progress: {
+              where: { studentId },
+              select: { isCompleted: true },
             },
           },
         },
-      }),
-      db.stepProgress.count({
-        where: { studentId, isCompleted: true, step: { stepType: 'CODE_PRACTICE' } },
-      }),
-      db.submission.findMany({
-        where: { studentId },
-        orderBy: { createdAt: 'desc' },
-        take: 20,
-        select: {
-          id: true, status: true, language: true, score: true, executionTimeMs: true,
-          createdAt: true, teacherFeedback: true, teacherGrade: true,
-          step: { select: { title: true } },
-          assignment: { select: { title: true } },
-        },
-      }),
-      db.submission.groupBy({ by: ['status'], where: { studentId }, _count: { _all: true } }),
-      db.achievement.findMany(),
-      db.userAchievement.findMany({
-        where: { userId: studentId },
-        select: { achievementId: true, unlockedAt: true },
-      }),
-      db.stepProgress.findMany({
-        where: { studentId, completedAt: { not: null } },
-        select: { completedAt: true },
-      }),
-      db.submission.findMany({ where: { studentId }, select: { createdAt: true } }),
-      db.stepProgress.aggregate({ where: { studentId, isCompleted: true }, _sum: { score: true } }),
-    ]);
+      },
+    });
 
     const weeklyProgress = modules.map((mod) => {
-      let completedLessons = 0;
-
-      mod.lessons.forEach((les) => {
-        if (les.progress[0]?.isCompleted) {
-          completedLessons++;
-        }
-      });
-
-      const totalLessons = mod.lessons.length;
+      const summaries = mod.lessons.map(les => summarizeTrackedLesson(les.steps, les.progress[0]?.isCompleted));
+      const availableLessons = summaries.filter(lesson => lesson.totalSteps > 0);
+      const completedLessons = availableLessons.filter(lesson => lesson.isCompleted).length;
+      const totalLessons = availableLessons.length;
       const percent = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
 
       return {
         moduleId: mod.id,
+        study: combineStudyCounts(summaries.map(lesson => lesson.study)),
         courseTitle: mod.course.title,
         weekNumber: mod.weekNumber,
         title: mod.title,
@@ -81,17 +55,63 @@ export async function GET() {
       };
     });
 
+    // 2. Total solved practice steps
+    const completedPracticeCount = await db.stepProgress.count({
+      where: {
+        studentId,
+        isCompleted: true,
+        step: { stepType: 'CODE_PRACTICE', ...publishedStepWhere },
+      },
+    });
+
+    // 3. Submissions summary
+    const submissions = await db.submission.findMany({
+      where: studentSubmissions,
+      orderBy: { createdAt: 'desc' },
+      take: 20,
+      select: {
+        id: true, stepId: true, assignmentId: true, status: true, language: true,
+        score: true, executionTimeMs: true, createdAt: true, teacherFeedback: true, teacherGrade: true,
+        step: { select: { title: true, lessonId: true } },
+        assignment: { select: { title: true } },
+      },
+    });
+
+    const submissionCounts = await db.submission.groupBy({
+      by: ['status'], where: studentSubmissions, _count: { _all: true },
+    });
     const acceptedSubmissionsCount = submissionCounts.find(row => row.status === 'ACCEPTED')?._count._all ?? 0;
     const totalSubmissionsCount = submissionCounts.reduce((total, row) => total + row._count._all, 0);
 
-    const unlocked = new Map(userAchievements.map(ua => [ua.achievementId, ua.unlockedAt]));
-    const achievementsList = allAchievements.map(ach => ({
+    // 4. Achievements
+    const cppPublished = modules.some(module => module.course.slug === CPP_COURSE);
+    const achievementWhere = cppPublished ? {} : { code: { notIn: CPP_ACHIEVEMENT_CODES } };
+    const allAchievements = await db.achievement.findMany({ where: achievementWhere });
+    const userAchievements = await db.userAchievement.findMany({
+      where: { userId: studentId, achievement: achievementWhere },
+      select: { achievementId: true, unlockedAt: true },
+    });
+
+    const unlockedIds = new Set(userAchievements.map((ua) => ua.achievementId));
+
+    const achievementsList = allAchievements.map((ach) => ({
       ...ach,
-      isUnlocked: unlocked.has(ach.id),
-      unlockedAt: unlocked.get(ach.id) ?? null,
+      isUnlocked: unlockedIds.has(ach.id),
+      unlockedAt: userAchievements.find((ua) => ua.achievementId === ach.id)?.unlockedAt || null,
     }));
 
-    // A day counts if a step was completed or code was submitted.
+    // 5. Activity streak: a day counts if a step was completed or code was submitted
+    const [stepDates, submissionDates] = await Promise.all([
+      db.stepProgress.findMany({
+        where: { ...studentSteps, completedAt: { not: null } },
+        select: { completedAt: true },
+      }),
+      db.submission.findMany({
+        where: studentSubmissions,
+        select: { createdAt: true },
+      }),
+    ]);
+
     const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
     const activeDays = new Set([
       ...stepDates.map((p) => dayKey(p.completedAt as Date)),
@@ -118,6 +138,10 @@ export async function GET() {
 
     // 6. XP = баллы за пройденные шаги; уровень растёт каждые XP_PER_LEVEL очков
     const XP_PER_LEVEL = 200;
+    const xpAgg = await db.stepProgress.aggregate({
+      where: { ...studentSteps, isCompleted: true },
+      _sum: { score: true },
+    });
     const xp = xpAgg._sum.score ?? 0;
     const level = Math.floor(xp / XP_PER_LEVEL) + 1;
 
@@ -141,6 +165,7 @@ export async function GET() {
           ? Math.round((acceptedSubmissionsCount / totalSubmissionsCount) * 100)
           : 0,
       weeklyProgress,
+      study: combineStudyCounts(weeklyProgress.map(module => module.study)),
       streak,
       lastWeek,
       xp,
@@ -149,6 +174,9 @@ export async function GET() {
       achievements: achievementsList,
       recentSubmissions: submissions.map((s) => ({
         id: s.id,
+        stepId: s.stepId,
+        lessonId: s.step?.lessonId,
+        assignmentId: s.assignmentId,
         title: s.step?.title || s.assignment?.title || 'Практическая задача',
         status: s.status,
         language: s.language,

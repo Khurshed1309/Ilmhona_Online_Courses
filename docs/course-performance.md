@@ -41,3 +41,7 @@ browser LCP/INP as well. Test multiple students on staging separately.
 Do not merge until CI passes and test the dashboard, lesson navigation, saved
 progress, and teacher views. Do not change Render plans, sandbox concurrency,
 or production secrets as part of this performance patch.
+
+## Preview release compatibility
+
+The dashboard summary uses `summarizeTrackedLesson` and `combineStudyCounts` to preserve eligible steps, historical completion, score totals, module completion, and resume/recent lesson behavior. Unlike the old catalog count, active imported steps can have different grading eligibility. The summary integration check compares with the full catalog and sidebar. The original `course-summary` helper unit tests describe the legacy implementation; the active route is covered by the integration check. No production latency claims are made.

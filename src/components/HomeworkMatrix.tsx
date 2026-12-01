@@ -1,5 +1,8 @@
 'use client';
 
+import StudyMetrics from '@/components/StudyMetrics';
+import { studyPercent, type StudyCounts } from '@/lib/study-metrics';
+
 import { useState, useMemo } from 'react';
 import { Check, Search } from 'lucide-react';
 import StudentDetailModal from '@/components/StudentDetailModal';
@@ -19,7 +22,7 @@ interface StudentLessonCell {
   completedSteps: number;
   totalSteps: number;
   percent: number;
-  status: 'COMPLETED' | 'IN_PROGRESS' | 'NOT_STARTED';
+  status: 'COMPLETED' | 'IN_PROGRESS' | 'NOT_STARTED' | 'UNAVAILABLE';
   isCompleted: boolean;
   stoppedAt: string;
 }
@@ -34,6 +37,7 @@ interface StudentRow {
   totalLessonsCount: number;
   totalCompletedSteps: number;
   overallPercent: number;
+  study?: StudyCounts;
   lessons: Record<string, StudentLessonCell>;
 }
 
@@ -78,6 +82,10 @@ export default function HomeworkMatrix({ lessons = [], assignments, matrix }: Ho
     const open = () => setProfile({ studentId, lessonId });
     const lessonCompleted = cell?.isCompleted || cell?.status === 'COMPLETED';
 
+    if (cell?.status === 'UNAVAILABLE') {
+      const description = 'Нет доступных для зачёта шагов';
+      return <button type="button" onClick={open} className={`${s.cell} ${s.cellEmpty}`} title={description} aria-label={description}>Без зачёта</button>;
+    }
     if (!cell || (!lessonCompleted && cell.completedSteps === 0)) {
       return <button type="button" onClick={open} className={`${s.cell} ${s.cellEmpty}`} title="Не начат" aria-label="Не начат">—</button>;
     }
@@ -163,8 +171,7 @@ export default function HomeworkMatrix({ lessons = [], assignments, matrix }: Ho
                     <td key={les.id} className={s.cellTd}>{renderCell(row.lessons[les.id], row.student.id, les.id)}</td>
                   ))}
                   <td className={s.totalCol}>
-                    <b className="num">{row.completedLessons}/{row.totalLessonsCount}</b>
-                    <small>{row.overallPercent}%</small>
+                    <StudyMetrics study={row.study} />
                   </td>
                 </tr>
               ))

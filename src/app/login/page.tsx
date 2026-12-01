@@ -1,37 +1,25 @@
 'use client';
 
-import { Suspense, useState, useEffect } from 'react';
+import { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Mail, Key, ShieldAlert, ArrowRight, Sparkles } from 'lucide-react';
+import { UserRound, Key, ShieldAlert } from 'lucide-react';
+import { authHref, safeAuthReturnTo } from '@/lib/auth-return';
+import { claimGuestDraftHandoff } from '@/lib/code-drafts';
 import s from '../auth.module.css';
-
-const demoAccounts = [
-  { label: 'Студент · Дмитрий Иванов', email: 'dmitry@cpp-edu.ru', password: 'student123', initials: 'ДИ', tone: 'student' },
-  { label: 'Преподаватель · Алексей Смирнов', email: 'teacher@cpp-edu.ru', password: 'teacher123', initials: 'АС', tone: 'teacher' },
-];
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const returnTo = safeAuthReturnTo(searchParams.get('returnTo'));
 
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    const demo = searchParams.get('demo');
-    if (demo === 'teacher') {
-      login('teacher@cpp-edu.ru', 'teacher123');
-    } else if (demo === 'student') {
-      login('dmitry@cpp-edu.ru', 'student123');
-    }
-  }, [searchParams]);
-
-  const login = async (loginEmail: string, loginPassword: string) => {
-    setEmail(loginEmail);
-    setPassword(loginPassword);
+  const login = async (loginName: string, loginPassword: string) => {
+    if (loading) return;
     setError(null);
     setLoading(true);
 
@@ -39,7 +27,7 @@ function LoginForm() {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: loginEmail, password: loginPassword }),
+        body: JSON.stringify({ login: loginName, password: loginPassword }),
       });
 
       const data = await res.json();
@@ -50,7 +38,9 @@ function LoginForm() {
         return;
       }
 
-      router.push(data.user.role === 'TEACHER' ? '/teacher/dashboard' : '/student/dashboard');
+      const destination = safeAuthReturnTo(returnTo, data.user.role);
+      claimGuestDraftHandoff(data.user.id, destination);
+      router.push(destination ?? (data.user.role === 'TEACHER' ? '/teacher/dashboard' : '/student/dashboard'));
       router.refresh();
     } catch (err: any) {
       setError(`Ошибка связи с сервером: ${err.message}`);
@@ -60,7 +50,7 @@ function LoginForm() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    login(email, password);
+    login(username, password);
   };
 
   return (
@@ -68,20 +58,20 @@ function LoginForm() {
       <div className={`card ${s.card}`}>
         <div className={s.head}>
           <h1>Вход</h1>
-          <p>Практика Python и C++</p>
+          <p>{returnTo ? 'Войдите, чтобы продолжить с того же места.' : 'Практика Python'}</p>
         </div>
 
         <form onSubmit={handleSubmit} className={s.form}>
           {error && (
-            <div className="alert alert-danger"><ShieldAlert /><span>{error}</span></div>
+            <div className="alert alert-danger" role="alert"><ShieldAlert aria-hidden /><span>{error}</span></div>
           )}
 
           <div className="field">
-            <label htmlFor="email">Электронная почта</label>
+            <label htmlFor="login">Логин</label>
             <div className="input-icon">
-              <Mail />
-              <input id="email" className="input" type="email" required placeholder="name@example.com"
-                value={email} onChange={(e) => setEmail(e.target.value)} />
+              <UserRound />
+              <input id="login" className="input" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required placeholder="Ваш логин"
+                value={username} onChange={(e) => setUsername(e.target.value)} />
             </div>
           </div>
 
@@ -89,7 +79,7 @@ function LoginForm() {
             <label htmlFor="password">Пароль</label>
             <div className="input-icon">
               <Key />
-              <input id="password" className="input" type="password" required placeholder="••••••••"
+              <input id="password" className="input" type="password" autoComplete="current-password" required placeholder="••••••••"
                 value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
           </div>
@@ -99,21 +89,12 @@ function LoginForm() {
           </button>
         </form>
 
+        <p className="muted">Если вы регистрировались раньше, можете войти по прежнему адресу почты. Свой логин можно посмотреть в настройках аккаунта.</p>
         <div className={s.switch}>
-          Нет аккаунта? <Link href="/register">Зарегистрироваться</Link>
+          Нет аккаунта? <Link href={authHref('register', returnTo)}>Зарегистрироваться</Link>
         </div>
       </div>
 
-      <div className={`card ${s.demo}`}>
-        <p><Sparkles size={15} /> Быстрый вход для проверки (демо-аккаунты)</p>
-        {demoAccounts.map((a) => (
-          <button key={a.email} type="button" className={`${s.demoRow} ${a.tone === 'teacher' ? s.demoTeacher : s.demoStudent}`} onClick={() => login(a.email, a.password)} disabled={loading}>
-            <span className="avatar">{a.initials}</span>
-            <span><b>{a.label}</b><small>{a.email}</small></span>
-            <ArrowRight />
-          </button>
-        ))}
-      </div>
     </div>
   );
 }

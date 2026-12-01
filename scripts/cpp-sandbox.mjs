@@ -1,82 +1,108 @@
-import { readFileSync } from 'node:fs';
-import { readFile, writeFile } from 'node:fs/promises';
-import { performance } from 'node:perf_hooks';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { fetchWASIFS } from '@runno/sandbox';
-import { MAX_IO, startWasi } from './wasi-stdio.mjs';
+import { startWasi } from './wasi-stdio.mjs';
+import { sandboxBatch, timed } from './sandbox-batch.mjs';
 
 const MAX_WASM = 2 * 1024 * 1024;
 const runtime = import.meta.resolve('@runno/sandbox');
 const asset = (name) => new URL('./langs/' + name, runtime);
+const optimization = process.argv[2] === '-O1' ? '-O1' : '-O0';
+const compileFlags = [
+  'clang', '-cc1', '-triple', 'wasm32-unknown-wasi', '-std=c++17', '-emit-obj', '-disable-free',
+  '-isysroot', '/sys', '-internal-isystem', '/sys/include/c++/v1', '-internal-isystem', '/sys/include',
+  '-internal-isystem', '/sys/lib/clang/8.0.1/include', '-ferror-limit', '4', optimization,
+  '-o', '/program.o', '-x', 'c++', '/main.cpp',
+];
+const linkFlags = [
+  'wasm-ld', '--no-threads', '--max-memory=134217728', '-z', 'stack-size=1048576',
+  '-L/sys/lib/wasm32-wasi', '/sys/lib/wasm32-wasi/crt1.o', '/program.o',
+  '-lc', '-lc++', '-lc++abi', '/sys/lib/clang/8.0.1/lib/wasi/libclang_rt.builtins-wasm32.a',
+  '-o', '/program.wasm',
+];
+let lastModule;
+let prepared;
 
-async function compile(artifact, code) {
-  const fs = await fetchWASIFS(asset('clang-fs.tar.gz').href);
+async function prepare(timings) {
+  const load = async file => {
+    const name = file === 'clang.wasm' ? 'clang' : 'linker';
+    const bytes = await timed(timings, name + 'Read', () => readFile(asset(file)));
+    const module = await timed(timings, name + 'WasmCompile', () => WebAssembly.compile(bytes));
+    return { module, digest: createHash('sha256').update(bytes).digest('hex') };
+  };
+  const [fs, compiler, linker] = await Promise.all([
+    timed(timings, 'filesystemLoad', () => fetchWASIFS(asset('clang-fs.tar.gz').href)),
+    load('clang.wasm'), load('wasm-ld.wasm'),
+  ]);
+  const version = JSON.stringify([compiler.digest, linker.digest, compileFlags, linkFlags]);
+  return { fs, compiler: compiler.module, linker: linker.module, version };
+}
+
+async function compile(code, tools, timings, phase) {
+  const fs = await timed(timings, 'filesystemClone', () => structuredClone(tools.fs));
   const now = new Date();
   fs['/main.cpp'] = {
     path: 'main.cpp', content: code, mode: 'string',
     timestamps: { access: now, modification: now, change: now },
   };
-  const compiler = await startWasi(await readFile(asset('clang.wasm')), [
-    'clang', '-cc1', '-triple', 'wasm32-unknown-wasi', '-std=c++17', '-emit-obj', '-disable-free',
-    '-isysroot', '/sys', '-internal-isystem', '/sys/include/c++/v1', '-internal-isystem', '/sys/include',
-    '-internal-isystem', '/sys/lib/clang/8.0.1/include', '-ferror-limit', '4', '-O1',
-    '-o', '/program.o', '-x', 'c++', '/main.cpp',
-  ], fs);
-  if (compiler.overflow || compiler.result?.exitCode !== 0) {
-    return {
-      status: 'COMPILATION_ERROR',
-      compilerOutput: compiler.stderr || compiler.stdout || 'Не удалось скомпилировать программу C++.',
-    };
+  phase('compiling');
+  const clangStart = performance.now();
+  const compilation = await timed(timings, 'compilation', () => startWasi(tools.compiler, compileFlags, fs, '', () => {
+    timings.clangInstantiate = performance.now() - clangStart;
+  }));
+  if (compilation.overflow || compilation.result?.exitCode !== 0) {
+    return { status: 'COMPILATION_ERROR', executionTimeMs: 0,
+      compilerOutput: compilation.stderr || compilation.stdout || 'Не удалось скомпилировать программу C++.' };
   }
-  const linker = await startWasi(await readFile(asset('wasm-ld.wasm')), [
-    'wasm-ld', '--no-threads', '--max-memory=134217728', '-z', 'stack-size=1048576',
-    '-L/sys/lib/wasm32-wasi', '/sys/lib/wasm32-wasi/crt1.o', '/program.o',
-    '-lc', '-lc++', '-lc++abi', '/sys/lib/clang/8.0.1/lib/wasi/libclang_rt.builtins-wasm32.a',
-    '-o', '/program.wasm',
-  ], compiler.result.fs);
-  if (linker.overflow || linker.result?.exitCode !== 0) {
-    return {
-      status: 'COMPILATION_ERROR',
-      compilerOutput: linker.stderr || linker.stdout || 'Не удалось собрать программу C++.',
-    };
+  phase('linking');
+  const linkerStart = performance.now();
+  const linking = await timed(timings, 'linking', () => startWasi(tools.linker, linkFlags, compilation.result.fs, '', () => {
+    timings.linkerInstantiate = performance.now() - linkerStart;
+  }));
+  if (linking.overflow || linking.result?.exitCode !== 0) {
+    return { status: 'COMPILATION_ERROR', executionTimeMs: 0,
+      compilerOutput: linking.stderr || linking.stdout || 'Не удалось собрать программу C++.' };
   }
-  const program = linker.result.fs['/program.wasm'];
-  if (!program || program.mode !== 'binary' || program.content.byteLength > MAX_WASM) {
-    return { status: 'COMPILATION_ERROR', compilerOutput: 'Скомпилированная программа отсутствует или слишком велика.' };
+  const bytes = linking.result.fs['/program.wasm'];
+  if (!bytes || bytes.mode !== 'binary' || bytes.content.byteLength > MAX_WASM) {
+    return { status: 'COMPILATION_ERROR', executionTimeMs: 0,
+      compilerOutput: 'Скомпилированная программа отсутствует или слишком велика.' };
   }
-
-  // This fixed, private file contains bytecode only. The guest does not receive
-  // the directory, compiler files, process environment, or host file handles.
-  await writeFile(artifact, program.content, { mode: 0o600, flag: 'wx' });
-  return { status: 'SUCCESS' };
+  return bytes.content;
 }
 
-async function run(artifact, input) {
-  const program = await readFile(artifact);
-  if (program.length > MAX_WASM) throw new Error('invalid bytecode artifact');
-  const { result, stdout, stderr, overflow } = await startWasi(program, ['program'], {}, input);
-  if (overflow) return { status: 'RUNTIME_ERROR', output: stdout, stderr, error: 'Превышен объём вывода программы' };
-  if (result.exitCode !== 0) {
-    return { status: 'RUNTIME_ERROR', output: stdout, stderr, error: `Программа завершилась с ошибкой (код ${result.exitCode}).` };
-  }
-  return { status: 'SUCCESS', output: stdout, stderr };
-}
-
-const started = performance.now();
-let reply;
-try {
-  const [mode, artifact] = process.argv.slice(2);
-  const json = readFileSync(0, 'utf8');
-  const { code, input } = JSON.parse(json);
-  if (mode === 'compile' && typeof code === 'string' && Buffer.byteLength(code) <= MAX_IO) {
-    reply = await compile(artifact, code);
-  } else if (mode === 'run' && typeof input === 'string' && Buffer.byteLength(input) <= 16 * 1024) {
-    reply = await run(artifact, input);
+async function evaluate({ code, inputs, cached, artifact, phase, report, timings }) {
+  if (Buffer.byteLength(code) > 65_536 || inputs.length > 32 || inputs.some(input => Buffer.byteLength(input) > 16 * 1024)) throw new TypeError('Invalid C++ inputs');
+  let module;
+  timings.artifactHit = cached ? 1 : 0;
+  if (cached) {
+    module = cached.bytes
+      ? await timed(timings, 'programWasmCompile', () => WebAssembly.compile(cached.bytes))
+      : lastModule;
   } else {
-    reply = { status: 'RUNTIME_ERROR', error: 'Неверные данные запуска C++.' };
+    prepared ??= prepare(timings).catch(error => { prepared = undefined; throw error; });
+    const tools = await prepared;
+    const compiled = await compile(code, tools, timings, phase);
+    if (!(compiled instanceof Uint8Array)) return compiled;
+    module = await timed(timings, 'programWasmCompile', () => WebAssembly.compile(compiled));
+    artifact(compiled, tools.version);
   }
-} catch (error) {
-  // Avoid passing host paths or runtime internals to students.
-  console.error('[cpp-sandbox]', error instanceof Error ? error.name : 'unknown');
-  reply = { status: 'RUNTIME_ERROR', error: 'Не удалось выполнить программу в среде C++.' };
+  if (!module) throw new Error('Missing compiled module');
+  lastModule = module;
+  for (const input of inputs) {
+    const start = performance.now();
+    const { result, stdout, stderr, overflow } =
+      await startWasi(module, ['program'], {}, input, () => phase('running'));
+    const elapsed = performance.now() - start;
+    timings.guest = (timings.guest ?? 0) + elapsed;
+    const out = { output: stdout, stderr, executionTimeMs: Math.round(elapsed) };
+    if (overflow) {
+      report({ ...out, status: 'RUNTIME_ERROR', error: 'Превышен объём вывода программы' });
+    } else if (result.exitCode !== 0) {
+      report({ ...out, status: 'RUNTIME_ERROR', error: `Программа завершилась с ошибкой (код ${result.exitCode}).` });
+    } else {
+      report({ ...out, status: 'SUCCESS' });
+    }
+  }
 }
-process.stdout.write(JSON.stringify({ ...reply, executionTimeMs: Math.round(performance.now() - started) }));
+sandboxBatch(evaluate, 'Не удалось выполнить программу в среде C++.', 230);

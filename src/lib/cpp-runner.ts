@@ -1,12 +1,16 @@
-import { execFile } from 'node:child_process';
-import { mkdtemp, rm } from 'node:fs/promises';
-import os from 'node:os';
-import path from 'node:path';
+import { runIsolatedBatch } from './execution-worker.ts';
+import type { ExecutionProgress } from './execution-events';
 
 export interface TestCase {
   input: string;
   expectedOutput: string;
   isHidden?: boolean;
+  numericAbsoluteTolerance?: number;
+  unorderedLines?: boolean;
+  ignoreFinalSpace?: boolean;
+  ignoreEmptyArtifact?: boolean;
+  numericRelativeTolerance?: number;
+  codeRules?: string[];
   description?: string;
 }
 
@@ -33,107 +37,32 @@ export interface RunResult {
   passedTests?: number;
   totalTests?: number;
   score?: number;
+  timings?: Record<string, number>;
 }
 
 const MAX_SOURCE_BYTES = 64 * 1024;
 const MAX_INPUT_BYTES = 16 * 1024;
 const MAX_TESTS = 32;
-// A cold Clang module on a small instance can take longer to initialize than the program to compile.
-const COMPILE_TIMEOUT_MS = 26_000;
+const COMPILE_TIMEOUT_MS = 40_000;
 const GRADE_BUDGET_MS = 16_000;
-const state = globalThis as typeof globalThis & { ilmhonaCppActive?: boolean };
 
-export function cppRunnerBusy() {
-  return Boolean(state.ilmhonaCppActive);
-}
-
-const busy = (): RunResult => ({
-  status: 'RUNTIME_ERROR',
-  error: 'Среда C++ занята. Повторите запуск через несколько секунд.',
-  executionTimeMs: 0,
-});
+export type ExecutionOptions = { owner?: string; progress?: ExecutionProgress; signal?: AbortSignal };
 
 function normalizeOutput(str: string): string {
   return str.replace(/\r\n?/g, '\n').split('\n').map(line => line.trimEnd()).join('\n').trim();
 }
-
-function runWorker(
-  mode: 'compile' | 'run',
-  artifact: string,
-  payload: { code: string } | { input: string },
-  timeout: number,
-): Promise<RunResult> {
-  const started = Date.now();
-  return new Promise(resolve => {
-    const child = execFile(process.execPath, [
-      '--max-old-space-size=96', '--wasm-max-mem-pages=2048',
-      ...(mode === 'compile' ? ['--no-wasm-tier-up'] : []),
-      path.join(process.cwd(), 'scripts/cpp-sandbox.mjs'), mode, artifact,
-    ], {
-      env: { NODE_ENV: 'production' },
-      timeout,
-      killSignal: 'SIGKILL',
-      maxBuffer: 512 * 1024,
-      windowsHide: true,
-    }, (error, stdout) => {
-      if (error?.killed && error.signal === 'SIGKILL') {
-        return resolve({
-          status: 'TIME_LIMIT_EXCEEDED',
-          error: mode === 'compile' ? 'Превышено время компиляции C++.' : 'Превышено время выполнения C++.',
-          executionTimeMs: Date.now() - started,
-        });
-      }
-      if (!error) {
-        try {
-          const result = JSON.parse(stdout) as RunResult;
-          if (['SUCCESS', 'COMPILATION_ERROR', 'RUNTIME_ERROR'].includes(result.status)) return resolve(result);
-        } catch {
-          // Treat missing or invalid worker messages as an execution failure.
-        }
-      }
-      resolve({
-        status: 'RUNTIME_ERROR',
-        error: 'Не удалось запустить среду C++.',
-        executionTimeMs: Date.now() - started,
-      });
-    });
-    child.stdin?.on('error', () => undefined);
-    child.stdin?.end(JSON.stringify(payload));
-  });
-}
-
-async function withArtifact(
-  code: string,
-  execute: (artifact: string) => Promise<RunResult>,
-): Promise<RunResult> {
-  if (typeof code !== 'string' || Buffer.byteLength(code) > MAX_SOURCE_BYTES) {
-    return { status: 'RUNTIME_ERROR', error: 'Код C++ превышает 64 КБ.', executionTimeMs: 0 };
-  }
-  if (cppRunnerBusy()) return busy();
-  state.ilmhonaCppActive = true;
-  let folder: string | undefined;
-  try {
-    folder = await mkdtemp(path.join(os.tmpdir(), 'ilmhona-cpp-'));
-    const artifact = path.join(folder, 'program.wasm');
-    const compilation = await runWorker('compile', artifact, { code }, COMPILE_TIMEOUT_MS);
-    if (compilation.status !== 'SUCCESS') return compilation;
-    return await execute(artifact);
-  } catch {
-    return { status: 'RUNTIME_ERROR', error: 'Не удалось подготовить код C++ к запуску.', executionTimeMs: 0 };
-  } finally {
-    if (folder) await rm(folder, { recursive: true, force: true }).catch(() => undefined);
-    state.ilmhonaCppActive = false;
-  }
-}
-
+const allowedSource = (code: string) => typeof code === 'string' && Buffer.byteLength(code) <= MAX_SOURCE_BYTES;
 const allowedInput = (value: unknown): value is string =>
   typeof value === 'string' && Buffer.byteLength(value) <= MAX_INPUT_BYTES;
 
-export async function runCppCode(code: string, customInput = ''): Promise<RunResult> {
-  if (!allowedInput(customInput)) {
-    return { status: 'RUNTIME_ERROR', error: 'Ввод C++ превышает 16 КБ.', executionTimeMs: 0 };
-  }
-  return withArtifact(code, artifact => runWorker('run', artifact, { input: customInput }, 4000));
+export async function runCppCode(code: string, customInput = '', options: ExecutionOptions = {}): Promise<RunResult> {
+  if (!allowedSource(code)) return { status: 'RUNTIME_ERROR', error: 'Код C++ превышает 64 КБ.', executionTimeMs: 0 };
+  if (!allowedInput(customInput)) return { status: 'RUNTIME_ERROR', error: 'Ввод C++ превышает 16 КБ.', executionTimeMs: 0 };
+  const batch = await runIsolatedBatch('cpp', {
+    ...options, code, inputs: [customInput], startupMs: COMPILE_TIMEOUT_MS,
+    deadlineMs: COMPILE_TIMEOUT_MS + 4000, perTestMs: 4000,
+  });
+  return { ...(batch.failure ?? batch.cases[0]), timings: batch.timings };
 }
 
 export async function submitCppCode(
@@ -141,51 +70,40 @@ export async function submitCppCode(
   testCases: TestCase[],
   maxScore = 10,
   timeLimitMs = 2000,
+  options: ExecutionOptions = {},
 ): Promise<RunResult> {
-  if (!testCases.length || testCases.length > MAX_TESTS || testCases.some(test => !allowedInput(test.input))) {
-    return {
-      status: 'RUNTIME_ERROR', error: 'Неверное количество или объём тестов C++.',
-      executionTimeMs: 0, passedTests: 0, totalTests: testCases.length, score: 0,
-    };
+  const totals = { passedTests: 0, totalTests: testCases.length, score: 0 };
+  if (!allowedSource(code) || !testCases.length || testCases.length > MAX_TESTS || testCases.some(test => !allowedInput(test.input))) {
+    return { ...totals, status: 'RUNTIME_ERROR', error: 'Неверное количество или объём данных проверки C++.', executionTimeMs: 0 };
   }
-
-  const graded = await withArtifact(code, async artifact => {
-    const results: TestResult[] = [];
-    let passedTests = 0;
-    let executionTimeMs = 0;
-    let status: RunResult['status'] = 'ACCEPTED';
-    const deadline = Date.now() + GRADE_BUDGET_MS;
-    const perTest = Math.min(4000, Math.max(250, Number.isFinite(timeLimitMs) ? timeLimitMs : 2000));
-    for (const [index, test] of testCases.entries()) {
-      const remaining = deadline - Date.now();
-      if (remaining <= 0) {
-        status = 'TIME_LIMIT_EXCEEDED';
-        break;
-      }
-      const run = await runWorker('run', artifact, { input: test.input }, Math.ceil(Math.min(perTest, remaining)));
-      executionTimeMs += run.executionTimeMs;
-      const passed = run.status === 'SUCCESS' && normalizeOutput(run.output ?? '') === normalizeOutput(test.expectedOutput);
-      if (passed) passedTests++;
-      else if (run.status !== 'SUCCESS') status = run.status;
-      else if (status === 'ACCEPTED') status = 'WRONG_ANSWER';
-
-      const isHidden = Boolean(test.isHidden);
-      results.push({
-        testIndex: index + 1, passed, isHidden,
-        input: isHidden ? '' : test.input,
-        expected: isHidden ? '' : test.expectedOutput,
-        actual: isHidden ? '' : run.output ?? '',
-        description: isHidden ? undefined : test.description,
-        error: isHidden ? undefined : run.stderr || run.error,
-        executionTimeMs: run.executionTimeMs,
-      });
-      if (run.status === 'TIME_LIMIT_EXCEEDED') break;
-    }
-
+  const batch = await runIsolatedBatch('cpp', {
+    ...options, code, inputs: testCases.map(test => test.input), grading: true,
+    startupMs: COMPILE_TIMEOUT_MS, gradingMs: GRADE_BUDGET_MS, deadlineMs: COMPILE_TIMEOUT_MS + GRADE_BUDGET_MS,
+    perTestMs: Math.min(4000, Math.max(250, Number.isFinite(timeLimitMs) ? timeLimitMs : 2000)),
+  });
+  if (batch.failure && !batch.cases.length) return { ...batch.failure, ...totals, timings: batch.timings };
+  let status: RunResult['status'] = 'ACCEPTED';
+  let executionTimeMs = 0;
+  let passedTests = 0;
+  const results = batch.cases.map((run, index): TestResult => {
+    const test = testCases[index];
+    executionTimeMs += run.executionTimeMs;
+    const passed = run.status === 'SUCCESS' && normalizeOutput(run.output ?? '') === normalizeOutput(test.expectedOutput);
+    if (passed) passedTests++;
+    else if (run.status !== 'SUCCESS') status = run.status;
+    else if (status === 'ACCEPTED') status = 'WRONG_ANSWER';
+    const isHidden = Boolean(test.isHidden);
     return {
-      status, executionTimeMs, testResults: results, passedTests, totalTests: testCases.length,
-      score: Math.round((passedTests / testCases.length) * maxScore),
+      testIndex: index + 1, passed, isHidden,
+      input: isHidden ? '' : test.input, expected: isHidden ? '' : test.expectedOutput,
+      actual: isHidden ? '' : run.output ?? '', description: isHidden ? undefined : test.description,
+      error: isHidden ? undefined : run.stderr || run.error,
+      executionTimeMs: run.executionTimeMs,
     };
   });
-  return { passedTests: 0, totalTests: testCases.length, score: 0, ...graded };
+  return {
+    ...totals, status: batch.failure?.status ?? status, executionTimeMs, testResults: results, passedTests,
+    ...(batch.failure?.error ? { error: batch.failure.error } : {}),
+    score: Math.round((passedTests / testCases.length) * maxScore), timings: batch.timings,
+  };
 }

@@ -55,6 +55,8 @@ jobs:
         run: |
           npx prisma db push --skip-generate
           npm run db:seed
+          node prisma/seed-stepik.js --activate
+          node scripts/pause-cpp-course.cjs
       - name: Integration and performance checks
         shell: bash
         run: |

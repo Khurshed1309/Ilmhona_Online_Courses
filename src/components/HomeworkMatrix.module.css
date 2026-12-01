@@ -94,3 +94,9 @@
   .cell { height: 40px; }
 }
 .cell, .table tbody :is(th, td) { transition: background-color var(--motion-fast), color var(--motion-fast); }
+
+.table thead th { background: var(--surface-2); color: var(--text); }
+.table :is(.cellDone,.cellProgress) { border: 1px solid color-mix(in srgb,currentColor 25%,transparent); font-weight: 740; }
+.cell { min-height:36px; border-radius:12px; font:800 14px var(--font-sans); font-variant-numeric:tabular-nums; }
+.cellProgress { background:var(--sky); color:#103f61; }
+.student small { font-family:var(--font-sans); }

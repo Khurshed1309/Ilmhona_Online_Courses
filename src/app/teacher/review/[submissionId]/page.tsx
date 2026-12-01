@@ -1,5 +1,6 @@
 'use client';
 
+import { mono } from '@/app/fonts';
 import PageSkeleton from '@/components/PageSkeleton';
 import LoadError from '@/components/LoadError';
 import { useState, useEffect, useRef } from 'react';
@@ -119,7 +120,7 @@ export default function TeacherReviewPage() {
               <span className="avatar" aria-hidden="true">{initials(sub.student.name)}</span>
               <span className={s.who}>
                 <b>{sub.student.name}</b>
-                <small>{sub.student.email}</small>
+                <small>{sub.student.login ?? ''}</small>
               </span>
             </div>
             <span className="subtle" style={{ fontSize: 13.5, textAlign: 'right' }}>
@@ -139,7 +140,7 @@ export default function TeacherReviewPage() {
               options={{
                 readOnly: true,
                 fontSize: 14,
-                fontFamily: "'JetBrains Mono Variable', Consolas, monospace",
+                fontFamily: mono.style.fontFamily,
                 minimap: { enabled: false },
                 scrollBeyondLastLine: false,
                 lineNumbers: 'on',
