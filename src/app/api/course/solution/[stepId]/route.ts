@@ -1,7 +1,8 @@
+import { publishedCourseWhere } from '@/lib/published-study';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { PYTHON_COURSE } from '@/lib/courses';
+import { PRACTICE_PYTHON_COURSE, PYTHON_COURSE } from '@/lib/courses';
 
 export async function GET(
   _req: Request,
@@ -18,7 +19,7 @@ export async function GET(
       step: {
         orderIndex: { gte: 0 },
         stepType: 'CODE_PRACTICE',
-        lesson: { module: { course: { slug: PYTHON_COURSE, isPublished: true } } },
+        lesson: { module: { course: { slug: { in: [PYTHON_COURSE, PRACTICE_PYTHON_COURSE, 'python-ilmhona-archive'] }, ...publishedCourseWhere } } },
       },
     },
     select: { step: { select: { solutionCode: true } } },

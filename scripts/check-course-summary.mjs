@@ -61,7 +61,7 @@ for (const course of summary.courses) {
     assert.equal(sidebar.totalLessons, course.totalLessons);
     assert.deepEqual(
       sidebar.modules.flatMap(m => m.lessons.map(l => [l.id, l.totalSteps])),
-      course.lessons.map(l => [l.id, l.totalSteps || 1]),
+      course.lessons.map(l => [l.id, l.totalSteps]),
     );
   }
 }

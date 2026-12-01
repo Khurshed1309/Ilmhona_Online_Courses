@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { activeLessonStep } from '@/lib/lesson-steps';
+import { activeLessonStep, countsTowardLesson, progressStepSelect, measureStudy, summarizeLessonProgress } from '@/lib/lesson-steps';
 import bcrypt from 'bcryptjs';
 import { oldestGroupFirst, studentsOf } from '@/lib/teacher-scope';
+import { publishedCourseWhere, publishedSubmissionWhere } from '@/lib/published-study';
 
 export async function GET() {
   try {
@@ -21,26 +22,43 @@ export async function GET() {
           orderBy: { name: 'asc' },
           include: {
             submissions: {
+              where: publishedSubmissionWhere,
               select: { id: true, status: true, score: true, createdAt: true },
             },
             lessonProgress: {
-              where: { isCompleted: true, lesson: { module: { course: { isPublished: true } } } },
+              where: { isCompleted: true, lesson: { module: { course: publishedCourseWhere } } },
+              select: { lessonId: true },
             },
             stepProgress: {
-              where: { isCompleted: true, step: { ...activeLessonStep, lesson: { module: { course: { isPublished: true } } } } },
+              where: { isCompleted: true, step: { ...activeLessonStep, lesson: { module: { course: publishedCourseWhere } } } },
+              select: { stepId: true, score: true },
             },
           },
         },
       },
     });
 
-    const lesson = { module: { course: { isPublished: true } } };
-    const totalLessons = await db.lesson.count({ where: lesson });
-    const totalCourseSteps = await db.lessonStep.count({ where: { ...activeLessonStep, lesson } });
+    const lesson = { module: { course: publishedCourseWhere } };
+    const lessons = await db.lesson.findMany({
+      where: lesson, select: { id: true, steps: { where: activeLessonStep, select: progressStepSelect } },
+    });
+    const available = lessons.map(item => ({ id: item.id, steps: item.steps.filter(countsTowardLesson) }))
+      .filter(item => item.steps.length > 0);
+    const totalLessons = available.length;
+    const totalCourseSteps = available.reduce((sum, item) => sum + item.steps.length, 0);
 
+    const catalogSteps = lessons.flatMap(item => item.steps);
     const students = (group?.students || []).map((s) => {
-      const completedLessons = s.lessonProgress.length;
-      const completedSteps = s.stepProgress.length;
+      const doneSteps = new Set(s.stepProgress.map(progress => progress.stepId));
+      const scores = new Map(s.stepProgress.map(row => [row.stepId, row.score]));
+      const doneLessons = new Set(s.lessonProgress.map(progress => progress.lessonId));
+      let completedLessons = 0;
+      let completedSteps = 0;
+      for (const item of available) {
+        const progress = summarizeLessonProgress(item.steps, id => doneSteps.has(id), doneLessons.has(item.id));
+        completedLessons += Number(progress.isCompleted);
+        completedSteps += progress.completedSteps;
+      }
       const progressPercent = totalCourseSteps > 0
         ? Math.round((completedSteps / totalCourseSteps) * 100)
         : totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
@@ -54,6 +72,7 @@ export async function GET() {
         bio: s.bio,
         createdAt: s.createdAt,
         progressPercent,
+        study: measureStudy(catalogSteps, id => doneSteps.has(id), id => scores.get(id) ?? 0),
         completedLessons,
         totalLessons,
         completedSteps,
@@ -151,4 +170,3 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ error: 'Не удалось обработать данные студента' }, { status: 500 });
   }
 }
-

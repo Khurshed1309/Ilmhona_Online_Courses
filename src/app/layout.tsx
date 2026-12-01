@@ -1,8 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import '@fontsource-variable/manrope';
-import '@fontsource-variable/inter';
-import '@fontsource-variable/literata';
-import '@fontsource-variable/jetbrains-mono';
+import { nunito, mono } from './fonts';
 import './globals.css';
 import Navbar from '@/components/Navbar';
 import { ThemeProvider } from '@/components/ThemeProvider';
@@ -11,12 +8,12 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, inte
 
 export const metadata: Metadata = {
   title: 'Ilmhona — практика программирования',
-  description: 'Практические задачи по Python и C++ с автоматической проверкой кода.',
+  description: 'Практические задачи по Python с автоматической проверкой кода.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ru" suppressHydrationWarning>
+    <html className={`${nunito.variable} ${mono.variable}`} lang="ru" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{

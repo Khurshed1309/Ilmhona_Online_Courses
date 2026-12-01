@@ -1,13 +1,25 @@
 import { NextResponse } from 'next/server';
-import { cppRunnerBusy, runCppCode } from '@/lib/cpp-runner';
+import { runCppCode } from '@/lib/cpp-runner';
 import { getCurrentUser } from '@/lib/auth';
-import { pythonRunnerBusy, runPythonCode } from '@/lib/python-runner';
+import { runPythonCode } from '@/lib/python-runner';
+
+import { executionQueue } from '@/lib/execution-queue';
+import { executionResponse, executionJson } from '@/lib/execution-response';
+import type { ExecutionProgress } from '@/lib/execution-events';
 
 export const runtime = 'nodejs';
 
-export async function POST(req: Request) {
+export function POST(req: Request) {
+  return executionResponse(req, (progress, signal) => runCode(req, progress, signal));
+}
+
+async function runCode(req: Request, progress: ExecutionProgress, signal: AbortSignal) {
+  const started = performance.now();
   try {
-    if (!await getCurrentUser()) {
+    progress({ stage: 'auth' });
+    const user = await getCurrentUser();
+    const auth = performance.now() - started;
+    if (!user) {
       return NextResponse.json({ error: 'Войдите, чтобы запустить код.' }, { status: 401 });
     }
 
@@ -20,7 +32,10 @@ export async function POST(req: Request) {
     if (!request || typeof request !== 'object' || Array.isArray(request)) {
       return NextResponse.json({ error: 'Некорректный запрос запуска.' }, { status: 400 });
     }
-    const { code, input = '', language } = request;
+    const { code, input = '', language, expectedUserId } = request;
+    if (expectedUserId !== undefined && expectedUserId !== user.userId) {
+      return NextResponse.json({ error: 'Аккаунт изменился. Обновите страницу.' }, { status: 409 });
+    }
     if (language !== 'python' && language !== 'cpp') {
       return NextResponse.json({ error: 'Выберите поддерживаемый язык.' }, { status: 400 });
     }
@@ -31,16 +46,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Слишком большой код или ввод.' }, { status: 400 });
     }
 
-    if (language === 'python') {
-      if (pythonRunnerBusy()) {
-        return NextResponse.json({ error: 'Среда запуска занята. Повторите через несколько секунд.' }, { status: 429 });
-      }
-      return NextResponse.json(await runPythonCode(code, input));
-    }
-    if (cppRunnerBusy() || pythonRunnerBusy()) {
-      return NextResponse.json({ error: 'Среда запуска занята. Повторите через несколько секунд.' }, { status: 429 });
-    }
-    return NextResponse.json(await runCppCode(code, input));
+    const enqueued = performance.now();
+    const response = await executionQueue.schedule(user.userId, signal, progress, async () => {
+      const queue = performance.now() - enqueued;
+      const options = { owner: user.userId, progress, signal };
+      const result = await (language === 'python' ? runPythonCode(code, input, 4500, options) : runCppCode(code, input, options));
+      return executionJson(result, { auth, queue, total: performance.now() - started });
+    });
+    return response ?? NextResponse.json({ error: 'Очередь запуска занята. Повторите через несколько секунд.' }, { status: 429 });
   } catch {
     return NextResponse.json({ error: 'Не удалось запустить программу. Повторите попытку.' }, { status: 500 });
   }

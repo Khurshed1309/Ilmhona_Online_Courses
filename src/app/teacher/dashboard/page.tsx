@@ -1,10 +1,13 @@
 'use client';
 
+import StudyMetrics from '@/components/StudyMetrics';
+import { studyPercent, type StudyCounts } from '@/lib/study-metrics';
+
 import PageSkeleton from '@/components/PageSkeleton';
 import LoadError from '@/components/LoadError';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Check, Copy } from 'lucide-react';
+import { ArrowRight, Check, Copy, UsersRound } from 'lucide-react';
 import StudentDetailModal from '@/components/StudentDetailModal';
 import { initials } from '@/lib/format';
 import s from './teacher.module.css';
@@ -54,8 +57,9 @@ export default function TeacherDashboardPage() {
 
   return (
     <div className="page">
-      <div className="page-head">
+      <div className={`page-head ${s.header}`}>
         <div>
+          <span className={s.eyebrow}><UsersRound size={17} aria-hidden /> Кабинет преподавателя</span>
           <h1 className="h1">{data?.group?.name || 'Учебная группа'}</h1>
         </div>
         {code && <div className={s.invite}>
@@ -80,26 +84,27 @@ export default function TeacherDashboardPage() {
       {error && <LoadError message={error} onRetry={() => setAttempt(value => value + 1)} />}
       {loading && <PageSkeleton label="Загрузка успеваемости" variant="table" />}
       {!loading && !error && <>
-      <dl className="statistics">
+      <dl className={`statistics ${s.overview}`}>
         <div>
           <dt>Студентов</dt>
           <dd>{data?.totalStudents || 0}</dd>
         </div>
         <div>
-          <dt>Средний прогресс</dt>
-          <dd>{data?.avgProgress || 0}<small>%</small></dd>
+          <dt>Средний прогресс по всем шагам</dt>
+          <dd>{students.length ? Math.round(students.reduce((sum, student) => sum + (student.study ? studyPercent(student.study.completedAll, student.study.allSteps) : student.percent), 0) / students.length * 10) / 10 : 0}<small>%</small></dd>
         </div>
         <div>
           <dt>Решено задач</dt>
           <dd>{data?.totalSolvedTasks || 0}</dd>
         </div>
         <div>
-          <dt>Пройдено этапов</dt>
+          <dt>Зачтено доступных шагов</dt>
           <dd>{data?.totalCompletedSteps || 0}<small> / {data?.totalStudentSteps || 0}</small></dd>
         </div>
       </dl>
+      {data?.study && <p className="muted">Доступно для прохождения: {data.study.availableSteps} из {data.study.allSteps} шагов · без проверки: {data.study.unavailableExercises}</p>}
 
-      <section>
+      <section className={s.students}>
         <div className={s.listHead}>
           <div>
             <h2 className="h2">Студенты</h2>
@@ -123,8 +128,8 @@ export default function TeacherDashboardPage() {
                   </span>
                   {st.isLagging && <span className={s.attention}>Отстаёт</span>}
                   <span className={s.progressCol}>
-                    <span className="progress progress-thin progress-success"><span style={{ width: `${st.percent}%` }} /></span>
-                    <small><b className="num">{st.completedLessons}</b> из {data?.totalLessons ?? 0} уроков · {st.percent}%</small>
+                    <span className="progress progress-thin progress-success"><span style={{ width: `${st.study ? studyPercent(st.study.completedAll, st.study.allSteps) : st.percent}%` }} /></span>
+                    <StudyMetrics study={st.study} />
                   </span>
                 </button>
               </li>

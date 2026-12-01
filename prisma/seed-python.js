@@ -11,6 +11,13 @@ const additionalLessons = modules.flatMap(module => module.lessons.map(lesson =>
 async function seedPython(prisma, {
   ifMissing = false, startup = false, legacy = process.env.PYTHON_CURRICULUM === 'legacy',
 } = {}) {
+  // Make publication an explicit deployment choice. Ordinary startup never swaps course IDs.
+  const config = process.env.PYTHON_CURRICULUM;
+  if (config === 'stepik' || config === 'ilmhona') {
+    const { seedStepik } = require('./seed-stepik');
+    if (config === 'stepik') return seedStepik(prisma, { activate: true });
+    await seedStepik(prisma, { rollback: true });
+  }
   const revision = legacy ? legacyModules : modules;
   const courseData = {
     slug,
@@ -26,7 +33,7 @@ async function seedPython(prisma, {
   return prisma.$transaction(async db => {
     await db.$queryRaw`SELECT pg_advisory_xact_lock(714128410362214051)::text`;
     const existingCourse = await db.course.findUnique({ where: { slug }, select: { id: true } });
-    if (ifMissing && existingCourse) return false;
+    if (existingCourse?.id === 'stepik-58852-course' || (ifMissing && existingCourse)) return false;
     const marker = legacy ? legacyMarker : currentMarker;
     if (startup && existingCourse && await db.lessonStep.findFirst({
       where: { id: marker, orderIndex: { gte: 0 }, lesson: { module: { courseId: existingCourse.id } } },

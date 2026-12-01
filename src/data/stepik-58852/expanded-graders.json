@@ -1,0 +1,4065 @@
+{
+  "1019986": {
+    "solution": "a=int(input())\nprint('Объем =',a**3)\nprint('Площадь полной поверхности =',6*a*a)\n",
+    "tests": [
+      [
+        "1",
+        "Объем = 1\nПлощадь полной поверхности = 6"
+      ],
+      [
+        "12",
+        "Объем = 1728\nПлощадь полной поверхности = 864"
+      ]
+    ]
+  },
+  "1094359": {
+    "solution": "n,k=int(input()),int(input())\nprint('YES' if k>n else 'NO' if k<n else \"Don't know\")\n",
+    "tests": [
+      [
+        "1\n2",
+        "YES"
+      ],
+      [
+        "2\n2",
+        "Don't know"
+      ],
+      [
+        "3\n1",
+        "NO"
+      ]
+    ]
+  },
+  "1000458": {
+    "solution": "s=set(map(int,[input(),input(),input()]))\nprint({1:'Равносторонний',2:'Равнобедренный',3:'Разносторонний'}[len(s)])\n",
+    "tests": [
+      [
+        "7\n7\n7",
+        "Равносторонний"
+      ],
+      [
+        "4\n5\n6",
+        "Разносторонний"
+      ],
+      [
+        "7\n6\n7",
+        "Равнобедренный"
+      ]
+    ]
+  },
+  "1018276": {
+    "solution": "print(sorted(int(input()) for _ in range(3))[1])\n",
+    "tests": [
+      [
+        "0\n8\n-11",
+        "0"
+      ],
+      [
+        "7\n3\n5",
+        "5"
+      ]
+    ]
+  },
+  "1000460": {
+    "solution": "month=int(input())\nprint(28 if month==2 else 30 if month in (4,6,9,11) else 31)\n",
+    "tests": [
+      [
+        "2",
+        "28"
+      ],
+      [
+        "11",
+        "30"
+      ],
+      [
+        "8",
+        "31"
+      ]
+    ]
+  },
+  "1007308": {
+    "solution": "n=int(input())\nprint('Легкий вес' if n<60 else 'Первый полусредний вес' if n<64 else 'Полусредний вес')\n",
+    "tests": [
+      [
+        "59",
+        "Легкий вес"
+      ],
+      [
+        "60",
+        "Первый полусредний вес"
+      ],
+      [
+        "64",
+        "Полусредний вес"
+      ],
+      [
+        "68",
+        "Полусредний вес"
+      ]
+    ]
+  },
+  "1007306": {
+    "solution": "a,b,op=int(input()),int(input()),input()\nif op=='+': print(a+b)\nelif op=='-': print(a-b)\nelif op=='*': print(a*b)\nelif op=='/': print(a/b if b else 'На ноль делить нельзя!')\nelse: print('Неверная операция')\n",
+    "tests": [
+      [
+        "1\n2\n/",
+        "0.5"
+      ],
+      [
+        "9\n0\n/",
+        "На ноль делить нельзя!"
+      ],
+      [
+        "2\n3\n%",
+        "Неверная операция"
+      ],
+      [
+        "2\n8\n-",
+        "-6"
+      ]
+    ]
+  },
+  "1018051": {
+    "solution": "a,b=input(),input()\ncolors={'красный','желтый','синий'}\nmixtures={frozenset(('красный','синий')):'фиолетовый',frozenset(('красный','желтый')):'оранжевый',frozenset(('синий','желтый')):'зеленый'}\nprint('ошибка цвета' if a not in colors or b not in colors else a if a==b else mixtures[frozenset((a,b))])\n",
+    "tests": [
+      [
+        "желтый\nжелтый",
+        "желтый"
+      ],
+      [
+        "синий\nжелтый",
+        "зеленый"
+      ],
+      [
+        "синий\nкрасный",
+        "фиолетовый"
+      ],
+      [
+        "Красный\nсиний",
+        "ошибка цвета"
+      ]
+    ]
+  },
+  "1018052": {
+    "solution": "a=int(input())\nprint('ошибка ввода' if not 0<=a<=36 else 'зеленый' if a==0 else 'красный' if (a%2==1)==(a<=10 or 19<=a<=28) else 'черный')\n",
+    "tests": [
+      [
+        "-1",
+        "ошибка ввода"
+      ],
+      [
+        "10",
+        "черный"
+      ],
+      [
+        "11",
+        "черный"
+      ],
+      [
+        "18",
+        "красный"
+      ],
+      [
+        "19",
+        "красный"
+      ],
+      [
+        "28",
+        "черный"
+      ],
+      [
+        "29",
+        "черный"
+      ],
+      [
+        "36",
+        "красный"
+      ],
+      [
+        "37",
+        "ошибка ввода"
+      ]
+    ]
+  },
+  "1018277": {
+    "solution": "a,b,c,d=(int(input()) for _ in range(4))\nlo,hi=max(a,c),min(b,d)\nif lo<hi: print(lo,hi)\nelif lo==hi: print(lo)\nelse: print('пустое множество')\n",
+    "tests": [
+      [
+        "0\n1\n1\n2",
+        "1"
+      ],
+      [
+        "-9\n0\n1\n2",
+        "пустое множество"
+      ],
+      [
+        "-2\n3\n-1\n2",
+        "-1 2"
+      ]
+    ]
+  },
+  "1007288": {
+    "solution": "print('YES' if int(input())%100==0 else 'NO')\n",
+    "tests": [
+      [
+        "100",
+        "YES"
+      ],
+      [
+        "101",
+        "NO"
+      ],
+      [
+        "9001",
+        "NO"
+      ]
+    ]
+  },
+  "1006386": {
+    "solution": "a,b,c,d=(int(input()) for _ in range(4))\nprint('YES' if (a+b-c-d)%2==0 else 'NO')\n",
+    "tests": [
+      [
+        "1\n1\n8\n8",
+        "YES"
+      ],
+      [
+        "1\n1\n1\n2",
+        "NO"
+      ]
+    ]
+  },
+  "1006504": {
+    "solution": "n=int(input())\nprint('YES' if input()=='f' and 10<=n<=15 else 'NO')\n",
+    "tests": [
+      [
+        "9\nf",
+        "NO"
+      ],
+      [
+        "10\nf",
+        "YES"
+      ],
+      [
+        "15\nf",
+        "YES"
+      ],
+      [
+        "16\nf",
+        "NO"
+      ],
+      [
+        "12\nm",
+        "NO"
+      ]
+    ]
+  },
+  "1018275": {
+    "solution": "n=int(input())\nprint(('I II III IV V VI VII VIII IX X'.split())[n-1] if 1<=n<=10 else 'ошибка')\n",
+    "tests": [
+      [
+        "0",
+        "ошибка"
+      ],
+      [
+        "4",
+        "IV"
+      ],
+      [
+        "9",
+        "IX"
+      ],
+      [
+        "10",
+        "X"
+      ],
+      [
+        "11",
+        "ошибка"
+      ]
+    ]
+  },
+  "1007890": {
+    "solution": "n=int(input())\nprint('YES' if n%2 or 6<=n<=20 else 'NO')\n",
+    "tests": [
+      [
+        "5",
+        "YES"
+      ],
+      [
+        "6",
+        "YES"
+      ],
+      [
+        "20",
+        "YES"
+      ],
+      [
+        "22",
+        "NO"
+      ]
+    ]
+  },
+  "1006515": {
+    "solution": "a,b,c,d=(int(input()) for _ in range(4))\nprint('YES' if abs(a-c)==abs(b-d) else 'NO')\n",
+    "tests": [
+      [
+        "1\n8\n8\n1",
+        "YES"
+      ],
+      [
+        "1\n8\n7\n1",
+        "NO"
+      ]
+    ]
+  },
+  "1017827": {
+    "solution": "a,b,c,d=(int(input()) for _ in range(4))\nprint('YES' if sorted((abs(a-c),abs(b-d)))==[1,2] else 'NO')\n",
+    "tests": [
+      [
+        "1\n1\n3\n2",
+        "YES"
+      ],
+      [
+        "1\n1\n2\n3",
+        "YES"
+      ],
+      [
+        "1\n1\n2\n2",
+        "NO"
+      ]
+    ]
+  },
+  "1006513": {
+    "solution": "a,b,c,d=(int(input()) for _ in range(4))\nprint('YES' if a==c or b==d or abs(a-c)==abs(b-d) else 'NO')\n",
+    "tests": [
+      [
+        "1\n1\n8\n1",
+        "YES"
+      ],
+      [
+        "1\n1\n8\n8",
+        "YES"
+      ],
+      [
+        "1\n1\n2\n3",
+        "NO"
+      ]
+    ]
+  },
+  "1009126": {
+    "solution": "print(float(input())*float(input())/2)\n",
+    "tests": [
+      [
+        "1.25\n4",
+        "2.5"
+      ],
+      [
+        "7\n3",
+        "10.5"
+      ]
+    ],
+    "numeric": true
+  },
+  "1009125": {
+    "solution": "s,v,w=(float(input()) for _ in range(3))\nprint(s/(v+w))\n",
+    "tests": [
+      [
+        "1\n0.5\n0.5",
+        "1.0"
+      ],
+      [
+        "120\n24\n36",
+        "2.0"
+      ]
+    ],
+    "numeric": true
+  },
+  "1009263": {
+    "solution": "n=float(input())\nprint(1/n if n else 'Обратного числа не существует')\n",
+    "tests": [
+      [
+        "0",
+        "Обратного числа не существует"
+      ],
+      [
+        "-0.125",
+        "-8.0"
+      ],
+      [
+        "1.25",
+        "0.8"
+      ]
+    ],
+    "numeric": true
+  },
+  "1009214": {
+    "solution": "print((float(input())-32)*5/9)\n",
+    "tests": [
+      [
+        "32",
+        "0.0"
+      ],
+      [
+        "-40",
+        "-40.0"
+      ],
+      [
+        "212",
+        "100.0"
+      ]
+    ],
+    "numeric": true
+  },
+  "1040086": {
+    "solution": "n=int(input())\nprint(n*10.5 if n<=2 else 21+4*(n-2))\n",
+    "tests": [
+      [
+        "2",
+        "21.0"
+      ],
+      [
+        "3",
+        "25"
+      ],
+      [
+        "12",
+        "61"
+      ]
+    ],
+    "numeric": true
+  },
+  "1009123": {
+    "solution": "from decimal import Decimal\nx=Decimal(input())\nprint(x-int(x))\n",
+    "tests": [
+      [
+        "19.000001",
+        "0.000001"
+      ],
+      [
+        "99.999",
+        "0.999"
+      ],
+      [
+        "4.0",
+        "0.0"
+      ]
+    ],
+    "numeric": true
+  },
+  "1009128": {
+    "solution": "from decimal import Decimal\nprint(int(Decimal(input())*10)%10)\n",
+    "tests": [
+      [
+        "1.999999999",
+        "9"
+      ],
+      [
+        "10.04004",
+        "0"
+      ],
+      [
+        "2.3",
+        "3"
+      ]
+    ]
+  },
+  "1009252": {
+    "solution": "a=[int(input()) for _ in range(5)]\nprint('Наименьшее число =',min(a))\nprint('Наибольшее число =',max(a))\n",
+    "tests": [
+      [
+        "-7\n14\n14\n0\n-8",
+        "Наименьшее число = -8\nНаибольшее число = 14"
+      ]
+    ]
+  },
+  "1009253": {
+    "solution": "print(sum(abs(float(input())) for _ in range(5)))\n",
+    "tests": [
+      [
+        "0\n-1.25\n1.25\n-10\n0.5",
+        "13.0"
+      ]
+    ],
+    "numeric": true
+  },
+  "1009271": {
+    "solution": "a,b,c=sorted(map(int,input()))\nprint('Число интересное' if c-a==b else 'Число неинтересное')\n",
+    "tests": [
+      [
+        "202",
+        "Число интересное"
+      ],
+      [
+        "111",
+        "Число неинтересное"
+      ],
+      [
+        "321",
+        "Число интересное"
+      ]
+    ]
+  },
+  "1009270": {
+    "solution": "for n in sorted((int(input()) for _ in range(3)),reverse=True): print(n)\n",
+    "tests": [
+      [
+        "-1\n0\n-1",
+        "0\n-1\n-1"
+      ]
+    ]
+  },
+  "1018599": {
+    "solution": "a,b,c,d=(int(input()) for _ in range(4))\nprint(abs(a-c)+abs(b-d))\n",
+    "tests": [
+      [
+        "-3\n4\n-3\n4",
+        "0"
+      ],
+      [
+        "-3\n4\n2\n-5",
+        "14"
+      ]
+    ]
+  },
+  "1021126": {
+    "solution": "print('\"Python is a great language!\", said Fred. \"I don\\'t ever remember having this much fun before.\"')\n",
+    "tests": [
+      [
+        "",
+        "\"Python is a great language!\", said Fred. \"I don't ever remember having this much fun before.\""
+      ]
+    ]
+  },
+  "1009359": {
+    "solution": "a,b=input(),input()\nprint(f'Hello {a} {b}! You have just delved into Python')\n",
+    "tests": [
+      [
+        "Ада\nЛавлейс",
+        "Hello Ада Лавлейс! You have just delved into Python"
+      ],
+      [
+        "Mary Jane\nWatson",
+        "Hello Mary Jane Watson! You have just delved into Python"
+      ]
+    ]
+  },
+  "1009265": {
+    "solution": "s=input()\nprint(f'Футбольная команда {s} имеет длину {len(s)} символов')\n",
+    "tests": [
+      [
+        "Реал Мадрид",
+        "Футбольная команда Реал Мадрид имеет длину 11 символов"
+      ],
+      [
+        "A",
+        "Футбольная команда A имеет длину 1 символов"
+      ]
+    ]
+  },
+  "1009281": {
+    "solution": "a=[input() for _ in range(3)]\nprint(min(a,key=len),max(a,key=len),sep='\\n')\n",
+    "tests": [
+      [
+        "Уфа\nПермь\nРио-де-Жанейро",
+        "Уфа\nРио-де-Жанейро"
+      ],
+      [
+        "Нижний Новгород\nОмск\nМосква",
+        "Омск\nНижний Новгород"
+      ]
+    ]
+  },
+  "1009273": {
+    "solution": "a,b,c=sorted(len(input()) for _ in range(3))\nprint('YES' if a+c==2*b else 'NO')\n",
+    "tests": [
+      [
+        "а\nбб\nввв",
+        "YES"
+      ],
+      [
+        "а\nбб\nвввв",
+        "NO"
+      ],
+      [
+        "да\nон\nмы",
+        "YES"
+      ]
+    ]
+  },
+  "1019096": {
+    "solution": "print('YES' if 'синий' in input() else 'NO')\n",
+    "tests": [
+      [
+        "синийсиний",
+        "YES"
+      ],
+      [
+        "Синий",
+        "NO"
+      ],
+      [
+        "сини",
+        "NO"
+      ]
+    ]
+  },
+  "1009295": {
+    "solution": "s=input()\nprint('YES' if 'суббота' in s or 'воскресенье' in s else 'NO')\n",
+    "tests": [
+      [
+        "сегодня воскресенье",
+        "YES"
+      ],
+      [
+        "суббота",
+        "YES"
+      ],
+      [
+        "Суббота",
+        "NO"
+      ]
+    ]
+  },
+  "1009305": {
+    "solution": "s=input()\nprint('YES' if '@' in s and '.' in s else 'NO')\n",
+    "tests": [
+      [
+        "@.",
+        "YES"
+      ],
+      [
+        "only@",
+        "NO"
+      ],
+      [
+        "only.dot",
+        "NO"
+      ]
+    ]
+  },
+  "1009118": {
+    "solution": "from math import pi\nr=float(input())\nprint(pi*r*r,2*pi*r,sep='\\n')\n",
+    "tests": [
+      [
+        "0.125",
+        "0.04908738521234052\n0.7853981633974483"
+      ],
+      [
+        "4.25",
+        "56.745017305465645\n26.703537555513243"
+      ]
+    ],
+    "numeric": true
+  },
+  "1025580": {
+    "solution": "from math import floor,ceil\nn=float(input())\nprint(floor(n)+ceil(n))\n",
+    "tests": [
+      [
+        "-2.1",
+        "-5"
+      ],
+      [
+        "-2",
+        "-4"
+      ],
+      [
+        "0.1",
+        "1"
+      ]
+    ]
+  },
+  "1009120": {
+    "solution": "from math import hypot\na,b,c,d=(float(input()) for _ in range(4))\nprint(hypot(a-c,b-d))\n",
+    "tests": [
+      [
+        "0\n0\n0\n0",
+        "0.0"
+      ],
+      [
+        "-1\n-2\n2\n2",
+        "5.0"
+      ]
+    ],
+    "numeric": true
+  },
+  "1025540": {
+    "solution": "from math import cos,sin,tan,radians\na=radians(float(input()))\nprint(sin(a)+cos(a)+tan(a)**2)\n",
+    "tests": [
+      [
+        "0",
+        "1.0"
+      ],
+      [
+        "-30",
+        "0.6993587371177721"
+      ],
+      [
+        "45",
+        "2.414213562373095"
+      ]
+    ],
+    "numeric": true
+  },
+  "1111059": {
+    "solution": "from math import pi,tan\nn,a=int(input()),float(input())\nprint(n*a*a/(4*tan(pi/n)))\n",
+    "tests": [
+      [
+        "4\n2.0",
+        "4.000000000000001"
+      ],
+      [
+        "6\n0.5",
+        "0.649519052838329"
+      ]
+    ],
+    "numeric": true
+  },
+  "1009119": {
+    "solution": "from math import sqrt\na,b=float(input()),float(input())\nprint((a+b)/2,sqrt(a*b),2*a*b/(a+b),sqrt((a*a+b*b)/2),sep='\\n')\n",
+    "tests": [
+      [
+        "1\n1",
+        "1.0\n1.0\n1.0\n1.0"
+      ],
+      [
+        "4\n9",
+        "6.5\n6.0\n5.538461538461538\n6.96419413859206"
+      ]
+    ],
+    "numeric": true
+  },
+  "1103842": {
+    "solution": "from math import sqrt\na,b,c=(float(input()) for _ in range(3))\nd=b*b-4*a*c\nif d<0: print('Нет корней')\nelif d==0: print(-b/(2*a))\nelse: print(*sorted(((-b-sqrt(d))/(2*a),(-b+sqrt(d))/(2*a))),sep='\\n')\n",
+    "tests": [
+      [
+        "1\n0\n1",
+        "Нет корней"
+      ],
+      [
+        "-1\n0\n4",
+        "-2.0\n2.0"
+      ],
+      [
+        "2\n0\n0",
+        "-0.0"
+      ]
+    ],
+    "numeric": true
+  },
+  "1016856": {
+    "solution": "for _ in range(10): print('Python is awesome!')\n",
+    "tests": [
+      [
+        "",
+        "Python is awesome!\nPython is awesome!\nPython is awesome!\nPython is awesome!\nPython is awesome!\nPython is awesome!\nPython is awesome!\nPython is awesome!\nPython is awesome!\nPython is awesome!"
+      ]
+    ]
+  },
+  "1016796": {
+    "solution": "for _ in range(6): print('AAA')\nfor _ in range(5): print('BBBB')\nprint('E')\nfor _ in range(9): print('TTTTT')\nprint('G')\n",
+    "tests": [
+      [
+        "",
+        "AAA\nAAA\nAAA\nAAA\nAAA\nAAA\nBBBB\nBBBB\nBBBB\nBBBB\nBBBB\nE\nTTTTT\nTTTTT\nTTTTT\nTTTTT\nTTTTT\nTTTTT\nTTTTT\nTTTTT\nTTTTT\nG"
+      ]
+    ],
+    "rules": [
+      "for3"
+    ]
+  },
+  "1016799": {
+    "solution": "s,n=input(),int(input())\nfor _ in range(n): print(s)\n",
+    "tests": [
+      [
+        "Привет!\n1",
+        "Привет!"
+      ],
+      [
+        " Два пробела  \n3",
+        " Два пробела  \n Два пробела  \n Два пробела  "
+      ]
+    ]
+  },
+  "1016795": {
+    "solution": "for _ in range(int(input())): print('*'*19)\n",
+    "tests": [
+      [
+        "2",
+        "*******************\n*******************"
+      ],
+      [
+        "20",
+        "*******************\n*******************\n*******************\n*******************\n*******************\n*******************\n*******************\n*******************\n*******************\n*******************\n*******************\n*******************\n*******************\n*******************\n*******************\n*******************\n*******************\n*******************\n*******************\n*******************"
+      ]
+    ]
+  },
+  "1016804": {
+    "solution": "s=input()\nfor i in range(10): print(i,s)\n",
+    "tests": [
+      [
+        "Привет",
+        "0 Привет\n1 Привет\n2 Привет\n3 Привет\n4 Привет\n5 Привет\n6 Привет\n7 Привет\n8 Привет\n9 Привет"
+      ],
+      [
+        "  текст  ",
+        "0   текст  \n1   текст  \n2   текст  \n3   текст  \n4   текст  \n5   текст  \n6   текст  \n7   текст  \n8   текст  \n9   текст  "
+      ]
+    ]
+  },
+  "1016800": {
+    "solution": "for i in range(int(input())+1): print(f'Квадрат числа {i} равен {i*i}')\n",
+    "tests": [
+      [
+        "1",
+        "Квадрат числа 0 равен 0\nКвадрат числа 1 равен 1"
+      ],
+      [
+        "11",
+        "Квадрат числа 0 равен 0\nКвадрат числа 1 равен 1\nКвадрат числа 2 равен 4\nКвадрат числа 3 равен 9\nКвадрат числа 4 равен 16\nКвадрат числа 5 равен 25\nКвадрат числа 6 равен 36\nКвадрат числа 7 равен 49\nКвадрат числа 8 равен 64\nКвадрат числа 9 равен 81\nКвадрат числа 10 равен 100\nКвадрат числа 11 равен 121"
+      ]
+    ]
+  },
+  "1016802": {
+    "solution": "for i in range(int(input()),0,-1): print('*'*i)\n",
+    "tests": [
+      [
+        "2",
+        "**\n*"
+      ],
+      [
+        "8",
+        "********\n*******\n******\n*****\n****\n***\n**\n*"
+      ]
+    ]
+  },
+  "1039692": {
+    "solution": "m,p,n=(int(input()) for _ in range(3))\nsize=float(m)\nfor i in range(1,n+1):\n    print(i,size)\n    size+=size*p/100\n",
+    "tests": [
+      [
+        "3\n25\n1",
+        "1 3.0"
+      ],
+      [
+        "8\n50\n4",
+        "1 8.0\n2 12.0\n3 18.0\n4 27.0"
+      ]
+    ],
+    "numeric": true
+  },
+  "1017270": {
+    "solution": "a,b=int(input()),int(input())\nfor x in range(a,b+1): print(x)\n",
+    "tests": [
+      [
+        "8\n8",
+        "8"
+      ],
+      [
+        "1\n3",
+        "1\n2\n3"
+      ]
+    ]
+  },
+  "1017261": {
+    "solution": "a=int(input())\nfor x in range(1,11): print(f'{a} x {x} = {a*x}')\n",
+    "tests": [
+      [
+        "1",
+        "1 x 1 = 1\n1 x 2 = 2\n1 x 3 = 3\n1 x 4 = 4\n1 x 5 = 5\n1 x 6 = 6\n1 x 7 = 7\n1 x 8 = 8\n1 x 9 = 9\n1 x 10 = 10"
+      ],
+      [
+        "12",
+        "12 x 1 = 12\n12 x 2 = 24\n12 x 3 = 36\n12 x 4 = 48\n12 x 5 = 60\n12 x 6 = 72\n12 x 7 = 84\n12 x 8 = 96\n12 x 9 = 108\n12 x 10 = 120"
+      ]
+    ]
+  },
+  "1017264": {
+    "solution": "a,b=int(input()),int(input())\nfor x in range(a,b+1):\n    if x%17==0 or x%10==9 or x%15==0: print(x)\n",
+    "tests": [
+      [
+        "1\n2",
+        ""
+      ],
+      [
+        "15\n17",
+        "15\n17"
+      ],
+      [
+        "28\n30",
+        "29\n30"
+      ]
+    ]
+  },
+  "1017273": {
+    "solution": "a,b=int(input()),int(input())\nfor x in range(a,b-1,-1):\n    if x%2: print(x)\n",
+    "tests": [
+      [
+        "1\n-2",
+        "1\n-1"
+      ],
+      [
+        "4\n2",
+        "3"
+      ],
+      [
+        "2\n1",
+        "1"
+      ]
+    ]
+  },
+  "1017268": {
+    "solution": "a,b=int(input()),int(input())\nstep=1 if a<=b else -1\nfor x in range(a,b+step,step): print(x)\n",
+    "tests": [
+      [
+        "3\n3",
+        "3"
+      ],
+      [
+        "1\n-2",
+        "1\n0\n-1\n-2"
+      ],
+      [
+        "-2\n1",
+        "-2\n-1\n0\n1"
+      ]
+    ]
+  },
+  "1034477": {
+    "solution": "a,b=int(input()),int(input())\nprint(sum(abs(n**3)%10 in (4,9) for n in range(a,b+1)))\n",
+    "tests": [
+      [
+        "0\n1",
+        "0"
+      ],
+      [
+        "4\n4",
+        "1"
+      ],
+      [
+        "1\n20",
+        "4"
+      ]
+    ]
+  },
+  "1037173": {
+    "solution": "print(sum(int(input()) for _ in range(int(input()))))\n",
+    "tests": [
+      [
+        "1\n-4",
+        "-4"
+      ],
+      [
+        "4\n5\n-9\n0\n4",
+        "0"
+      ]
+    ]
+  },
+  "1036596": {
+    "solution": "print(sum(n for n in range(1,int(input())+1) if n*n%10 in (2,5,8)))\n",
+    "tests": [
+      [
+        "4",
+        "0"
+      ],
+      [
+        "5",
+        "5"
+      ],
+      [
+        "25",
+        "45"
+      ]
+    ]
+  },
+  "1036519": {
+    "solution": "from math import factorial\nprint(factorial(int(input())))\n",
+    "tests": [
+      [
+        "1",
+        "1"
+      ],
+      [
+        "10",
+        "3628800"
+      ]
+    ]
+  },
+  "1036592": {
+    "solution": "from math import prod\nprint(prod(n for n in (int(input()) for _ in range(10)) if n))\n",
+    "tests": [
+      [
+        "0\n3\n0\n0\n0\n0\n0\n0\n0\n0",
+        "3"
+      ],
+      [
+        "0\n-5\n2\n0\n-2\n0\n3\n1\n0\n0",
+        "60"
+      ]
+    ]
+  },
+  "1034865": {
+    "solution": "n=int(input())\nprint(sum(d for d in range(1,n+1) if n%d==0))\n",
+    "tests": [
+      [
+        "1",
+        "1"
+      ],
+      [
+        "13",
+        "14"
+      ],
+      [
+        "36",
+        "91"
+      ]
+    ]
+  },
+  "1093872": {
+    "solution": "print('YES' if all(int(input())%2==0 for _ in range(10)) else 'NO')\n",
+    "tests": [
+      [
+        "0\n-2\n4\n6\n8\n10\n12\n14\n16\n18",
+        "YES"
+      ],
+      [
+        "2\n4\n6\n8\n10\n12\n14\n16\n18\n3",
+        "NO"
+      ]
+    ]
+  },
+  "1034864": {
+    "solution": "n=int(input())\nprint(sum(i if i%2 else -i for i in range(1,n+1)))\n",
+    "tests": [
+      [
+        "2",
+        "-1"
+      ],
+      [
+        "11",
+        "6"
+      ]
+    ]
+  },
+  "1036520": {
+    "solution": "a=sorted((int(input()) for _ in range(int(input()))),reverse=True)\nprint(a[0],a[1],sep='\\n')\n",
+    "tests": [
+      [
+        "2\n2\n1",
+        "2\n1"
+      ],
+      [
+        "4\n6\n4\n1\n5",
+        "6\n5"
+      ]
+    ]
+  },
+  "1039739": {
+    "solution": "n=int(input())\na,b=1,1\nout=[]\nfor _ in range(n):\n    out.append(a)\n    a,b=b,a+b\nprint(*out)\n",
+    "tests": [
+      [
+        "2",
+        "1 1"
+      ],
+      [
+        "9",
+        "1 1 2 3 5 8 13 21 34"
+      ]
+    ]
+  },
+  "1039636": {
+    "solution": "s=input()\nwhile s!='КОНЕЦ':\n    print(s)\n    s=input()\n",
+    "tests": [
+      [
+        "КОНЕЦ",
+        ""
+      ],
+      [
+        "конец\nКОНЕЦ",
+        "конец"
+      ]
+    ]
+  },
+  "1040673": {
+    "solution": "s=input()\nwhile s not in ('КОНЕЦ','конец'):\n    print(s)\n    s=input()\n",
+    "tests": [
+      [
+        "конец",
+        ""
+      ],
+      [
+        "Конец\nКОНЕЦ",
+        "Конец"
+      ]
+    ]
+  },
+  "1039633": {
+    "solution": "n=0\nwhile input() not in ('стоп','хватит','достаточно'): n+=1\nprint(n)\n",
+    "tests": [
+      [
+        "стоп",
+        "0"
+      ],
+      [
+        "a\nb\nхватит",
+        "2"
+      ]
+    ]
+  },
+  "1039634": {
+    "solution": "n=int(input())\nwhile n%7==0:\n    print(n)\n    n=int(input())\n",
+    "tests": [
+      [
+        "0\n1",
+        "0"
+      ],
+      [
+        "14\n21\n8",
+        "14\n21"
+      ]
+    ]
+  },
+  "1039694": {
+    "solution": "total=0\nn=int(input())\nwhile n>=0:\n    total+=n\n    n=int(input())\nprint(total)\n",
+    "tests": [
+      [
+        "-1",
+        "0"
+      ],
+      [
+        "0\n10\n-2",
+        "10"
+      ]
+    ]
+  },
+  "1039700": {
+    "solution": "count=0\nn=int(input())\nwhile 1<=n<=5:\n    count+=n==5\n    n=int(input())\nprint(count)\n",
+    "tests": [
+      [
+        "0",
+        "0"
+      ],
+      [
+        "2\n5\n5\n4\n6",
+        "2"
+      ]
+    ]
+  },
+  "8864600": {
+    "solution": "while True:\n    s=input()\n    if '_' not in s:\n        print(s)\n        break\n",
+    "tests": [
+      [
+        "@без_пробелов\n@русский",
+        "@русский"
+      ],
+      [
+        "@single",
+        "@single"
+      ]
+    ]
+  },
+  "8864608": {
+    "solution": "while input()!='Александра': pass\ncount=0\nwhile input()!='Левон': count+=1\nprint(count)\n",
+    "tests": [
+      [
+        "Александра\nЛевон",
+        "0"
+      ],
+      [
+        "Лев\nАлександра\nАлёна\nСергей\nЛевон",
+        "2"
+      ]
+    ]
+  },
+  "1098813": {
+    "solution": "n=int(input())\nanswer=0\nfor value in (25,10,5,1):\n    coins,n=divmod(n,value)\n    answer+=coins\nprint(answer)\n",
+    "tests": [
+      [
+        "1",
+        "1"
+      ],
+      [
+        "25",
+        "1"
+      ],
+      [
+        "26",
+        "2"
+      ],
+      [
+        "31",
+        "3"
+      ]
+    ]
+  },
+  "9096307": {
+    "solution": "a,b,c,d=(int(input()) for _ in range(4))\nfor minutes in range(a*60+b,c*60+d+1): print(f'{minutes//60:02}:{minutes%60:02}')\n",
+    "tests": [
+      [
+        "23\n58\n23\n59",
+        "23:58\n23:59"
+      ],
+      [
+        "0\n0\n0\n1",
+        "00:00\n00:01"
+      ]
+    ]
+  },
+  "1039722": {
+    "solution": "print(*input()[::-1],sep='\\n')\n",
+    "tests": [
+      [
+        "10",
+        "0\n1"
+      ],
+      [
+        "70400",
+        "0\n0\n4\n0\n7"
+      ]
+    ]
+  },
+  "1039764": {
+    "solution": "print(int(input()[::-1]))\n",
+    "tests": [
+      [
+        "10",
+        "1"
+      ],
+      [
+        "10400",
+        "401"
+      ]
+    ]
+  },
+  "1039735": {
+    "solution": "s=input()\nprint('Максимальная цифра равна',max(s))\nprint('Минимальная цифра равна',min(s))\n",
+    "tests": [
+      [
+        "11",
+        "Максимальная цифра равна 1\nМинимальная цифра равна 1"
+      ],
+      [
+        "901",
+        "Максимальная цифра равна 9\nМинимальная цифра равна 0"
+      ]
+    ]
+  },
+  "1039736": {
+    "solution": "from math import prod\na=list(map(int,input()))\nprint(sum(a),len(a),prod(a),sum(a)/len(a),a[0],a[0]+a[-1],sep='\\n')\n",
+    "tests": [
+      [
+        "1",
+        "1\n1\n1\n1.0\n1\n2"
+      ],
+      [
+        "1002",
+        "3\n4\n0\n0.75\n1\n3"
+      ]
+    ]
+  },
+  "1039732": {
+    "solution": "print(input()[1])\n",
+    "tests": [
+      [
+        "10",
+        "0"
+      ],
+      [
+        "73",
+        "3"
+      ],
+      [
+        "6055000",
+        "0"
+      ]
+    ]
+  },
+  "1040060": {
+    "solution": "print('YES' if len(set(input()))==1 else 'NO')\n",
+    "tests": [
+      [
+        "1",
+        "YES"
+      ],
+      [
+        "100",
+        "NO"
+      ],
+      [
+        "777",
+        "YES"
+      ]
+    ]
+  },
+  "1040059": {
+    "solution": "s=input()\nprint('YES' if all(a>=b for a,b in zip(s,s[1:])) else 'NO')\n",
+    "tests": [
+      [
+        "1",
+        "YES"
+      ],
+      [
+        "100",
+        "YES"
+      ],
+      [
+        "122",
+        "NO"
+      ],
+      [
+        "9980",
+        "YES"
+      ]
+    ]
+  },
+  "8863506": {
+    "solution": "digits=[d for d in input() if d in '02468']\nif digits:\n    for i,d in enumerate(digits,1): print(f'{i}-я четная цифра равна {d}')\nelse: print('Четных цифр в числе нет')\n",
+    "tests": [
+      [
+        "111",
+        "Четных цифр в числе нет"
+      ],
+      [
+        "2020",
+        "1-я четная цифра равна 2\n2-я четная цифра равна 0\n3-я четная цифра равна 2\n4-я четная цифра равна 0"
+      ],
+      [
+        "8",
+        "1-я четная цифра равна 8"
+      ]
+    ]
+  },
+  "1039718": {
+    "solution": "n=int(input())\nd=2\nwhile n%d: d+=1\nprint(d)\n",
+    "tests": [
+      [
+        "2",
+        "2"
+      ],
+      [
+        "97",
+        "97"
+      ],
+      [
+        "49",
+        "7"
+      ]
+    ]
+  },
+  "1043174": {
+    "solution": "for n in range(1,int(input())+1):\n    if 5<=n<=9 or 17<=n<=37 or 78<=n<=87: continue\n    print(n)\n",
+    "tests": [
+      [
+        "4",
+        "1\n2\n3\n4"
+      ],
+      [
+        "9",
+        "1\n2\n3\n4"
+      ],
+      [
+        "37",
+        "1\n2\n3\n4\n10\n11\n12\n13\n14\n15\n16"
+      ],
+      [
+        "88",
+        "1\n2\n3\n4\n10\n11\n12\n13\n14\n15\n16\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n88"
+      ]
+    ],
+    "rules": [
+      "continue"
+    ]
+  },
+  "1109041": {
+    "solution": "from math import prod\nprint(prod(map(int,input())))\n",
+    "tests": [
+      [
+        "7",
+        "7"
+      ],
+      [
+        "234",
+        "24"
+      ],
+      [
+        "102",
+        "0"
+      ]
+    ]
+  },
+  "1109049": {
+    "solution": "print(input()[0])\n",
+    "tests": [
+      [
+        "7",
+        "7"
+      ],
+      [
+        "700",
+        "7"
+      ],
+      [
+        "123890",
+        "1"
+      ]
+    ]
+  },
+  "1109023": {
+    "solution": "print(sum(n for n in (int(input()) for _ in range(7)) if n%2==0))\n",
+    "tests": [
+      [
+        "1\n1\n1\n1\n1\n1\n1",
+        "0"
+      ],
+      [
+        "-4\n0\n-2\n1\n7\n8\n9",
+        "2"
+      ]
+    ]
+  },
+  "1103840": {
+    "solution": "from math import prod\na=[n for n in (int(input()) for _ in range(10)) if n>=0]\nif a: print(len(a),prod(a),sep='\\n')\nelse: print('NO')\n",
+    "tests": [
+      [
+        "-1\n-2\n-3\n-4\n-5\n-6\n-7\n-8\n-9\n-10",
+        "NO"
+      ],
+      [
+        "-1\n-2\n-3\n-4\n-5\n-6\n-7\n-8\n7\n0",
+        "2\n0"
+      ]
+    ]
+  },
+  "1109035": {
+    "solution": "a=[d for d in input() if int(d)%3==0]\nprint(max(a) if a else 'NO')\n",
+    "tests": [
+      [
+        "10",
+        "0"
+      ],
+      [
+        "111",
+        "NO"
+      ],
+      [
+        "110",
+        "0"
+      ],
+      [
+        "3690",
+        "9"
+      ]
+    ]
+  },
+  "9096442": {
+    "solution": "s=input()\nwhile len(s)<10:\n    if len(s)%4==0: s+='x'\n    elif len(s)%5==0: s+='y'\n    else: s='z'+s\nprint('@'+s)\n",
+    "tests": [
+      [
+        "Женя",
+        "@zzzЖеняxyx"
+      ],
+      [
+        "Карамелька",
+        "@Карамелька"
+      ],
+      [
+        "12345678901",
+        "@12345678901"
+      ]
+    ]
+  },
+  "9096434": {
+    "solution": "total=long=0\nwhile True:\n    s=input()\n    total+=1\n    long+=len(s)>7\n    if s.endswith('11'): break\nprint(f'{long}/{total}')\n",
+    "tests": [
+      [
+        "11",
+        "0/1"
+      ],
+      [
+        "11111111",
+        "1/1"
+      ],
+      [
+        "1234567\n12345678\n211",
+        "1/3"
+      ]
+    ]
+  },
+  "1109021": {
+    "solution": "a=[n for n in (int(input()) for _ in range(10)) if n<0]\nif a: print(sum(a),max(a),sep='\\n')\nelse: print('NO')\n",
+    "tests": [
+      [
+        "0\n1\n2\n3\n4\n5\n6\n7\n8\n9",
+        "NO"
+      ],
+      [
+        "-1000000\n-999999\n-1\n0\n1\n2\n3\n4\n5\n6",
+        "-2000000\n-1"
+      ]
+    ]
+  },
+  "1046835": {
+    "solution": "n=int(input())\nfor _ in range(n): print(n,n,n)\n",
+    "tests": [
+      [
+        "1",
+        "1 1 1"
+      ],
+      [
+        "9",
+        "9 9 9\n9 9 9\n9 9 9\n9 9 9\n9 9 9\n9 9 9\n9 9 9\n9 9 9\n9 9 9"
+      ]
+    ]
+  },
+  "1047450": {
+    "solution": "for i in range(1,int(input())+1): print(i,i,i,i,i)\n",
+    "tests": [
+      [
+        "1",
+        "1 1 1 1 1"
+      ],
+      [
+        "9",
+        "1 1 1 1 1\n2 2 2 2 2\n3 3 3 3 3\n4 4 4 4 4\n5 5 5 5 5\n6 6 6 6 6\n7 7 7 7 7\n8 8 8 8 8\n9 9 9 9 9"
+      ]
+    ]
+  },
+  "1047695": {
+    "solution": "n=int(input())\nfor i in range(1,n+1):\n    for j in range(1,10): print(f'{i} + {j} = {i+j}')\n    if i!=n: print()\n",
+    "tests": [
+      [
+        "2",
+        "1 + 1 = 2\n1 + 2 = 3\n1 + 3 = 4\n1 + 4 = 5\n1 + 5 = 6\n1 + 6 = 7\n1 + 7 = 8\n1 + 8 = 9\n1 + 9 = 10\n\n2 + 1 = 3\n2 + 2 = 4\n2 + 3 = 5\n2 + 4 = 6\n2 + 5 = 7\n2 + 6 = 8\n2 + 7 = 9\n2 + 8 = 10\n2 + 9 = 11"
+      ],
+      [
+        "3",
+        "1 + 1 = 2\n1 + 2 = 3\n1 + 3 = 4\n1 + 4 = 5\n1 + 5 = 6\n1 + 6 = 7\n1 + 7 = 8\n1 + 8 = 9\n1 + 9 = 10\n\n2 + 1 = 3\n2 + 2 = 4\n2 + 3 = 5\n2 + 4 = 6\n2 + 5 = 7\n2 + 6 = 8\n2 + 7 = 9\n2 + 8 = 10\n2 + 9 = 11\n\n3 + 1 = 4\n3 + 2 = 5\n3 + 3 = 6\n3 + 4 = 7\n3 + 5 = 8\n3 + 6 = 9\n3 + 7 = 10\n3 + 8 = 11\n3 + 9 = 12"
+      ]
+    ]
+  },
+  "1040098": {
+    "solution": "for i in range(1,int(input())+1): print(str(i)*i)\n",
+    "tests": [
+      [
+        "1",
+        "1"
+      ],
+      [
+        "9",
+        "1\n22\n333\n4444\n55555\n666666\n7777777\n88888888\n999999999"
+      ]
+    ]
+  },
+  "1040097": {
+    "solution": "n=int(input())\nfor i in range(n): print('*'*min(i+1,n-i))\n",
+    "tests": [
+      [
+        "1",
+        "*"
+      ],
+      [
+        "7",
+        "*\n**\n***\n****\n***\n**\n*"
+      ]
+    ]
+  },
+  "1056217": {
+    "solution": "for i in range(1,int(input())+1): print(str(i)+'+'*sum(i%d==0 for d in range(1,i+1)))\n",
+    "tests": [
+      [
+        "1",
+        "1+"
+      ],
+      [
+        "9",
+        "1+\n2++\n3++\n4+++\n5++\n6++++\n7++\n8++++\n9+++"
+      ]
+    ]
+  },
+  "1098955": {
+    "solution": "k=1\nfor i in range(1,int(input())+1):\n    row=[]\n    for _ in range(i):\n        row.append(k)\n        k+=1\n    print(*row)\n",
+    "tests": [
+      [
+        "1",
+        "1"
+      ],
+      [
+        "6",
+        "1\n2 3\n4 5 6\n7 8 9 10\n11 12 13 14 15\n16 17 18 19 20 21"
+      ]
+    ],
+    "rules": [
+      "nested-for"
+    ]
+  },
+  "1101461": {
+    "solution": "from math import isqrt\na,b=int(input()),int(input())\nfor x in range(max(a,2),b+1):\n    if all(x%d for d in range(2,isqrt(x)+1)): print(x)\n",
+    "tests": [
+      [
+        "1\n2",
+        "2"
+      ],
+      [
+        "14\n16",
+        ""
+      ],
+      [
+        "47\n49",
+        "47"
+      ]
+    ]
+  },
+  "1094777": {
+    "solution": "from math import factorial\nprint(sum(factorial(i) for i in range(1,int(input())+1)))\n",
+    "tests": [
+      [
+        "1",
+        "1"
+      ],
+      [
+        "7",
+        "5913"
+      ]
+    ]
+  },
+  "9096464": {
+    "solution": "n,m=int(input()),int(input())\nfound=False\nfor a in range(1,n):\n    for b in range(1,n):\n        rest=m-a-3*b\n        c=rest//2\n        if rest%2==0 and 1<=c<n:\n            print(f'{a} + 3×{b} + 2×{c} = {m}')\n            found=True\nif not found: print('При заданных n и m решений не существует.')\n",
+    "tests": [
+      [
+        "2\n5",
+        "При заданных n и m решений не существует."
+      ],
+      [
+        "2\n6",
+        "1 + 3×1 + 2×1 = 6"
+      ],
+      [
+        "4\n10",
+        "1 + 3×1 + 2×3 = 10\n2 + 3×2 + 2×1 = 10\n3 + 3×1 + 2×2 = 10"
+      ]
+    ],
+    "unordered": true
+  },
+  "1056213": {
+    "solution": "from math import isqrt\ndef divisors(n):\n    return sum(d+(n//d if d*d!=n else 0) for d in range(1,isqrt(n)+1) if n%d==0)\na,b=int(input()),int(input())\nn=max(range(a,b+1),key=lambda n:(divisors(n),n))\nprint(n,divisors(n))\n",
+    "tests": [
+      [
+        "1\n2",
+        "2 3"
+      ],
+      [
+        "8\n9",
+        "8 15"
+      ],
+      [
+        "12\n30",
+        "30 72"
+      ]
+    ]
+  },
+  "1101420": {
+    "solution": "for i in range(1,int(input())+1): print(*range(1,i+1),*range(i-1,0,-1),sep='')\n",
+    "tests": [
+      [
+        "1",
+        "1"
+      ],
+      [
+        "6",
+        "1\n121\n12321\n1234321\n123454321\n12345654321"
+      ]
+    ]
+  },
+  "9272741": {
+    "solution": "n=int(input())\nfor h in range(24):\n    if h**n<60: print(f'{h:02d}:{h**n:02d}')\n    else: break\n",
+    "tests": [
+      [
+        "1",
+        "00:00\n01:01\n02:02\n03:03\n04:04\n05:05\n06:06\n07:07\n08:08\n09:09\n10:10\n11:11\n12:12\n13:13\n14:14\n15:15\n16:16\n17:17\n18:18\n19:19\n20:20\n21:21\n22:22\n23:23"
+      ],
+      [
+        "20",
+        "00:00\n01:01"
+      ]
+    ]
+  },
+  "1056216": {
+    "solution": "n=int(input())\nwhile n>9:\n    digit_sum=0\n    while n:\n        digit_sum+=n%10\n        n//=10\n    n=digit_sum\nprint(n)\n",
+    "tests": [
+      [
+        "9",
+        "9"
+      ],
+      [
+        "999999",
+        "9"
+      ],
+      [
+        "105",
+        "6"
+      ]
+    ],
+    "rules": [
+      "nested-while"
+    ]
+  },
+  "1109825": {
+    "solution": "print(sum(int(d) for d in input() if int(d)%2==0))\n",
+    "tests": [
+      [
+        "135",
+        "0"
+      ],
+      [
+        "280",
+        "10"
+      ],
+      [
+        "108",
+        "8"
+      ]
+    ]
+  },
+  "1109826": {
+    "solution": "count=0\nmaximum=None\nfor _ in range(8):\n    x=int(input())\n    if x%4==0:\n        count+=1\n        if maximum is None or maximum<x: maximum=x\nif count: print(count,maximum,sep='\\n')\nelse: print('NO')\n",
+    "tests": [
+      [
+        "1\n2\n3\n5\n6\n7\n9\n10",
+        "NO"
+      ],
+      [
+        "-8\n-4\n-16\n5\n6\n7\n8\n-20",
+        "5\n8"
+      ]
+    ]
+  },
+  "1109827": {
+    "solution": "count=0\nmaximum=None\nfor _ in range(4):\n    x=int(input())\n    if x%2:\n        count+=1\n        if maximum is None or maximum<x: maximum=x\nif count: print(count,maximum,sep='\\n')\nelse: print('NO')\n",
+    "tests": [
+      [
+        "2\n4\n6\n8",
+        "NO"
+      ],
+      [
+        "-9\n-13\n-13\n0",
+        "3\n-9"
+      ]
+    ]
+  },
+  "1016830": {
+    "solution": "n=int(input())\nprint('*'*19)\nfor _ in range(n-2): print('*'+' '*17+'*')\nprint('*'*19)\n",
+    "tests": [
+      [
+        "3",
+        "*******************\n*                 *\n*******************"
+      ],
+      [
+        "19",
+        "*******************\n*                 *\n*                 *\n*                 *\n*                 *\n*                 *\n*                 *\n*                 *\n*                 *\n*                 *\n*                 *\n*                 *\n*                 *\n*                 *\n*                 *\n*                 *\n*                 *\n*                 *\n*******************"
+      ]
+    ]
+  },
+  "1040706": {
+    "solution": "print(input()[2])\n",
+    "tests": [
+      [
+        "100",
+        "0"
+      ],
+      [
+        "123",
+        "3"
+      ]
+    ]
+  },
+  "1040707": {
+    "solution": "from math import prod\na=list(map(int,input()))\nprint(a.count(3),a.count(a[-1]),sum(n%2==0 for n in a),sum(n for n in a if n>5),prod(n for n in a if n>7),a.count(0)+a.count(5),sep='\\n')\n",
+    "tests": [
+      [
+        "1",
+        "0\n1\n0\n0\n1\n0"
+      ],
+      [
+        "30355780",
+        "2\n2\n3\n15\n8\n4"
+      ],
+      [
+        "899000",
+        "0\n3\n4\n26\n648\n3"
+      ]
+    ]
+  },
+  "1056729": {
+    "solution": "print(*input()[::2],sep='\\n')\n",
+    "tests": [
+      [
+        "а",
+        "а"
+      ],
+      [
+        "дом номер пять",
+        "д\nм\nн\nм\nр\nп\nт"
+      ]
+    ]
+  },
+  "1056845": {
+    "solution": "print(*input()[::-1],sep='\\n')\n",
+    "tests": [
+      [
+        "ё",
+        "ё"
+      ],
+      [
+        "Дом  Я",
+        "Я\n \n \nм\nо\nД"
+      ]
+    ]
+  },
+  "1111010": {
+    "solution": "a,b,c=input(),input(),input()\nprint(b[0]+a[0]+c[0])\n",
+    "tests": [
+      [
+        "Анна\nИванова\nОлеговна",
+        "ИАО"
+      ],
+      [
+        "A\nB\nC",
+        "BAC"
+      ]
+    ]
+  },
+  "9096477": {
+    "solution": "for i,s in enumerate(input(),1): print(f'{i}) {s}')\n",
+    "tests": [
+      [
+        "ёж",
+        "1) ё\n2) ж"
+      ],
+      [
+        "🙂",
+        "1) 🙂"
+      ]
+    ]
+  },
+  "1056713": {
+    "solution": "print(sum(map(int,input())))\n",
+    "tests": [
+      [
+        "908",
+        "17"
+      ],
+      [
+        "0001",
+        "1"
+      ]
+    ]
+  },
+  "1056701": {
+    "solution": "print('Цифра' if any(s.isdigit() for s in input()) else 'Цифр нет')\n",
+    "tests": [
+      [
+        "А1Б",
+        "Цифра"
+      ],
+      [
+        "hello world",
+        "Цифр нет"
+      ],
+      [
+        "0",
+        "Цифра"
+      ]
+    ]
+  },
+  "1056712": {
+    "solution": "s=input()\nprint(f'Символ + встречается {s.count(\"+\")} раз')\nprint(f'Символ * встречается {s.count(\"*\")} раз')\n",
+    "tests": [
+      [
+        "x",
+        "Символ + встречается 0 раз\nСимвол * встречается 0 раз"
+      ],
+      [
+        "++*+",
+        "Символ + встречается 3 раз\nСимвол * встречается 1 раз"
+      ]
+    ]
+  },
+  "1056844": {
+    "solution": "s=input()\nprint(sum(a==b for a,b in zip(s,s[1:])))\n",
+    "tests": [
+      [
+        "я",
+        "0"
+      ],
+      [
+        "aaaa",
+        "3"
+      ],
+      [
+        "ааббб",
+        "3"
+      ]
+    ]
+  },
+  "1056846": {
+    "solution": "s=input().lower()\nprint('Количество гласных букв равно',sum(c in 'ауоыиэяюёе' for c in s))\nprint('Количество согласных букв равно',sum(c in 'бвгджзйклмнпрстфхцчшщ' for c in s))\n",
+    "tests": [
+      [
+        "Ёж, Й, ь, ъ!",
+        "Количество гласных букв равно 1\nКоличество согласных букв равно 2"
+      ],
+      [
+        "АЭОЮЯЙ",
+        "Количество гласных букв равно 5\nКоличество согласных букв равно 1"
+      ]
+    ]
+  },
+  "1111009": {
+    "solution": "print(bin(int(input()))[2:])\n",
+    "tests": [
+      [
+        "1",
+        "1"
+      ],
+      [
+        "16",
+        "10000"
+      ],
+      [
+        "31",
+        "11111"
+      ]
+    ]
+  },
+  "1109094": {
+    "solution": "s=\"In 2010, someone paid 10k Bitcoin for two pizzas.\"\nprint(s[:12])\n",
+    "tests": [
+      [
+        "",
+        "In 2010, som"
+      ]
+    ],
+    "rules": [
+      "slice"
+    ]
+  },
+  "1109097": {
+    "solution": "s=\"In 2010, someone paid 10k Bitcoin for two pizzas.\"\nprint(s[-9:])\n",
+    "tests": [
+      [
+        "",
+        "o pizzas."
+      ]
+    ],
+    "rules": [
+      "slice"
+    ]
+  },
+  "1109095": {
+    "solution": "s=\"In 2010, someone paid 10k Bitcoin for two pizzas.\"\nprint(s[::7])\n",
+    "tests": [
+      [
+        "",
+        "I,n top"
+      ]
+    ],
+    "rules": [
+      "slice"
+    ]
+  },
+  "1109096": {
+    "solution": "s=\"In 2010, someone paid 10k Bitcoin for two pizzas.\"\nprint(s[::-1])\n",
+    "tests": [
+      [
+        "",
+        ".sazzip owt rof nioctiB k01 diap enoemos ,0102 nI"
+      ]
+    ],
+    "rules": [
+      "slice"
+    ]
+  },
+  "1111012": {
+    "solution": "s=input()\nprint('YES' if s==s[::-1] else 'NO')\n",
+    "tests": [
+      [
+        "а",
+        "YES"
+      ],
+      [
+        "воров",
+        "YES"
+      ],
+      [
+        "топот",
+        "YES"
+      ]
+    ]
+  },
+  "1113456": {
+    "solution": "s=input()\nm=(len(s)+1)//2\nprint(s[m:]+s[:m])\n",
+    "tests": [
+      [
+        "а",
+        "а"
+      ],
+      [
+        "абвгд",
+        "гдабв"
+      ],
+      [
+        "аб",
+        "ба"
+      ]
+    ]
+  },
+  "1056705": {
+    "solution": "print('YES' if all(w[0].isupper() for w in input().split()) else 'NO')\n",
+    "tests": [
+      [
+        "Ёж Жук",
+        "YES"
+      ],
+      [
+        "Анна иванова",
+        "NO"
+      ],
+      [
+        "А Б",
+        "YES"
+      ],
+      [
+        "АННА ИВАНОВА",
+        "YES"
+      ]
+    ]
+  },
+  "1056709": {
+    "solution": "print(input().swapcase())\n",
+    "tests": [
+      [
+        "ЁжИК",
+        "ёЖик"
+      ],
+      [
+        "@AB😀",
+        "@ab😀"
+      ]
+    ]
+  },
+  "1066001": {
+    "solution": "print('YES' if 'хорош' in input().lower() else 'NO')\n",
+    "tests": [
+      [
+        "ХОРОШИЙ!",
+        "YES"
+      ],
+      [
+        "хорошее",
+        "YES"
+      ],
+      [
+        "очень хороший",
+        "YES"
+      ]
+    ]
+  },
+  "1066059": {
+    "solution": "print(sum(c.islower() for c in input()))\n",
+    "tests": [
+      [
+        "ЁёabcЯ9",
+        "4"
+      ],
+      [
+        "1234",
+        "0"
+      ]
+    ]
+  },
+  "1113459": {
+    "solution": "print(len(input().split(' ')))\n",
+    "tests": [
+      [
+        "одно",
+        "1"
+      ],
+      [
+        "раз два три",
+        "3"
+      ]
+    ]
+  },
+  "1066069": {
+    "solution": "s=input().upper()\nfor char,label in zip('АГЦТ',('Аденин','Гуанин','Цитозин','Тимин')): print(f'{label}: {s.count(char)}')\n",
+    "tests": [
+      [
+        "аа",
+        "Аденин: 2\nГуанин: 0\nЦитозин: 0\nТимин: 0"
+      ],
+      [
+        "ГгЦцТтАа",
+        "Аденин: 2\nГуанин: 2\nЦитозин: 2\nТимин: 2"
+      ]
+    ]
+  },
+  "1111862": {
+    "solution": "print(sum(input().count('11')>=3 for _ in range(int(input()))))\n",
+    "tests": [
+      [
+        "3\n111\n1111\n11abc11",
+        "0"
+      ],
+      [
+        "1\n000",
+        "0"
+      ]
+    ]
+  },
+  "1066056": {
+    "solution": "print(sum(c.isdigit() for c in input()))\n",
+    "tests": [
+      [
+        "abc",
+        "0"
+      ],
+      [
+        "abc000",
+        "3"
+      ],
+      [
+        "0123456789",
+        "10"
+      ]
+    ]
+  },
+  "1066068": {
+    "solution": "print('YES' if input().endswith(('.com','.ru')) else 'NO')\n",
+    "tests": [
+      [
+        "x.ru",
+        "YES"
+      ],
+      [
+        "x.COM",
+        "NO"
+      ],
+      [
+        "x.com.ru@org",
+        "NO"
+      ]
+    ]
+  },
+  "1066058": {
+    "solution": "s=input()\nprint(max(reversed(s),key=s.count))\n",
+    "tests": [
+      [
+        "baab",
+        "b"
+      ],
+      [
+        "жжжя",
+        "ж"
+      ],
+      [
+        "aa bb",
+        "b"
+      ]
+    ]
+  },
+  "1121072": {
+    "solution": "s=input()\ni,j=s.find('f'),s.rfind('f')\nif i<0: print('NO')\nelif i==j: print(i)\nelse: print(i,j)\n",
+    "tests": [
+      [
+        "abc",
+        "NO"
+      ],
+      [
+        "f",
+        "0"
+      ],
+      [
+        "f0f1f",
+        "0 4"
+      ]
+    ]
+  },
+  "1121074": {
+    "solution": "s=input()\nprint(s[:s.index('h')]+s[s.rindex('h')+1:])\n",
+    "tests": [
+      [
+        "hh",
+        ""
+      ],
+      [
+        "ahbazhc",
+        "ac"
+      ]
+    ]
+  },
+  "1056955": {
+    "solution": "s=input()\nprint(len(s),s*3,s[0],s[:3],s[-3:],s[::-1],s[1:-1],sep='\\n')\n",
+    "tests": [
+      [
+        "ёж А",
+        "4\nёж Аёж Аёж А\nё\nёж \nж А\nА жё\nж "
+      ],
+      [
+        "абвг",
+        "4\nабвгабвгабвг\nа\nабв\nбвг\nгвба\nбв"
+      ]
+    ]
+  },
+  "1056953": {
+    "solution": "s=input()\nprint(s[2],s[-2],s[:5],s[:-2],s[::2],s[1::2],s[::-1],s[::-2],sep='\\n')\n",
+    "tests": [
+      [
+        "abcdef",
+        "c\ne\nabcde\nabcd\nace\nbdf\nfedcba\nfdb"
+      ],
+      [
+        "дом - кота",
+        "м\nт\nдом -\nдом - ко\nдм-кт\nо  оа\nаток - мод\nао  о"
+      ]
+    ]
+  },
+  "5297142": {
+    "solution": "for i in range(1,int(input())+1):\n    s=input()\n    print(f'{i}: {s if s.strip() else \"COMMENT SHOULD BE DELETED\"}')\n",
+    "tests": [
+      [
+        "4\n\n \n  ёж \nконец",
+        "1: COMMENT SHOULD BE DELETED\n2: COMMENT SHOULD BE DELETED\n3:   ёж \n4: конец"
+      ],
+      [
+        "1\n  ",
+        "1: COMMENT SHOULD BE DELETED"
+      ]
+    ]
+  },
+  "5297121": {
+    "solution": "s=input()\nprint('Correct' if s.startswith('@') and 5<=len(s)<=15 and all(c.islower() or c.isdigit() for c in s[1:]) else 'Incorrect')\n",
+    "tests": [
+      [
+        "@abc",
+        "Incorrect"
+      ],
+      [
+        "@abcd",
+        "Correct"
+      ],
+      [
+        "@12345678901234",
+        "Correct"
+      ],
+      [
+        "@123456789012345",
+        "Incorrect"
+      ],
+      [
+        "@ЖУК1",
+        "Incorrect"
+      ],
+      [
+        "abcd",
+        "Incorrect"
+      ]
+    ]
+  },
+  "5297174": {
+    "solution": "import re\nprint('YES' if re.fullmatch(r'[АВЕКМНОРСТУХ][0-9]{3}[АВЕКМНОРСТУХ]{2}_[0-9]{2,3}',input()) else 'NO')\n",
+    "tests": [
+      [
+        "А000АА_00",
+        "YES"
+      ],
+      [
+        "Х999УТ_123",
+        "YES"
+      ],
+      [
+        "A123BC_45",
+        "NO"
+      ],
+      [
+        "А123ВС-45",
+        "NO"
+      ]
+    ]
+  },
+  "5298069": {
+    "solution": "year,count,currency=2010,'10k','Bitcoin'\nprint('In {}, someone paid {} {} for two pizzas.'.format(year,count,currency))\n",
+    "tests": [
+      [
+        "",
+        "In 2010, someone paid 10k Bitcoin for two pizzas."
+      ]
+    ],
+    "rules": [
+      "format"
+    ]
+  },
+  "5298070": {
+    "solution": "year,count,currency=2010,'10K','Bitcoin'\nprint(f'In {year}, someone paid {count} {currency} for two pizzas.')\n",
+    "tests": [
+      [
+        "",
+        "In 2010, someone paid 10K Bitcoin for two pizzas."
+      ]
+    ],
+    "rules": [
+      "fstring"
+    ]
+  },
+  "5251764": {
+    "solution": "date,euro,yuan=input(),input(),input()\nprint(f'На {date}: 1€ = {euro}₽, 1¥ = {yuan}₽')\n",
+    "tests": [
+      [
+        "01-01-2000\n1.0010\n0.0040",
+        "На 01-01-2000: 1€ = 1.0010₽, 1¥ = 0.0040₽"
+      ]
+    ]
+  },
+  "5653622": {
+    "solution": "a,b=int(input()),int(input())\nprint(f'Для чисел {a} и {b}:')\nprint(f'  Сумма кубов: {a}**3 + {b}**3 = {a**3+b**3}')\nprint(f'  Куб суммы: ({a} + {b})**3 = {(a+b)**3}')\n",
+    "tests": [
+      [
+        "0\n-1",
+        "Для чисел 0 и -1:\n  Сумма кубов: 0**3 + -1**3 = -1\n  Куб суммы: (0 + -1)**3 = -1"
+      ],
+      [
+        "-2\n3",
+        "Для чисел -2 и 3:\n  Сумма кубов: -2**3 + 3**3 = 19\n  Куб суммы: (-2 + 3)**3 = 1"
+      ]
+    ]
+  },
+  "5261102": {
+    "solution": "n,w=int(input()),float(input())\ntarget=100-n*0.2\nprint('Все идет по плану' if w<=target else 'Что-то пошло не так')\nprint(f'#{n} ДЕНЬ: ТЕКУЩИЙ ВЕС = {w} кг, ЦЕЛЬ по ВЕСУ = {target} кг')\n",
+    "tests": [
+      [
+        "60\n88",
+        "Все идет по плану\n#60 ДЕНЬ: ТЕКУЩИЙ ВЕС = 88.0 кг, ЦЕЛЬ по ВЕСУ = 88.0 кг"
+      ],
+      [
+        "60\n88.1",
+        "Что-то пошло не так\n#60 ДЕНЬ: ТЕКУЩИЙ ВЕС = 88.1 кг, ЦЕЛЬ по ВЕСУ = 88.0 кг"
+      ],
+      [
+        "10\n98.0",
+        "Все идет по плану\n#10 ДЕНЬ: ТЕКУЩИЙ ВЕС = 98.0 кг, ЦЕЛЬ по ВЕСУ = 98.0 кг"
+      ]
+    ]
+  },
+  "5823878": {
+    "solution": "c=input()\nprint('Дальше букв нет' if c=='Я' else chr(ord(c)+1))\n",
+    "tests": [
+      [
+        "Я",
+        "Дальше букв нет"
+      ],
+      [
+        "Е",
+        "Ж"
+      ],
+      [
+        "Щ",
+        "Ъ"
+      ]
+    ]
+  },
+  "1122612": {
+    "solution": "a,b=int(input()),int(input())\nprint(*(chr(i) for i in range(a,b+1)))\n",
+    "tests": [
+      [
+        "32\n34",
+        "  ! \""
+      ],
+      [
+        "1040\n1043",
+        "А Б В Г"
+      ]
+    ]
+  },
+  "1122537": {
+    "solution": "print(*map(ord,input()))\n",
+    "tests": [
+      [
+        "Я!",
+        "1071 33"
+      ],
+      [
+        "é 🙂",
+        "233 32 128578"
+      ]
+    ]
+  },
+  "5823875": {
+    "solution": "print(max((input() for _ in range(4)),key=lambda w:sum(map(ord,w))))\n",
+    "tests": [
+      [
+        "а\nя\nА\nЯ",
+        "я"
+      ],
+      [
+        "bee\nBee\nBEe\nBEE",
+        "bee"
+      ]
+    ]
+  },
+  "5823877": {
+    "solution": "s=input()\nprint(f\"Текст сообщения: '{s}'\")\nprint(f'Стоимость сообщения: {3*sum(map(ord,s))}🐝')\n",
+    "tests": [
+      [
+        "Я🙂",
+        "Текст сообщения: 'Я🙂'\nСтоимость сообщения: 388947🐝"
+      ],
+      [
+        "a'b",
+        "Текст сообщения: 'a'b'\nСтоимость сообщения: 702🐝"
+      ]
+    ]
+  },
+  "5823873": {
+    "solution": "s=input()\nt=s.translate(str.maketrans('eyopaxcETOPAHXCBM','еуорахсЕТОРАНХСВМ'))\nprint(f'Старая стоимость: {3*sum(map(ord,s))}🐝')\nprint(f'Новая стоимость: {3*sum(map(ord,t))}🐝')\n",
+    "tests": [
+      [
+        "exO A",
+        "Старая стоимость: 1191🐝\nНовая стоимость: 12888🐝"
+      ],
+      [
+        "ёж!",
+        "Старая стоимость: 6648🐝\nНовая стоимость: 6648🐝"
+      ]
+    ]
+  },
+  "5823874": {
+    "solution": "import re\nprint(re.sub(r'\\[u-(\\d+)\\]',lambda m:chr(int(m[1])),input()))\n",
+    "tests": [
+      [
+        "я: [u-1103]!",
+        "я: я!"
+      ],
+      [
+        "[u-1040][u-1071]",
+        "АЯ"
+      ]
+    ]
+  },
+  "1111865": {
+    "solution": "n=int(input())\nprint(''.join(chr(97+(ord(c)-97-n)%26) for c in input()))\n",
+    "tests": [
+      [
+        "1\na",
+        "z"
+      ],
+      [
+        "25\naz",
+        "ba"
+      ]
+    ]
+  },
+  "5821645": {
+    "solution": "a=[input() for _ in range(4)]\nprint((ord(min(a)[-1])*ord(max(a)[-1]))**2)\n",
+    "tests": [
+      [
+        "а\nб\nя\nг",
+        "1398107597056"
+      ],
+      [
+        "a\naaa\na\na",
+        "88529281"
+      ]
+    ]
+  },
+  "5821652": {
+    "solution": "a=list(iter(input,'КОНЕЦ'))\nprint('Минимальная строка ⬇️:',min(a))\nprint('Максимальная строка ⬆️:',max(a))\n",
+    "tests": [
+      [
+        "а\nКОНЕЦ",
+        "Минимальная строка ⬇️: а\nМаксимальная строка ⬆️: а"
+      ],
+      [
+        "Ёж\nёж\nКОНЕЦ",
+        "Минимальная строка ⬇️: Ёж\nМаксимальная строка ⬆️: ёж"
+      ]
+    ]
+  },
+  "5821650": {
+    "solution": "def cleaned(s): return [c.casefold() for c in s if c.isalpha()]\nprint('YES' if cleaned(input())==cleaned(input()) else 'NO')\n",
+    "tests": [
+      [
+        "Ёж-3!\nёж",
+        "YES"
+      ],
+      [
+        "a_я\nя a",
+        "NO"
+      ],
+      [
+        "АбВ\nА23бв",
+        "YES"
+      ],
+      [
+        "ß\nSS",
+        "NO"
+      ],
+      [
+        "Σ\nς",
+        "YES"
+      ],
+      [
+        "ı\nI",
+        "NO"
+      ]
+    ]
+  },
+  "5821649": {
+    "solution": "print(*sorted(input() for _ in range(3)))\n",
+    "tests": [
+      [
+        "ёж\nкот\nдом",
+        "дом кот ёж"
+      ],
+      [
+        "alpha\nAlfa\nZulu",
+        "Alfa Zulu alpha"
+      ]
+    ]
+  },
+  "5821648": {
+    "solution": "for _ in range(int(input())):\n    s=input()\n    print('YES' if len(s)==2 and '0'<=s[0]<='9' and 'А'<=s[1]<='П' else 'NO')\n",
+    "tests": [
+      [
+        "6\n0А\n9П\n9Р\n1Ё\n11А\n0а",
+        "YES\nYES\nNO\nNO\nNO\nNO"
+      ]
+    ]
+  },
+  "5821653": {
+    "solution": "a=[]\nfor _ in range(int(input())):\n    s=input()\n    a.append((s.split()[0],s.split(', «',1)[1].removesuffix('»')))\nprint('YES' if a==sorted(a) else 'NO')\n",
+    "tests": [
+      [
+        "2\nПушкин А.С., «А»\nПушкин Б.В., «Б»",
+        "YES"
+      ],
+      [
+        "2\nТолстой А.А., «А»\nПушкин Б.Б., «Б»",
+        "NO"
+      ]
+    ]
+  },
+  "1121051": {
+    "solution": "s=input()\nprint(''.join(c for i,c in enumerate(s) if i%3))\n",
+    "tests": [
+      [
+        "я",
+        ""
+      ],
+      [
+        "а б в г д",
+        " бв  д"
+      ]
+    ]
+  },
+  "1121053": {
+    "solution": "print(input().replace('1','one'))\n",
+    "tests": [
+      [
+        "111",
+        "oneoneone"
+      ],
+      [
+        "01100",
+        "0oneone00"
+      ]
+    ]
+  },
+  "1121081": {
+    "solution": "print(input().replace('@',''))\n",
+    "tests": [
+      [
+        "@@@",
+        ""
+      ],
+      [
+        "123",
+        "123"
+      ]
+    ]
+  },
+  "1121073": {
+    "solution": "s=input()\ni=s.find('f')\nprint(-2 if i<0 else s.find('f',i+1))\n",
+    "tests": [
+      [
+        "f",
+        "-1"
+      ],
+      [
+        "ff",
+        "1"
+      ],
+      [
+        "abc",
+        "-2"
+      ]
+    ]
+  },
+  "1121076": {
+    "solution": "s=input()\ni,j=s.index('h'),s.rindex('h')\nprint(s[:i+1]+s[i+1:j][::-1]+s[j:])\n",
+    "tests": [
+      [
+        "hh",
+        "hh"
+      ],
+      [
+        "aһhабвhя",
+        "aһhвбаhя"
+      ]
+    ]
+  },
+  "1204813": {
+    "solution": "print(list(range(1,int(input())+1)))\n",
+    "tests": [
+      [
+        "2",
+        "[1, 2]"
+      ],
+      [
+        "10",
+        "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]"
+      ]
+    ]
+  },
+  "1204815": {
+    "solution": "print([chr(i) for i in range(97,97+int(input()))])\n",
+    "tests": [
+      [
+        "2",
+        "['a', 'b']"
+      ],
+      [
+        "26",
+        "['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z']"
+      ]
+    ]
+  },
+  "7920711": {
+    "solution": "print(list(range(1,int(input())+1,2)))\n",
+    "tests": [
+      [
+        "2",
+        "[1]"
+      ],
+      [
+        "8",
+        "[1, 3, 5, 7]"
+      ]
+    ]
+  },
+  "7920712": {
+    "solution": "print(list(input()[::2]))\n",
+    "tests": [
+      [
+        "🙂",
+        "['🙂']"
+      ],
+      [
+        "😊🌍🤖🎉",
+        "['😊', '🤖']"
+      ]
+    ]
+  },
+  "1169807": {
+    "solution": "print([input() for _ in range(int(input()))])\n",
+    "tests": [
+      [
+        "1\nёж",
+        "['ёж']"
+      ],
+      [
+        "3\nодин\nдва слова\nтри",
+        "['один', 'два слова', 'три']"
+      ]
+    ]
+  },
+  "1177727": {
+    "solution": "print([int(input())**3 for _ in range(int(input()))])\n",
+    "tests": [
+      [
+        "1\n0",
+        "[0]"
+      ],
+      [
+        "3\n-2\n0\n4",
+        "[-8, 0, 64]"
+      ]
+    ]
+  },
+  "1183955": {
+    "solution": "n=int(input())\nprint([i for i in range(1,n+1) if n%i==0])\n",
+    "tests": [
+      [
+        "1",
+        "[1]"
+      ],
+      [
+        "36",
+        "[1, 2, 3, 4, 6, 9, 12, 18, 36]"
+      ]
+    ]
+  },
+  "1169806": {
+    "solution": "a=[int(input()) for _ in range(int(input()))]\nprint([x+y for x,y in zip(a,a[1:])])\n",
+    "tests": [
+      [
+        "2\n-10\n10",
+        "[0]"
+      ],
+      [
+        "3\n-3\n3\n-2",
+        "[0, 1]"
+      ]
+    ]
+  },
+  "1169809": {
+    "solution": "print([int(input()) for _ in range(int(input()))][::2])\n",
+    "tests": [
+      [
+        "1\n-1",
+        "[-1]"
+      ],
+      [
+        "3\n0\n1\n-6",
+        "[0, -6]"
+      ]
+    ]
+  },
+  "1180264": {
+    "solution": "a=[]\nfor _ in range(int(input())): a.extend(input())\nprint(a)\n",
+    "tests": [
+      [
+        "1\nUTF",
+        "['U', 'T', 'F']"
+      ],
+      [
+        "2\nЯ\nЁж",
+        "['Я', 'Ё', 'ж']"
+      ]
+    ]
+  },
+  "1169812": {
+    "solution": "a=[input() for _ in range(int(input()))]\nk=int(input())-1\nprint(''.join(s[k] for s in a if len(s)>k))\n",
+    "tests": [
+      [
+        "2\nкот\nа\n3",
+        "т"
+      ],
+      [
+        "1\nслово\n1",
+        "с"
+      ]
+    ]
+  },
+  "1183984": {
+    "solution": "a=[int(input()) for _ in range(int(input()))]\nfor n in sorted(a,key=lambda n:(n>0)-(n<0)): print(n)\n",
+    "tests": [
+      [
+        "1\n0",
+        "0"
+      ],
+      [
+        "6\n1\n0\n-1\n1\n-1\n0",
+        "-1\n-1\n0\n0\n1\n1"
+      ]
+    ]
+  },
+  "1183979": {
+    "solution": "for s in dict.fromkeys(input() for _ in range(int(input()))): print(s)\n",
+    "tests": [
+      [
+        "4\nя\nёж\nя\nёж",
+        "я\nёж"
+      ],
+      [
+        "1\nработа",
+        "работа"
+      ]
+    ]
+  },
+  "1183983": {
+    "solution": "a=[int(input()) for _ in range(int(input()))]\nprint(*a,sep='\\n')\nprint()\nprint(*((i+1)**2 for i in a),sep='\\n')\n",
+    "tests": [
+      [
+        "1\n-1",
+        "-1\n\n0"
+      ],
+      [
+        "3\n-2\n0\n5",
+        "-2\n0\n5\n\n1\n1\n36"
+      ]
+    ]
+  },
+  "1183980": {
+    "solution": "a=[int(input()) for _ in range(int(input()))]\nlo,hi=min(a),max(a)\nfor n in a:\n    if n not in (lo,hi): print(n)\n",
+    "tests": [
+      [
+        "3\n4\n8\n1",
+        "4"
+      ],
+      [
+        "5\n5\n3\n8\n9\n2",
+        "5\n3\n8"
+      ]
+    ]
+  },
+  "1183981": {
+    "solution": "a=[input() for _ in range(int(input()))]\nq=input().lower()\nfor s in a:\n    if q in s.lower(): print(s)\n",
+    "tests": [
+      [
+        "2\nЁЖ\nкот\nёж",
+        "ЁЖ"
+      ],
+      [
+        "1\nЯзык\nнет",
+        ""
+      ]
+    ]
+  },
+  "1179362": {
+    "solution": "a=[input() for _ in range(int(input()))]\nq=[input().lower() for _ in range(int(input()))]\nfor s in a:\n    if all(w in s.lower() for w in q): print(s)\n",
+    "tests": [
+      [
+        "3\nЁЖ и кот\nПёс и кот\nЁж\n2\nёж\nКОТ",
+        "ЁЖ и кот"
+      ],
+      [
+        "1\nЯзык\n1\nнет",
+        ""
+      ]
+    ]
+  },
+  "1184161": {
+    "solution": "print(*input().split(),sep='\\n')\n",
+    "tests": [
+      [
+        "слово",
+        "слово"
+      ],
+      [
+        "ёж кот пёс",
+        "ёж\nкот\nпёс"
+      ]
+    ]
+  },
+  "1177734": {
+    "solution": "print(''.join(w[0]+'.' for w in input().split()))\n",
+    "tests": [
+      [
+        "Анна Иванова Сидоровна",
+        "А.И.С."
+      ],
+      [
+        "A B C",
+        "A.B.C."
+      ]
+    ]
+  },
+  "1169308": {
+    "solution": "print(*input().split('\\\\'),sep='\\n')\n",
+    "tests": [
+      [
+        "C:\\a",
+        "C:\na"
+      ],
+      [
+        "C:\\Ёж\\file.txt",
+        "C:\nЁж\nfile.txt"
+      ]
+    ]
+  },
+  "1177772": {
+    "solution": "for n in map(int,input().split()): print('+'*n)\n",
+    "tests": [
+      [
+        "1",
+        "+"
+      ],
+      [
+        "2 1 5",
+        "++\n+\n+++++"
+      ]
+    ]
+  },
+  "1177770": {
+    "solution": "a=list(map(int,input().split('.')))\nprint('ДА' if all(0<=n<=255 for n in a) else 'НЕТ')\n",
+    "tests": [
+      [
+        "0.0.0.0",
+        "ДА"
+      ],
+      [
+        "255.255.255.255",
+        "ДА"
+      ],
+      [
+        "256.0.0.1",
+        "НЕТ"
+      ]
+    ]
+  },
+  "1184193": {
+    "solution": "a,b=input(),input()\nprint(b.join(a))\n",
+    "tests": [
+      [
+        "Яб\n🙂",
+        "Я🙂б"
+      ],
+      [
+        "а\n/",
+        "а"
+      ]
+    ]
+  },
+  "1183986": {
+    "solution": "from collections import Counter\nprint(sum(n*(n-1)//2 for n in Counter(input().split()).values()))\n",
+    "tests": [
+      [
+        "5",
+        "0"
+      ],
+      [
+        "2 2 2 2",
+        "6"
+      ],
+      [
+        "1 2 3",
+        "0"
+      ]
+    ]
+  },
+  "1191498": {
+    "solution": "a=input().lower().split()\nprint('Общее количество артиклей:',sum(a.count(s) for s in ['a','an','the']))\n",
+    "tests": [
+      [
+        "A AN THE ankh author",
+        "Общее количество артиклей: 3"
+      ],
+      [
+        "a an the a",
+        "Общее количество артиклей: 4"
+      ]
+    ]
+  },
+  "1199351": {
+    "solution": "for _ in range(int(input()[1:])): print(input().split('#',1)[0].rstrip())\n",
+    "tests": [
+      [
+        "#3\n  print(0)   # e\n# this comment\n  x=1    ",
+        "  print(0)\n\n  x=1"
+      ],
+      [
+        "#1\n  # only",
+        ""
+      ]
+    ]
+  },
+  "1183957": {
+    "solution": "a=list(map(int,input().split()))\ni,j=a.index(min(a)),a.index(max(a))\na[i],a[j]=a[j],a[i]\nprint(*a)\n",
+    "tests": [
+      [
+        "1 99",
+        "99 1"
+      ],
+      [
+        "7 9 6 1",
+        "7 1 6 9"
+      ]
+    ]
+  },
+  "1247793": {
+    "solution": "a=sorted(map(int,input().split()))\nprint(*a)\nprint(*a[::-1])\n",
+    "tests": [
+      [
+        "3",
+        "3\n3"
+      ],
+      [
+        "-9 5 -9 2 1",
+        "-9 -9 1 2 5\n5 2 1 -9 -9"
+      ]
+    ]
+  },
+  "7920672": {
+    "solution": "print(*sorted(input() for _ in range(int(input()))),sep='\\n')\n",
+    "tests": [
+      [
+        "1\nЁж – Ночь",
+        "Ёж – Ночь"
+      ],
+      [
+        "3\nя\nа\nб",
+        "а\nб\nя"
+      ]
+    ]
+  },
+  "1177780": {
+    "solution": "print(*[s for s in input().split()],sep='\\n')\n",
+    "tests": [
+      [
+        "я",
+        "я"
+      ],
+      [
+        "a b",
+        "a\nb"
+      ]
+    ]
+  },
+  "1177784": {
+    "solution": "squares = [i * i for i in range(1, int(input()) + 1)]\nfor square in squares:\n    print(square)\n",
+    "tests": [
+      [
+        "1",
+        "1"
+      ],
+      [
+        "7",
+        "1\n4\n9\n16\n25\n36\n49"
+      ],
+      [
+        "18",
+        "1\n4\n9\n16\n25\n36\n49\n64\n81\n100\n121\n144\n169\n196\n225\n256\n289\n324"
+      ]
+    ],
+    "rules": [
+      "listcomp",
+      "for1"
+    ]
+  },
+  "1177783": {
+    "solution": "cubes = [int(value) ** 3 for value in input().split()]\nfor index, cube in enumerate(cubes):\n    print(cube, end='\\n' if index == len(cubes) - 1 else ' ')\n",
+    "tests": [
+      [
+        "-2 0 3",
+        "-8 0 27"
+      ],
+      [
+        "1",
+        "1"
+      ],
+      [
+        "-13 0 13 13",
+        "-2197 0 2197 2197"
+      ]
+    ],
+    "rules": [
+      "listcomp",
+      "for1"
+    ]
+  },
+  "1178760": {
+    "solution": "print(*[c for c in input() if c.isdigit()],sep='')\n",
+    "tests": [
+      [
+        "abc",
+        ""
+      ],
+      [
+        "1-2 цифры 9",
+        "129"
+      ]
+    ],
+    "rules": [
+      "listcomp"
+    ]
+  },
+  "1177782": {
+    "solution": "print(*[n*n for n in map(int,input().split()) if n%2==0 and n*n%10!=4])\n",
+    "tests": [
+      [
+        "2 -2 8 10 12",
+        "100"
+      ],
+      [
+        "1 3",
+        ""
+      ]
+    ],
+    "rules": [
+      "listcomp"
+    ]
+  },
+  "1169689": {
+    "solution": "print(list(range(2,int(input())+1,2)))\n",
+    "tests": [
+      [
+        "2",
+        "[2]"
+      ],
+      [
+        "7",
+        "[2, 4, 6]"
+      ]
+    ]
+  },
+  "1184207": {
+    "solution": "a,b=(list(map(int,input().split())) for _ in range(2))\nprint(*(x+y for x,y in zip(a,b)))\n",
+    "tests": [
+      [
+        "-1\n1",
+        "0"
+      ],
+      [
+        "-1 8\n4 -5",
+        "3 3"
+      ]
+    ]
+  },
+  "1189990": {
+    "solution": "a=input().split()\nprint('+'.join(a)+'='+str(sum(map(int,a))))\n",
+    "tests": [
+      [
+        "1",
+        "1=1"
+      ],
+      [
+        "2 1 99",
+        "2+1+99=102"
+      ]
+    ]
+  },
+  "1184170": {
+    "solution": "print(max(map(len,input().split())))\n",
+    "tests": [
+      [
+        "ёж!",
+        "3"
+      ],
+      [
+        "короткое я среднее",
+        "8"
+      ]
+    ]
+  },
+  "1184162": {
+    "solution": "print(*[w[1:]+w[0]+'ки' for w in input().split()])\n",
+    "tests": [
+      [
+        "а б",
+        "аки бки"
+      ],
+      [
+        "дом окно",
+        "омдки кнооки"
+      ]
+    ],
+    "rules": [
+      "listcomp"
+    ]
+  },
+  "1189991": {
+    "solution": "import re\nprint('YES' if re.fullmatch(r'(?:7-)?[0-9]{3}-[0-9]{3}-[0-9]{4}',input()) else 'NO')\n",
+    "tests": [
+      [
+        "000-000-0000",
+        "YES"
+      ],
+      [
+        "7-999-001-5100",
+        "YES"
+      ],
+      [
+        "8-000-000-0000",
+        "NO"
+      ],
+      [
+        "7-000-000-000",
+        "NO"
+      ]
+    ]
+  },
+  "1196112": {
+    "solution": "# объявление функции\ndef draw_box():\n    print('*'*10)\n    for _ in range(12): print('*'+' '*8+'*')\n    print('*'*10)\n\n# основная программа\ndraw_box()  # вызов функции",
+    "tests": [
+      [
+        "",
+        "**********\n*        *\n*        *\n*        *\n*        *\n*        *\n*        *\n*        *\n*        *\n*        *\n*        *\n*        *\n*        *\n**********"
+      ]
+    ],
+    "rules": [
+      "function:draw_box",
+      "for1"
+    ]
+  },
+  "1196343": {
+    "solution": "# объявление функции\ndef draw_triangle():\n    for i in range(1,11): print('*'*i)\n\n# основная программа\ndraw_triangle()  # вызов функции",
+    "tests": [
+      [
+        "",
+        "*\n**\n***\n****\n*****\n******\n*******\n********\n*********\n**********"
+      ]
+    ],
+    "rules": [
+      "function:draw_triangle",
+      "for1"
+    ]
+  },
+  "1200119": {
+    "solution": "# объявление функции\ndef print_fio(name, surname, patronymic):\n    print((surname[0]+name[0]+patronymic[0]).upper())\n\n# считываем данные\nname, surname, patronymic = input(), input(), input()\n\n# вызываем функцию\nprint_fio(name, surname, patronymic)",
+    "tests": [
+      [
+        "анна\nиванова\nолеговна",
+        "ИАО"
+      ],
+      [
+        "Я\nЁ\nЭ",
+        "ЁЯЭ"
+      ]
+    ],
+    "rules": [
+      "function:print_fio"
+    ]
+  },
+  "8034156": {
+    "solution": "# объявление функции\ndef print_case_counts(s):\n    print('Букв в верхнем регистре:',sum(c.isupper() for c in s))\n    print('Букв в нижнем регистре:',sum(c.islower() for c in s))\n\n# считываем данные\ns = input()\n\n# вызываем функцию\nprint_case_counts(s)",
+    "tests": [
+      [
+        "ёж И Ё\n",
+        "Букв в верхнем регистре: 2\nБукв в нижнем регистре: 2"
+      ],
+      [
+        "123_",
+        "Букв в верхнем регистре: 0\nБукв в нижнем регистре: 0"
+      ],
+      [
+        "XyЯяЁё🙂",
+        "Букв в верхнем регистре: 3\nБукв в нижнем регистре: 3"
+      ]
+    ],
+    "rules": [
+      "function:print_case_counts"
+    ]
+  },
+  "1203113": {
+    "solution": "# объявление функции\ndef print_digit_sum(num):\n    print(sum(map(int,str(num))))\n\n# считываем данные\nn = int(input())\n\n# вызываем функцию\nprint_digit_sum(n)",
+    "tests": [
+      [
+        "1",
+        "1"
+      ],
+      [
+        "700090",
+        "16"
+      ]
+    ],
+    "rules": [
+      "function:print_digit_sum"
+    ]
+  },
+  "8034159": {
+    "solution": "# объявление функции\ndef print_sorted_hyphen(s):\n    print('-'.join(sorted(s.split('-'))))\n\n# считываем данные\ns = input()\n\n# вызываем функцию\nprint_sorted_hyphen(s)",
+    "tests": [
+      [
+        "д-ё-а",
+        "а-д-ё"
+      ],
+      [
+        "a",
+        "a"
+      ],
+      [
+        "a-z-a",
+        "a-a-z"
+      ]
+    ],
+    "rules": [
+      "function:print_sorted_hyphen"
+    ]
+  },
+  "1203180": {
+    "solution": "# объявление функции\ndef draw_triangle(fill, base):\n    for i in range(base): print(fill*min(i+1,base-i))\n\n# считываем данные\nfill = input()\nbase = int(input())\n\n# вызываем функцию\ndraw_triangle(fill, base)",
+    "tests": [
+      [
+        "#\n1",
+        "#"
+      ],
+      [
+        "Я\n5",
+        "Я\nЯЯ\nЯЯЯ\nЯЯ\nЯ"
+      ]
+    ],
+    "rules": [
+      "function:draw_triangle"
+    ]
+  },
+  "8034158": {
+    "solution": "# объявление функции\ndef print_perm_time_call(msc_time):\n    a,b=msc_time.split(':')\n    print(f'Созвон будет в {int(a)+2:02}:{b}.')\n\n# считываем данные\nmsc_time = input()\n\n# вызываем функцию\nprint_perm_time_call(msc_time)",
+    "tests": [
+      [
+        "00:00",
+        "Созвон будет в 02:00."
+      ],
+      [
+        "21:59",
+        "Созвон будет в 23:59."
+      ]
+    ],
+    "rules": [
+      "function:print_perm_time_call"
+    ]
+  },
+  "8034160": {
+    "solution": "# объявление функции\ndef print_symbol_counts(s):\n    s=s.lower()\n    for c in sorted(set(s)): print(f'{c}: {s.count(c)}')\n\n# считываем данные\ns = input()\n\n# вызываем функцию\nprint_symbol_counts(s)",
+    "tests": [
+      [
+        "z",
+        "z: 1"
+      ],
+      [
+        "zazaa",
+        "a: 3\nz: 2"
+      ],
+      [
+        "abb",
+        "a: 1\nb: 2"
+      ]
+    ],
+    "rules": [
+      "function:print_symbol_counts"
+    ]
+  },
+  "8101235": {
+    "solution": "# объявление функции\ndef code_format(text):\n    return '<code>'+text+'</code>'\n\n# считываем данные\ntext = input()\n\n# вызываем функцию\nprint(code_format(text))",
+    "tests": [
+      [
+        "ёж",
+        "<code>ёж</code>"
+      ],
+      [
+        "<hi>",
+        "<code><hi></code>"
+      ],
+      [
+        "\n",
+        "<code></code>"
+      ]
+    ],
+    "rules": [
+      "function:code_format"
+    ]
+  },
+  "1210450": {
+    "solution": "# объявление функции\ndef get_days(month):\n    return 28 if month==2 else 30 if month in (4,6,9,11) else 31\n\n# считываем данные\nnum = int(input())\n\n# вызываем функцию\nprint(get_days(num))",
+    "tests": [
+      [
+        "2",
+        "28"
+      ],
+      [
+        "4",
+        "30"
+      ],
+      [
+        "12",
+        "31"
+      ]
+    ],
+    "rules": [
+      "function:get_days"
+    ]
+  },
+  "8101237": {
+    "solution": "# объявление функции\ndef math_round_to_int(num):\n    return int(num)+(num-int(num)>=0.5)\n\n# считываем данные\nnum = float(input())\n\n# вызываем функцию\nprint(math_round_to_int(num))",
+    "tests": [
+      [
+        "0.5",
+        "1"
+      ],
+      [
+        "2.5",
+        "3"
+      ],
+      [
+        "9.4999",
+        "9"
+      ]
+    ],
+    "rules": [
+      "function:math_round_to_int"
+    ]
+  },
+  "1198245": {
+    "solution": "# объявление функции\ndef get_factors(num):\n    return [i for i in range(1,num+1) if num%i==0]\n\n# считываем данные\nn = int(input())\n\n# вызываем функцию\nprint(get_factors(n))",
+    "tests": [
+      [
+        "36",
+        "[1, 2, 3, 4, 6, 9, 12, 18, 36]"
+      ],
+      [
+        "97",
+        "[1, 97]"
+      ]
+    ],
+    "rules": [
+      "function:get_factors"
+    ]
+  },
+  "1211366": {
+    "solution": "# объявление функции\ndef number_of_factors(num):\n    return sum(num%i==0 for i in range(1,num+1))\n\n# считываем данные\nn = int(input())\n\n# вызываем функцию\nprint(number_of_factors(n))",
+    "tests": [
+      [
+        "36",
+        "9"
+      ],
+      [
+        "97",
+        "2"
+      ]
+    ],
+    "rules": [
+      "function:number_of_factors"
+    ]
+  },
+  "8101238": {
+    "solution": "from ast import literal_eval\n# объявление функции\ndef get_unique(numbers):\n    return list(dict.fromkeys(numbers))\n\n# считываем данные\nnumbers = literal_eval(input())\n\n# вызываем функцию\nprint(get_unique(numbers))",
+    "tests": [
+      [
+        "[]",
+        "[]"
+      ],
+      [
+        "[0, -1, 0, 1, -1]",
+        "[0, -1, 1]"
+      ]
+    ],
+    "rules": [
+      "function:get_unique"
+    ]
+  },
+  "8101240": {
+    "solution": "from ast import literal_eval\n# объявление функции\ndef get_last_index(data, value):\n    for pos in range(len(data)-1,-1,-1):\n        if data[pos]==value: return pos\n    return 'ERROR!'\n\n# считываем данные\ndata = literal_eval(input())\nvalue = literal_eval(input())\n\n# вызываем функцию\nprint(get_last_index(data, value))",
+    "tests": [
+      [
+        "[]\n2",
+        "ERROR!"
+      ],
+      [
+        "[0, 5, 0]\n0",
+        "2"
+      ],
+      [
+        "[1, 2]\n3",
+        "ERROR!"
+      ]
+    ],
+    "rules": [
+      "function:get_last_index"
+    ]
+  },
+  "1196606": {
+    "solution": "# объявление функции\ndef find_all(target, symbol):\n    return [i for i,c in enumerate(target) if c==symbol]\n\n# считываем данные\ns = input()\nchar = input()\n\n# вызываем функцию\nprint(find_all(s, char))",
+    "tests": [
+      [
+        "ЯяЯ\nЯ",
+        "[0, 2]"
+      ],
+      [
+        "abc\nz",
+        "[]"
+      ]
+    ],
+    "rules": [
+      "function:find_all"
+    ]
+  },
+  "1196605": {
+    "solution": "# объявление функции\ndef merge(list1, list2):\n    result=[]\n    i=j=0\n    while i<len(list1) and j<len(list2):\n        if list1[i]<=list2[j]:\n            result.append(list1[i])\n            i+=1\n        else:\n            result.append(list2[j])\n            j+=1\n    return result+list1[i:]+list2[j:]\n\n# считываем данные\nnumbers1 = [int(c) for c in input().split()]\nnumbers2 = [int(c) for c in input().split()]\n\n# вызываем функцию\nprint(merge(numbers1, numbers2))",
+    "tests": [
+      [
+        "-4 0 9\n-4 1 3",
+        "[-4, -4, 0, 1, 3, 9]"
+      ],
+      [
+        "0\n1",
+        "[0, 1]"
+      ]
+    ],
+    "rules": [
+      "function:merge"
+    ]
+  },
+  "1249273": {
+    "solution": "def quick_merge(a,b):\n    out=[]\n    i=j=0\n    while i<len(a) and j<len(b):\n        if a[i]<=b[j]:\n            out.append(a[i])\n            i+=1\n        else:\n            out.append(b[j])\n            j+=1\n    return out+a[i:]+b[j:]\nmerged=[]\nfor _ in range(int(input())):\n    merged=quick_merge(merged,list(map(int,input().split())))\nprint(*merged)\n",
+    "tests": [
+      [
+        "1\n2 8",
+        "2 8"
+      ],
+      [
+        "3\n-5 0\n-1 10\n-5 2",
+        "-5 -5 -1 0 2 10"
+      ]
+    ],
+    "rules": [
+      "function:quick_merge"
+    ]
+  },
+  "1221799": {
+    "solution": "# объявление функции\ndef is_valid_triangle(side1, side2, side3):\n    a,b,c=sorted((side1,side2,side3))\n    return a+b>c\n\n# считываем данные\na, b, c = int(input()), int(input()), int(input())\n\n# вызываем функцию\nprint(is_valid_triangle(a, b, c))",
+    "tests": [
+      [
+        "1\n3\n4",
+        "False"
+      ],
+      [
+        "1\n1\n1",
+        "True"
+      ],
+      [
+        "3\n1\n3",
+        "True"
+      ]
+    ],
+    "rules": [
+      "function:is_valid_triangle"
+    ]
+  },
+  "1221991": {
+    "solution": "# объявление функции\ndef is_palindrome(text):\n    s=[c.casefold() for c in text if c not in ' ,.!?-']\n    return s==s[::-1]\n\n# считываем данные\ntxt = input()\n\n# вызываем функцию\nprint(is_palindrome(txt))",
+    "tests": [
+      [
+        "А роза упала на лапу Азора.",
+        "True"
+      ],
+      [
+        "ДОМ?",
+        "False"
+      ],
+      [
+        "а1а",
+        "True"
+      ],
+      [
+        "ßss",
+        "False"
+      ],
+      [
+        "Σ-ς",
+        "True"
+      ],
+      [
+        "ıI",
+        "False"
+      ]
+    ],
+    "rules": [
+      "function:is_palindrome"
+    ]
+  },
+  "1210456": {
+    "solution": "# объявление функции\ndef is_one_away(word1, word2):\n    return len(word1)==len(word2) and sum(a!=b for a,b in zip(word1,word2))==1\n\n# считываем данные\ntxt1 = input()\ntxt2 = input()\n\n# вызываем функцию\nprint(is_one_away(txt1, txt2))",
+    "tests": [
+      [
+        "ab\nab",
+        "False"
+      ],
+      [
+        "а\nб",
+        "True"
+      ],
+      [
+        "q\nqq",
+        "False"
+      ]
+    ],
+    "rules": [
+      "function:is_one_away"
+    ]
+  },
+  "1221923": {
+    "solution": "# объявление функции\ndef convert_to_python_case(text):\n    return ''.join(('_' if i and c.isupper() else '')+c.lower() for i,c in enumerate(text))\n\n# считываем данные\ntxt = input()\n\n# вызываем функцию\nprint(convert_to_python_case(txt))",
+    "tests": [
+      [
+        "IOError",
+        "i_o_error"
+      ],
+      [
+        "One",
+        "one"
+      ],
+      [
+        "OneTwoThree",
+        "one_two_three"
+      ]
+    ],
+    "rules": [
+      "function:convert_to_python_case"
+    ]
+  },
+  "1221883": {
+    "solution": "# объявление функции\ndef is_prime(num):\n    from math import isqrt\n    return num>=2 and all(num%k for k in range(2,isqrt(num)+1))\n\n# считываем данные\nn = int(input())\n\n# вызываем функцию\nprint(is_prime(n))",
+    "tests": [
+      [
+        "2",
+        "True"
+      ],
+      [
+        "49",
+        "False"
+      ],
+      [
+        "97",
+        "True"
+      ]
+    ],
+    "rules": [
+      "function:is_prime"
+    ]
+  },
+  "1221884": {
+    "solution": "# объявление функции\ndef get_next_prime(num):\n    from math import isqrt\n    x=num+1\n    while x<2 or any(x%k==0 for k in range(2,isqrt(x)+1)): x+=1\n    return x\n\n# считываем данные\nn = int(input())\n\n# вызываем функцию\nprint(get_next_prime(n))",
+    "tests": [
+      [
+        "1",
+        "2"
+      ],
+      [
+        "47",
+        "53"
+      ],
+      [
+        "97",
+        "101"
+      ]
+    ],
+    "rules": [
+      "function:get_next_prime"
+    ]
+  },
+  "1221891": {
+    "solution": "# объявление функции\ndef is_password_good(password):\n    return len(password)>=8 and any(c.isupper() for c in password) and any(c.islower() for c in password) and any(c.isdigit() for c in password)\n\n# считываем данные\ntxt = input()\n\n# вызываем функцию\nprint(is_password_good(txt))",
+    "tests": [
+      [
+        "A123456a",
+        "True"
+      ],
+      [
+        "A1234567",
+        "False"
+      ],
+      [
+        "a1234567",
+        "False"
+      ],
+      [
+        "Абвгдеёж",
+        "False"
+      ]
+    ],
+    "rules": [
+      "function:is_password_good"
+    ]
+  },
+  "1221797": {
+    "solution": "# объявление функции\ndef is_correct_bracket(text):\n    balance=0\n    for c in text:\n        balance+=1 if c=='(' else -1\n        if balance<0: return False\n    return balance==0\n\n# считываем данные\ntxt = input()\n\n# вызываем функцию\nprint(is_correct_bracket(txt))",
+    "tests": [
+      [
+        ")(",
+        "False"
+      ],
+      [
+        "(()",
+        "False"
+      ],
+      [
+        "()()",
+        "True"
+      ]
+    ],
+    "rules": [
+      "function:is_correct_bracket"
+    ]
+  },
+  "1222004": {
+    "solution": "# объявление функции\ndef is_valid_password(password):\n    from math import isqrt\n    parts=password.split(':')\n    if len(parts)!=3 or not all(s.isdecimal() and int(s)>0 for s in parts): return False\n    a,b,c=map(int,parts)\n    return str(a)==str(a)[::-1] and b>=2 and all(b%k for k in range(2,isqrt(b)+1)) and c%2==0\n\n# считываем данные\npsw = input()\n\n# вызываем функцию\nprint(is_valid_password(psw))",
+    "tests": [
+      [
+        "101:2:2",
+        "True"
+      ],
+      [
+        "11:1:2",
+        "False"
+      ],
+      [
+        "11:13:3",
+        "False"
+      ],
+      [
+        "11:13:2:2",
+        "False"
+      ],
+      [
+        "121:4:12",
+        "False"
+      ],
+      [
+        "121:49:12",
+        "False"
+      ],
+      [
+        "121:47:12",
+        "True"
+      ]
+    ],
+    "rules": [
+      "function:is_valid_password"
+    ]
+  },
+  "1222129": {
+    "solution": "# объявление функции\ndef get_circle(radius):\n    from math import pi\n    return 2*pi*radius,pi*radius*radius\n\n# считываем данные\nr = float(input())\n\n# вызываем функцию\nlength, square = get_circle(r)\nprint(length, square)",
+    "tests": [
+      [
+        "0.5",
+        "3.141592653589793 0.7853981633974483"
+      ],
+      [
+        "8.5",
+        "53.40707511102649 226.98006922186258"
+      ]
+    ],
+    "rules": [
+      "function:get_circle"
+    ],
+    "numeric": true
+  },
+  "1223117": {
+    "solution": "# объявление функции\ndef solve(a, b, c):\n    from math import sqrt\n    d=sqrt(b*b-4*a*c)\n    return tuple(sorted(((-b-d)/(2*a),(-b+d)/(2*a))))\n\n# считываем данные\na, b, c = int(input()), int(input()), int(input())\n\n# вызываем функцию\nx1, x2 = solve(a, b, c)\nprint(x1, x2)",
+    "tests": [
+      [
+        "1\n2\n1",
+        "-1.0 -1.0"
+      ],
+      [
+        "-1\n0\n4",
+        "-2.0 2.0"
+      ],
+      [
+        "2\n-7\n3",
+        "0.5 3.0"
+      ]
+    ],
+    "rules": [
+      "function:solve"
+    ],
+    "numeric": true
+  },
+  "1211893": {
+    "solution": "# объявление функции\ndef get_shipping_cost(quantity):\n    return 1000+(quantity-1)*120\n\n# считываем данные\nn = int(input())\n\n# вызываем функцию\nprint(get_shipping_cost(n))",
+    "tests": [
+      [
+        "1",
+        "1000"
+      ],
+      [
+        "7",
+        "1720"
+      ],
+      [
+        "20",
+        "3280"
+      ]
+    ],
+    "rules": [
+      "function:get_shipping_cost"
+    ]
+  },
+  "1211369": {
+    "solution": "# объявление функции\ndef compute_binom(n, k):\n    from math import comb\n    return comb(n,k)\n\n# считываем данные\nn = int(input())\nk = int(input())\n\n# вызываем функцию\nprint(compute_binom(n, k))",
+    "tests": [
+      [
+        "4\n0",
+        "1"
+      ],
+      [
+        "8\n8",
+        "1"
+      ],
+      [
+        "10\n3",
+        "120"
+      ]
+    ],
+    "rules": [
+      "function:compute_binom"
+    ]
+  },
+  "1224440": {
+    "solution": "# объявление функции\ndef number_to_words(num):\n    units='ноль один два три четыре пять шесть семь восемь девять'.split()\n    teens='десять одиннадцать двенадцать тринадцать четырнадцать пятнадцать шестнадцать семнадцать восемнадцать девятнадцать'.split()\n    tens='ноль десять двадцать тридцать сорок пятьдесят шестьдесят семьдесят восемьдесят девяносто'.split()\n    if num<10: return units[num]\n    if num<20: return teens[num-10]\n    a,b=divmod(num,10)\n    return tens[a]+(' '+units[b] if b else '')\n\n# считываем данные\nn = int(input())\n\n# вызываем функцию\nprint(number_to_words(n))",
+    "tests": [
+      [
+        "11",
+        "одиннадцать"
+      ],
+      [
+        "20",
+        "двадцать"
+      ],
+      [
+        "42",
+        "сорок два"
+      ],
+      [
+        "99",
+        "девяносто девять"
+      ]
+    ],
+    "rules": [
+      "function:number_to_words"
+    ]
+  },
+  "1243797": {
+    "solution": "# объявление функции\ndef get_month(language, number):\n    ru='январь февраль март апрель май июнь июль август сентябрь октябрь ноябрь декабрь'.split()\n    en='january february march april may june july august september october november december'.split()\n    return (ru if language=='ru' else en)[number-1]\n\n# считываем данные\nlan = input()\nnum = int(input())\n\n# вызываем функцию\nprint(get_month(lan, num))",
+    "tests": [
+      [
+        "ru\n12",
+        "декабрь"
+      ],
+      [
+        "en\n9",
+        "september"
+      ],
+      [
+        "en\n1",
+        "january"
+      ]
+    ],
+    "rules": [
+      "function:get_month"
+    ]
+  },
+  "1243794": {
+    "solution": "# объявление функции\ndef is_magic(date):\n    d,m,y=map(int,date.split('.'))\n    return d*m==y%100\n\n# считываем данные\ndate = input()\n\n# вызываем функцию\nprint(is_magic(date))",
+    "tests": [
+      [
+        "01.01.2001",
+        "True"
+      ],
+      [
+        "31.12.2031",
+        "False"
+      ],
+      [
+        "01.10.2010",
+        "True"
+      ]
+    ],
+    "rules": [
+      "function:is_magic"
+    ]
+  },
+  "1243795": {
+    "solution": "# объявление функции\ndef is_pangram(text):\n    from string import ascii_lowercase\n    return set(ascii_lowercase)<=set(text.lower())\n\n# считываем данные\ntext = input()\n\n# вызываем функцию\nprint(is_pangram(text))",
+    "tests": [
+      [
+        "abcdefghijklmnopqrstuvwxyz",
+        "True"
+      ],
+      [
+        "BCDEFGHIJKLMNOPQRSTUVWXYZ",
+        "False"
+      ],
+      [
+        "Ё ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+        "True"
+      ]
+    ],
+    "rules": [
+      "function:is_pangram"
+    ]
+  },
+  "1311758": {
+    "solution": "print(int(input()).bit_length())\n",
+    "tests": [
+      [
+        "7",
+        "3"
+      ],
+      [
+        "8",
+        "4"
+      ],
+      [
+        "1024",
+        "11"
+      ]
+    ]
+  },
+  "1339420": {
+    "solution": "def encrypted(word):\n    size=sum(c.isascii() and c.isalpha() for c in word)\n    result=[]\n    for c in word:\n        if 'a'<=c<='z': offset=97\n        elif 'A'<=c<='Z': offset=65\n        else:\n            result.append(c)\n            continue\n        result.append(chr(offset+(ord(c)-offset+size)%26))\n    return ''.join(result)\nprint(' '.join(encrypted(w) for w in input().split(' ')))\n",
+    "tests": [
+      [
+        "Z, a!",
+        "A, b!"
+      ],
+      [
+        "AbC de",
+        "DeF fg"
+      ],
+      [
+        "... Xyz",
+        "... Abc"
+      ]
+    ]
+  },
+  "1402986": {
+    "solution": "n=int(input())\nprint(bin(n)[2:],oct(n)[2:],hex(n)[2:].upper(),sep='\\n')\n",
+    "tests": [
+      [
+        "1",
+        "1\n1\n1"
+      ],
+      [
+        "15",
+        "1111\n17\nF"
+      ],
+      [
+        "255",
+        "11111111\n377\nFF"
+      ]
+    ],
+    "rules": [
+      "base"
+    ]
+  },
+  "1034478": {
+    "solution": "from math import log\nn=int(input())\nprint(sum(1/i for i in range(1,n+1))-log(n))\n",
+    "tests": [
+      [
+        "1",
+        "1.0"
+      ],
+      [
+        "2",
+        "0.8068528194400547"
+      ],
+      [
+        "100",
+        "0.5822073316515288"
+      ]
+    ],
+    "numeric": true
+  },
+  "969000": {
+    "solution": "a,b=int(input()),int(input())\ns=a+b\nprint(3*s*s*s+275*b*b-127*a-41)\n",
+    "tests": [
+      [
+        "0\n0",
+        "-41"
+      ],
+      [
+        "-1\n1",
+        "361"
+      ],
+      [
+        "-10\n-3",
+        "-2887"
+      ],
+      [
+        "100\n0",
+        "2987259"
+      ]
+    ]
+  },
+  "984110": {
+    "solution": "n=int(input())\nprint('Принадлежит' if -1<n<17 else 'Не принадлежит')\n",
+    "tests": [
+      [
+        "-2",
+        "Не принадлежит"
+      ],
+      [
+        "-1",
+        "Не принадлежит"
+      ],
+      [
+        "0",
+        "Принадлежит"
+      ],
+      [
+        "16",
+        "Принадлежит"
+      ],
+      [
+        "17",
+        "Не принадлежит"
+      ]
+    ]
+  },
+  "1006307": {
+    "solution": "n=int(input())\nprint('Принадлежит' if n<=-3 or n>=7 else 'Не принадлежит')\n",
+    "tests": [
+      [
+        "-4",
+        "Принадлежит"
+      ],
+      [
+        "-3",
+        "Принадлежит"
+      ],
+      [
+        "-2",
+        "Не принадлежит"
+      ],
+      [
+        "6",
+        "Не принадлежит"
+      ],
+      [
+        "7",
+        "Принадлежит"
+      ],
+      [
+        "8",
+        "Принадлежит"
+      ]
+    ]
+  },
+  "1006309": {
+    "solution": "n=int(input())\nprint('Принадлежит' if -30<n<=-2 or 7<n<=25 else 'Не принадлежит')\n",
+    "tests": [
+      [
+        "-31",
+        "Не принадлежит"
+      ],
+      [
+        "-30",
+        "Не принадлежит"
+      ],
+      [
+        "-29",
+        "Принадлежит"
+      ],
+      [
+        "-2",
+        "Принадлежит"
+      ],
+      [
+        "-1",
+        "Не принадлежит"
+      ],
+      [
+        "7",
+        "Не принадлежит"
+      ],
+      [
+        "8",
+        "Принадлежит"
+      ],
+      [
+        "25",
+        "Принадлежит"
+      ],
+      [
+        "26",
+        "Не принадлежит"
+      ]
+    ]
+  }
+}

@@ -1,5 +1,6 @@
 'use client';
 
+import { mono } from '@/app/fonts';
 import PageSkeleton from '@/components/PageSkeleton';
 import LoadError from '@/components/LoadError';
 import { useState, useEffect, useRef } from 'react';
@@ -139,7 +140,7 @@ export default function TeacherReviewPage() {
               options={{
                 readOnly: true,
                 fontSize: 14,
-                fontFamily: "'JetBrains Mono Variable', Consolas, monospace",
+                fontFamily: mono.style.fontFamily,
                 minimap: { enabled: false },
                 scrollBeyondLastLine: false,
                 lineNumbers: 'on',

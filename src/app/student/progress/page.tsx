@@ -1,9 +1,15 @@
 'use client';
 
+import StudyMetrics from '@/components/StudyMetrics';
+import { studyPercent } from '@/lib/study-metrics';
+
 import PageSkeleton from '@/components/PageSkeleton';
 import LoadError from '@/components/LoadError';
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { lessonStepHref } from '@/lib/lesson-address.cjs';
 import { Check } from 'lucide-react';
+import { authHref } from '@/lib/auth-return';
 import { submissionStatus } from '@/lib/status';
 import { formatDateTime } from '@/lib/format';
 import s from './progress.module.css';
@@ -12,18 +18,25 @@ export default function StudentProgressPage() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [needsLogin, setNeedsLogin] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
     setFailed(false);
+    setNeedsLogin(false);
+    setData(null);
     setLoading(true);
     fetch('/api/student/progress', { signal: controller.signal })
       .then((res) => {
+        if (res.status === 401) {
+          if (!controller.signal.aborted) setNeedsLogin(true);
+          return null;
+        }
         if (!res.ok) throw new Error();
         return res.json();
       })
-      .then(setData)
+      .then(value => { if (!controller.signal.aborted) setData(value); })
       .catch(() => { if (!controller.signal.aborted) setFailed(true); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
@@ -39,6 +52,14 @@ export default function StudentProgressPage() {
     { label: 'Точность решений', value: data?.accuracyRate ?? 0, suffix: '%', hint: 'доля принятых отправок' },
     { label: 'Отправок кода', value: data?.totalSubmissions ?? 0 },
   ];
+  const sectionNumbers = new Map<string, number>();
+  const sections = (data?.weeklyProgress ?? [])
+    .filter((section: any) => section.totalLessons > 0 || section.study?.allSteps > 0)
+    .map((section: any) => {
+      const number = (sectionNumbers.get(section.courseTitle) ?? 0) + 1;
+      sectionNumbers.set(section.courseTitle, number);
+      return { ...section, number };
+    });
 
   return (
     <div className="page">
@@ -49,7 +70,15 @@ export default function StudentProgressPage() {
         </div>
       </div>
 
-      {failed ? <LoadError message="Не удалось загрузить успеваемость." onRetry={() => setAttempt(value => value + 1)} /> : <>
+      {needsLogin ? <section className={`card card-pad ${s.signIn}`} aria-labelledby="progress-sign-in">
+        <h2 id="progress-sign-in" className="h2">Войдите, чтобы видеть успеваемость</h2>
+        <p>Результаты и прогресс сохраняются в вашем аккаунте. После входа вы вернётесь на эту страницу.</p>
+        <div className={s.signInActions}>
+          <Link href={authHref('login', '/student/progress')} className="btn btn-primary">Войти</Link>
+          <Link href={authHref('register', '/student/progress')} className="btn btn-secondary">Создать аккаунт</Link>
+          <Link href="/student/course" className="card-link">Посмотреть курсы</Link>
+        </div>
+      </section> : failed ? <LoadError message="Не удалось загрузить успеваемость." onRetry={() => setAttempt(value => value + 1)} /> : <>
       <dl className="statistics">
         {stats.map((st) => (
           <div key={st.label}>
@@ -60,21 +89,24 @@ export default function StudentProgressPage() {
         ))}
       </dl>
 
+      <StudyMetrics study={data?.study} />
       <div className={s.grid}>
         <section className="card card-pad">
           <h2 className="h2" style={{ marginBottom: 16 }}>По разделам</h2>
           <ul className={s.weeks}>
-            {data?.weeklyProgress?.map((w: any) => {
-              const complete = w.percent === 100;
+            {sections.map((w: any) => {
+              const percent = w.study ? studyPercent(w.study.completedAll, w.study.allSteps) : w.percent;
+              const complete = percent === 100;
               return (
                 <li key={w.moduleId}>
                   <span className={`${s.node} ${complete ? s.nodeDone : w.completedLessons > 0 ? s.nodeStarted : ''}`}>
-                    {complete ? <Check size={16} strokeWidth={3} /> : w.weekNumber}
+                    {complete ? <Check size={16} strokeWidth={3} /> : w.number}
                   </span>
                   <span className={s.weekText}>
                     <small className="muted">{w.courseTitle}</small>
                     <b>{w.title}</b>
-                    <span className="progress progress-thin progress-success"><span style={{ width: `${w.percent}%` }} /></span>
+                    <StudyMetrics study={w.study} />
+                    <span className="progress progress-thin progress-success"><span style={{ width: `${percent}%` }} /></span>
                   </span>
                   <span className={s.weekCount}>{w.completedLessons} из {w.totalLessons}</span>
                 </li>
@@ -99,7 +131,7 @@ export default function StudentProgressPage() {
                     return (
                       <tr key={sub.id}>
                         <td className={s.subTitle}>
-                          {sub.title} <small className="muted">· {sub.language === 'python' ? 'Python' : 'C++'}</small>
+                          {sub.lessonId && sub.stepId ? <Link className="card-link" href={lessonStepHref(sub.lessonId, sub.stepId)}>{sub.title}</Link> : sub.assignmentId ? <Link className="card-link" href={`/student/assignments/${encodeURIComponent(sub.assignmentId)}`}>{sub.title}</Link> : sub.title} <small className="muted">· {sub.language === 'python' ? 'Python' : 'C++'}</small>
                           {sub.teacherFeedback && <span className={s.feedback}>{sub.teacherFeedback}</span>}
                         </td>
                         <td><span className={`tag ${st.tag}`}>{st.label}</span></td>

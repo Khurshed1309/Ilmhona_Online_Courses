@@ -1,5 +1,8 @@
 'use client';
 
+import StudyMetrics from '@/components/StudyMetrics';
+import { studyPercent, type StudyCounts } from '@/lib/study-metrics';
+
 import PageSkeleton from '@/components/PageSkeleton';
 import LoadError from '@/components/LoadError';
 import { useState, useEffect, useRef } from 'react';
@@ -47,11 +50,15 @@ export default function TeacherStudentsPage() {
     fetchStudents();
   }, []);
 
-  const handleCopyInvite = () => {
-    if (group?.code) {
-      navigator.clipboard.writeText(group.code);
+  const handleCopyInvite = async () => {
+    if (!group?.code) return;
+    try {
+      await navigator.clipboard.writeText(group.code);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+      setAddError('Не удалось скопировать код. Выделите его и скопируйте вручную.');
     }
   };
 
@@ -171,10 +178,10 @@ export default function TeacherStudentsPage() {
                     </td>
                     <td style={{ minWidth: 200 }}>
                       <div className={s.progress}>
-                        <span className="progress progress-thin progress-success"><span style={{ width: `${st.progressPercent}%` }} /></span>
+                        <span className="progress progress-thin progress-success"><span style={{ width: `${st.study ? studyPercent(st.study.completedAll, st.study.allSteps) : st.progressPercent}%` }} /></span>
                         <span className="num">{st.progressPercent}%</span>
                       </div>
-                      <small className="subtle">{st.completedSteps ?? 0} из {st.totalSteps ?? 0} шагов</small>
+                      <StudyMetrics study={st.study} />
                     </td>
                     <td className="num" style={{ textAlign: 'right' }}>{st.completedLessons} / {st.totalLessons ?? 0}</td>
                     <td style={{ textAlign: 'right' }}>

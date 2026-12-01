@@ -1,11 +1,23 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { mono } from '@/app/fonts';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
 import Editor, { loader, type OnMount } from '@monaco-editor/react';
 import {
   ChevronDown, ChevronUp, CheckCircle2, Copy, CornerDownRight,
   Maximize2, Minimize2, Minus, MoreHorizontal, Play, Plus, RotateCcw, XCircle,
 } from 'lucide-react';
+import { useStudyPreference } from '@/lib/study-preferences';
+import { authHref, safeAuthReturnTo } from '@/lib/auth-return';
+import {
+  acknowledgeCodeDraft, completeGuestDraftHandoff, createCodeDraft, guestDraftKey, hasCodeDraftConflict, isNewerServerVersion,
+  localDraftStorage, prepareGuestDraftHandoff, readCodeDraft, readDraftRecovery,
+  readGuestDraftHandoff, saveDraftRecovery, sessionDraftStorage, userDraftKey, writeCodeDraft,
+  type CodeDraft, type GuestDraftHandoff,
+} from '@/lib/code-drafts';
+import { matchesPythonOutput } from '@/lib/python-output.cjs';
+import { executionLabels, executionStreamType, type ExecutionEvent } from '@/lib/execution-events';
 import { useTheme } from '@/components/ThemeProvider';
 import { useDismissibleDetails } from './useDismissibleDetails';
 import ResizeHandle from './ResizeHandle';
@@ -14,11 +26,19 @@ import s from './CodeEditor.module.css';
 // Keep editor assets on the same origin; the plain editor remains available.
 if (typeof window !== 'undefined') loader.config({ paths: { vs: '/monaco/vs' } });
 
+const isEditorFontSize = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value >= 12 && value <= 22;
+
 export interface TestCase {
   input: string;
   expectedOutput: string;
   isHidden?: boolean;
   description?: string;
+  origin?: string;
+  numericAbsoluteTolerance?: number;
+  numericRelativeTolerance?: number;
+  unorderedLines?: boolean;
+  ignoreFinalSpace?: boolean;
+  ignoreEmptyArtifact?: boolean;
 }
 
 export interface TestResult {
@@ -34,6 +54,9 @@ export interface TestResult {
 
 interface CodeEditorProps {
   initialCode?: string;
+  userCode?: string | null;
+  userCodeUpdatedAt?: string | null;
+  returnTo?: string;
   starterCode?: string;
   stepId?: string;
   language?: 'cpp' | 'python';
@@ -45,12 +68,15 @@ interface CodeEditorProps {
   assignmentId?: string;
   taskIndex?: number;
   testCases?: TestCase[];
+  canSubmit?: boolean;
+  inlineIO?: boolean;
   onSubmissionSuccess?: (score: number) => void;
+  onServerCodeSaved?: (code: string, updatedAt: string) => void;
   onDraftChange?: (code: string) => void;
   className?: string;
 }
 
-type Source = { label: string; expected?: string };
+type Source = { label: string; sample?: TestCase };
 type RunState = {
   source: Source;
   headline: string;
@@ -67,16 +93,41 @@ const PANELS: { id: Panel; label: string }[] = [
   { id: 'tests', label: 'Результаты тестов' },
 ];
 type Busy = 'run' | 'submit';
-type ActiveRequest = { kind: Busy; controller: AbortController; timeout: ReturnType<typeof setTimeout> };
+type ActiveRequest = { started: number; kind: Busy; controller: AbortController; timeout: ReturnType<typeof setTimeout> };
+type DraftChoice = { kind: 'local' | 'guest' | 'tab'; draft: CodeDraft };
 
 const STARTER = '#include <iostream>\nusing namespace std;\n\nint main() {\n    // Ваше решение\n    return 0;\n}\n';
 const text = (value: unknown) => typeof value === 'string' ? value : '';
-const readJson = async (res: Response) => {
-  const data: unknown = await res.json().catch(() => null);
-  return data && typeof data === 'object' && !Array.isArray(data)
-    ? data as Record<string, unknown>
-    : null;
-};
+const asRecord = (data: unknown): Record<string, unknown> | null =>
+  data && typeof data === 'object' && !Array.isArray(data) ? data as Record<string, unknown> : null;
+
+async function readExecution(res: Response, onProgress: (event: ExecutionEvent) => void) {
+  if (!res.headers.get('content-type')?.includes(executionStreamType) || !res.body) {
+    return { ok: res.ok, status: res.status, data: asRecord(await res.json().catch(() => null)) };
+  }
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = '';
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) return { ok: false, status: 502, data: null };
+      buffer += value;
+      const records = buffer.split('\n');
+      buffer = records.pop() ?? '';
+      for (const line of records) {
+        const message = JSON.parse(line);
+        if (message.type === 'progress' && Object.hasOwn(executionLabels, message.stage)) {
+          onProgress({ stage: message.stage, total: message.total, completed: message.completed });
+        } else if (message.type === 'result') {
+          return { ok: message.status >= 200 && message.status < 300, status: message.status, data: asRecord(message.data) };
+        }
+      }
+    }
+  } finally {
+    await reader.cancel().catch(() => undefined);
+    reader.releaseLock();
+  }
+}
 
 function displayComparable(value: string, language: 'cpp' | 'python') {
   const lines = value.replace(/\r\n?/g, '\n');
@@ -87,7 +138,7 @@ function displayComparable(value: string, language: 'cpp' | 'python') {
 
 function asRunState(
   data: Record<string, unknown> | null,
-  response: Response,
+  response: { ok: boolean },
   source: Source,
   language: 'python' | 'cpp',
 ): RunState {
@@ -129,59 +180,37 @@ function asRunState(
 }
 // Темы Monaco под палитру платформы; регистрируются один раз и переиспользуются на странице проверки
 export function defineIlmhonaThemes(monaco: any) {
-  monaco.editor.defineTheme('ilmhona-light', {
-    base: 'vs',
-    inherit: true,
-    rules: [
-      { token: 'keyword', foreground: '673AB7' },
-      { token: 'type', foreground: '0274AD' },
-      { token: 'string', foreground: '137454' },
-      { token: 'number', foreground: 'B45309' },
-      { token: 'comment', foreground: '6B7A90', fontStyle: 'italic' },
-      { token: 'preprocessor', foreground: '9A4D1F' },
-      { token: 'operator', foreground: '0274AD' },
-      { token: 'delimiter', foreground: '55657B' },
-    ],
-    colors: {
-      'editor.background': '#FFFFFF',
-      'editor.foreground': '#24272B',
-      'editorLineNumber.foreground': '#666B72',
-      'editorLineNumber.activeForeground': '#24272B',
-      'editor.lineHighlightBackground': '#F4F5F7',
-      'editor.lineHighlightBorder': '#00000000',
-      'editorCursor.foreground': '#0967A4',
-      'editor.selectionBackground': '#C7E9F8',
-      'editorIndentGuide.background1': '#E9EAED',
-    },
-  });
-
-  monaco.editor.defineTheme('ilmhona-dark', {
-    base: 'vs-dark',
-    inherit: true,
-    rules: [
-      { token: 'keyword', foreground: 'C792EA' },
-      { token: 'type', foreground: '7DD3FC' },
-      { token: 'string', foreground: 'A7E8A0' },
-      { token: 'number', foreground: 'FFC77D' },
-      { token: 'comment', foreground: '8C9BB3', fontStyle: 'italic' },
-      { token: 'preprocessor', foreground: '89DDFF' },
-    ],
-    colors: {
-      'editor.background': '#1B1E22',
-      'editor.foreground': '#ECEEF0',
-      'editorLineNumber.foreground': '#A3AAB2',
-      'editorLineNumber.activeForeground': '#ECEEF0',
-      'editor.lineHighlightBackground': '#252A32',
-      'editor.lineHighlightBorder': '#00000000',
-      'editorCursor.foreground': '#75BFF0',
-      'editor.selectionBackground': '#2B4860',
-    },
-  });
+  for (const [name, background] of [['ilmhona-light', '#0d2742'], ['ilmhona-dark', '#0a0f17']]) {
+    monaco.editor.defineTheme(name, {
+      base: 'vs-dark',
+      inherit: true,
+      rules: [
+        { token: 'keyword', foreground: '8FD3FF' },
+        { token: 'type', foreground: '8FD3FF' },
+        { token: 'string', foreground: '7EE0B5' },
+        { token: 'function', foreground: 'FFC933' },
+        { token: 'number', foreground: 'FFC933' },
+        { token: 'comment', foreground: 'A4B4C5', fontStyle: 'italic' },
+      ],
+      colors: {
+        'editor.background': background,
+        'editor.foreground': '#E6EDF5',
+        'editorLineNumber.foreground': '#A4B4C5',
+        'editorLineNumber.activeForeground': '#FFFFFF',
+        'editor.lineHighlightBackground': '#19334A',
+        'editorCursor.foreground': '#FFFFFF',
+        'editor.selectionBackground': '#365875',
+      },
+    });
+  }
 }
 
 
 export default function CodeEditor({
   initialCode,
+  userCode = null,
+  userCodeUpdatedAt = null,
+  returnTo,
   starterCode,
   language = 'cpp',
   draftOwner,
@@ -193,50 +222,214 @@ export default function CodeEditor({
   assignmentId,
   taskIndex,
   testCases = [],
+  canSubmit = true,
+  inlineIO = false,
   onSubmissionSuccess,
+  onServerCodeSaved,
   onDraftChange,
   className = '',
 }: CodeEditorProps) {
+  const router = useRouter();
   const { theme } = useTheme();
   const uid = useId();
   const template = starterCode ?? (language === 'python' ? '# Ваше решение\n' : STARTER);
-  const draftKey = draftOwner && stepId ? `ilmhona-draft:${draftOwner}:${stepId}` : null;
+  const draftId = stepId ?? (assignmentId ? `assignment:${assignmentId}` : null);
+  const draftKey = draftId ? (draftOwner ? userDraftKey(draftOwner, draftId) : guestDraftKey(draftId)) : null;
   const [code, setCode] = useState(initialCode ?? template);
   const [draftReady, setDraftReady] = useState(!draftKey);
   const draftReadyRef = useRef(!draftKey);
+  const codeRef = useRef(code);
+  const draftRef = useRef<CodeDraft | null>(null);
+  const serverVersion = useRef({ code: userCode, updatedAt: userCodeUpdatedAt });
+  const pendingHandoff = useRef<GuestDraftHandoff | null>(null);
+  const conflictRef = useRef(false);
+  const [draftChoices, setDraftChoices] = useState<DraftChoice[]>([]);
+  const [recoveries, setRecoveries] = useState<CodeDraft[]>([]);
+  const [storageNotice, setStorageNotice] = useState('');
+  const [authRequired, setAuthRequired] = useState(false);
+  const [sessionMismatch, setSessionMismatch] = useState(false);
+  const requiresSignIn = Boolean(draftId && !draftOwner) || authRequired;
+  const signInReturnTo = safeAuthReturnTo(returnTo)
+    ?? (typeof window !== 'undefined' ? safeAuthReturnTo(window.location.pathname + window.location.search + window.location.hash) : null);
+  const draftStorage = () => draftOwner ? localDraftStorage() : sessionDraftStorage();
+
+  function persistDraft(draft: CodeDraft) {
+    const storage = draftStorage();
+    const existing = draftKey ? readCodeDraft(storage, draftKey) : null;
+    const previous = draftRef.current;
+    if (draftKey && existing && previous && existing.code !== previous.code &&
+        existing.code !== draft.code && (existing.updatedAt ?? 0) >= (previous.updatedAt ?? 0)) {
+      const archived = saveDraftRecovery(storage, draftKey, [draft, existing, ...readDraftRecovery(storage, draftKey)]);
+      setRecoveries(archived.drafts);
+      conflictRef.current = true;
+      setDraftChoices([{ kind: 'tab', draft }, { kind: 'local', draft: existing }]);
+      setStorageNotice(archived.saved ? 'Код изменён в другой вкладке. Выберите нужную версию.' :
+        'Версии кода расходятся. Скопируйте свой код перед продолжением.');
+      return false;
+    }
+    const saved = !draftKey || writeCodeDraft(storage, draftKey, draft);
+    if (saved) draftRef.current = draft;
+    setStorageNotice(saved ? '' : 'Браузер не сохранил черновик. Скопируйте код перед закрытием страницы.');
+    return saved;
+  }
 
   useEffect(() => {
-    if (!draftKey) return;
-    try {
-      const saved = window.localStorage.getItem(draftKey);
-      if (saved !== null) setCode(saved);
-    } catch { /* Private browsing can disable local storage. */ }
+    if (!draftKey || !draftId) return;
+    const storage = draftStorage();
+    let saved = readCodeDraft(storage, draftKey);
+    if (initialCode !== undefined && initialCode !== (userCode ?? template) && !saved) {
+      saved = { version: 1, code: initialCode, updatedAt: null, baseCode: null, baseUpdatedAt: null };
+    }
+    const handoff = draftOwner && signInReturnTo ? readGuestDraftHandoff(draftOwner, draftId, signInReturnTo) : null;
+    pendingHandoff.current = handoff;
+    setRecoveries(readDraftRecovery(storage, draftKey));
+    const choices: DraftChoice[] = [];
+    if (initialCode !== undefined && saved && initialCode !== saved.code && initialCode !== (userCode ?? template)) {
+      choices.push({ kind: 'tab', draft: createCodeDraft(initialCode, userCode, userCodeUpdatedAt) });
+      choices.push({ kind: 'local', draft: saved });
+    }
+    if (handoff) {
+      if ((saved && saved.code !== handoff.draft.code) || (userCode !== null && userCode !== handoff.draft.code)) {
+        choices.push({ kind: 'guest', draft: handoff.draft });
+        if (saved && saved.code !== handoff.draft.code && saved.code !== userCode) choices.push({ kind: 'local', draft: saved });
+      } else saved = handoff.draft;
+    } else if (saved && hasCodeDraftConflict(saved, userCode)) choices.push({ kind: 'local', draft: saved });
+
+    if (choices.length) {
+      conflictRef.current = true;
+      setDraftChoices(choices);
+      codeRef.current = userCode ?? template;
+      setCode(codeRef.current);
+      onDraftChange?.(codeRef.current);
+    } else if (saved) {
+      const restored = createCodeDraft(saved.code, userCode, userCodeUpdatedAt, saved.updatedAt ?? Date.now());
+      codeRef.current = restored.code;
+      setCode(restored.code);
+      onDraftChange?.(restored.code);
+      const stored = persistDraft(restored);
+      if (handoff && stored) {
+        completeGuestDraftHandoff(handoff);
+        pendingHandoff.current = null;
+      }
+    }
     draftReadyRef.current = true;
     setDraftReady(true);
-  }, [draftKey]);
+  }, [draftKey]); // A step has its own keyed editor and one restoration pass.
+
+  useEffect(() => {
+    if (userCode === null || !userCodeUpdatedAt || !isNewerServerVersion(userCodeUpdatedAt, serverVersion.current.updatedAt)
+      || (serverVersion.current.code === userCode && serverVersion.current.updatedAt === userCodeUpdatedAt)) return;
+    serverVersion.current = { code: userCode, updatedAt: userCodeUpdatedAt };
+    if (draftRef.current) draftRef.current = { ...draftRef.current, baseCode: userCode, baseUpdatedAt: userCodeUpdatedAt };
+    if (draftKey && !conflictRef.current && !acknowledgeCodeDraft(draftStorage(), draftKey, userCode, userCodeUpdatedAt, draftRef.current ?? undefined)) {
+      setStorageNotice('Браузер не сохранил черновик. Скопируйте код перед закрытием страницы.');
+    }
+  }, [userCode, userCodeUpdatedAt, draftKey]);
 
   const updateCode = (value: string) => {
-    if (!draftReadyRef.current) return;
+    if (!draftReadyRef.current || conflictRef.current) return;
+    codeRef.current = value;
     setCode(value);
     onDraftChange?.(value);
-    if (draftKey) {
-      try { window.localStorage.setItem(draftKey, value); } catch { /* Editing still works. */ }
-    }
+    persistDraft(createCodeDraft(value, serverVersion.current.code, serverVersion.current.updatedAt));
   };
+
+  function chooseDraft(value: string, candidate?: CodeDraft) {
+    const chosen = createCodeDraft(value, serverVersion.current.code, serverVersion.current.updatedAt, candidate?.updatedAt ?? Date.now());
+    if (draftKey) {
+      const other = draftChoices.length ? draftChoices.map(choice => choice.draft)
+        : [draftRef.current ?? createCodeDraft(codeRef.current, serverVersion.current.code, serverVersion.current.updatedAt)];
+      if (draftChoices.length && serverVersion.current.code !== null) {
+        other.push(createCodeDraft(serverVersion.current.code, serverVersion.current.code, serverVersion.current.updatedAt));
+      }
+      // Archive both sides before replacing the primary copy; either write can fail.
+      const recovery = saveDraftRecovery(draftStorage(), draftKey, [...other, ...recoveries, chosen]);
+      if (!recovery.saved) {
+        setStorageNotice('Не удалось сохранить другие версии. Выбор пока не применён: скопируйте нужный код или освободите место в браузере.');
+        return;
+      }
+      setRecoveries(recovery.drafts);
+    }
+    draftRef.current = draftKey ? readCodeDraft(draftStorage(), draftKey) : draftRef.current;
+    conflictRef.current = false;
+    setDraftChoices([]);
+    codeRef.current = value;
+    setCode(value);
+    onDraftChange?.(value);
+    const saved = persistDraft(chosen);
+    if (saved && pendingHandoff.current) {
+      completeGuestDraftHandoff(pendingHandoff.current);
+      pendingHandoff.current = null;
+    }
+  }
+
+  function signInAndContinue() {
+    if (!draftId || !signInReturnTo) return;
+    if (!draftOwner) {
+      const hasDraft = draftRef.current !== null || codeRef.current !== template;
+      if (!prepareGuestDraftHandoff({ stepId: draftId, returnTo: signInReturnTo, code: hasDraft ? codeRef.current : undefined })) {
+        setStorageNotice('Не удалось сохранить код для входа. Скопируйте его и повторите переход.');
+        return;
+      }
+    } else if (!persistDraft(createCodeDraft(codeRef.current, serverVersion.current.code, serverVersion.current.updatedAt))) return;
+    router.push(authHref('login', signInReturnTo));
+  }
+
+  useEffect(() => {
+    if (!draftKey || !draftOwner) return;
+    let disposed = false;
+    const checkSession = async () => {
+      try {
+        const res = await fetch('/api/auth/me', { cache: 'no-store' });
+        if (!res.ok || disposed) return;
+        const identity = (await res.json()).user?.id ?? null;
+        if (!disposed && identity !== draftOwner) {
+          setSessionMismatch(true);
+          setStorageNotice('В другой вкладке изменился аккаунт. Этот черновик оставлен для прежнего ученика. Обновите страницу.');
+        }
+      } catch { /* Connection errors are handled when submitting. */ }
+    };
+    const onFocus = () => { void checkSession(); };
+    const onVisibility = () => { if (!document.hidden) void checkSession(); };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== draftKey || !event.newValue || !draftReadyRef.current) return;
+      const incoming = readCodeDraft(localDraftStorage(), draftKey);
+      const previous = draftRef.current;
+      if (!incoming || !previous || incoming.code === codeRef.current ||
+          (incoming.updatedAt ?? 0) < (previous.updatedAt ?? 0)) return;
+      conflictRef.current = true;
+      setDraftChoices([{ kind: 'tab', draft: createCodeDraft(codeRef.current, serverVersion.current.code, serverVersion.current.updatedAt) },
+        { kind: 'local', draft: incoming }]);
+      setStorageNotice('Другая вкладка изменила код. Сравните версии, прежде чем продолжить.');
+    };
+    void checkSession();
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      disposed = true;
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, [draftKey, draftOwner]);
 
   const [copyState, setCopyState] = useState<'none' | 'copied' | 'failed'>('none');
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const plainRef = useRef<HTMLTextAreaElement>(null);
   const settings = useDismissibleDetails();
   const mounted = useRef(false);
-  const workspace = useRef<HTMLDivElement>(null);
+  const workspace = useRef<HTMLDialogElement>(null);
+  const fullscreenReturn = useRef<HTMLElement | null>(null);
   const [panel, setPanel] = useState<Panel>('console');
   const [panelOpen, setPanelOpen] = useState(false);
   const [panelHeight, setPanelHeight] = useState(32);
   const [plainEditor, setPlainEditor] = useState(false);
   const [monacoReady, setMonacoReady] = useState(false);
-  const [fontSize, setFontSize] = useState(14);
+  const [fontSize, setFontSize] = useStudyPreference('editor-font-size', 14, isEditorFontSize);
   const [fullscreen, setFullscreen] = useState(false);
+  const effectiveInlineIO = inlineIO && !fullscreen;
+  const effectiveTouch = touchEditor && !fullscreen;
   const [isMac, setIsMac] = useState(false);
   const usePlain = touchEditor || plainEditor;
   const monacoTheme = theme === 'light' ? 'ilmhona-light' : 'ilmhona-dark';
@@ -251,9 +444,18 @@ export default function CodeEditor({
 
   const active = useRef<ActiveRequest | null>(null);
   const [busy, setBusy] = useState<Busy | null>(null);
+  const [stage, setStage] = useState<ExecutionEvent | null>(null);
+  const [waitingSeconds, setWaitingSeconds] = useState(0);
+  useEffect(() => {
+    const request = active.current;
+    if (!busy || !request) return;
+    const timer = setInterval(() => setWaitingSeconds(Math.floor((performance.now() - request.started) / 1000)), 250);
+    return () => clearInterval(timer);
+  }, [busy]);
   const [runSource, setRunSource] = useState<Source | null>(null);
   const [runResult, setRunResult] = useState<RunState | null>(null);
   const [submitStatus, setSubmitStatus] = useState<string | null>(null);
+  const [submittedCode, setSubmittedCode] = useState<string | null>(null);
   const [submitCompiler, setSubmitCompiler] = useState<string | null>(null);
   const [testResults, setTestResults] = useState<TestResult[]>([]);
   const [scoreAchieved, setScoreAchieved] = useState<number | null>(null);
@@ -280,15 +482,21 @@ export default function CodeEditor({
     return () => window.clearTimeout(timer);
   }, [monacoReady, usePlain]);
 
-  useEffect(() => {
-    if (!fullscreen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented) return;
-      setFullscreen(false);
-      requestAnimationFrame(() => settings.current?.querySelector('summary')?.focus());
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+  useLayoutEffect(() => {
+    const dialog = workspace.current;
+    if (!dialog) return;
+    if (fullscreen) {
+      // A modal enters the browser's top layer without remounting the editor.
+      dialog.close();
+      dialog.showModal();
+      return () => dialog.close();
+    }
+    if (!dialog.open) dialog.show();
+    if (fullscreenReturn.current) {
+      const target = fullscreenReturn.current;
+      fullscreenReturn.current = null;
+      requestAnimationFrame(() => { if (target.isConnected) target.focus(); });
+    }
   }, [fullscreen]);
 
   const runRef = useRef<() => void>(() => {});
@@ -298,12 +506,14 @@ export default function CodeEditor({
   };
 
   const start = (kind: Busy) => {
-    if (active.current || !draftReadyRef.current) return null;
+    if (active.current || !draftReadyRef.current || conflictRef.current) return null;
     const controller = new AbortController();
-    const runTimeoutMs = language === 'python' ? 32_000 : 36_000;
-    const timeout = setTimeout(() => controller.abort(), kind === 'run' ? runTimeoutMs : 75_000);
-    const request = { kind, controller, timeout };
+    // The client budget covers admission, the bounded server job and transport.
+    const timeout = setTimeout(() => controller.abort(), kind === 'run' ? 84_000 : 95_000);
+    const request = { kind, controller, timeout, started: performance.now() };
     active.current = request;
+    setStage(null);
+    setWaitingSeconds(0);
     setBusy(kind);
     return request;
   };
@@ -324,30 +534,38 @@ export default function CodeEditor({
   function showPanel(target: Panel, focus = false) {
     setPanel(target);
     setPanelOpen(true);
-    if (touchEditor) {
+    if (effectiveTouch) {
       if (focus && document.activeElement instanceof HTMLElement) document.activeElement.blur();
       onShowResults?.();
     }
   }
 
   const handleRun = async () => {
+    if (sessionMismatch) return;
+    if (requiresSignIn) { signInAndContinue(); return; }
     const request = start('run');
     if (!request) return;
     showPanel('console', true);
     const source: Source = usingSample
-      ? { label: `Пример ${sampleIdx + 1}`, expected: currentSample.expectedOutput }
+      ? { label: `Пример ${sampleIdx + 1}`, sample: currentSample }
       : { label: 'Свой ввод' };
     setRunSource(source);
     setRunResult(null);
     try {
       const res = await fetch('/api/code/run', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, input: stdin, language }),
+        headers: { 'Content-Type': 'application/json', Accept: executionStreamType },
+        body: JSON.stringify({ code, input: stdin, language, expectedUserId: draftOwner }),
         signal: request.controller.signal,
       });
-      const data = await readJson(res);
-      if (active.current === request) setRunResult(asRunState(data, res, source, language));
+      const response = await readExecution(res, event => {
+        if (active.current === request && mounted.current) setStage(event);
+      });
+      if (active.current === request) {
+        if (response.status === 401) setAuthRequired(true);
+        if (response.status === 409) setSessionMismatch(true);
+        setRunResult(asRunState(response.data, response, source, language));
+      }
     } catch {
       if (active.current === request) {
         const timedOut = request.controller.signal.aborted;
@@ -364,8 +582,12 @@ export default function CodeEditor({
   runRef.current = () => { void handleRun(); };
 
   const handleSubmit = async () => {
+    if (!canSubmit || sessionMismatch) return;
+    if (requiresSignIn) { signInAndContinue(); return; }
     const request = start('submit');
     if (!request) return;
+    const snapshot = code;
+    setSubmittedCode(snapshot);
     setSubmitStatus(null);
     setSubmitCompiler(null);
     setTestResults([]);
@@ -375,15 +597,34 @@ export default function CodeEditor({
     try {
       const res = await fetch('/api/code/submit', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, stepId, assignmentId, taskIndex }),
+        headers: { 'Content-Type': 'application/json', Accept: executionStreamType },
+        body: JSON.stringify({ code: snapshot, stepId, assignmentId, taskIndex, expectedUserId: draftOwner }),
         signal: request.controller.signal,
       });
-      const data = await readJson(res);
+      const { ok, data, status: transportStatus } = await readExecution(res, event => {
+        if (active.current === request && mounted.current) setStage(event);
+      });
       if (active.current !== request) return;
-      if (res.ok && data?.status === 'ACCEPTED') onSubmissionSuccess?.(typeof data.score === 'number' ? data.score : 10);
+      if (ok && data?.status === 'ACCEPTED') onSubmissionSuccess?.(typeof data.score === 'number' ? data.score : 10);
+      if (ok && text(data?.status) && typeof data?.userCodeUpdatedAt === 'string') {
+        onServerCodeSaved?.(snapshot, data.userCodeUpdatedAt);
+        if (isNewerServerVersion(data.userCodeUpdatedAt, serverVersion.current.updatedAt)) {
+          serverVersion.current = { code: snapshot, updatedAt: data.userCodeUpdatedAt };
+          draftRef.current = createCodeDraft(codeRef.current, snapshot, data.userCodeUpdatedAt, draftRef.current?.updatedAt ?? Date.now());
+        }
+        const saved = !draftKey || acknowledgeCodeDraft(draftStorage(), draftKey, snapshot, data.userCodeUpdatedAt,
+          mounted.current ? draftRef.current ?? undefined : undefined);
+        if (!saved && mounted.current) setStorageNotice('Браузер не сохранил черновик. Скопируйте код перед закрытием страницы.');
+      }
       if (!mounted.current) return;
-      if (!res.ok || !data || !text(data.status)) {
+      if (transportStatus === 409) { setSessionMismatch(true); setSubmitStatus('NETWORK_ERROR'); setSubmitCompiler('Аккаунт изменился в другой вкладке. Обновите страницу.'); return; }
+      if (transportStatus === 401 && draftId) {
+        setAuthRequired(true);
+        setSubmitStatus('AUTH_REQUIRED');
+        setSubmitCompiler(null);
+        return;
+      }
+      if (!ok || !data || !text(data.status)) {
         setSubmitStatus('NETWORK_ERROR');
         setSubmitCompiler(text(data?.error) || 'Сервер не вернул результат проверки.');
         return;
@@ -430,19 +671,61 @@ export default function CodeEditor({
     });
   };
 
-  const matches = runResult?.ok && runResult.source.expected !== undefined
-    ? displayComparable(runResult.output, language) === displayComparable(runResult.source.expected, language)
+  const sample = runResult?.source.sample;
+  const matches = runResult?.ok && sample
+    ? language === 'python'
+      ? matchesPythonOutput(runResult.output, sample.expectedOutput, sample.numericAbsoluteTolerance,
+          sample.unorderedLines, sample.ignoreFinalSpace, sample.ignoreEmptyArtifact, sample.numericRelativeTolerance)
+      : displayComparable(runResult.output, language) === displayComparable(sample.expectedOutput, language)
     : null;
+  const stageLabel = stage ? executionLabels[stage.stage] : 'Соединяемся с сервером';
+  const testCounter = stage?.total && typeof stage.completed === 'number' ? ` · ${stage.completed}/${stage.total}` : '';
+  const elapsedStatus = <><span>{stageLabel}{testCounter}</span><span aria-hidden> · {waitingSeconds} с</span></>;
   const shortcut = `${isMac ? '⌘' : 'Ctrl'}+Enter`;
 
-  const visiblePanel = touchEditor ? mobileResult : panelOpen;
+  const visiblePanel = effectiveInlineIO || (effectiveTouch ? mobileResult : panelOpen);
+  const editingEnabled = draftReady && draftChoices.length === 0 && !sessionMismatch;
+  const resultStale = submittedCode !== null && submittedCode !== code;
+  const otherRecoveries = recoveries.filter(draft => draft.code !== code);
   const closeSettings = () => { if (settings.current) settings.current.open = false; };
 
+  const actions = <>
+        <button type="button" onClick={() => void handleRun()} disabled={Boolean(busy) || !editingEnabled}
+          className="btn btn-secondary btn-sm" title={requiresSignIn ? 'Войти для запуска' : `Запустить (${shortcut})`}
+          aria-keyshortcuts="Control+Enter Meta+Enter">
+          {busy === 'run' ? <span className="button-spinner" aria-hidden /> : <Play size={15} aria-hidden />} {busy === 'run' ? 'Запуск…' : requiresSignIn ? 'Войти для запуска' : 'Запустить'}
+        </button>
+        <button type="button" onClick={handleSubmit} disabled={!canSubmit || Boolean(busy) || !editingEnabled}
+          title={!canSubmit ? 'Автопроверка пока недоступна' : undefined}
+          className="btn btn-primary btn-sm">
+          {busy === 'submit' && <span className="button-spinner" aria-hidden />}{busy === 'submit' ? 'Проверка…' : requiresSignIn && canSubmit ? 'Войти и продолжить' : 'Проверить'}
+        </button>
+  </>;
+
   return (
-    <div ref={workspace} className={`${s.editor} ${fullscreen ? s.fullscreen : ''} ${className}`}
+    <dialog open ref={workspace} role={fullscreen ? 'dialog' : 'group'}
+      className={`${s.editor} ${fullscreen ? s.fullscreen : ''} ${effectiveInlineIO ? s.inlineIO : ''} ${className}`}
       style={{ '--panel-height': panelHeight + '%' } as CSSProperties}
       aria-label="Рабочая область кода"
+      aria-modal={fullscreen || undefined}
+      onCancel={event => { event.preventDefault(); setFullscreen(false); }}
       onKeyDown={event => {
+        if (fullscreen && event.key === 'Tab' && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.altKey) {
+          const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
+            'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable="true"]',
+          )).filter(control => control.tabIndex >= 0 && !control.matches(':disabled')
+            && !control.closest('[inert], [hidden], [aria-hidden="true"]')
+            && control.getClientRects().length > 0 && getComputedStyle(control).visibility === 'visible');
+          controls.sort((a, b) => (a.tabIndex > 0 ? a.tabIndex : Infinity) - (b.tabIndex > 0 ? b.tabIndex : Infinity));
+          const first = controls[0];
+          const last = controls[controls.length - 1];
+          const boundary = event.shiftKey ? first : last;
+          const destination = event.shiftKey ? last : first;
+          if (destination && document.activeElement === boundary) {
+            event.preventDefault();
+            destination.focus();
+          }
+        }
         if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && !event.repeat) {
           event.preventDefault();
           runRef.current();
@@ -451,15 +734,9 @@ export default function CodeEditor({
     >
       <div className={s.toolbar}>
         <span className={s.file}>{language === 'python' ? 'main.py' : 'main.cpp'}</span>
-        <button type="button" onClick={() => void handleRun()} disabled={Boolean(busy) || !draftReady}
-          className="btn btn-secondary btn-sm" title={`Запустить (${shortcut})`}
-          aria-keyshortcuts="Control+Enter Meta+Enter">
-          {busy === 'run' ? <span className="button-spinner" aria-hidden /> : <Play size={15} aria-hidden />} {busy === 'run' ? 'Запуск…' : 'Запустить'}
-        </button>
-        <button type="button" onClick={handleSubmit} disabled={Boolean(busy) || !draftReady}
-          className="btn btn-primary btn-sm">
-          {busy === 'submit' && <span className="button-spinner" aria-hidden />}{busy === 'submit' ? 'Проверка…' : 'Проверить'}
-        </button>
+        {!effectiveInlineIO && actions}
+        {fullscreen && <button type="button" className="icon-btn" aria-label="Выйти из полноэкранного режима"
+          onClick={() => setFullscreen(false)}><Minimize2 size={18} aria-hidden /></button>}
         <details ref={settings} className={`${s.settings} motion-popover`}>
           <summary className="icon-btn" aria-label="Настройки редактора"><MoreHorizontal size={18} /></summary>
           <div className={s.menu}>
@@ -468,7 +745,10 @@ export default function CodeEditor({
               <RotateCcw size={15} /> Вернуть шаблон
             </button>
             <button type="button" onClick={() => { closeSettings(); showPanel('input'); }}>Входные данные</button>
-            {!touchEditor && <button type="button" onClick={() => { closeSettings(); setFullscreen(value => !value); }}>
+            {!touchEditor && <button type="button" onClick={() => {
+              if (!fullscreen) fullscreenReturn.current = settings.current?.querySelector('summary') ?? null;
+              closeSettings(); setFullscreen(value => !value);
+            }}>
               {fullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />} {fullscreen ? 'Выйти из полноэкранного режима' : 'На весь экран'}
             </button>}
             {!touchEditor && <button type="button" onClick={() => {
@@ -477,10 +757,10 @@ export default function CodeEditor({
               setPlainEditor(value => !value);
             }}>{usePlain ? 'Включить Monaco' : 'Текстовый редактор'}</button>}
             <div className={s.zoom} role="group" aria-label="Размер шрифта редактора">
-              <button type="button" onClick={() => setFontSize(size => Math.max(touchEditor ? 16 : 12, size - 1))}
+              <button type="button" onClick={() => setFontSize(Math.max(touchEditor ? 16 : 12, fontSize - 1))}
                 aria-label="Уменьшить шрифт"><Minus size={14} /></button>
               <span aria-live="polite">{touchEditor ? Math.max(16, fontSize) : fontSize} px</span>
-              <button type="button" onClick={() => setFontSize(size => Math.min(22, Math.max(touchEditor ? 16 : 12, size) + 1))}
+              <button type="button" onClick={() => setFontSize(Math.min(22, Math.max(touchEditor ? 16 : 12, fontSize) + 1))}
                 aria-label="Увеличить шрифт"><Plus size={14} /></button>
             </div>
           </div>
@@ -490,7 +770,39 @@ export default function CodeEditor({
         </span>}
       </div>
 
-      <div className={s.editorBody} hidden={touchEditor && mobileResult}>
+      {sessionMismatch && <p className={s.storageNotice} role="alert">Аккаунт изменился в другой вкладке. Код сохранён отдельно. Обновите страницу, чтобы продолжить в текущем аккаунте.</p>}
+      {authRequired && <button type="button" className="btn btn-primary btn-sm" onClick={signInAndContinue}>Войти и продолжить с кодом</button>}
+      {draftChoices.length > 0 && <section className={s.draftNotice} aria-label="Выбор версии кода">
+        <strong>Найдены разные версии кода</strong>
+        <p>Выберите, с какой продолжить. Остальные черновики останутся в сохранённых версиях.</p>
+        <details>
+          <summary>{userCode !== null ? 'Последняя отправка' : 'Начальный шаблон'}</summary>
+          <pre>{serverVersion.current.code ?? template}</pre>
+        </details>
+        <button type="button" className="btn btn-secondary btn-sm"
+          onClick={() => chooseDraft(serverVersion.current.code ?? template)}>
+          {userCode !== null ? 'Оставить последнюю отправку' : 'Оставить начальный шаблон'}
+        </button>
+        {draftChoices.map(choice => <div key={choice.kind}>
+          <details>
+            <summary>{choice.kind === 'guest' ? 'Черновик перед входом' : choice.kind === 'tab' ? 'Код из этой вкладки' : 'Сохранённый код из другой вкладки'}</summary>
+            <pre>{choice.draft.code || '(пустой код)'}</pre>
+          </details>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => chooseDraft(choice.draft.code, choice.draft)}>
+            {choice.kind === 'guest' ? 'Продолжить черновик перед входом' : choice.kind === 'tab' ? 'Оставить код этой вкладки' : 'Восстановить черновик'}
+          </button>
+        </div>)}
+      </section>}
+      {storageNotice && <p className={s.storageNotice} role="alert">{storageNotice}</p>}
+      {otherRecoveries.length > 0 && draftChoices.length === 0 && <details className={s.recovery}>
+        <summary>Другие сохранённые версии ({otherRecoveries.length})</summary>
+        {otherRecoveries.map((draft, index) => <div key={index}>
+          <pre>{draft.code || '(пустой код)'}</pre>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => chooseDraft(draft.code, draft)}>Восстановить версию {index + 1}</button>
+        </div>)}
+      </details>}
+
+      <div className={s.editorBody} hidden={!effectiveInlineIO && effectiveTouch && mobileResult}>
         {usePlain ? (
           <>
             <div className={s.plainActions}>
@@ -503,7 +815,7 @@ export default function CodeEditor({
             <textarea ref={plainRef} aria-label="Код программы" className={s.touchCode}
               spellCheck={false} autoCapitalize="off" autoCorrect="off" wrap="off"
               style={{ fontSize: touchEditor ? Math.max(16, fontSize) : fontSize }}
-              disabled={!draftReady} value={code} onChange={event => updateCode(event.target.value)} />
+              disabled={!editingEnabled} value={code} onChange={event => updateCode(event.target.value)} />
           </>
         ) : (
           <Editor height="100%" language={language} theme={monacoTheme} value={code}
@@ -514,38 +826,38 @@ export default function CodeEditor({
             </div>}
             options={{
               ariaLabel: 'Код программы', fontSize,
-              fontFamily: '"JetBrains Mono Variable", "Fira Code", Consolas, monospace',
+              fontFamily: mono.style.fontFamily,
               fontLigatures: true, minimap: { enabled: false }, scrollBeyondLastLine: false,
               automaticLayout: true, tabSize: 4, insertSpaces: true, lineNumbers: 'on',
               renderLineHighlight: 'line', padding: { top: 14, bottom: 14 }, wordWrap: 'off',
-              glyphMargin: false, folding: true, smoothScrolling: true, readOnly: !draftReady,
+              glyphMargin: false, folding: true, smoothScrolling: true, readOnly: !editingEnabled,
             }} />
         )}
       </div>
 
-      {touchEditor && !mobileResult && <button type="button" className={s.mobileInput}
+      {effectiveTouch && !effectiveInlineIO && !mobileResult && <button type="button" className={s.mobileInput}
         onClick={() => showPanel('input')}>Ввод <span>{usingSample ? `Пример ${sampleIdx + 1}` : 'Свой ввод'}</span></button>}
-      {!touchEditor && panelOpen && <ResizeHandle orientation="horizontal" label="Высота нижней панели"
+      {!effectiveTouch && !effectiveInlineIO && panelOpen && <ResizeHandle orientation="horizontal" label="Высота нижней панели"
         className={s.divider} value={panelHeight} min={22} max={68} onChange={setPanelHeight}
         onReset={() => setPanelHeight(32)} valueAt={(_x, y) => {
           const box = workspace.current?.getBoundingClientRect();
           return box ? (box.bottom - y) / box.height * 100 : panelHeight;
         }} />}
-      <div hidden={touchEditor && !mobileResult}
+      <div hidden={!effectiveInlineIO && effectiveTouch && !mobileResult}
         className={`${s.bottom} ${visiblePanel ? s.expanded : ''}`}>
         <div className={s.tabs}>
           <div role="group" aria-label="Нижняя панель">
             {PANELS.map(({ id, label }) => <button key={id} type="button" aria-pressed={visiblePanel && panel === id}
               onClick={() => showPanel(id)}>{label}</button>)}
           </div>
-          {!touchEditor && <button type="button" className="icon-btn" aria-expanded={panelOpen}
+          {!effectiveTouch && <button type="button" className="icon-btn" aria-expanded={panelOpen}
             aria-label={panelOpen ? 'Свернуть нижнюю панель' : 'Развернуть нижнюю панель'}
             onClick={() => setPanelOpen(value => !value)}>
             {panelOpen ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
           </button>}
         </div>
         <div className={s.panelScroll} hidden={!visiblePanel}>
-        <section className={s.panel} aria-label="Ввод" hidden={panel !== 'input'}>
+        <section className={s.panel} aria-label="Ввод" hidden={!effectiveInlineIO && panel !== 'input'}>
           <div className={s.panelBody}>
             {sampleCases.length > 0 && <div className={s.inputChoice}>
               <label htmlFor={`${uid}-input-mode`}>Данные для запуска</label>
@@ -580,13 +892,13 @@ export default function CodeEditor({
           </div>
         </section>
 
-        <section className={s.panel} aria-label="Консоль" hidden={panel !== 'console'}>
+        <section className={s.panel} aria-label="Консоль" hidden={!effectiveInlineIO && panel !== 'console'}>
           <div className={s.panelHead}>
             {runResult && busy !== 'run' && <button type="button" className={s.clear} onClick={clearRun}>Очистить</button>}
           </div>
           <div className={s.panelBody} aria-busy={busy === 'run'}>
             <div className={s.runStatus} role="status" aria-live="polite" aria-atomic="true">
-              {busy === 'run' ? <span>Запускаем… {runSource?.label}</span>
+              {busy === 'run' ? elapsedStatus
                 : runResult ? (
                   <>
                     <b className="motion-enter" data-tone={runResult.ok ? 'normal' : 'error'}>
@@ -604,15 +916,15 @@ export default function CodeEditor({
             </div>
             {runResult && (
               <>
-                {(runResult.ok || runResult.output !== '') && <div className={s.consoleBlock}>
+                {(runResult.ok || runResult.output !== '') && <div className={`${s.consoleBlock} motion-enter`}>
                   <span>Вывод · stdout</span>
                   <pre className={s.ioText}>{runResult.output || <span>Программа ничего не вывела.</span>}</pre>
                   {/^\n+$/.test(runResult.output) && <small>Пустых строк: {runResult.output.length}</small>}
                 </div>}
-                {runResult.detail && <div className={s.consoleBlock}>
+                {runResult.detail && <div className={`${s.consoleBlock} motion-enter`}>
                   <span>Подробности</span><pre className={s.diagnostic}>{runResult.detail}</pre>
                 </div>}
-                {runResult.stderr && <div className={s.consoleBlock}>
+                {runResult.stderr && <div className={`${s.consoleBlock} motion-enter`}>
                   <span>Сообщения · stderr</span><pre className={s.diagnostic}>{runResult.stderr}</pre>
                 </div>}
               </>
@@ -620,15 +932,21 @@ export default function CodeEditor({
           </div>
         </section>
       <section className={s.results} aria-label="Результаты тестов" hidden={panel !== 'tests'}>
-        <div className={s.resultsHead} data-accepted={submitStatus === 'ACCEPTED' || undefined}>
+        <div className={s.resultsHead} data-accepted={!resultStale && submitStatus === 'ACCEPTED' || undefined}
+          data-rejected={!resultStale && Boolean(submitStatus && submitStatus !== 'ACCEPTED' && submitStatus !== 'AUTH_REQUIRED' && submitStatus !== 'PENDING') || undefined}
+          data-stale={resultStale || undefined}>
           <span role="status" aria-live="polite">
-            {submitStatus === 'ACCEPTED' && <CheckCircle2 size={17} aria-hidden />}
-            {busy === 'submit' ? 'Идёт проверка…' : submitStatus === 'ACCEPTED'
+            {!resultStale && submitStatus === 'ACCEPTED' && <CheckCircle2 size={17} aria-hidden />}
+            {busy === 'submit' ? elapsedStatus : resultStale ? 'Код изменён после проверки' : submitStatus === 'ACCEPTED'
               ? `Принято${scoreAchieved !== null ? ` · +${scoreAchieved}` : ''}`
-              : submitStatus === 'NETWORK_ERROR' ? 'Проверка недоступна'
+              : submitStatus === 'AUTH_REQUIRED' ? 'Войдите, чтобы проверить и сохранить результат.'
+              : submitStatus === 'PENDING' ? 'Отправлено на проверку преподавателю'
+               : submitStatus === 'NETWORK_ERROR' ? 'Проверка недоступна'
                 : submitStatus ? 'Не пройдено' : 'Отправьте код, чтобы проверить решение.'}
-            {testCounts && ` · ${testCounts.passed}/${testCounts.total}`}
+            {!resultStale && testCounts && ` · ${testCounts.passed}/${testCounts.total}`}
           </span>
+          {resultStale && <p>{busy === 'submit' ? 'Проверяется предыдущая версия кода' : 'Результаты ниже относятся к предыдущей версии. Проверьте текущий код ещё раз.'}</p>}
+          {submitStatus === 'AUTH_REQUIRED' && <button type="button" className="btn btn-primary btn-sm" onClick={signInAndContinue}>Войти и продолжить</button>}
         </div>
         <div className={s.resultBody}>
           {submitCompiler && <pre className={s.diagnostic}>{submitCompiler}</pre>}
@@ -647,8 +965,9 @@ export default function CodeEditor({
         </div>
         {reference}
       </section>
+      {effectiveInlineIO && <div className={s.inlineActions}>{actions}</div>}
       </div>
       </div>
-    </div>
+    </dialog>
   );
 }

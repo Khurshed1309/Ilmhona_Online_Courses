@@ -18,7 +18,7 @@
 .option:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
 .option input { margin: 0; }
 .codeOption, .quiz code:not(pre code) { font-family: var(--font-mono); font-size: .94em; }
-.quiz code:not(pre code) { padding: 1px 4px; border-radius: 3px; background: var(--code-bg); }
+.quiz code:not(pre code) { padding: 1px 4px; border-radius: 3px; background: var(--line); }
 .mark { display: inline-flex; gap: 4px; align-items: center; color: var(--success); white-space: nowrap; font-size: 12px; font-weight: 620; }
 .option[data-mark='wrong'] .mark { color: var(--danger); }
 .explanation {
@@ -33,3 +33,8 @@
   .foot :global(.btn) { min-height: 44px; }
   .mark { grid-column: 2; }
 }
+
+.option { border-radius: 13px; background: var(--surface-3); box-shadow: 0 2px 0 var(--border); }
+.option[data-mark='wrong'], .explanation:not([data-right]) { border-color: var(--warning); background: var(--warning-dim); }
+.option[data-mark='wrong'] .mark { color: var(--warning); }
+.option[data-mark='right'] .mark { animation: motion-confirm var(--motion-panel) var(--motion-ease) both; }

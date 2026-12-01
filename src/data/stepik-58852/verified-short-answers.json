@@ -1,0 +1,860 @@
+{
+  "968115": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "31/12/2019"
+    ]
+  },
+  "968116": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "Mercury*Venus!Mars**Jupiter?"
+    ]
+  },
+  "968125": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "5"
+    ]
+  },
+  "979631": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "Python"
+    ]
+  },
+  "980371": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "Python+C#=awesome"
+    ]
+  },
+  "981004": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "20"
+    ]
+  },
+  "981005": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "-50"
+    ]
+  },
+  "981264": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "29"
+    ]
+  },
+  "1006266": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "100"
+    ]
+  },
+  "1017615": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "60"
+    ]
+  },
+  "1017616": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "56"
+    ]
+  },
+  "1017752": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "Pascal"
+    ]
+  },
+  "1018607": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "16"
+    ]
+  },
+  "1020396": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "2"
+    ]
+  },
+  "1021120": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "123123123456456789"
+    ]
+  },
+  "1021121": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "данетда"
+    ]
+  },
+  "1021122": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "121312141213121"
+    ]
+  },
+  "1039720": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "5"
+    ]
+  },
+  "1039721": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "120"
+    ]
+  },
+  "1043171": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "0*1*2*3*4*5*6*7*"
+    ]
+  },
+  "1043172": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "9*8*7*6*5*4*3*1*0*"
+    ]
+  },
+  "1043173": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "100*80*60*"
+    ]
+  },
+  "1056433": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "498"
+    ]
+  },
+  "1056783": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "aaagggdddd"
+    ]
+  },
+  "1056784": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "aceg"
+    ]
+  },
+  "1056787": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "051217"
+    ]
+  },
+  "1056952": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "gda"
+    ]
+  },
+  "1056956": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "cde"
+    ]
+  },
+  "1056958": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "abc"
+    ]
+  },
+  "1056959": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "defg"
+    ]
+  },
+  "1056960": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "abcdefg"
+    ]
+  },
+  "1065953": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "I learn python language"
+    ]
+  },
+  "1065961": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "i learn python language"
+    ]
+  },
+  "1065962": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "I learn pYTHON laNGUAge"
+    ]
+  },
+  "1065963": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "I LEARN PYTHON LANGUAGE"
+    ]
+  },
+  "1066003": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "a A"
+    ]
+  },
+  "1066007": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "$12344%^$#@!"
+    ]
+  },
+  "1066049": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "6"
+    ]
+  },
+  "1066050": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "False"
+    ]
+  },
+  "1066051": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "True"
+    ]
+  },
+  "1066052": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "I learn Python language"
+    ]
+  },
+  "1066053": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "123cd123123a"
+    ]
+  },
+  "1066054": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "8"
+    ]
+  },
+  "1099126": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "105"
+    ]
+  },
+  "1099127": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "25"
+    ]
+  },
+  "1099169": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "8"
+    ]
+  },
+  "1099170": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "455667"
+    ]
+  },
+  "1099179": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "21"
+    ]
+  },
+  "1099180": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "11"
+    ]
+  },
+  "1099181": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "4"
+    ]
+  },
+  "1203061": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "4"
+    ]
+  },
+  "1247389": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "B**E**E**G**E**E**K"
+    ]
+  },
+  "1306985": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "Лхкрпч, фьш мпъэпь, ьпщхш пцэ чк ымпьп!"
+    ]
+  },
+  "1306986": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "Kf sv, fi efk kf sv, kyrk zj kyv hlvjkzfe!"
+    ]
+  },
+  "1306990": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "Learn to walk before you run."
+    ]
+  },
+  "1306991": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "Скупой теряет все, желая все достать."
+    ]
+  },
+  "1306992": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "The grass is always greener on the other side of the fence."
+    ]
+  },
+  "1309275": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "6898"
+    ]
+  },
+  "1309276": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "63"
+    ]
+  },
+  "1309656": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "3E8"
+    ],
+    "comparison": "hexadecimal"
+  },
+  "1309658": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "1000000001"
+    ],
+    "comparison": "literal"
+  },
+  "1309823": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "9"
+    ]
+  },
+  "5448833": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "YES#NO+MAYBE*NEVER?"
+    ]
+  },
+  "7812435": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "6"
+    ]
+  },
+  "7812439": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "Yandex + Chrome"
+    ]
+  },
+  "7812448": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "3"
+    ]
+  },
+  "7953053": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "6 5 5 6 6 5"
+    ]
+  },
+  "8335927": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "-3"
+    ]
+  },
+  "8335929": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "4"
+    ]
+  },
+  "8335931": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "2"
+    ]
+  },
+  "8339715": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "кваквахрюхрю"
+    ]
+  },
+  "8339716": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "каррркаррр"
+    ]
+  },
+  "8360465": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "6"
+    ]
+  },
+  "8360466": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "53"
+    ]
+  },
+  "8360467": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "3"
+    ]
+  },
+  "8360468": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "0+0+0+"
+    ]
+  },
+  "8360469": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "0*1*2*3*"
+    ]
+  },
+  "8360489": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "1"
+    ]
+  },
+  "8360490": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "we will\nwe will\nrock you"
+    ]
+  },
+  "8360491": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "0 1\n1 2\n2 3\n3 4"
+    ]
+  },
+  "8360492": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "0\n-1\n-3"
+    ]
+  },
+  "8360546": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "4\n6"
+    ]
+  },
+  "8360547": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "12\n11\n10\n9"
+    ]
+  },
+  "8360548": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "3/4/5/6/"
+    ]
+  },
+  "8360550": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "1\n4\n7"
+    ]
+  },
+  "8360551": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "2,4,"
+    ]
+  },
+  "8360552": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "4\n3\n2"
+    ]
+  },
+  "8363214": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "5"
+    ]
+  },
+  "8363216": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "6"
+    ]
+  },
+  "8363242": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "23"
+    ]
+  },
+  "8363254": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "42"
+    ]
+  },
+  "8363282": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "2"
+    ]
+  },
+  "8429113": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "25"
+    ]
+  },
+  "8429635": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "100"
+    ]
+  },
+  "8429644": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "15"
+    ]
+  },
+  "8429646": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "1361015"
+    ]
+  },
+  "8503333": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "-2\n8\n8\n40"
+    ]
+  },
+  "8863496": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "5$2$7$"
+    ]
+  },
+  "8863497": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "6#\n8#\n5#"
+    ]
+  },
+  "8915388": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "9"
+    ]
+  },
+  "8915389": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "2\n3"
+    ]
+  },
+  "8915390": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "Цикл завершен.\n8"
+    ]
+  },
+  "8915391": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "3\n4"
+    ]
+  },
+  "8915392": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "6\n8\n10\nЦикл завершен."
+    ]
+  },
+  "8915429": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "00\n11\n22"
+    ]
+  },
+  "8915453": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "0*/+/+1*/+/+"
+    ]
+  },
+  "8915454": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "*#*#%&%&%&\n*#*#%&%&%&"
+    ]
+  }
+}

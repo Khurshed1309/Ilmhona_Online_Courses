@@ -51,7 +51,8 @@ model Course {
   description String
   level       String   @default("Начальный")
   duration    String   @default("8 недель")
-  isPublished Boolean  @default(true)
+  isPublished      Boolean @default(true)
+  isStudyPublished Boolean @default(false)
   modules     Module[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -218,4 +219,3 @@ model Feedback {
   text         String
   createdAt    DateTime   @default(now())
 }
-

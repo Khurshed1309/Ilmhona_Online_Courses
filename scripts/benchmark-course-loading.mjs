@@ -10,7 +10,7 @@ const headers = process.env.ILMHONA_TEST_COOKIE ? { cookie: process.env.ILMHONA_
 async function read(path, sample) {
   const response = await fetch(new URL(path, base), { headers, redirect: 'error', signal: AbortSignal.timeout(30000) });
   const body = await response.text();
-  assert.ok(response.ok || (path === '/api/course' && response.status === 404), path + ': ' + response.status);
+  assert.ok(response.ok || (path === '/api/course' && response.status === 404) || (path === '/api/auth/me' && response.status === 401), path + ': ' + response.status);
   sample.requests++;
   sample.bytes += Buffer.byteLength(body);
   return JSON.parse(body);

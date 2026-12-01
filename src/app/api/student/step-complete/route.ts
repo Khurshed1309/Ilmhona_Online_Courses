@@ -1,8 +1,11 @@
+import { publishedStepWhere } from '@/lib/published-study';
+import { checkStepik, isStepikStep, readStepik } from '@/lib/stepik';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { correctQuizAnswer, readQuiz, validQuizAnswer, type QuizFeedback } from '@/lib/quizzes';
-import { activeLessonStep } from '@/lib/lesson-steps';
+import { countsTowardLesson } from '@/lib/lesson-steps';
+import { refreshLessonProgress } from '@/lib/lesson-progress-store';
 
 export async function POST(req: Request) {
   try {
@@ -13,17 +16,19 @@ export async function POST(req: Request) {
 
     const payload = await req.json().catch(() => null);
     const stepId = payload?.stepId;
+    if (payload?.expectedUserId !== undefined && payload.expectedUserId !== user.userId) {
+      return NextResponse.json({ error: 'Аккаунт изменился. Обновите страницу.' }, { status: 409 });
+    }
 
     if (typeof stepId !== 'string' || !stepId) {
       return NextResponse.json({ error: 'stepId не указан' }, { status: 400 });
     }
 
-    const step = await db.lessonStep.findUnique({
-      where: { id: stepId },
-      include: { lesson: { include: { module: { include: { course: true } } } } },
+    const step = await db.lessonStep.findFirst({
+      where: { id: stepId, orderIndex: { gte: 0 }, ...publishedStepWhere },
     });
 
-    if (!step?.lesson.module.course.isPublished || step.orderIndex < 0) {
+    if (!step) {
       return NextResponse.json({ error: 'Шаг не найден' }, { status: 404 });
     }
 
@@ -31,8 +36,17 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Отправьте решение на проверку' }, { status: 400 });
     }
 
+    if (!countsTowardLesson(step)) {
+      return NextResponse.json({ error: 'Автопроверка этого шага недоступна' }, { status: 422 });
+    }
+
     let score = step.maxScore;
     let quiz: QuizFeedback | undefined;
+    if (isStepikStep(step.id) && !['THEORY', 'VIDEO'].includes(step.stepType)) {
+      const result = checkStepik(readStepik(step.id, step.quizData), payload.answers);
+      if (result === null) return NextResponse.json({ error: 'Автопроверка этого шага недоступна' }, { status: 422 });
+      if (!result) return NextResponse.json({ success: true, stepCompleted: false, score: 0 });
+    }
     if (step.stepType === 'QUIZ') {
       const questions = readQuiz(step.quizData);
       const answers = payload.answers;
@@ -69,52 +83,8 @@ export async function POST(req: Request) {
       },
     });
 
-    // Recalculate lesson progress
-    const totalSteps = await db.lessonStep.count({
-      where: { lessonId: step.lessonId, ...activeLessonStep },
-    });
-
-    const completedSteps = await db.stepProgress.count({
-      where: {
-        studentId: user.userId,
-        step: { lessonId: step.lessonId, ...activeLessonStep },
-        isCompleted: true,
-      },
-    });
-
-    const percent = totalSteps > 0 ? Math.round((completedSteps / totalSteps) * 100) : 0;
-
-    const previous = await db.lessonProgress.findUnique({
-      where: { studentId_lessonId: { studentId: user.userId, lessonId: step.lessonId } },
-      select: { isCompleted: true, completedAt: true },
-    });
-    const isLessonCompleted = Boolean(previous?.isCompleted || percent === 100);
-    const completedAt = isLessonCompleted ? previous?.completedAt ?? new Date() : undefined;
-
-    await db.lessonProgress.upsert({
-      where: {
-        studentId_lessonId: {
-          studentId: user.userId,
-          lessonId: step.lessonId,
-        },
-      },
-      update: {
-        percent,
-        completedSteps,
-        totalSteps,
-        isCompleted: isLessonCompleted,
-        completedAt,
-      },
-      create: {
-        studentId: user.userId,
-        lessonId: step.lessonId,
-        percent,
-        completedSteps,
-        totalSteps,
-        isCompleted: percent >= 100,
-        completedAt: percent >= 100 ? new Date() : undefined,
-      },
-    });
+    const { percent, completedSteps, totalSteps, isCompleted: isLessonCompleted } =
+      await refreshLessonProgress(user.userId, step.lessonId);
 
     return NextResponse.json({
       success: true,

@@ -1,10 +1,11 @@
+import { publishedCourseWhere } from '@/lib/published-study';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { activeLessonStep } from '@/lib/lesson-steps';
+import { activeLessonStep, countsTowardLesson, progressStepSelect, measureStudy, summarizeLessonProgress } from '@/lib/lesson-steps';
 import { oldestGroupFirst } from '@/lib/teacher-scope';
 
-import { CPP_COURSE } from '@/lib/courses';
+import { DEFAULT_COURSE } from '@/lib/courses';
 
 export async function GET(req: Request) {
   try {
@@ -33,22 +34,26 @@ export async function GET(req: Request) {
     const students = teacherGroup?.students || [];
     const studentIds = students.map((s) => s.id);
 
-    const slug = new URL(req.url).searchParams.get('course') || CPP_COURSE;
+    const slug = new URL(req.url).searchParams.get('course') || DEFAULT_COURSE;
     const courses = await db.course.findMany({
-      where: { isPublished: true },
+      where: publishedCourseWhere,
       select: { slug: true, title: true },
       orderBy: { title: 'asc' },
     });
+    if (!courses.some(course => course.slug === slug)) {
+      return NextResponse.json({ error: 'Курс не найден', courses }, { status: 404 });
+    }
     const modules = await db.module.findMany({
-      where: { course: { slug, isPublished: true } },
+      where: { course: { slug, ...publishedCourseWhere } },
       orderBy: { orderIndex: 'asc' },
       include: {
         lessons: {
+            where: { orderIndex: { gte: 0 } },
           orderBy: { orderIndex: 'asc' },
           include: {
             steps: {
               where: activeLessonStep,
-              select: { id: true, title: true, stepType: true, orderIndex: true },
+              select: { ...progressStepSelect, title: true },
               orderBy: { orderIndex: 'asc' },
             },
           },
@@ -63,8 +68,8 @@ export async function GET(req: Request) {
         moduleTitle: m.title,
         title: les.title,
         orderIndex: les.orderIndex,
-        totalSteps: les.steps.length,
-        steps: les.steps,
+        steps: les.steps.filter(countsTowardLesson),
+        allSteps: les.steps,
       }))
     );
 
@@ -73,22 +78,26 @@ export async function GET(req: Request) {
       where: {
         studentId: { in: studentIds },
         isCompleted: true,
-        step: { ...activeLessonStep, lesson: { module: { course: { slug, isPublished: true } } } },
+        step: { ...activeLessonStep, lesson: { module: { course: { slug, ...publishedCourseWhere } } } },
       },
       select: {
         studentId: true,
         stepId: true,
+        score: true,
       },
     });
 
     const lessonProgresses = await db.lessonProgress.findMany({
-      where: { studentId: { in: studentIds }, isCompleted: true, lesson: { module: { course: { slug, isPublished: true } } } },
+      where: { studentId: { in: studentIds }, isCompleted: true, lesson: { module: { course: { slug, ...publishedCourseWhere } } } },
       select: { studentId: true, lessonId: true },
     });
     const completedLessonsSet = new Set(lessonProgresses.map(({ studentId, lessonId }) => `${studentId}:${lessonId}`));
 
     // Set of completed step keys: `${studentId}:${stepId}`
     const completedSet = new Set(stepProgresses.map((sp) => `${sp.studentId}:${sp.stepId}`));
+
+    const scores = new Map(stepProgresses.map(row => [`${row.studentId}:${row.stepId}`, row.score]));
+    const catalogSteps = allLessons.flatMap(lesson => lesson.allSteps);
 
     // Build matrix for each student
     const finalMatrix = students.map((st) => {
@@ -97,37 +106,22 @@ export async function GET(req: Request) {
       const lessonsMap: Record<string, any> = {};
 
       allLessons.forEach((les) => {
-        let doneSteps = 0;
-        let stoppedAt: string | null = null;
-
-        for (const stp of les.steps) {
-          if (completedSet.has(`${st.id}:${stp.id}`)) {
-            doneSteps++;
-            totalCompletedSteps++;
-          } else if (!stoppedAt) {
-            stoppedAt = stp.title;
-          }
-        }
-
-        const totalSteps = les.totalSteps;
-        const percent = totalSteps > 0 ? Math.round((doneSteps / totalSteps) * 100) : 0;
-        const isCompleted = completedLessonsSet.has(`${st.id}:${les.id}`) || (totalSteps > 0 && doneSteps === totalSteps);
-        if (isCompleted) completedLessons++;
-
-        const status = isCompleted ? 'COMPLETED' : doneSteps > 0 ? 'IN_PROGRESS' : 'NOT_STARTED';
+        const isDone = (id: string) => completedSet.has(`${st.id}:${id}`);
+        const progress = summarizeLessonProgress(les.steps, isDone, completedLessonsSet.has(`${st.id}:${les.id}`));
+        if (progress.isCompleted) completedLessons++;
+        totalCompletedSteps += progress.completedSteps;
+        const stoppedAt = les.steps.find(step => !isDone(step.id))?.title;
 
         lessonsMap[les.id] = {
           lessonId: les.id,
-          completedSteps: doneSteps,
-          totalSteps,
-          percent,
-          status,
-          isCompleted,
-          stoppedAt: isCompleted ? 'Завершён' : stoppedAt || 'Не начат',
+          ...progress,
+          study: measureStudy(les.allSteps, isDone, id => scores.get(`${st.id}:${id}`) ?? 0),
+          stoppedAt: progress.status === 'UNAVAILABLE' ? 'Нет доступных для зачёта шагов'
+            : progress.isCompleted ? 'Завершён' : stoppedAt || 'Не начат',
         };
       });
 
-      const totalLessonsCount = allLessons.length;
+      const totalLessonsCount = allLessons.filter(lesson => lesson.steps.length > 0).length;
       const overallPercent = totalLessonsCount > 0 ? Math.round((completedLessons / totalLessonsCount) * 100) : 0;
 
       return {
@@ -136,6 +130,7 @@ export async function GET(req: Request) {
         totalLessonsCount,
         totalCompletedSteps,
         overallPercent,
+        study: measureStudy(catalogSteps, id => completedSet.has(`${st.id}:${id}`), id => scores.get(`${st.id}:${id}`) ?? 0),
         lessons: lessonsMap,
       };
     });
@@ -148,9 +143,10 @@ export async function GET(req: Request) {
         weekNumber: l.weekNumber,
         moduleTitle: l.moduleTitle,
         title: l.title,
-        totalSteps: l.totalSteps,
+        totalSteps: l.steps.length,
       })),
       matrix: finalMatrix,
+      study: measureStudy(catalogSteps, () => false),
     });
   } catch (error) {
     console.error('teacher/matrix failed', error);

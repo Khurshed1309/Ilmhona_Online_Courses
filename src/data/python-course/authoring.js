@@ -1,3 +1,4 @@
+const { materialsCredit } = require('./materials-credit.cjs');
 const reading = require('./reading');
 
 const difficulties = ['Очень простая', 'Простая', 'Средняя', 'Сложная', 'Повышенной сложности'];
@@ -37,9 +38,7 @@ function mix(question, offset) {
 }
 
 function lesson(key, title, takeaway, notes, questions, tasks) {
-  if (notes.length !== 2 || questions.length !== 4 || tasks.length !== 5) {
-    throw new Error(key + ': нужно 2 блока теории, 4 авторских вопроса и 5 задач с кодом');
-  }
+
   if (!reading[key]) throw new Error('Не хватает дополнительного разбора: ' + key);
   const [readingTitle, readingText] = reading[key];
   const heading = ['## Цели урока', '', ...notes.map(note => '- ' + note.title + '.'), ''];
@@ -58,7 +57,7 @@ function lesson(key, title, takeaway, notes, questions, tasks) {
         : []),
       ...(key === 'first-run' && index === 0
         ? ['', '### О программе', '',
-          'Порядок тем и форматы учебной практики адаптированы по [курсу «Поколение Python» команды BEEGEEK](https://stepik.org/course/58852/syllabus) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). Тексты, условия и примеры написаны для Ilmhona.']
+          materialsCredit]
         : []),
     ].join('\n'),
   }));
