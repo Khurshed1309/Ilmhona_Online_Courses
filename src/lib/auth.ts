@@ -12,9 +12,14 @@ export interface UserJwtPayload {
   groupId?: string | null;
 }
 
+const publicJwtValues = new Set([
+  'cpp_platform_fallback_secret_key_314159',
+  'ilmhona_cpp_education_platform_secret_key_2026',
+]);
+
 function sessionSecret(): string | undefined {
   const secret = process.env.JWT_SECRET?.trim();
-  return secret && secret !== 'cpp_platform_fallback_secret_key_314159' ? secret : undefined;
+  return secret && !publicJwtValues.has(secret) ? secret : undefined;
 }
 
 export function sessionsConfigured(): boolean {

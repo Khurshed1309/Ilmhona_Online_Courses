@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
+import { checkAuthLimit, isPublishedDemoPassword } from '@/lib/auth-limit';
 import { db } from '@/lib/db';
 import { signToken, AUTH_COOKIE_NAME, isUserRole, sessionsConfigured } from '@/lib/auth';
 
@@ -20,8 +21,14 @@ export async function POST(req: Request) {
       );
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
+    const limited = await checkAuthLimit('login', normalizedEmail);
+    if (limited) return limited;
+    if (isPublishedDemoPassword(normalizedEmail, password)) {
+      return NextResponse.json({ error: INVALID_LOGIN }, { status: 401 });
+    }
     const user = await db.user.findUnique({
-      where: { email: email.toLowerCase().trim() },
+      where: { email: normalizedEmail },
       include: { group: true },
     });
 
@@ -70,8 +77,8 @@ export async function POST(req: Request) {
     });
 
     return response;
-  } catch (error) {
-    console.error('Login failed', error);
+  } catch {
+    console.error('Login failed');
     return NextResponse.json(
       { error: 'Не удалось войти' },
       { status: 500 }
