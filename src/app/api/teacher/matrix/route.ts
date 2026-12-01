@@ -1,3 +1,4 @@
+import { publishedCourseWhere } from '@/lib/published-study';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
@@ -13,7 +14,7 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: 'Доступ запрещен' }, { status: 403 });
     }
 
-    const teacherGroups = await db.group.findMany({
+    const teacherGroup = await db.group.findFirst({
       where: { teacherId: user.userId },
       orderBy: oldestGroupFirst,
       include: {
@@ -23,21 +24,19 @@ export async function GET(req: Request) {
           select: {
             id: true,
             name: true,
-            login: true,
-            isBlocked: true,
+            email: true,
             avatar: true,
           },
         },
       },
     });
 
-    const teacherGroup = teacherGroups[0];
-    const students = teacherGroups.flatMap(group => group.students).sort((a,b) => a.name.localeCompare(b.name, 'ru'));
+    const students = teacherGroup?.students || [];
     const studentIds = students.map((s) => s.id);
 
     const slug = new URL(req.url).searchParams.get('course') || DEFAULT_COURSE;
     const courses = await db.course.findMany({
-      where: { isPublished: true },
+      where: publishedCourseWhere,
       select: { slug: true, title: true },
       orderBy: { title: 'asc' },
     });
@@ -45,7 +44,7 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: 'Курс не найден', courses }, { status: 404 });
     }
     const modules = await db.module.findMany({
-      where: { course: { slug, isPublished: true } },
+      where: { course: { slug, ...publishedCourseWhere } },
       orderBy: { orderIndex: 'asc' },
       include: {
         lessons: {
@@ -79,7 +78,7 @@ export async function GET(req: Request) {
       where: {
         studentId: { in: studentIds },
         isCompleted: true,
-        step: { ...activeLessonStep, lesson: { module: { course: { slug, isPublished: true } } } },
+        step: { ...activeLessonStep, lesson: { module: { course: { slug, ...publishedCourseWhere } } } },
       },
       select: {
         studentId: true,
@@ -89,7 +88,7 @@ export async function GET(req: Request) {
     });
 
     const lessonProgresses = await db.lessonProgress.findMany({
-      where: { studentId: { in: studentIds }, isCompleted: true, lesson: { module: { course: { slug, isPublished: true } } } },
+      where: { studentId: { in: studentIds }, isCompleted: true, lesson: { module: { course: { slug, ...publishedCourseWhere } } } },
       select: { studentId: true, lessonId: true },
     });
     const completedLessonsSet = new Set(lessonProgresses.map(({ studentId, lessonId }) => `${studentId}:${lessonId}`));
@@ -138,7 +137,7 @@ export async function GET(req: Request) {
 
     return NextResponse.json({
       courses,
-      group: teacherGroup ? { id: teacherGroup.id, name: 'Ученики Ilmhona' } : null,
+      group: teacherGroup ? { id: teacherGroup.id, name: teacherGroup.name, code: teacherGroup.code } : null,
       lessons: allLessons.map((l) => ({
         id: l.id,
         weekNumber: l.weekNumber,

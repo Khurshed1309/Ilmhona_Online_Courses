@@ -97,15 +97,13 @@ jobs:
         run: |
           npx --no-install prisma db push --skip-generate
           node prisma/seed.js
-          node prisma/seed-stepik.js --activate
-          node scripts/audit-learning-branding.cjs --database
-          node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3100 > next-ci.log 2>&1 &
+          PORT=3100 npm run start:production > next-ci.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           curl --fail --silent --retry 15 --retry-connrefused http://127.0.0.1:3100/api/course > /dev/null
+          node scripts/audit-learning-branding.cjs --database
           BRANDING_AUDIT_ORIGIN=http://127.0.0.1:3100 node scripts/audit-learning-branding.cjs
           node scripts/test-stepik-progress.mjs
           node scripts/test-study-usability.mjs
-          node scripts/test-single-teacher-auth.mjs
       - if: failure()
         run: test ! -f next-ci.log || cat next-ci.log

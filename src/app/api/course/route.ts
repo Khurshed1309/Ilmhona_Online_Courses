@@ -1,3 +1,4 @@
+import { publishedCourseWhere } from '@/lib/published-study';
 import { combineStudyCounts } from '@/lib/study-metrics';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
@@ -13,12 +14,12 @@ export async function GET(req: Request) {
     const requested = new URL(req.url).searchParams.get('course') || DEFAULT_COURSE;
     const [courses, course] = await Promise.all([
       db.course.findMany({
-      where: { isPublished: true },
+      where: publishedCourseWhere,
       select: { slug: true, title: true, description: true, modules: { select: { _count: { select: { lessons: { where: { orderIndex: { gte: 0 } } } } } } } },
       orderBy: { title: 'asc' },
       }),
       db.course.findFirst({
-      where: { slug: requested, isPublished: true },
+      where: { slug: requested, ...publishedCourseWhere },
       include: {
         modules: {
           orderBy: { orderIndex: 'asc' },

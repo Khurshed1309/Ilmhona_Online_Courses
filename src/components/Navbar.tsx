@@ -19,7 +19,7 @@ const studentLinks = [
   { href: '/student/progress', label: 'Успеваемость' },
 ];
 const teacherLinks = [
-  { href: '/teacher/dashboard', label: 'Обзор' },
+  { href: '/teacher/dashboard', label: 'Группа' },
   { href: '/teacher/matrix', label: 'Матрица' },
   { href: '/teacher/students', label: 'Студенты' },
 ];
@@ -90,7 +90,6 @@ export default function Navbar() {
                 <div className={s.identity}><strong>{user.name}</strong><small>{teacher ? 'Преподаватель' : 'Студент'}</small></div>
                 <nav className={s.mobileNav} aria-label="Основная навигация">{navigation}</nav>
                 <button type="button" onClick={toggleTheme}><ThemeIcon size={16} aria-hidden /> {themeLabel}</button>
-                <Link href="/account" prefetch={false}>Настройки аккаунта</Link>
                 <Link href="/login" prefetch={false}>Сменить аккаунт</Link>
                 <button type="button" onClick={logout}>Выйти</button>
                 {logoutError && <small role="alert">Не удалось выйти. Повторите попытку.</small>}

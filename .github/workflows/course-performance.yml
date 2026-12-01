@@ -55,12 +55,10 @@ jobs:
         run: |
           npx prisma db push --skip-generate
           npm run db:seed
-          node prisma/seed-stepik.js --activate
-          node scripts/pause-cpp-course.cjs
       - name: Integration and performance checks
         shell: bash
         run: |
-          ./node_modules/.bin/next start -p 3000 > /tmp/ilmhona-ci.log 2>&1 &
+          PORT=3000 npm run start:production > /tmp/ilmhona-ci.log 2>&1 &
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
           for i in $(seq 1 60); do

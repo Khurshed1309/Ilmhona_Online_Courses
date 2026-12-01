@@ -10,14 +10,8 @@ generator client {
 
 model User {
   id           String      @id @default(uuid())
-  email        String?     @unique
-  login        String?     @unique
-  isBlocked    Boolean     @default(false)
+  email        String      @unique
   passwordHash String
-  emailVerifiedAt DateTime?
-  sessionVersion Int @default(0)
-  googleSubject String? @unique
-  profilePending Boolean @default(false)
   name         String
   role         String      @default("STUDENT") // STUDENT | TEACHER | ADMIN
   avatar       String?
@@ -35,23 +29,6 @@ model User {
   achievements UserAchievement[]
   reviewsGiven Submission[] @relation("TeacherReviews")
   feedbacks    Feedback[]
-  platformOwner PlatformOwner?
-  authAttempt  AuthAttempt?
-}
-
-// Only the fixed 'owner' record authorizes privileged sessions.
-model PlatformOwner {
-  id       String @id @default("owner")
-  userId   String @unique
-  user     User   @relation(fields: [userId], references: [id], onDelete: Restrict)
-  createdAt DateTime @default(now())
-}
-
-model AuthAttempt {
-  userId    String   @id
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  count     Int
-  expiresAt DateTime
 }
 
 model Group {
@@ -74,7 +51,8 @@ model Course {
   description String
   level       String   @default("Начальный")
   duration    String   @default("8 недель")
-  isPublished Boolean  @default(true)
+  isPublished      Boolean @default(true)
+  isStudyPublished Boolean @default(false)
   modules     Module[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -240,26 +218,4 @@ model Feedback {
   author       User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
   text         String
   createdAt    DateTime   @default(now())
-}
-
-
-model AuthChallenge {
-  id        String   @id
-  purpose   String
-  email     String
-  subject   String?
-  digest    String
-  attempts  Int      @default(0)
-  expiresAt DateTime
-  sentAt    DateTime @default(now())
-
-  @@index([expiresAt])
-}
-
-model AuthRateLimit {
-  id        String   @id
-  count     Int
-  expiresAt DateTime
-
-  @@index([expiresAt])
 }

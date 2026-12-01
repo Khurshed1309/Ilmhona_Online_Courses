@@ -114,7 +114,7 @@ async function auditRoutes(origin, revision) {
     assert.equal(response.status, 404, 'Archived introduction must not be accessible');
     await response.body?.cancel();
   }
-  const catalog = await (await fetch(new URL('/api/course?course=python-lvl-0', base))).json();
+  const catalog = await (await fetch(new URL('/api/course?course=python-practice', base))).json();
   const intro = catalog.course.modules.find(module => module.id.endsWith('-' + courseGuide.sectionId));
   assert.equal(intro.lessons.length, 1);
   assert.equal(intro.lessons[0].stepsCount, 6);
@@ -163,7 +163,7 @@ async function main() {
     const db = new PrismaClient();
     try {
       const courses = await db.course.findMany({
-        where: { isPublished: true },
+        where: { OR: [{ isPublished: true }, { isStudyPublished: true }] },
         include: { modules: { include: { lessons: { include: { steps: { where: { orderIndex: { gte: 0 } } } } } } } },
       });
       const python = courses.find(course => course.id === courseId);

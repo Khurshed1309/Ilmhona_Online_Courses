@@ -7,7 +7,7 @@ import PageSkeleton from '@/components/PageSkeleton';
 import LoadError from '@/components/LoadError';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { ArrowRight, UsersRound } from 'lucide-react';
+import { ArrowRight, Check, Copy, UsersRound } from 'lucide-react';
 import StudentDetailModal from '@/components/StudentDetailModal';
 import { initials } from '@/lib/format';
 import s from './teacher.module.css';
@@ -18,6 +18,7 @@ export default function TeacherDashboardPage() {
   const [course, setCourse] = useState('');
   const [attempt, setAttempt] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
   const [profileId, setProfileId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -36,9 +37,21 @@ export default function TeacherDashboardPage() {
     return () => controller.abort();
   }, [course, attempt]);
 
+  const code = data?.group?.code;
   const courses: { slug: string; title: string }[] = data?.courses ?? [];
   const selectedCourse = course || data?.selectedCourse || '';
   const matrixHref = selectedCourse ? `/teacher/matrix?course=${encodeURIComponent(selectedCourse)}` : '/teacher/matrix';
+  const copyCode = async () => {
+    if (!code || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
   const students: any[] = data?.studentsProgress || [];
   const lagging = students.filter((st) => st.isLagging).length;
 
@@ -47,8 +60,17 @@ export default function TeacherDashboardPage() {
       <div className={`page-head ${s.header}`}>
         <div>
           <span className={s.eyebrow}><UsersRound size={17} aria-hidden /> Кабинет преподавателя</span>
-          <h1 className="h1">Ученики Ilmhona</h1>
+          <h1 className="h1">{data?.group?.name || 'Учебная группа'}</h1>
         </div>
+        {code && <div className={s.invite}>
+          <span>
+            <small>Код для регистрации студентов</small>
+            <b className="num">{code}</b>
+          </span>
+          <button onClick={copyCode} className="btn btn-secondary btn-sm">
+            {copied ? <Check /> : <Copy />} {copied ? 'Скопировано' : 'Копировать'}
+          </button>
+        </div>}
       </div>
 
       {courses.length > 0 && (
@@ -102,7 +124,7 @@ export default function TeacherDashboardPage() {
                   <span className="avatar" aria-hidden="true">{initials(st.name)}</span>
                   <span className={s.who}>
                     <b>{st.name}</b>
-                    <small>{st.login}{st.isBlocked ? ' · Заблокирован' : ''}</small>
+                    <small>{st.email}</small>
                   </span>
                   {st.isLagging && <span className={s.attention}>Отстаёт</span>}
                   <span className={s.progressCol}>
@@ -115,7 +137,7 @@ export default function TeacherDashboardPage() {
           </ul>
         ) : (
           <div className="empty">
-            Пока нет учеников. Они появятся здесь после регистрации.
+            {code ? <>В группе пока нет студентов. Передайте им код <b className="num">{code}</b> для регистрации.</> : 'Учебная группа пока не создана.'}
           </div>
         )}
       </section>

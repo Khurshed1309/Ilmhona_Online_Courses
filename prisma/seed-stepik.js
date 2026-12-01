@@ -25,6 +25,7 @@ const sourceDigest = '0d0d27a825f3b2470b23a263801e10eaa6fe1e7d74fd60fc48dc8f73b6
 const hash = value => createHash('sha256').update(value).digest('hex');
 const courseId = 'stepik-58852-course';
 const liveSlug = 'python-lvl-0';
+const practiceSlug = 'python-practice';
 const stageSlug = 'python-stepik-58852-preview';
 const archiveSlug = 'python-ilmhona-archive';
 const importedTitle = '«Поколение Python»: курс для начинающих';
@@ -249,13 +250,21 @@ function buildRevision({ verifyCandidates = false } = {}) {
   return { modules, lessons, steps, audit, closed };
 }
 
-async function seedStepik(prisma, { activate = false, rollback = false } = {}) {
+async function seedStepik(prisma, { activate = false, rollback = false, publishStudy = false } = {}) {
   const revision = rollback ? null : buildRevision();
   return prisma.$transaction(async db => {
     await db.$queryRaw`SELECT pg_advisory_xact_lock(714128410362214051)::text`;
-    const active = await db.course.findUnique({ where: { slug: liveSlug } });
+    if (publishStudy) {
+      // Add only the flag read by this version. Old builds keep their original catalog.
+      await db.$executeRaw`ALTER TABLE "Course" ADD COLUMN IF NOT EXISTS "isStudyPublished" BOOLEAN NOT NULL DEFAULT false`;
+    }
+    const active = publishStudy ? null : await db.course.findUnique({ where: { slug: liveSlug } });
+    if (publishStudy) {
+      const existing = await db.course.findUnique({ where: { id: courseId }, select: { slug: true } });
+      assert.ok(!existing || existing.slug === practiceSlug, 'The imported curriculum already has another address');
+    }
     // Previously published Ilmhona rows are not regenerated during this import.
-    const legacy = await db.lessonStep.findUnique({
+    const legacy = publishStudy ? null : await db.lessonStep.findUnique({
       where: { id: 'python-1ae5ccf308fa838babdc01a0645ed09b-il26-theory-1' },
       select: { id: true, content: true },
     });
@@ -279,7 +288,9 @@ async function seedStepik(prisma, { activate = false, rollback = false } = {}) {
       await db.course.update({ where: { id: active.id }, data: { slug: archiveSlug, title: 'Python LVL 0 · архив Ilmhona' } });
     }
     const published = activate || isLive;
-    const data = { ...course, slug: published ? liveSlug : stageSlug, isPublished: published };
+    const data = publishStudy
+      ? { ...course, slug: practiceSlug, isPublished: false, isStudyPublished: true }
+      : { ...course, slug: published ? liveSlug : stageSlug, isPublished: published };
     await db.course.upsert({ where: { id: courseId }, create: { id: courseId, ...data }, update: data });
     for (const [model, rows] of [[db.module, revision.modules], [db.lesson, revision.lessons], [db.lessonStep, revision.steps]]) {
       const known = new Map((await model.findMany({ where: { id: { in: rows.map(row => row.id) } } })).map(row => [row.id, row]));
@@ -299,7 +310,7 @@ async function seedStepik(prisma, { activate = false, rollback = false } = {}) {
 
 if (require.main === module) {
   const [action = '--stage', path] = process.argv.slice(2);
-  assert.ok(['--audit', '--stage', '--activate', '--rollback'].includes(action), 'Неизвестный режим импорта');
+  assert.ok(['--audit', '--stage', '--activate', '--rollback', '--publish-study'].includes(action), 'Неизвестный режим импорта');
   if (action === '--audit') {
     const { audit, closed } = buildRevision();
     if (path) writeFileSync(path, JSON.stringify({ sourceDigest, audit, closed }, null, 2) + '\n');
@@ -311,7 +322,7 @@ if (require.main === module) {
   } else {
     const { PrismaClient } = require('@prisma/client');
     const prisma = new PrismaClient();
-    seedStepik(prisma, { activate: action === '--activate', rollback: action === '--rollback' })
+    seedStepik(prisma, { activate: action === '--activate', rollback: action === '--rollback', publishStudy: action === '--publish-study' })
       .then(changed => console.log(changed ? 'Операция с редакцией Stepik завершена' : 'Активная редакция не изменилась'))
       .catch(error => { console.error(error); process.exitCode = 1; })
       .finally(() => prisma.$disconnect());

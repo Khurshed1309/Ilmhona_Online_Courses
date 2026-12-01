@@ -120,7 +120,7 @@ export default function TeacherReviewPage() {
               <span className="avatar" aria-hidden="true">{initials(sub.student.name)}</span>
               <span className={s.who}>
                 <b>{sub.student.name}</b>
-                <small>{sub.student.login ?? ''}</small>
+                <small>{sub.student.email}</small>
               </span>
             </div>
             <span className="subtle" style={{ fontSize: 13.5, textAlign: 'right' }}>

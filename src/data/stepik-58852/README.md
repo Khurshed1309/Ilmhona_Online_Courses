@@ -39,17 +39,9 @@ HTML учебных заданий не переписан. При отобра�
 
 ## Локальная тестовая версия курса
 
-Откройте ветку `feat/stepik-58852-import` из PR №10 и запустите:
-
-```sh
-docker compose -f docker-compose.preview.yml up --build
-```
-
-Откройте [тестовый курс](http://localhost:3100/student/course?course=python-lvl-0).
-Тестовый ученик — `dmitry@cpp-edu.ru`, пароль `student123`.
-Тестовый преподаватель — `teacher@cpp-edu.ru`, пароль `teacher123`.
-Compose слушает только localhost и создаёт отдельную PostgreSQL с собственным томом.
-Данные тестовых учеников сохраняются при перезапуске. Сервис Render и его база здесь не используются.
+На отдельной локальной PostgreSQL примените схему, загрузите локальные учебные данные
+(`npm run db:seed`) и выполните `node prisma/seed-stepik.js --publish-study`.
+Откройте [тестовый курс](http://localhost:3000/student/course?course=python-practice).
 
 ## Дополнение вариантов и ключей
 

@@ -22,7 +22,7 @@ export async function GET(req: Request) {
       where: { id: submissionId, ...scope },
       include: {
         student: {
-          select: { id: true, name: true, login: true, avatar: true },
+          select: { id: true, name: true, email: true, avatar: true },
         },
         assignment: true,
         step: true,

@@ -1,11 +1,16 @@
 import type { Prisma } from '@prisma/client';
 
+// The added curriculum stays out of the previous app's catalog after a code rollback.
+export const publishedCourseWhere = {
+  OR: [{ isPublished: true }, { isStudyPublished: true }],
+} satisfies Prisma.CourseWhereInput;
+
 export const publishedStepWhere = {
-  lesson: { module: { course: { isPublished: true } } },
+  lesson: { module: { course: publishedCourseWhere } },
 } satisfies Prisma.LessonStepWhereInput;
 
 export const publishedAssignmentWhere = {
-  module: { course: { isPublished: true } },
+  module: { course: publishedCourseWhere },
 } satisfies Prisma.AssignmentWhereInput;
 
 export const publishedSubmissionWhere = {

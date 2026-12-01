@@ -1,7 +1,6 @@
+import { publishedCourseWhere } from '@/lib/published-study';
 import { combineStudyCounts } from '@/lib/study-metrics';
 import { NextResponse } from 'next/server';
-import { randomBytes } from 'node:crypto';
-import bcrypt from 'bcryptjs';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { activeLessonStep, countsTowardLesson, measureStudy, summarizeLessonProgress } from '@/lib/lesson-steps';
@@ -24,13 +23,12 @@ export async function GET(
       select: {
         id: true,
         name: true,
-        login: true,
-        isBlocked: true,
+        email: true,
         avatar: true,
         bio: true,
         createdAt: true,
         group: {
-          select: { id: true, name: true },
+          select: { id: true, name: true, code: true },
         },
       },
     });
@@ -41,7 +39,7 @@ export async function GET(
 
     // Fetch all modules with lessons and steps
     const modules = await db.module.findMany({
-      where: { course: { isPublished: true } },
+      where: { course: publishedCourseWhere },
       orderBy: [{ course: { title: 'asc' } }, { orderIndex: 'asc' }],
       include: {
         course: { select: { title: true } },
@@ -181,32 +179,5 @@ export async function GET(
   } catch (error) {
     console.error('teacher/students/[id] failed', error);
     return NextResponse.json({ error: 'Не удалось загрузить данные студента' }, { status: 500 });
-  }
-}
-
-
-export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const owner = await getCurrentUser();
-    if (!owner || owner.role !== 'TEACHER') return NextResponse.json({ error: 'Доступ запрещен' }, { status: 403 });
-    const { id } = await params;
-    const { action } = (await req.json().catch(() => null)) ?? {};
-    if (!['block', 'unblock', 'reset-password'].includes(action)) return NextResponse.json({ error: 'Неизвестное действие' }, { status: 400 });
-    const where = { id, ...studentsOf(owner.userId) };
-    if (!(await db.user.findFirst({ where, select: { id: true } }))) return NextResponse.json({ error: 'Студент не найден' }, { status: 404 });
-    const temporaryPassword = action === 'reset-password' ? randomBytes(18).toString('base64url') : null;
-    const data = temporaryPassword
-      ? { passwordHash: await bcrypt.hash(temporaryPassword, 10), sessionVersion: { increment: 1 } }
-      : { isBlocked: action === 'block', sessionVersion: { increment: 1 } };
-    const changed = await db.$transaction(async tx => {
-      const update = await tx.user.updateMany({ where, data });
-      if (update.count) await tx.authAttempt.deleteMany({ where: { userId: id } });
-      return update.count;
-    });
-    if (!changed) return NextResponse.json({ error: 'Студент не найден' }, { status: 404 });
-    return NextResponse.json({ success: true, ...(temporaryPassword ? { temporaryPassword } : {}) }, { headers: { 'Cache-Control': 'no-store' } });
-  } catch {
-    console.error('Student account operation failed');
-    return NextResponse.json({ error: 'Не удалось обновить аккаунт' }, { status: 500 });
   }
 }

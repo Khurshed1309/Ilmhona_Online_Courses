@@ -1,3 +1,4 @@
+import { publishedCourseWhere } from '@/lib/published-study';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
@@ -14,7 +15,7 @@ export async function GET() {
     const assignments = await db.assignment.findMany({
       where: {
         OR: session.groupId ? [{ groupId: session.groupId }, { groupId: null }] : [{ groupId: null }],
-        module: { course: { isPublished: true } },
+        module: { course: publishedCourseWhere },
       },
       orderBy: { createdAt: 'desc' },
       include: {

@@ -13,16 +13,18 @@ export async function GET() {
       where: { id: session.userId },
       select: {
         id: true,
-        login: true,
+        email: true,
         name: true,
         role: true,
         avatar: true,
         bio: true,
+        groupCode: true,
         groupId: true,
         group: {
           select: {
             id: true,
             name: true,
+            code: true,
           },
         },
       },

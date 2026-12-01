@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 export default function CourseMaterialsPage() {
   return <main className="page page-narrow">
-    <Link href="/student/course?course=python-lvl-0" className="card-link">К курсу Python</Link>
+    <Link href="/student/course?course=python-practice" className="card-link">К курсу Python</Link>
     <h1 className="h1">Об учебных материалах</h1>
     <div className="md-content">
       <p>«Поколение Python»: курс для начинающих. Авторы курса — команда BEEGEEK.</p>

@@ -4,7 +4,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { activeLessonStep, summarizeTrackedLesson, trackedProgressStepSelect } from '@/lib/lesson-steps';
 import { CPP_COURSE, CPP_ACHIEVEMENT_CODES } from '@/lib/courses';
-import { publishedStepWhere, publishedSubmissionWhere } from '@/lib/published-study';
+import { publishedCourseWhere, publishedStepWhere, publishedSubmissionWhere } from '@/lib/published-study';
 
 export async function GET() {
   try {
@@ -19,7 +19,7 @@ export async function GET() {
 
     // 1. All modules with lessons and student's progress
     const modules = await db.module.findMany({
-      where: { course: { isPublished: true } },
+      where: { course: publishedCourseWhere },
       orderBy: [{ course: { title: 'asc' } }, { orderIndex: 'asc' }],
       include: {
         course: { select: { title: true, slug: true } },

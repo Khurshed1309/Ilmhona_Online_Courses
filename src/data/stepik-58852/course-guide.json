@@ -8,7 +8,7 @@
       "image": "course.jpg",
       "caption": "Список разделов и уроков курса Python",
       "link": {
-        "href": "/student/course?course=python-lvl-0",
+        "href": "/student/course?course=python-practice",
         "label": "Открыть уроки"
       }
     },

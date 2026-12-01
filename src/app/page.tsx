@@ -1,3 +1,4 @@
+import { publishedCourseWhere } from '@/lib/published-study';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { courseHref } from '@/lib/courses';
@@ -10,7 +11,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
   const catalog = await db.course.findMany({
-    where: { isPublished: true },
+    where: publishedCourseWhere,
     select: { slug: true, title: true, description: true, modules: { select: { _count: { select: { lessons: { where: { orderIndex: { gte: 0 } } } } } } } },
     orderBy: { title: 'asc' },
   }).catch(() => null);
@@ -22,7 +23,7 @@ export default async function HomePage() {
     <div className={`page ${s.home}`}>
       <section className={s.intro}>
         <h1>Практика программирования</h1>
-        <p>Изучайте Python по шагам. Читайте теорию, пишите код и проверяйте решения прямо в уроке.</p>
+        <p>Изучайте Python и C++ по шагам. Читайте теорию, пишите код и проверяйте решения прямо в уроке.</p>
         <a href="#courses" className="btn btn-primary">Выбрать курс <ArrowRight aria-hidden /></a>
       </section>
       <section aria-labelledby="courses">

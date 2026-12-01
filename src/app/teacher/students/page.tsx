@@ -6,7 +6,7 @@ import { studyPercent, type StudyCounts } from '@/lib/study-metrics';
 import PageSkeleton from '@/components/PageSkeleton';
 import LoadError from '@/components/LoadError';
 import { useState, useEffect, useRef } from 'react';
-import { KeyRound, Lock, LockOpen, Search, UserPlus, X } from 'lucide-react';
+import { Check, Copy, Search, Trash2, UserPlus, X } from 'lucide-react';
 import ModalDialog from '@/components/ModalDialog';
 import StudentDetailModal from '@/components/StudentDetailModal';
 import { initials } from '@/lib/format';
@@ -19,14 +19,13 @@ export default function TeacherStudentsPage() {
   const [listError, setListError] = useState('');
   const adding = useRef(false);
   const [search, setSearch] = useState('');
-  const [accountBusy, setAccountBusy] = useState<string | null>(null);
-  const [reset, setReset] = useState<{ name: string; password: string } | null>(null);
+  const [copied, setCopied] = useState(false);
   const [profileId, setProfileId] = useState<string | null>(null);
 
   // Добавление студента
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [newName, setNewName] = useState('');
-  const [newLogin, setNewLogin] = useState('');
+  const [newEmail, setNewEmail] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [isAdding, setIsAdding] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
@@ -51,6 +50,18 @@ export default function TeacherStudentsPage() {
     fetchStudents();
   }, []);
 
+  const handleCopyInvite = async () => {
+    if (!group?.code) return;
+    try {
+      await navigator.clipboard.writeText(group.code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+      setAddError('Не удалось скопировать код. Выделите его и скопируйте вручную.');
+    }
+  };
+
   const handleAddStudent = async (e: React.FormEvent) => {
     e.preventDefault();
     if (adding.current) return;
@@ -62,7 +73,7 @@ export default function TeacherStudentsPage() {
       const res = await fetch('/api/teacher/students', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: newName, login: newLogin, password: newPassword }),
+        body: JSON.stringify({ name: newName, email: newEmail, password: newPassword }),
       });
 
       const data = await res.json();
@@ -73,7 +84,7 @@ export default function TeacherStudentsPage() {
       }
 
       setNewName('');
-      setNewLogin('');
+      setNewEmail('');
       setNewPassword('');
       setIsAddOpen(false);
       fetchStudents();
@@ -85,25 +96,26 @@ export default function TeacherStudentsPage() {
     }
   };
 
-  const updateAccount = async (student: any, action: 'block' | 'unblock' | 'reset-password') => {
-    if (accountBusy) return;
-    const question = action === 'block' ? 'Заблокировать аккаунт' : action === 'unblock' ? 'Разблокировать аккаунт' : 'Сбросить пароль';
-    if (!confirm(question + ' ученика ' + student.name + '? Учебный прогресс сохранится.')) return;
-    setAccountBusy(student.id);
+  const handleRemoveStudent = async (studentId: string, studentName: string) => {
     setAddError(null);
+    if (!confirm(`Исключить студента ${studentName} из группы?`)) return;
+
     try {
-      const res = await fetch('/api/teacher/students/' + encodeURIComponent(student.id), { method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action }) });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Не удалось обновить аккаунт');
-      if (data.temporaryPassword) setReset({ name: student.name, password: data.temporaryPassword });
-      await fetchStudents();
-    } catch (error) { setAddError(error instanceof Error ? error.message : 'Не удалось обновить аккаунт'); }
-    finally { setAccountBusy(null); }
+      const res = await fetch(`/api/teacher/students?id=${encodeURIComponent(studentId)}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const data = await res.json();
+        setAddError(data.error || 'Не удалось исключить студента');
+        return;
+      }
+      fetchStudents();
+      if (profileId === studentId) setProfileId(null);
+    } catch {
+      setAddError('Не удалось исключить студента. Повторите попытку.');
+    }
   };
 
   const filtered = students.filter(
-    (st) => st.name.toLowerCase().includes(search.toLowerCase()) || (st.login ?? '').toLowerCase().includes(search.toLowerCase())
+    (st) => st.name.toLowerCase().includes(search.toLowerCase()) || st.email.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -111,7 +123,7 @@ export default function TeacherStudentsPage() {
       <div className="page-head">
         <div>
           <h1 className="h1">Студенты</h1>
-          <p>{students.length} учеников · самостоятельная регистрация</p>
+          <p>{group?.name || 'Группа'} · {students.length} в группе</p>
         </div>
         <button onClick={() => { setAddError(null); setIsAddOpen(true); }} disabled={!group} className="btn btn-primary">
           <UserPlus /> Добавить студента
@@ -119,9 +131,22 @@ export default function TeacherStudentsPage() {
       </div>
 
       {addError && !isAddOpen && <p className="alert alert-danger" role="alert">{addError}</p>}
+      {group?.code && <div className={`card ${s.invite}`}>
+        <div>
+          <b>Код группы</b>
+          <span className="muted">Студенты вводят его при регистрации и попадают в группу автоматически.</span>
+        </div>
+        <div className="row gap-8">
+          <span className={s.code}>{group.code}</span>
+          <button onClick={handleCopyInvite} className="btn btn-secondary btn-sm">
+            {copied ? <Check /> : <Copy />} {copied ? 'Скопировано' : 'Копировать'}
+          </button>
+        </div>
+      </div>}
+
       <div className={`input-icon ${s.search}`}>
         <Search />
-        <input className="input" type="text" placeholder="Поиск по имени или логину" aria-label="Поиск по имени или логину" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input className="input" type="text" placeholder="Поиск по имени или почте" aria-label="Поиск по имени или почте" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
 
       <div className="card table-wrap" role="region" aria-label="Список студентов" tabIndex={0}>
@@ -147,7 +172,7 @@ export default function TeacherStudentsPage() {
                         <span className="avatar" aria-hidden="true">{initials(st.name)}</span>
                         <span>
                           <b>{st.name}</b>
-                          <small>{st.login}{st.isBlocked ? ' · Заблокирован' : ''}</small>
+                          <small>{st.email}</small>
                         </span>
                       </button>
                     </td>
@@ -165,10 +190,12 @@ export default function TeacherStudentsPage() {
                     </td>
                     <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                       <button onClick={() => setProfileId(st.id)} className="btn btn-ghost btn-sm">Профиль</button>
-                      <button type="button" disabled={accountBusy !== null} onClick={() => updateAccount(st, 'reset-password')} className="icon-btn" aria-label="Сбросить пароль" title="Сбросить пароль"><KeyRound /></button>
-                      <button type="button" disabled={accountBusy !== null} onClick={() => updateAccount(st, st.isBlocked ? 'unblock' : 'block')} className={st.isBlocked ? 'icon-btn' : 'icon-btn icon-btn-danger'}
-                        aria-label={st.isBlocked ? 'Разблокировать аккаунт' : 'Заблокировать аккаунт'} title={st.isBlocked ? 'Разблокировать аккаунт' : 'Заблокировать аккаунт'}>
-                        {st.isBlocked ? <LockOpen /> : <Lock />}
+                      <button
+                        onClick={() => handleRemoveStudent(st.id, st.name)}
+                        className="icon-btn icon-btn-danger"
+                        title="Исключить из группы"
+                      >
+                        <Trash2 />
                       </button>
                     </td>
                   </tr>
@@ -183,15 +210,6 @@ export default function TeacherStudentsPage() {
 
       {profileId && <StudentDetailModal studentId={profileId} onClose={() => setProfileId(null)} />}
 
-      {reset && <ModalDialog label="Новый пароль ученика" maxWidth={440} onClose={() => setReset(null)}>
-        <div className="modal-head"><h3 className="h2">Пароль обновлён</h3><button className="icon-btn" data-close-dialog aria-label="Закрыть"><X /></button></div>
-        <div className="modal-body stack gap-16">
-          <p>Передайте новый пароль ученику {reset.name} лично. Старый пароль и прежние сеансы больше не действуют.</p>
-          <input className="input num" aria-label="Временный пароль" readOnly value={reset.password} onFocus={event => event.currentTarget.select()} />
-          <small className="muted">Ученик сможет изменить пароль в настройках аккаунта. После закрытия окна пароль больше не показывается.</small>
-          <button type="button" data-close-dialog className="btn btn-primary">Закрыть</button>
-        </div>
-      </ModalDialog>}
       {isAddOpen && (
         <ModalDialog label="Новый студент" maxWidth={440} onClose={() => setIsAddOpen(false)}>
             <div className="modal-head">
@@ -207,9 +225,9 @@ export default function TeacherStudentsPage() {
                   value={newName} onChange={(e) => setNewName(e.target.value)} />
               </div>
               <div className="field">
-                <label htmlFor="new-login">Логин</label>
-                <input id="new-login" className="input" type="text" autoComplete="off" autoCapitalize="none" required minLength={3} maxLength={32} placeholder="python_student"
-                  value={newLogin} onChange={(e) => setNewLogin(e.target.value)} />
+                <label htmlFor="new-email">Электронная почта</label>
+                <input id="new-email" className="input" type="email" required placeholder="student@ilmhona.org"
+                  value={newEmail} onChange={(e) => setNewEmail(e.target.value)} />
               </div>
               <div className="field">
                 <label htmlFor="new-pass">Пароль</label>

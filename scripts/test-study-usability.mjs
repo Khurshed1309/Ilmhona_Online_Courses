@@ -73,18 +73,20 @@ async function startCheck() {
 }
 
 try {
-  user = await db.user.create({ data: { email, login: 'ui-' + nonce, name: 'Study usability fixture', role: 'STUDENT',
+  user = await db.user.create({ data: { email, name: 'Study usability fixture', role: 'STUDENT',
     passwordHash: await bcrypt.hash(password, 8) } });
   const catalog = await (await context.request.get(new URL('/api/course', origin).href)).json();
-  const python = catalog.courses.find(course => course.slug === 'python-lvl-0');
+  const python = catalog.courses.find(course => course.slug === 'python-practice');
   assert(python && python.lessonCount > 0);
-  assert(!catalog.courses.some(course => course.slug === 'cpp-for-beginners'));
+  for (const slug of ['python-lvl-0', 'cpp-for-beginners']) {
+    assert(catalog.courses.some(course => course.slug === slug), 'Existing course remains available: ' + slug);
+  }
 
   await visit('/');
-  const publicCourse = page.locator('a[href="/student/course?course=python-lvl-0"]');
+  const publicCourse = page.locator('a[href="/student/course?course=python-practice"]');
   await publicCourse.waitFor();
   assert.match(await publicCourse.innerText(), new RegExp(`\\b${python.lessonCount}\\s*урок`));
-  assert.equal(await page.getByText(/C\+\+/).count(), 0);
+  await page.locator('a[href="/student/course?course=cpp-for-beginners"]').waitFor();
   await visit('/student/dashboard');
   await page.getByRole('region', { name: 'Гостевой просмотр' }).waitFor();
   assert.equal(await page.getByRole('heading', { name: 'Мой прогресс', exact: true }).count(), 0);
@@ -92,7 +94,7 @@ try {
   await visit('/student/progress');
   await page.getByRole('heading', { name: 'Войдите, чтобы видеть успеваемость', exact: true }).waitFor();
   assert.equal(await page.getByRole('button', { name: 'Повторить', exact: true }).count(), 0);
-  await visit('/student/course?course=python-lvl-0');
+  await visit('/student/course?course=python-practice');
   await page.getByRole('heading', { name: 'Разделы курса', exact: true }).waitFor();
   assert.equal(await page.getByText('Новые возможности Python', { exact: true }).count(), 0);
 
@@ -117,6 +119,7 @@ try {
   assert.equal(await page.getByRole('heading', { name: taskName, exact: true }).count(), 1, 'The task title must not be repeated');
   assert.equal(await page.getByText(/0\/21 доступных шагов/).count(), 0);
   await page.getByText(/Пройдено 0 из 21 шаг/).waitFor();
+  await workspace().locator('.monaco-editor').waitFor({ state: 'visible' });
   const guestCode = '# draft written before signing in\nprint(42)\n';
   await (await plainEditor()).fill(guestCode);
   await page.reload();
@@ -130,7 +133,7 @@ try {
   await page.locator('a[href^="/login?returnTo="]').click();
   await page.waitForURL(url => url.pathname === '/login');
   await page.getByRole('heading', { name: 'Вход', exact: true }).waitFor();
-  await page.getByLabel('Логин', { exact: true }).fill('ui-' + nonce);
+  await page.getByLabel('Электронная почта', { exact: true }).fill(email);
   await page.getByLabel('Пароль', { exact: true }).fill(password);
   const [loginResponse] = await Promise.all([
     page.waitForResponse(response => new URL(response.url()).pathname === '/api/auth/login' && response.request().method() === 'POST'),
@@ -232,11 +235,16 @@ try {
     await page.setViewportSize({ width, height: 844 });
     await visit('/student/dashboard');
     await page.getByRole('heading', { name: 'Мои курсы', exact: true }).waitFor();
-    const card = page.locator('section[aria-labelledby="my-courses"] a[href="/student/course?course=python-lvl-0"]');
-    assert(await card.evaluate(element => Math.abs(element.getBoundingClientRect().width - element.parentElement.getBoundingClientRect().width) < 2),
-      `Single course fills its catalog at ${width}px`);
+    const cards = page.locator('section[aria-labelledby="my-courses"] a[href^="/student/course?course="]');
+    assert.equal(await cards.count(), 3);
+    assert(await cards.evaluateAll(elements => elements.every(element => {
+      const { left, right } = element.getBoundingClientRect();
+      return left >= -1 && right <= document.documentElement.clientWidth + 1;
+    })), `Course cards stay within the viewport at ${width}px`);
     await visit(taskPath);
     await step(15).waitFor();
+    await (await plainEditor()).fill('# narrow viewport draft');
+    await assertTextCode('# narrow viewport draft');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true,
       `No horizontal document overflow at ${width}px`);
     const controls = await page.locator('header a, header button, header summary').evaluateAll(elements => elements

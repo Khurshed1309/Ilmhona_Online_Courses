@@ -1,3 +1,4 @@
+import { publishedCourseWhere } from '@/lib/published-study';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
@@ -11,7 +12,7 @@ export async function GET() {
   try {
     const user = await getCurrentUser();
     const catalog = await db.course.findMany({
-      where: { isPublished: true },
+      where: publishedCourseWhere,
       orderBy: { title: 'asc' },
       select: {
         slug: true,
@@ -61,7 +62,7 @@ export async function GET() {
         lessons: compactModules.flatMap(module => module.lessons.map(({ completedAt: _at, ...lesson }) => lesson)),
       };
     });
-    return NextResponse.json({ userId: user?.userId ?? null, name: user?.name ?? null, courses }, { headers });
+    return NextResponse.json({ userId: user?.userId ?? null, name: user?.name ?? null, groupId: user?.groupId ?? null, courses }, { headers });
   } catch {
     console.error('Course summary failed');
     return NextResponse.json({ error: 'Не удалось загрузить курсы' }, { status: 500, headers });

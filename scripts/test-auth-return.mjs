@@ -10,7 +10,6 @@ for (const path of [
   '/student/course/materials',
   '/student/progress',
   '/student/assignments',
-  '/account',
 ]) {
   assert.equal(safeAuthReturnTo(path), path, path);
   assert.equal(safeAuthReturnTo(path, 'STUDENT'), path, path);

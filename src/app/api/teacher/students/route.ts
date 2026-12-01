@@ -3,9 +3,8 @@ import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { activeLessonStep, countsTowardLesson, progressStepSelect, measureStudy, summarizeLessonProgress } from '@/lib/lesson-steps';
 import bcrypt from 'bcryptjs';
-import { normalizeLogin, validPassword } from '@/lib/account-login.cjs';
 import { oldestGroupFirst, studentsOf } from '@/lib/teacher-scope';
-import { publishedSubmissionWhere } from '@/lib/published-study';
+import { publishedCourseWhere, publishedSubmissionWhere } from '@/lib/published-study';
 
 export async function GET() {
   try {
@@ -14,7 +13,7 @@ export async function GET() {
       return NextResponse.json({ error: 'Доступ запрещен' }, { status: 403 });
     }
 
-    const groups = await db.group.findMany({
+    const group = await db.group.findFirst({
       where: { teacherId: user.userId },
       orderBy: oldestGroupFirst,
       include: {
@@ -27,11 +26,11 @@ export async function GET() {
               select: { id: true, status: true, score: true, createdAt: true },
             },
             lessonProgress: {
-              where: { isCompleted: true, lesson: { module: { course: { isPublished: true } } } },
+              where: { isCompleted: true, lesson: { module: { course: publishedCourseWhere } } },
               select: { lessonId: true },
             },
             stepProgress: {
-              where: { isCompleted: true, step: { ...activeLessonStep, lesson: { module: { course: { isPublished: true } } } } },
+              where: { isCompleted: true, step: { ...activeLessonStep, lesson: { module: { course: publishedCourseWhere } } } },
               select: { stepId: true, score: true },
             },
           },
@@ -39,7 +38,7 @@ export async function GET() {
       },
     });
 
-    const lesson = { module: { course: { isPublished: true } } };
+    const lesson = { module: { course: publishedCourseWhere } };
     const lessons = await db.lesson.findMany({
       where: lesson, select: { id: true, steps: { where: activeLessonStep, select: progressStepSelect } },
     });
@@ -49,8 +48,7 @@ export async function GET() {
     const totalCourseSteps = available.reduce((sum, item) => sum + item.steps.length, 0);
 
     const catalogSteps = lessons.flatMap(item => item.steps);
-    const group = groups[0];
-    const students = groups.flatMap(group => group.students).sort((a,b) => a.name.localeCompare(b.name, 'ru')).map((s) => {
+    const students = (group?.students || []).map((s) => {
       const doneSteps = new Set(s.stepProgress.map(progress => progress.stepId));
       const scores = new Map(s.stepProgress.map(row => [row.stepId, row.score]));
       const doneLessons = new Set(s.lessonProgress.map(progress => progress.lessonId));
@@ -69,8 +67,7 @@ export async function GET() {
       return {
         id: s.id,
         name: s.name,
-        login: s.login ?? s.email ?? '',
-        isBlocked: s.isBlocked,
+        email: s.email,
         avatar: s.avatar,
         bio: s.bio,
         createdAt: s.createdAt,
@@ -86,7 +83,7 @@ export async function GET() {
     });
 
     return NextResponse.json({
-      group: group ? { id: group.id, name: 'Ученики Ilmhona' } : null,
+      group: group ? { id: group.id, name: group.name, code: group.code } : null,
       students,
     });
   } catch (error) {
@@ -103,11 +100,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Доступ запрещен' }, { status: 403 });
     }
 
-    const { name, login: rawLogin, password } = (await req.json().catch(() => null)) ?? {};
+    const { name, email, password } = (await req.json().catch(() => null)) ?? {};
 
-    const login = normalizeLogin(rawLogin);
-    if (typeof name !== 'string' || !name.trim() || name.trim().length > 100 || !login || !validPassword(password)) {
-      return NextResponse.json({ error: 'Укажите имя, логин (3–32 символа) и пароль (от 8 символов, до 72 байт)' }, { status: 400 });
+    if (typeof name !== 'string' || !name.trim() || name.trim().length > 100
+      || typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+      || typeof password !== 'string' || password.length < 8 || Buffer.byteLength(password) > 72) {
+      return NextResponse.json({ error: 'Укажите имя, действительный email и пароль (от 8 символов, до 72 байт)' }, { status: 400 });
     }
 
     const group = await db.group.findFirst({
@@ -119,32 +117,56 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Группа не найдена' }, { status: 404 });
     }
 
+    const normalizedEmail = email.toLowerCase().trim();
+    // Existing accounts belong to their holders and must not be reassigned by email.
     const passwordHash = await bcrypt.hash(password, 10);
 
     const newStudent = await db.user.create({
       data: {
         name: name.trim(),
-        login,
+        email: normalizedEmail,
         passwordHash,
         role: 'STUDENT',
         groupId: group.id,
+        groupCode: group.code,
       },
-      select: { id: true, name: true, login: true },
+      select: { id: true, name: true, email: true },
     });
 
     return NextResponse.json({ success: true, student: newStudent });
   } catch (error) {
     if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002') {
-      return NextResponse.json({ error: 'Этот логин уже занят. Существующий аккаунт не изменён.' }, { status: 409 });
+      return NextResponse.json({ error: 'Этот email уже зарегистрирован. Существующий аккаунт нельзя переместить таким способом.' }, { status: 409 });
     }
     console.error('Student creation failed', error);
     return NextResponse.json({ error: 'Не удалось добавить студента' }, { status: 500 });
   }
 }
 
-// Students are no longer detached from the only teacher. Block without deleting history instead.
-export async function DELETE() {
-  const user = await getCurrentUser();
-  if (!user || user.role !== 'TEACHER') return NextResponse.json({ error: 'Доступ запрещен' }, { status: 403 });
-  return NextResponse.json({ error: 'Используйте блокировку аккаунта вместо исключения из группы.' }, { status: 410 });
+// Remove student from group
+export async function DELETE(req: Request) {
+  try {
+    const user = await getCurrentUser();
+    if (!user || user.role !== 'TEACHER') {
+      return NextResponse.json({ error: 'Доступ запрещен' }, { status: 403 });
+    }
+
+    const { searchParams } = new URL(req.url);
+    const studentId = searchParams.get('id');
+
+    if (!studentId) {
+      return NextResponse.json({ error: 'ID студента не передан' }, { status: 400 });
+    }
+
+    const removed = await db.user.updateMany({
+      where: { id: studentId, ...studentsOf(user.userId) },
+      data: { groupId: null, groupCode: null },
+    });
+
+    if (!removed.count) return NextResponse.json({ error: 'Студент не найден' }, { status: 404 });
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error('teacher/students failed', error);
+    return NextResponse.json({ error: 'Не удалось обработать данные студента' }, { status: 500 });
+  }
 }

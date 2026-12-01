@@ -22,6 +22,7 @@ const nonce = randomBytes(8).toString('hex');
 const password = randomBytes(18).toString('hex');
 const userIds = [];
 let groupId;
+let cppCourseId;
 async function api(path, { cookie, body, expected = 200 } = {}) {
   const response = await fetch(new URL(path, origin), {
     headers: { ...(cookie ? { cookie } : {}), ...(body ? { 'content-type': 'application/json' } : {}) },
@@ -39,14 +40,13 @@ async function addUser(role, name) {
     groupId: role === 'STUDENT' ? groupId : undefined,
   } });
   userIds.push(user.id);
-  if (role === 'TEACHER') await db.platformOwner.create({ data: { id: 'owner', userId: user.id } });
-  const response = await api('/api/auth/login', { body: { login: email, password } });
+  const response = await api('/api/auth/login', { body: { email, password } });
   assert(response.cookie);
   return { ...user, cookie: response.cookie };
 }
 const lessonId = 'stepik-58852-lesson-265110';
 const lessonEndpoint = '/api/course/lesson/' + lessonId;
-const catalogEndpoint = '/api/course?course=python-lvl-0';
+const catalogEndpoint = '/api/course?course=python-practice';
 function fixtureEligible(step) {
   return ['THEORY', 'VIDEO'].includes(step.stepType)
     || JSON.parse(step.quizData ?? '{}').grading === 'verified';
@@ -54,7 +54,7 @@ function fixtureEligible(step) {
 const toRecord = (student, step) => ({ studentId: student.id, stepId: step.id, isCompleted: true, score: step.maxScore });
 
 try {
-  assert.equal((await db.course.findUnique({ where: { slug: 'python-lvl-0' } }))?.id, 'stepik-58852-course',
+  assert.equal((await db.course.findUnique({ where: { slug: 'python-practice' } }))?.id, 'stepik-58852-course',
     'Start with the isolated Stepik preview seed.');
   const teacher = await addUser('TEACHER', 'teacher');
   groupId = (await db.group.create({ data: { name: 'Progress regression fixture', code: nonce, teacherId: teacher.id } })).id;
@@ -199,11 +199,30 @@ try {
   assert.deepEqual([course.study.completedAll, course.study.completedAvailable, course.study.availableSteps, course.study.allSteps], [967, 967, 967, 967]);
   assert.equal(studyPercent(course.study.completedAll, course.study.allSteps), 100);
   assert.equal(course.study.unavailableExercises, 0);
-  assert.equal(course.study.completedExercises, 798); // Three archived introductory surveys are no longer exercises.
+  assert.equal(course.study.completedExercises, 798);
   // Pausing C++ hides its API surface without deleting its curriculum or history.
   const cpp = await db.course.findUnique({ where: { slug: 'cpp-for-beginners' } });
   assert(cpp);
-  assert.equal(cpp.isPublished, false, 'Startup must leave C++ unpublished');
+  cppCourseId = cpp.id;
+  assert.equal(cpp.isPublished, true, 'The release keeps existing C++ available');
+  const cppCatalog = (await api('/api/course?course=cpp-for-beginners')).data;
+  assert.equal(cppCatalog.course.catalogLessonCount, 24);
+  assert.equal((await api('/api/course?course=python-lvl-0')).data.course.catalogLessonCount, 52);
+  await api('/api/teacher/students', { cookie: historical.cookie, expected: 403 });
+  const cppLearner = await addUser('STUDENT', 'cpp');
+  const cppCode = '#include <iostream>\nint main() { std::cout << 42; }';
+  const cppRun = (await api('/api/code/run', { cookie: cppLearner.cookie,
+    body: { language: 'cpp', code: cppCode, input: '' } })).data;
+  assert.equal(cppRun.status, 'SUCCESS');
+  assert.equal(cppRun.output.trim(), '42');
+  const { assignment: cppCheck } = (await api('/api/teacher/assignments', { cookie: teacher.cookie,
+    body: { title: 'C++ grading fixture ' + nonce, moduleId: cppCatalog.course.modules[0].id,
+      testCases: JSON.stringify([{ input: '', expectedOutput: '42' }]) } })).data;
+  const cppResult = (await api('/api/code/submit', { cookie: cppLearner.cookie,
+    body: { assignmentId: cppCheck.id, code: cppCode } })).data;
+  assert.equal(cppResult.status, 'ACCEPTED');
+  assert.equal((await db.submission.findUniqueOrThrow({ where: { id: cppResult.submissionId } })).code, cppCode);
+  await pauseCppCourse(db);
   const cppLessons = { module: { courseId: cpp.id } };
   assert.equal(await db.lesson.count({ where: cppLessons }), 24);
   const cppStep = await db.lessonStep.findFirst({
@@ -244,7 +263,7 @@ try {
 
   const defaultCatalog = (await api('/api/course', { cookie: historical.cookie })).data;
   assert.equal(defaultCatalog.course.slug, 'python-lvl-0');
-  const pythonModuleId = defaultCatalog.course.modules[0].id;
+  const pythonModuleId = course.modules[0].id;
   const pythonAssignment = (await api('/api/teacher/assignments', { cookie: teacher.cookie,
     body: { title: 'Python starter fixture ' + nonce, moduleId: pythonModuleId } })).data.assignment;
   assert(!pythonAssignment.starterCode.includes('#include'), 'Python assignments must not receive a C++ starter');
@@ -295,12 +314,12 @@ try {
   assert.deepEqual(await db.lessonProgress.findUnique({ where: { id: cppLessonProgress.id } }), cppLessonProgress);
   assert.deepEqual(await db.assignment.findUnique({ where: { id: cppAssignment.id } }), cppAssignment);
 
-  const matrix = (await api('/api/teacher/matrix?course=python-lvl-0', { cookie: teacher.cookie })).data;
+  const matrix = (await api('/api/teacher/matrix?course=python-practice', { cookie: teacher.cookie })).data;
   const student = matrix.matrix.find(row => row.student.id === allDone.id);
   assert.deepEqual([student.completedLessons, student.totalLessonsCount, student.overallPercent], [64, 64, 100]);
   assert.deepEqual([student.lessons[lessonId].completedSteps, student.lessons[lessonId].totalSteps], [11, 11]);
   assert.deepEqual(student.study, course.study);
-  const stats = (await api('/api/teacher/stats?course=python-lvl-0', { cookie: teacher.cookie })).data;
+  const stats = (await api('/api/teacher/stats?course=python-practice', { cookie: teacher.cookie })).data;
   const learner = stats.studentsProgress.find(row => row.id === allDone.id);
   assert.deepEqual([stats.totalLessons, learner.completedLessons, learner.percent, learner.isLagging], [64, 64, 100, false]);
   assert.deepEqual(learner.study, course.study);
@@ -319,9 +338,10 @@ try {
   assert.equal(details.find(lesson => lesson.id === lessonId).completedSteps, 11);
   console.log('Stepik progress: correct and incorrect submissions on 360 steps, preserved archived surveys, persisted scores, teacher views, Python WASI and preserved hidden C++ history.');
 } finally {
+  if (cppCourseId) await db.course.update({ where: { id: cppCourseId }, data: { isPublished: true } });
   if (groupId) await db.assignment.deleteMany({ where: { groupId } });
   for (const id of userIds.slice(1)) await db.user.delete({ where: { id } });
   if (groupId) await db.group.delete({ where: { id: groupId } });
-  if (userIds[0]) { await db.platformOwner.deleteMany({ where: { userId: userIds[0] } }); await db.user.delete({ where: { id: userIds[0] } }); }
+  if (userIds[0]) await db.user.delete({ where: { id: userIds[0] } });
   await db.$disconnect();
 }

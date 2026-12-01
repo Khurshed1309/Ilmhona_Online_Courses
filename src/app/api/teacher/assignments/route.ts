@@ -1,3 +1,4 @@
+import { publishedCourseWhere } from '@/lib/published-study';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
@@ -92,7 +93,7 @@ export async function POST(req: Request) {
     if (!group) return NextResponse.json({ error: 'Группа не найдена' }, { status: 404 });
 
     const module = await db.module.findFirst({
-      where: { id: moduleId, course: { isPublished: true }, ...(lessonId ? { lessons: { some: { id: lessonId } } } : {}) },
+      where: { id: moduleId, course: publishedCourseWhere, ...(lessonId ? { lessons: { some: { id: lessonId } } } : {}) },
       select: { id: true, course: { select: { slug: true } } },
     });
     if (!module) return NextResponse.json({ error: 'Модуль или урок не найден' }, { status: 404 });

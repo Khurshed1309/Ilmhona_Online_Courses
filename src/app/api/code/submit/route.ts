@@ -6,7 +6,7 @@ import { refreshLessonProgress } from '@/lib/lesson-progress-store';
 import { submitCppCode, type TestCase } from '@/lib/cpp-runner';
 import { courseLanguage } from '@/lib/courses';
 import { submitPythonCode } from '@/lib/python-runner';
-import { publishedSubmissionWhere } from '@/lib/published-study';
+import { publishedAssignmentWhere, publishedStepWhere, publishedSubmissionWhere } from '@/lib/published-study';
 
 import { executionQueue } from '@/lib/execution-queue';
 import { executionResponse, executionJson } from '@/lib/execution-response';
@@ -69,14 +69,14 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
     let manualReview = false;
 
     if (stepId) {
-      const step = await db.lessonStep.findUnique({
-        where: { id: stepId },
-        select: { orderIndex: true, stepType: true, id: true, quizData: true, lessonId: true,
+      const step = await db.lessonStep.findFirst({
+        where: { id: stepId, orderIndex: { gte: 0 }, stepType: 'CODE_PRACTICE', ...publishedStepWhere },
+        select: { id: true, quizData: true, lessonId: true,
           maxScore: true, timeLimitMs: true, testCases: true,
-          lesson: { select: { module: { select: { course: { select: { isPublished: true, slug: true } } } } } } },
+          lesson: { select: { module: { select: { course: { select: { slug: true } } } } } } },
       });
 
-      if (!step?.lesson.module.course.isPublished || step.orderIndex < 0 || step.stepType !== 'CODE_PRACTICE') {
+      if (!step) {
         return NextResponse.json({ error: 'Шаг урока не найден' }, { status: 404 });
       }
 
@@ -102,14 +102,14 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
         }
       }
     } else if (assignmentId) {
-      const assignment = await db.assignment.findUnique({
-        where: { id: assignmentId },
+      const assignment = await db.assignment.findFirst({
+        where: { id: assignmentId, ...publishedAssignmentWhere },
         select: { groupId: true, maxScore: true, testCases: true, isAutoChecked: true,
           step: { select: { id: true, quizData: true, testCases: true } },
-          module: { select: { course: { select: { isPublished: true, slug: true } } } } },
+          module: { select: { course: { select: { slug: true } } } } },
       });
 
-      if (!assignment?.module.course.isPublished ||
+      if (!assignment ||
           (assignment.groupId && assignment.groupId !== user.groupId)) {
         return NextResponse.json({ error: 'Задание не найдено' }, { status: 404 });
       }

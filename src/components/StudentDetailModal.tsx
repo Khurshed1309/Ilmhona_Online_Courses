@@ -89,7 +89,7 @@ export default function StudentDetailModal({
               </span>
               <div>
                 <h2 className="h2">{st?.name || 'Загрузка…'}</h2>
-                {st && <span className="subtle mono" style={{ fontSize: 13.5 }}>{st.login ?? ''}</span>}
+                {st && <span className="subtle mono" style={{ fontSize: 13.5 }}>{st.email}</span>}
               </div>
             </div>
             <button className="icon-btn" data-close-dialog title="Закрыть"><X /></button>

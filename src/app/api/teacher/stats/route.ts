@@ -1,3 +1,4 @@
+import { publishedCourseWhere } from '@/lib/published-study';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
@@ -13,20 +14,20 @@ export async function GET(req: Request) {
     }
 
     const requested = new URL(req.url).searchParams.get('course');
-    const [teacherGroups, courses] = await Promise.all([
-      db.group.findMany({
+    const [teacherGroup, courses] = await Promise.all([
+      db.group.findFirst({
         where: { teacherId: user.userId },
         orderBy: oldestGroupFirst,
         include: {
           students: {
             where: { role: 'STUDENT' },
-            select: { id: true, name: true, login: true, isBlocked: true, avatar: true },
+            select: { id: true, name: true, email: true, avatar: true },
             orderBy: [{ name: 'asc' }, { id: 'asc' }],
           },
         },
       }),
       db.course.findMany({
-        where: { isPublished: true },
+        where: publishedCourseWhere,
         select: { id: true, slug: true, title: true },
         orderBy: [{ title: 'asc' }, { id: 'asc' }],
       }),
@@ -39,8 +40,7 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: 'Курс не найден', courses: courseOptions }, { status: 404 });
     }
 
-    const teacherGroup = teacherGroups[0];
-    const students = teacherGroups.flatMap(group => group.students).sort((a,b) => a.name.localeCompare(b.name, 'ru'));
+    const students = teacherGroup?.students ?? [];
     const studentIds = students.map((student) => student.id);
     const lesson = { module: { courseId: course?.id } };
     const step = { ...activeLessonStep, lesson };
@@ -87,7 +87,7 @@ export async function GET(req: Request) {
     return NextResponse.json({
       courses: courseOptions,
       selectedCourse: course?.slug ?? null,
-      group: teacherGroup ? { id: teacherGroup.id, name: 'Ученики Ilmhona' } : null,
+      group: teacherGroup ? { id: teacherGroup.id, name: teacherGroup.name, code: teacherGroup.code } : null,
       totalStudents,
       study: measureStudy(catalogSteps, () => false),
       totalLessons: totalCourseLessons,

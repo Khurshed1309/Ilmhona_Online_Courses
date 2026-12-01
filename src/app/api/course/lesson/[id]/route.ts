@@ -1,3 +1,4 @@
+import { publishedCourseWhere } from '@/lib/published-study';
 import { storedLessonId } from '@/lib/lesson-address.cjs';
 import { combineStudyCounts } from '@/lib/study-metrics';
 import { publicStepik } from '@/lib/stepik';
@@ -16,8 +17,8 @@ export async function GET(
     const lessonId = storedLessonId((await params).id);
     const user = await getCurrentUser();
 
-    const lesson = await db.lesson.findUnique({
-      where: { id: lessonId },
+    const lesson = await db.lesson.findFirst({
+      where: { id: lessonId, orderIndex: { gte: 0 }, module: { course: publishedCourseWhere } },
       include: {
         module: {
           include: {
@@ -31,7 +32,7 @@ export async function GET(
       },
     });
 
-    if (!lesson?.module.course.isPublished || lesson.orderIndex < 0) {
+    if (!lesson) {
       return NextResponse.json({ error: 'Урок не найден' }, { status: 404 });
     }
 
@@ -60,7 +61,7 @@ export async function GET(
         where: { studentId: user.userId, stepId: { in: lesson.steps.map(step => step.id) } },
         select: { stepId: true, isCompleted: true, score: true, lastCode: true, updatedAt: true },
       }) : [],
-      user && lesson.module.course.slug === 'python-lvl-0'
+      user && courseLanguage(lesson.module.course.slug) === 'python'
         ? db.stepProgress.count({
             where: { studentId: user.userId, isCompleted: true, step: { lessonId, orderIndex: { lt: 0 } } },
           })

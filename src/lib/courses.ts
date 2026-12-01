@@ -1,5 +1,6 @@
 export const CPP_COURSE = 'cpp-for-beginners';
 export const PYTHON_COURSE = 'python-lvl-0';
+export const PRACTICE_PYTHON_COURSE = 'python-practice';
 export const DEFAULT_COURSE = PYTHON_COURSE;
 
 // Legacy course-specific awards stay stored while C++ is unpublished.
@@ -9,7 +10,7 @@ export const CPP_ACHIEVEMENT_CODES = [
 ];
 
 export function courseLanguage(slug: string): 'cpp' | 'python' {
-  return [PYTHON_COURSE, 'python-ilmhona-archive', 'python-stepik-58852-preview'].includes(slug) ? 'python' : 'cpp';
+  return [PYTHON_COURSE, PRACTICE_PYTHON_COURSE, 'python-ilmhona-archive', 'python-stepik-58852-preview'].includes(slug) ? 'python' : 'cpp';
 }
 
 export function courseHref(slug: string) {

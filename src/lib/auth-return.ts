@@ -23,7 +23,7 @@ export function safeAuthReturnTo(value: unknown, role?: string): string | null {
     const url = new URL(value, RETURN_ORIGIN);
     const path = value.split(/[?#]/, 1)[0];
     if (url.origin !== RETURN_ORIGIN || url.username || url.password || url.pathname !== path) return null;
-    if (path !== '/account' && !studentPage.test(path) && !(teacherPage.test(path) && (role === undefined || role === 'TEACHER'))) return null;
+    if (!studentPage.test(path) && !(teacherPage.test(path) && (role === undefined || role === 'TEACHER'))) return null;
     return value;
   } catch {
     return null;

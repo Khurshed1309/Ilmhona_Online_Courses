@@ -1,3 +1,4 @@
+import { publishedStepWhere } from '@/lib/published-study';
 import { checkStepik, isStepikStep, readStepik } from '@/lib/stepik';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
@@ -23,12 +24,11 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'stepId не указан' }, { status: 400 });
     }
 
-    const step = await db.lessonStep.findUnique({
-      where: { id: stepId },
-      include: { lesson: { include: { module: { include: { course: true } } } } },
+    const step = await db.lessonStep.findFirst({
+      where: { id: stepId, orderIndex: { gte: 0 }, ...publishedStepWhere },
     });
 
-    if (!step?.lesson.module.course.isPublished || step.orderIndex < 0) {
+    if (!step) {
       return NextResponse.json({ error: 'Шаг не найден' }, { status: 404 });
     }
 
