@@ -23,9 +23,9 @@ interface CourseSummary {
   completedLessons: number;
   nextLesson?: LessonSummary;
 }
-interface CourseResponse {
-  courses: { slug: string }[];
-  course?: Omit<CourseSummary, 'nextLesson'> & { modules: { lessons: LessonSummary[] }[] };
+interface DashboardResponse {
+  userId: string | null;
+  courses: (Omit<CourseSummary, 'nextLesson'> & { lessons: LessonSummary[] })[];
 }
 
 export default function StudentDashboard() {
@@ -38,41 +38,28 @@ export default function StudentDashboard() {
     const controller = new AbortController();
     setFailed(false);
     const { signal } = controller;
-    async function readCourse(url: string): Promise<CourseResponse> {
-      const response = await fetch(url, { signal });
-      const data = await response.json();
-      if (!response.ok && !Array.isArray(data.courses)) throw new Error(data.error);
-      return data;
-    }
 
     async function load() {
       try {
-        const [initial, account] = await Promise.all([
-          readCourse('/api/course'),
-          fetch('/api/auth/me', { signal }).then((response) => response.json()).catch(() => null),
-        ]);
-        const accountId: string | undefined = account?.user?.id;
+        const response = await fetch('/api/course/summary', { signal, cache: 'no-store' });
+        if (!response.ok) throw new Error('Не удалось загрузить курсы');
+        const { userId: accountId, courses: results } = await response.json() as DashboardResponse;
+        if (!Array.isArray(results)) throw new Error('Некорректный ответ сервера');
+        if (signal.aborted) return;
         let recentLessonId: string | null = null;
         if (accountId) {
           try { recentLessonId = localStorage.getItem(lastLessonKey(accountId)); } catch {}
         }
-        const results = await Promise.all(initial.courses.map(({ slug }) =>
-          slug === initial.course?.slug ? initial : readCourse(`/api/course?course=${encodeURIComponent(slug)}`),
-        ));
-        if (signal.aborted) return;
         let lastCourse: string | undefined;
-        const summaries = results.flatMap(({ course }) => {
-          if (!course) return [];
-          const { modules, ...summary } = course;
-          const lessons = modules.flatMap((module) => module.lessons);
+        const summaries = results.map(({ lessons, ...summary }) => {
           const recent = lessons.find((lesson) => lesson.id === recentLessonId);
-          if (recent) lastCourse = course.slug;
-          return [{
+          if (recent) lastCourse = summary.slug;
+          return {
             ...summary,
             nextLesson: (recent && !recent.isCompleted ? recent : undefined)
               ?? lessons.find((lesson) => !lesson.isCompleted && lesson.completedSteps > 0)
               ?? lessons.find((lesson) => !lesson.isCompleted),
-          }];
+          };
         });
         setRecentCourse(lastCourse);
         setCourses(summaries);

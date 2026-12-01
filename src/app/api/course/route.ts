@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { activeLessonStep } from '@/lib/lesson-steps';
+import { summarizeLessonProgress } from '@/lib/course-summary';
 
 import { CPP_COURSE } from '@/lib/courses';
 
@@ -10,37 +11,39 @@ export async function GET(req: Request) {
     const user = await getCurrentUser();
 
     const requested = new URL(req.url).searchParams.get('course') || CPP_COURSE;
-    const courses = await db.course.findMany({
-      where: { isPublished: true },
-      select: { slug: true, title: true, description: true, modules: { select: { _count: { select: { lessons: true } } } } },
-      orderBy: { title: 'asc' },
-    });
-    const course = await db.course.findFirst({
-      where: { slug: requested, isPublished: true },
-      include: {
-        modules: {
-          orderBy: { orderIndex: 'asc' },
-          include: {
-            lessons: {
-              orderBy: { orderIndex: 'asc' },
-              include: {
-                steps: {
-                  where: activeLessonStep,
-                  select: { id: true, stepType: true, title: true, maxScore: true },
-                  orderBy: { orderIndex: 'asc' },
+    const [courses, course] = await Promise.all([
+      db.course.findMany({
+        where: { isPublished: true },
+        select: { slug: true, title: true, description: true, modules: { select: { _count: { select: { lessons: true } } } } },
+        orderBy: { title: 'asc' },
+      }),
+      db.course.findFirst({
+        where: { slug: requested, isPublished: true },
+        include: {
+          modules: {
+            orderBy: { orderIndex: 'asc' },
+            include: {
+              lessons: {
+                orderBy: { orderIndex: 'asc' },
+                include: {
+                  steps: {
+                    where: activeLessonStep,
+                    select: { id: true, stepType: true, title: true, maxScore: true },
+                    orderBy: { orderIndex: 'asc' },
+                  },
+                  progress: user
+                    ? {
+                        where: { studentId: user.userId },
+                        select: { isCompleted: true, percent: true, completedSteps: true, totalSteps: true },
+                      }
+                    : false,
                 },
-                progress: user
-                  ? {
-                      where: { studentId: user.userId },
-                      select: { isCompleted: true, percent: true, completedSteps: true, totalSteps: true },
-                    }
-                  : false,
               },
             },
           },
         },
-      },
-    });
+      }),
+    ]);
 
     if (!course) {
       return NextResponse.json({ error: 'Курс не найден', courses }, { status: 404 });
@@ -53,23 +56,15 @@ export async function GET(req: Request) {
       title: mod.title,
       description: mod.description,
       lessons: mod.lessons.map((les) => {
-        const studentProgress = les.progress?.[0];
-        const totalSteps = les.steps.length;
-        const completedSteps = studentProgress?.completedSteps ?? (studentProgress?.isCompleted ? totalSteps : Math.round(((studentProgress?.percent ?? 0) / 100) * totalSteps));
-        const percent = totalSteps > 0 ? Math.round((completedSteps / totalSteps) * 100) : 0;
-        const status = studentProgress?.isCompleted || percent >= 100 ? 'COMPLETED' : completedSteps > 0 ? 'IN_PROGRESS' : 'NOT_STARTED';
+        const completion = summarizeLessonProgress(les.steps.length, les.progress?.[0]);
 
         return {
           id: les.id,
           title: les.title,
           description: les.description,
           estimatedMinutes: les.estimatedMinutes,
-          stepsCount: totalSteps,
-          totalSteps,
-          completedSteps,
-          percent,
-          status,
-          isCompleted: status === 'COMPLETED',
+          stepsCount: completion.totalSteps,
+          ...completion,
           steps: les.steps,
         };
       }),
