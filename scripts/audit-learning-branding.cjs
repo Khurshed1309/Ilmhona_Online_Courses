@@ -6,6 +6,7 @@ const { lessonHref, storedLessonId, lessonStepHref, storedStepId, publicStepId }
 const { mediaKey } = require('./course-media.cjs');
 const media = require('../src/data/stepik-58852/media-origin.json');
 const platformCopy = require('../src/data/stepik-58852/platform-copy.json');
+const { legacyCredit } = require('../src/data/python-course/materials-credit.cjs');
 const courseGuide = require('../src/data/stepik-58852/course-guide.json');
 
 const brand = /stepi[ck]|ст[еэ]пик/iu;
@@ -185,7 +186,11 @@ async function main() {
             }
           }
         }
-        auditLearningRows({ modules: course.modules, lessons, steps });
+        // The original Python course keeps its existing attribution on upgrade.
+        const auditedSteps = course.slug === 'python-lvl-0'
+          ? steps.map(step => ({ ...step, content: step.content.replace(legacyCredit, '') }))
+          : steps;
+        auditLearningRows({ modules: course.modules, lessons, steps: auditedSteps });
         console.log(course.slug, lessons.length, 'lessons;', steps.length, 'stored steps');
       }
     } finally { await db.$disconnect(); }

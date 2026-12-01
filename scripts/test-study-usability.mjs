@@ -243,8 +243,9 @@ try {
     })), `Course cards stay within the viewport at ${width}px`);
     await visit(taskPath);
     await step(15).waitFor();
-    await (await plainEditor()).fill('# narrow viewport draft');
-    await assertTextCode('# narrow viewport draft');
+    const mobileEditor = workspace().getByRole('textbox', { name: 'Код программы', exact: true });
+    await mobileEditor.fill('# narrow viewport draft');
+    assert.equal(await mobileEditor.inputValue(), '# narrow viewport draft');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true,
       `No horizontal document overflow at ${width}px`);
     const controls = await page.locator('header a, header button, header summary').evaluateAll(elements => elements
@@ -252,6 +253,18 @@ try {
       .map(box => ({ left: box.left, right: box.right, width: box.width })));
     assert(controls.length >= 4);
     assert(controls.every(box => box.left >= -1 && box.right <= width + 1), `Lesson header controls fit at ${width}px`);
+  }
+  const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  try {
+    const phone = await mobile.newPage();
+    await phone.goto(new URL(taskPath, origin).href);
+    const editor = phone.getByRole('textbox', { name: 'Код программы', exact: true });
+    await editor.tap();
+    await phone.keyboard.insertText('# touch draft');
+    assert((await editor.inputValue()).includes('# touch draft'));
+    assert.equal(await phone.locator('.monaco-editor').count(), 0);
+  } finally {
+    await mobile.close();
   }
   assert.deepEqual(errors, []);
   console.log('Study usability passed: guest handoff, versioned drafts, stale results, fullscreen, navigation, catalog and narrow layouts.');

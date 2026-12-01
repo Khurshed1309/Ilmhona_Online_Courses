@@ -209,6 +209,11 @@ try {
   assert.equal(cppCatalog.course.catalogLessonCount, 24);
   assert.equal((await api('/api/course?course=python-lvl-0')).data.course.catalogLessonCount, 52);
   await api('/api/teacher/students', { cookie: historical.cookie, expected: 403 });
+  const otherTeacher = await addUser('TEACHER', 'other-teacher');
+  const otherRoster = (await api('/api/teacher/students', { cookie: otherTeacher.cookie })).data;
+  assert.deepEqual(otherRoster.students, []);
+  await api('/api/teacher/students/' + lastCode.id, { cookie: otherTeacher.cookie, expected: 404 });
+  await api('/api/teacher/review?id=' + codeResult.submissionId, { cookie: otherTeacher.cookie, expected: 404 });
   const cppLearner = await addUser('STUDENT', 'cpp');
   const cppCode = '#include <iostream>\nint main() { std::cout << 42; }';
   const cppRun = (await api('/api/code/run', { cookie: cppLearner.cookie,
