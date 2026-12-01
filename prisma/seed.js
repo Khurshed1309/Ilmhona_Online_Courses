@@ -6,37 +6,30 @@ const curriculum = require('../src/data/curriculum-compiled.json');
 const { seedPython } = require('./seed-python');
 const prisma = new PrismaClient();
 
-
-function assertLocalDatabase() {
+async function main() {
   const rawDatabase = process.env.DATABASE_URL;
   const database = rawDatabase ? new URL(rawDatabase) : null;
   if (process.env.NODE_ENV === 'production' ||
       !database || !['localhost', '127.0.0.1', '[::1]', 'db', 'postgres'].includes(database.hostname)) {
     throw new Error('Общий демонстрационный seed разрешён только для локальной учебной базы.');
   }
-}
-
-async function seedDemo(prisma) {
   console.log('--- Инициализация образовательной платформы Ilmhona ---');
   console.log(`Загружено ${curriculum.length} уроков из учебной программы.`);
 
-  {
-    // Очистка таблиц только локальной демонстрационной базы
-    await prisma.feedback.deleteMany();
-    await prisma.submission.deleteMany();
-    await prisma.stepProgress.deleteMany();
-    await prisma.lessonProgress.deleteMany();
-    await prisma.userAchievement.deleteMany();
-    await prisma.achievement.deleteMany();
-    await prisma.assignment.deleteMany();
-    await prisma.lessonStep.deleteMany();
-    await prisma.lesson.deleteMany();
-    await prisma.module.deleteMany();
-    await prisma.course.deleteMany();
-    await prisma.platformOwner.deleteMany();
-    await prisma.user.deleteMany();
-    await prisma.group.deleteMany();
-  }
+  // Очистка таблиц
+  await prisma.feedback.deleteMany();
+  await prisma.submission.deleteMany();
+  await prisma.stepProgress.deleteMany();
+  await prisma.lessonProgress.deleteMany();
+  await prisma.userAchievement.deleteMany();
+  await prisma.achievement.deleteMany();
+  await prisma.assignment.deleteMany();
+  await prisma.lessonStep.deleteMany();
+  await prisma.lesson.deleteMany();
+  await prisma.module.deleteMany();
+  await prisma.course.deleteMany();
+  await prisma.user.deleteMany();
+  await prisma.group.deleteMany();
 
   const salt = await bcrypt.genSalt(10);
   const teacherPassword = await bcrypt.hash('teacher123', salt);
@@ -500,13 +493,8 @@ async function seedDemo(prisma) {
   console.log(`--- Готово! Успешно создано: 8 модулей, ${createdLessons.length} уроков, ${totalStepsCount} интерактивных этапов (в среднем ${Math.round(totalStepsCount / createdLessons.length)} этапов на урок)! ---`);
 }
 
-async function main() {
-  assertLocalDatabase();
-  await seedDemo(prisma);
-  await seedPython(prisma);
-}
-
 main()
+  .then(() => seedPython(prisma))
   .catch((e) => {
     console.error('Ошибка сидирования:', e);
     process.exit(1);
