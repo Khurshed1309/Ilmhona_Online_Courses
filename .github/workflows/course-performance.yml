@@ -1,0 +1,76 @@
+name: Course performance checks
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: course-perf-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ilmhona_ci
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: ilmhona_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ilmhona_ci -d ilmhona_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      # Disposable local CI service; never use production credentials or data.
+      DATABASE_URL: postgresql://ilmhona_ci:ci-only-password@127.0.0.1:5432/ilmhona_ci
+      DATABASE_URL_UNPOOLED: postgresql://ilmhona_ci:ci-only-password@127.0.0.1:5432/ilmhona_ci
+      JWT_SECRET: ilmhona-ci-only-not-for-production-2026
+      NEXT_TELEMETRY_DISABLED: 1
+      ILMHONA_TEST_URL: http://127.0.0.1:3000
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --include=dev
+      - run: npx prisma generate
+      - run: node --experimental-strip-types --test scripts/test-course-summary.mjs
+      - run: npm run build
+      - name: Initialize disposable test database
+        env:
+          NODE_ENV: development
+        run: |
+          npx prisma db push --skip-generate
+          npm run db:seed
+      - name: Integration and performance checks
+        shell: bash
+        run: |
+          ./node_modules/.bin/next start -p 3000 > /tmp/ilmhona-ci.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS "$ILMHONA_TEST_URL/api/course/summary" >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          curl -fsS "$ILMHONA_TEST_URL/api/course/summary" >/dev/null
+          node scripts/check-course-summary.mjs
+          ILMHONA_TEST_EMAIL=dmitry@cpp-edu.ru ILMHONA_TEST_PASSWORD=student123 node scripts/check-course-summary.mjs
+          ILMHONA_TEST_EMAIL=elena@cpp-edu.ru ILMHONA_TEST_PASSWORD=student123 node scripts/check-course-summary.mjs
+          node scripts/benchmark-course-loading.mjs
+      - name: Server log on failure
+        if: failure()
+        run: |
+          if [ -f /tmp/ilmhona-ci.log ]; then tail -n 200 /tmp/ilmhona-ci.log; fi
