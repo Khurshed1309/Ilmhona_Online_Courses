@@ -1,7 +1,6 @@
 const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcryptjs');
 const path = require('path');
-const { randomBytes } = require('node:crypto');
 const curriculum = require('../src/data/curriculum-compiled.json');
 
 const { seedPython } = require('./seed-python');
@@ -40,8 +39,8 @@ async function seedDemo(prisma) {
   }
 
   const salt = await bcrypt.genSalt(10);
-  const teacherPassword = await bcrypt.hash(renderPreview ? randomBytes(32).toString('hex') : 'teacher123', salt);
-  const studentPassword = await bcrypt.hash(renderPreview ? randomBytes(32).toString('hex') : 'student123', salt);
+  const teacherPassword = await bcrypt.hash('teacher123', salt);
+  const studentPassword = await bcrypt.hash('student123', salt);
 
   // 1. Преподаватель Ilmhona
   const teacher = await prisma.user.create({
