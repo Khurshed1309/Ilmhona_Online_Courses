@@ -25,11 +25,6 @@ export async function GET(
           where: activeLessonStep,
           orderBy: { orderIndex: 'asc' },
         },
-        progress: user
-          ? {
-              where: { studentId: user.userId },
-            }
-          : false,
       },
     });
 
@@ -37,25 +32,38 @@ export async function GET(
       return NextResponse.json({ error: 'Урок не найден' }, { status: 404 });
     }
 
-    // Fetch all course modules and lessons for left navigation sidebar
-    const allModulesRaw = await db.module.findMany({
-      where: { courseId: lesson.module.courseId },
-      orderBy: { orderIndex: 'asc' },
-      include: {
-        lessons: {
-          orderBy: { orderIndex: 'asc' },
-          include: {
-            steps: { where: activeLessonStep, select: { id: true } },
-            progress: user
-              ? {
-                  where: { studentId: user.userId },
-                  select: { isCompleted: true, percent: true, completedSteps: true, totalSteps: true },
-                }
-              : false,
+    // Independent reads: run sidebar counts and student progress in parallel.
+    const [allModulesRaw, stepProgresses, historicalProgress] = await Promise.all([
+      db.module.findMany({
+        where: { courseId: lesson.module.courseId },
+        orderBy: { orderIndex: 'asc' },
+        select: {
+          id: true, weekNumber: true, title: true, description: true,
+          lessons: {
+            orderBy: { orderIndex: 'asc' },
+            select: {
+              id: true, title: true, orderIndex: true,
+              _count: { select: { steps: { where: activeLessonStep } } },
+              progress: user
+                ? {
+                    where: { studentId: user.userId },
+                    select: { isCompleted: true, percent: true, completedSteps: true },
+                  }
+                : false,
+            },
           },
         },
-      },
-    });
+      }),
+      user ? db.stepProgress.findMany({
+        where: { studentId: user.userId, stepId: { in: lesson.steps.map(step => step.id) } },
+        select: { stepId: true, isCompleted: true, score: true, lastCode: true },
+      }) : [],
+      user && lesson.module.course.slug === 'python-lvl-0'
+        ? db.stepProgress.count({
+            where: { studentId: user.userId, isCompleted: true, step: { lessonId, orderIndex: { lt: 0 } } },
+          })
+        : 0,
+    ]);
 
     let totalLessonsCount = 0;
     let completedLessonsCount = 0;
@@ -69,7 +77,7 @@ export async function GET(
         totalLessonsCount++;
         const isDone = les.progress?.[0]?.isCompleted ?? false;
         if (isDone) completedLessonsCount++;
-        const totalSteps = les.steps?.length || 1;
+        const totalSteps = les._count.steps || 1;
         const compSteps = les.progress?.[0]?.completedSteps ?? (isDone ? totalSteps : 0);
 
         return {
@@ -93,15 +101,6 @@ export async function GET(
         ? allFlatLessons[globalCurrentIndex + 1]
         : null;
 
-    // Fetch student's step progress and latest submissions
-    const stepProgresses = user ? await db.stepProgress.findMany({
-      where: { studentId: user.userId, stepId: { in: lesson.steps.map((step) => step.id) } },
-    }) : [];
-    const historicalProgress = user && lesson.module.course.slug === 'python-lvl-0'
-      ? await db.stepProgress.count({
-          where: { studentId: user.userId, isCompleted: true, step: { lessonId, orderIndex: { lt: 0 } } },
-        })
-      : 0;
     const progressMap = new Map(stepProgresses.map((progress) => [progress.stepId, progress]));
 
     const stepsWithProgress = lesson.steps.map(({ solutionCode, testCases, quizData, ...step }) => {
