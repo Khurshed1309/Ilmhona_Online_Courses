@@ -30,8 +30,7 @@
 /* ─── Header ─── */
 .header { position: sticky; top: 0; z-index: 20; background: rgba(242, 246, 251, 0.88); backdrop-filter: blur(8px); border-bottom: 2px solid var(--line); }
 .header .wrap { display: flex; align-items: center; gap: 24px; height: 66px; }
-.logo { font: 700 24px var(--pa-display); letter-spacing: -0.04em; color: var(--navy); text-decoration: none; }
-.logo span { color: var(--brand); }
+.logo { text-decoration: none; }
 .nav { display: flex; gap: 6px; }
 .nav a { padding: 8px 14px; border-radius: 12px; color: var(--text-2); font-weight: 700; text-decoration: none; }
 .nav a:hover { background: var(--card); color: var(--text); }

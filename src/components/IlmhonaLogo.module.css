@@ -1,0 +1,17 @@
+.logo {
+  display: inline-block;
+  padding: .14em .28em;
+  border-radius: .32em;
+  background: #172131;
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: var(--ilmhona-logo-size, 23px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.06em;
+  white-space: nowrap;
+}
+
+.accent {
+  color: var(--blue);
+}

@@ -1,7 +1,6 @@
 .header { position: sticky; top: 0; z-index: 15; background: var(--surface); border-bottom: 1px solid var(--border); }
 .inner { max-width: 1320px; margin: auto; padding-inline: clamp(14px, 4vw, 34px); min-height: 51px; display: flex; align-items: center; gap: clamp(16px, 4vw, 40px); }
-.logo { flex: none; color: var(--text); text-decoration: none; font-size: 23px; line-height: 1; letter-spacing: -.06em; font-weight: 790; }
-.logo span { color: var(--primary-accessible); }
+.logo { flex: none; text-decoration: none; }
 .nav { display: flex; align-self: stretch; align-items: stretch; gap: clamp(12px, 3vw, 24px); }
 .nav a { display: flex; align-items: center; border-bottom: 2px solid transparent; padding-top: 2px; color: var(--text-muted); font-size: 14px; text-decoration: none; }
 .nav a:hover, .nav a[aria-current] { color: var(--text); }

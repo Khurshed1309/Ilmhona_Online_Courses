@@ -1,5 +1,6 @@
 'use client';
 
+import IlmhonaLogo from './IlmhonaLogo';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -77,7 +78,7 @@ export default function Navbar() {
   return (
     <header className={`${s.header} site-nav`}>
       <div className={s.inner}>
-        <Link href={user ? links[0].href : '/'} prefetch={false} className={s.logo}>ilm<span>hona</span></Link>
+        <Link href={user ? links[0].href : '/'} prefetch={false} className={s.logo}><IlmhonaLogo /></Link>
         {user && <nav className={s.nav} aria-label="Основная навигация">{navigation}</nav>}
         <div className={s.actions}>
           {user ? (

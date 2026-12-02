@@ -1,3 +1,4 @@
+import IlmhonaLogo from '@/components/IlmhonaLogo';
 import Link from 'next/link';
 import s from './index.module.css';
 
@@ -34,7 +35,7 @@ export default function DesignIndex() {
   return (
     <div className={s.page}>
       <div className={s.inner}>
-        <p className={s.logo}>ilm<span>hona</span></p>
+        <p className={s.logo}><IlmhonaLogo /></p>
         <h1 className={s.h1}>Три концепта дизайна</h1>
         <p className={s.lead}>
           Один и тот же контент (главная, кабинет студента, урок 7 «= против ==») в трёх визуальных направлениях.
