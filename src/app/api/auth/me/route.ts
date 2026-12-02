@@ -29,9 +29,9 @@ export async function GET() {
     });
 
     return NextResponse.json({ user });
-  } catch (error: any) {
+  } catch {
     return NextResponse.json(
-      { error: error.message },
+      { error: 'Не удалось проверить сеанс.' },
       { status: 500 }
     );
   }

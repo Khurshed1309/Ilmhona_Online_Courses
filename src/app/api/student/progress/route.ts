@@ -187,9 +187,9 @@ export async function GET() {
         teacherGrade: s.teacherGrade,
       })),
     });
-  } catch (error: any) {
+  } catch {
     return NextResponse.json(
-      { error: error.message },
+      { error: 'Не удалось загрузить успеваемость.' },
       { status: 500 }
     );
   }

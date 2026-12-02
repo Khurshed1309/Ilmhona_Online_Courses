@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { readJson, RequestBodyTooLarge } from '@/lib/request-json';
 import { runCppCode } from '@/lib/cpp-runner';
 import { getCurrentUser } from '@/lib/auth';
 import { runPythonCode } from '@/lib/python-runner';
@@ -25,14 +26,17 @@ async function runCode(req: Request, progress: ExecutionProgress, signal: AbortS
 
     let request;
     try {
-      request = await req.json();
-    } catch {
+      request = await readJson(req, 512 * 1024);
+    } catch (error) {
+      if (error instanceof RequestBodyTooLarge) {
+        return NextResponse.json({ error: 'Превышен размер запроса.' }, { status: 413 });
+      }
       return NextResponse.json({ error: 'Не удалось прочитать запрос запуска.' }, { status: 400 });
     }
     if (!request || typeof request !== 'object' || Array.isArray(request)) {
       return NextResponse.json({ error: 'Некорректный запрос запуска.' }, { status: 400 });
     }
-    const { code, input = '', language, expectedUserId } = request;
+    const { code, input = '', language, expectedUserId } = request as Record<string, unknown>;
     if (expectedUserId !== undefined && expectedUserId !== user.userId) {
       return NextResponse.json({ error: 'Аккаунт изменился. Обновите страницу.' }, { status: 409 });
     }

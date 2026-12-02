@@ -161,9 +161,9 @@ export async function GET(
         modules: allModules,
       },
     });
-  } catch (error: any) {
+  } catch {
     return NextResponse.json(
-      { error: error.message },
+      { error: 'Не удалось загрузить урок.' },
       { status: 500 }
     );
   }
