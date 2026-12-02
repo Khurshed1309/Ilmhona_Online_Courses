@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
+import { EXAM_DURATION_MS } from '../src/lib/exam.ts';
 import { studyPercent } from '../src/lib/study-metrics.ts';
 import { PrismaClient } from '@prisma/client';
 import { pauseCppCourse } from './pause-cpp-course.cjs';
@@ -63,6 +64,7 @@ try {
   const interactive = await addUser('STUDENT', 'interactive');
   const allDone = await addUser('STUDENT', 'all');
   const historical = await addUser('STUDENT', 'historic');
+  const examStudent = await addUser('STUDENT', 'exam');
   const activeSteps = await db.lessonStep.findMany({
     where: { orderIndex: { gte: 0 }, lesson: { module: { courseId: 'stepik-58852-course' } } },
     orderBy: { orderIndex: 'asc' },
@@ -79,6 +81,80 @@ try {
   assert(theory && code);
   const authored = activeSteps.filter(step => JSON.parse(step.quizData ?? '{}').materialOrigin === 'ilmhona');
   assert.equal(authored.length, 360);
+  const examModules = await db.module.findMany({
+    where: { courseId: 'stepik-58852-course', description: 'Проверочная работа' },
+    include: { lessons: { where: { orderIndex: { gte: 0 } }, orderBy: { orderIndex: 'asc' } } },
+    orderBy: { orderIndex: 'asc' },
+  });
+  assert.equal(examModules.length, 6);
+  const [exam] = examModules;
+  const [examLesson, secondExamLesson] = exam.lessons;
+  assert(secondExamLesson);
+  const examCode = activeSteps.find(step => step.lessonId === secondExamLesson.id &&
+    step.stepType === 'CODE_PRACTICE' && step.solutionCode);
+  const examQuiz = activeSteps.find(step => step.lessonId === examLesson.id && step.stepType === 'STEPIK_CHOICE');
+  assert(examCode && examQuiz);
+  const correctChoice = JSON.parse(examQuiz.quizData).accepted[0];
+  const examLessonEndpoint = '/api/course/lesson/' + examLesson.id;
+  const startEndpoint = '/api/course/exam/' + exam.id;
+  const examKey = { studentId_moduleId: { studentId: examStudent.id, moduleId: exam.id } };
+  const pending = await api(examLessonEndpoint, { expected: 401 });
+  assert.equal(pending.data.lesson, undefined);
+  assert.equal(pending.data.exam.state, 'sign_in');
+  const publicCatalog = (await api(catalogEndpoint)).data.course.modules;
+  const publicOutline = publicCatalog.find(module => module.id === exam.id);
+  assert(publicOutline.lessons.every(lesson => lesson.steps.length === 0 && lesson.stepsCount > 0));
+  const ready = await api(examLessonEndpoint, { cookie: examStudent.cookie, expected: 423 });
+  assert.equal(ready.data.lesson, undefined);
+  assert.equal(ready.data.exam.state, 'ready');
+  assert.equal(await db.examAttempt.count({ where: { studentId: examStudent.id } }), 0);
+  const quizWrite = expected => api('/api/student/step-complete', { cookie: examStudent.cookie,
+    body: { stepId: examQuiz.id, answers: correctChoice }, expected });
+  const codeWrite = expected => api('/api/code/submit', { cookie: examStudent.cookie,
+    body: { stepId: examCode.id, code: examCode.solutionCode }, expected });
+  const codeRun = expected => api('/api/code/run', { cookie: examStudent.cookie,
+    body: { stepId: examCode.id, code: 'print(42)', language: 'python' }, expected });
+  await quizWrite(423);
+  await codeWrite(423);
+  await codeRun(423);
+  await api(startEndpoint, { cookie: teacher.cookie, body: {}, expected: 403 });
+  await api('/api/course/exam/' + publicCatalog.find(module => !module.exam).id, { cookie: examStudent.cookie, body: {}, expected: 404 });
+  assert.equal((await api(examLessonEndpoint, { cookie: teacher.cookie })).data.lesson.exam.state, 'review');
+  const starts = await Promise.all(Array.from({ length: 2 }, () => api(startEndpoint, { cookie: examStudent.cookie, body: {} })));
+  const savedAttempt = await db.examAttempt.findUniqueOrThrow({ where: examKey });
+  assert.equal(savedAttempt.expiresAt.getTime() - savedAttempt.startedAt.getTime(), EXAM_DURATION_MS);
+  for (const { data } of starts) {
+    assert.equal(data.exam.state, 'active');
+    assert.equal(data.exam.expiresAt, savedAttempt.expiresAt.toISOString());
+  }
+  for (const lesson of [examLesson, secondExamLesson]) {
+    const { data } = await api('/api/course/lesson/' + lesson.id, { cookie: examStudent.cookie });
+    assert(data.lesson.steps.length > 0);
+    assert.equal(data.lesson.exam.expiresAt, savedAttempt.expiresAt.toISOString());
+  }
+  assert.equal((await api(examLessonEndpoint, { cookie: lastTheory.cookie, expected: 423 })).data.exam.state, 'ready');
+  assert.equal((await codeRun(200)).data.output.trim(), '42');
+  assert.equal((await codeWrite(200)).data.status, 'ACCEPTED');
+  assert.equal((await quizWrite(200)).data.stepCompleted, true);
+  const codeProgress = { studentId_stepId: { studentId: examStudent.id, stepId: examCode.id } };
+  const accepted = await db.stepProgress.findUniqueOrThrow({ where: codeProgress });
+  const expired = new Date(Date.now() - 1000);
+  await db.examAttempt.update({ where: examKey,
+    data: { startedAt: new Date(expired.getTime() - EXAM_DURATION_MS), expiresAt: expired } });
+  await quizWrite(423);
+  await codeWrite(423);
+  await codeRun(423);
+  const closed = await api('/api/course/lesson/' + secondExamLesson.id, { cookie: examStudent.cookie, expected: 423 });
+  assert.equal(closed.data.exam.state, 'expired');
+  assert.equal(closed.data.lesson, undefined);
+  const retry = (await api(startEndpoint, { cookie: examStudent.cookie, body: {} })).data.exam;
+  assert.deepEqual([retry.state, retry.expiresAt], ['expired', expired.toISOString()]);
+  assert.deepEqual(await db.stepProgress.findUniqueOrThrow({ where: codeProgress }), accepted);
+  for (const module of examModules) {
+    await api('/api/course/exam/' + module.id, { cookie: interactive.cookie, body: {} });
+  }
+  console.log('Timed exams: access, one shared deadline, concurrent starts, expiration and retained progress.');
+
   const wrongAnswer = (task, correct) => {
     switch (task.kind) {
       case 'choice': {
@@ -200,6 +276,9 @@ try {
   assert.equal(studyPercent(course.study.completedAll, course.study.allSteps), 100);
   assert.equal(course.study.unavailableExercises, 0);
   assert.equal(course.study.completedExercises, 798);
+  assert.equal(course.modules.filter(module => module.exam?.state === 'completed').length, 6);
+  assert.equal((await api(startEndpoint, { cookie: allDone.cookie, body: {} })).data.exam.state, 'completed');
+  assert.equal(await db.examAttempt.count({ where: { studentId: allDone.id } }), 0);
   // Pausing C++ hides its API surface without deleting its curriculum or history.
   const cpp = await db.course.findUnique({ where: { slug: 'cpp-for-beginners' } });
   assert(cpp);

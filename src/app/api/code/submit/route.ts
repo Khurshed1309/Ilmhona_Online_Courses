@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { readJson, RequestBodyTooLarge } from '@/lib/request-json';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { examModuleSelect, examWriteBlock } from '@/lib/exam-store';
 import { refreshLessonProgress } from '@/lib/lesson-progress-store';
 import { submitCppCode, type TestCase } from '@/lib/cpp-runner';
 import { courseLanguage } from '@/lib/courses';
@@ -80,12 +81,15 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
         where: { id: stepId, orderIndex: { gte: 0 }, stepType: 'CODE_PRACTICE', ...publishedStepWhere },
         select: { id: true, quizData: true, lessonId: true,
           maxScore: true, timeLimitMs: true, testCases: true,
-          lesson: { select: { module: { select: { course: { select: { slug: true } } } } } } },
+          lesson: { select: { module: { select: { ...examModuleSelect, course: { select: { slug: true } } } } } } },
       });
 
       if (!step) {
         return NextResponse.json({ error: 'Шаг урока не найден' }, { status: 404 });
       }
+
+      const blocked = await examWriteBlock(step.lesson.module, user);
+      if (blocked) return blocked;
 
       if (isStepikStep(step.id) && readStepik(step.id, step.quizData)?.grading !== 'verified') {
         return NextResponse.json({ error: 'Для этого задания пока нет проверенного набора тестов' }, { status: 422 });
@@ -112,13 +116,21 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
       const assignment = await db.assignment.findFirst({
         where: { id: assignmentId, ...publishedAssignmentWhere },
         select: { groupId: true, maxScore: true, testCases: true, isAutoChecked: true,
-          step: { select: { id: true, quizData: true, testCases: true } },
-          module: { select: { course: { select: { slug: true } } } } },
+          step: { select: { id: true, quizData: true, testCases: true, lesson: { select: { module: { select: examModuleSelect } } } } },
+          lesson: { select: { module: { select: examModuleSelect } } },
+          module: { select: { ...examModuleSelect, course: { select: { slug: true } } } } },
       });
 
       if (!assignment ||
           (assignment.groupId && assignment.groupId !== user.groupId)) {
         return NextResponse.json({ error: 'Задание не найдено' }, { status: 404 });
+      }
+
+      const modules = new Map([assignment.module, assignment.lesson?.module, assignment.step?.lesson.module]
+        .flatMap(module => module ? [[module.id, module] as const] : []));
+      for (const module of modules.values()) {
+        const blocked = await examWriteBlock(module, user);
+        if (blocked) return blocked;
       }
 
       language = courseLanguage(assignment.module.course.slug);

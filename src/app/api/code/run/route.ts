@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import { readJson, RequestBodyTooLarge } from '@/lib/request-json';
 import { runCppCode } from '@/lib/cpp-runner';
 import { getCurrentUser } from '@/lib/auth';
+import { db } from '@/lib/db';
+import { examModuleSelect, examWriteBlock } from '@/lib/exam-store';
+import { publishedStepWhere } from '@/lib/published-study';
 import { runPythonCode } from '@/lib/python-runner';
 
 import { executionQueue } from '@/lib/execution-queue';
@@ -36,7 +39,7 @@ async function runCode(req: Request, progress: ExecutionProgress, signal: AbortS
     if (!request || typeof request !== 'object' || Array.isArray(request)) {
       return NextResponse.json({ error: 'Некорректный запрос запуска.' }, { status: 400 });
     }
-    const { code, input = '', language, expectedUserId } = request as Record<string, unknown>;
+    const { code, input = '', language, expectedUserId, stepId } = request as Record<string, unknown>;
     if (expectedUserId !== undefined && expectedUserId !== user.userId) {
       return NextResponse.json({ error: 'Аккаунт изменился. Обновите страницу.' }, { status: 409 });
     }
@@ -48,6 +51,21 @@ async function runCode(req: Request, progress: ExecutionProgress, signal: AbortS
     }
     if (Buffer.byteLength(input) > 16_384 || Buffer.byteLength(code) > 65_536) {
       return NextResponse.json({ error: 'Слишком большой код или ввод.' }, { status: 400 });
+    }
+
+    if (stepId !== undefined) {
+      if (typeof stepId !== 'string' || !stepId || stepId.length > 140) {
+        return NextResponse.json({ error: 'Выберите задачу.' }, { status: 400 });
+      }
+      const step = await db.lessonStep.findFirst({
+        where: { id: stepId, orderIndex: { gte: 0 }, stepType: 'CODE_PRACTICE', ...publishedStepWhere },
+        select: { lesson: { select: { module: { select: examModuleSelect } } } },
+      });
+      if (!step) return NextResponse.json({ error: 'Задача не найдена.' }, { status: 404 });
+      if (user.role === 'STUDENT') {
+        const blocked = await examWriteBlock(step.lesson.module, user);
+        if (blocked) return blocked;
+      }
     }
 
     const enqueued = performance.now();

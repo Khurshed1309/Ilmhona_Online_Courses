@@ -35,6 +35,7 @@ model User {
   feedbacks    Feedback[]
   platformOwner PlatformOwner?
   authAttempt  AuthAttempt?
+  examAttempts ExamAttempt[]
 }
 
 // Only the fixed 'owner' record authorizes privileged sessions.
@@ -91,7 +92,21 @@ model Module {
   assignments Assignment[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  examAttempts ExamAttempt[]
 }
+
+model ExamAttempt {
+  studentId String
+  moduleId String
+  startedAt DateTime
+  expiresAt DateTime
+  student User @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  module Module @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  @@id([studentId, moduleId])
+  @@index([moduleId])
+}
+
 
 model Lesson {
   id               String       @id @default(uuid())

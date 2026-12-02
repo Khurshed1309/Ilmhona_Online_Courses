@@ -3,6 +3,7 @@ import { checkStepik, isStepikStep, readStepik } from '@/lib/stepik';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { examModuleSelect, examWriteBlock } from '@/lib/exam-store';
 import { correctQuizAnswer, readQuiz, validQuizAnswer, type QuizFeedback } from '@/lib/quizzes';
 import { countsTowardLesson } from '@/lib/lesson-steps';
 import { refreshLessonProgress } from '@/lib/lesson-progress-store';
@@ -26,11 +27,15 @@ export async function POST(req: Request) {
 
     const step = await db.lessonStep.findFirst({
       where: { id: stepId, orderIndex: { gte: 0 }, ...publishedStepWhere },
+      include: { lesson: { select: { module: { select: examModuleSelect } } } },
     });
 
     if (!step) {
       return NextResponse.json({ error: 'Шаг не найден' }, { status: 404 });
     }
+
+    const blocked = await examWriteBlock(step.lesson.module, user);
+    if (blocked) return blocked;
 
     if (step.stepType === 'CODE_PRACTICE') {
       return NextResponse.json({ error: 'Отправьте решение на проверку' }, { status: 400 });
