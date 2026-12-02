@@ -1,5 +1,6 @@
 'use client';
 
+import IlmhonaLogo from '@/components/IlmhonaLogo';
 import { useState } from 'react';
 import confetti from 'canvas-confetti';
 import { ArrowRight, Check, Flame, Lock, Play, Sparkles, Swords, Trophy, Zap } from 'lucide-react';
@@ -43,7 +44,7 @@ export default function PathView() {
     <div className={s.page}>
       <header className={s.header}>
         <div className={s.wrap}>
-          <a className={s.logo} href="#top">ilm<span>hona</span></a>
+          <a className={s.logo} href="#top"><IlmhonaLogo /></a>
           <nav className={s.nav}>
             <a href="#map">Карта</a>
             <a href="#lesson">Урок</a>

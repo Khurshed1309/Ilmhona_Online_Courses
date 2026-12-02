@@ -1,5 +1,6 @@
 'use client';
 
+import IlmhonaLogo from '@/components/IlmhonaLogo';
 import { useState } from 'react';
 import {
   BarChart3, Check, ChevronDown, ChevronRight, CircleDot, Files, FileCode2,
@@ -44,7 +45,7 @@ export default function IdeView() {
         <div className={s.titlebar}>
           <span className={s.lights}><i /><i /><i /></span>
           <span className={s.titleText}>
-            <b>ilm<em>hona</em></b> — ~/cpp-для-начинающих/{tabs.find((t) => t.id === tab)!.file}
+            <IlmhonaLogo /> — ~/cpp-для-начинающих/{tabs.find((t) => t.id === tab)!.file}
           </span>
           <span className={s.titleUser}>{student.name} · {student.group}</span>
         </div>

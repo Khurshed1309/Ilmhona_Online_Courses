@@ -1,5 +1,6 @@
 'use client';
 
+import IlmhonaLogo from '@/components/IlmhonaLogo';
 import { useState } from 'react';
 import { ArrowRight, Check, Play } from 'lucide-react';
 import {
@@ -23,7 +24,7 @@ export default function NotebookView() {
     <div className={s.page}>
       <header className={s.header}>
         <div className={s.wrap}>
-          <a className={s.logo} href="#top">ilm<span>hona</span></a>
+          <a className={s.logo} href="#top"><IlmhonaLogo /></a>
           <span className={s.course}>C++ для начинающих</span>
           <nav className={s.nav}>
             <a href="#top">Курс</a>

@@ -1,5 +1,6 @@
 'use client';
 
+import IlmhonaLogo from '@/components/IlmhonaLogo';
 import { lessonHref, publicLessonId, storedLessonId, storedStepId } from '@/lib/lesson-address.cjs';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -522,7 +523,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
           <ArrowLeft size={17} /> <span>Курс</span>
         </Link>
         <Link className={s.wordmark} href="/student/dashboard" prefetch={false} aria-label="Ilmhona · мои курсы">
-          ilm<span>hona</span>
+          <IlmhonaLogo />
         </Link>
 
         <div className={s.headerActions}>

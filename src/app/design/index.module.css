@@ -7,8 +7,7 @@
   padding: 64px 24px;
 }
 .inner { max-width: 1080px; margin: 0 auto; }
-.logo { margin: 0 0 32px; font-size: 24px; font-weight: 900; letter-spacing: -0.04em; }
-.logo span { color: #00a8e8; }
+.logo { margin: 0 0 32px; }
 .h1 { margin: 0 0 12px; font-size: clamp(30px, 4vw, 44px); font-weight: 800; letter-spacing: -0.03em; }
 .lead { margin: 0 0 40px; max-width: 640px; color: #94a3b8; font-size: 17px; line-height: 1.6; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }

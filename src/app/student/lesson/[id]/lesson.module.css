@@ -30,8 +30,7 @@
 .header :is(.back,.contents,.theme,.settings summary):hover { background: var(--primary-dim); color: var(--primary-accessible); }
 .header :is(.back,.contents,.theme,.settings summary):active { scale: .97; }
 .back svg, .contents svg { flex: none; }
-.wordmark { flex: none; font-size: 1.36rem; font-weight: 800; line-height: 1; letter-spacing: -.075em; }
-.wordmark span { color: var(--success); }
+.wordmark { flex: none; text-decoration: none; }
 .lessonTitle {
   min-width: 0; padding-inline-start: 14px; border-inline-start: 1px solid var(--border);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -231,7 +230,6 @@
 .player { --course-color: var(--python); --course-wash: var(--python-wash); position: relative; }
 .player[data-language='cpp'] { --course-color: var(--cpp); --course-wash: var(--cpp-wash); }
 .header { background: var(--surface-raised); box-shadow: var(--shadow-sm); }
-.wordmark { color: var(--primary-accessible); font-weight: 880; }
 .sidebar { background: var(--surface-2); }
 .outlineIntro { margin: 13px 10px 8px; padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
 .drawerCourse { font-family: var(--font-display); font-weight: 800; }
@@ -254,8 +252,6 @@
 
 .player { --study-width:760px; --study-sidebar:300px; }
 .header { height:60px; box-shadow:none; background:var(--panel); }
-.wordmark { color:var(--text); font-size:25px; font-weight:900; }
-.wordmark span { color:var(--blue); }
 .contents,.contents[aria-expanded] { border:2px solid var(--line); border-radius:24px; background:var(--panel); color:var(--text); font-weight:800; }
 .sidebar { background:var(--panel); }
 .outlineIntro { margin:0 0 12px; background:var(--hero); color:white; padding:16px; border:0; border-radius:20px; }
@@ -304,7 +300,6 @@
   .headerActions { gap:2px; }
   .back span,.contents span { display:none; }
   .back,.contents,.theme,.settings summary { width:44px; min-width:44px; min-height:44px; padding:0; gap:0; flex:none; }
-  .wordmark { font-size:22px; }
 }
 @media(max-height:550px) { .lessonBody[data-split] .banner { display:none; } }
 @media(prefers-reduced-motion:reduce) { .sequence :global(.btn):active:not(:disabled) { transform:none; } }

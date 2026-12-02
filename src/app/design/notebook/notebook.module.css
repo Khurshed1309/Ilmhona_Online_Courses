@@ -43,15 +43,7 @@
   gap: 16px;
   height: 60px;
 }
-.logo {
-  font-family: var(--nb-sans);
-  font-weight: 800;
-  font-size: 22px;
-  letter-spacing: -0.04em;
-  color: var(--ink);
-  text-decoration: none;
-}
-.logo span { color: var(--brand); }
+.logo { text-decoration: none; }
 .course {
   font-family: var(--nb-serif);
   font-style: italic;
