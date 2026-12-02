@@ -76,17 +76,22 @@ try {
   user = await db.user.create({ data: { email, login: 'ui-' + nonce, name: 'Study usability fixture', role: 'STUDENT',
     passwordHash: await bcrypt.hash(password, 8) } });
   const catalog = await (await context.request.get(new URL('/api/course', origin).href)).json();
-  const python = catalog.courses.find(course => course.slug === 'python-practice');
-  assert(python && python.lessonCount > 0);
+  const [python] = catalog.courses;
+  assert.deepEqual(catalog.courses.map(course => course.slug), ['python-practice']);
+  assert.equal(catalog.course.slug, 'python-practice');
+  assert(python.lessonCount > 0);
   for (const slug of ['python-lvl-0', 'cpp-for-beginners']) {
-    assert(catalog.courses.some(course => course.slug === slug), 'Existing course remains available: ' + slug);
+    const response = await context.request.get(new URL('/api/course?course=' + slug, origin).href);
+    assert.equal(response.status(), 200);
+    assert.equal((await response.json()).course.slug, slug, 'Direct course link remains available');
   }
 
   await visit('/');
   const publicCourse = page.locator('a[href="/student/course?course=python-practice"]');
   await publicCourse.waitFor();
   assert.match(await publicCourse.innerText(), new RegExp(`\\b${python.lessonCount}\\s*урок`));
-  await page.locator('a[href="/student/course?course=cpp-for-beginners"]').waitFor();
+  const hiddenCourseLinks = page.locator('a[href="/student/course?course=cpp-for-beginners"], a[href="/student/course?course=python-lvl-0"]');
+  assert.equal(await hiddenCourseLinks.count(), 0);
   await visit('/student/dashboard');
   await page.getByRole('region', { name: 'Гостевой просмотр' }).waitFor();
   assert.equal(await page.getByRole('heading', { name: 'Мой прогресс', exact: true }).count(), 0);
@@ -94,8 +99,10 @@ try {
   await visit('/student/progress');
   await page.getByRole('heading', { name: 'Войдите, чтобы видеть успеваемость', exact: true }).waitFor();
   assert.equal(await page.getByRole('button', { name: 'Повторить', exact: true }).count(), 0);
-  await visit('/student/course?course=python-practice');
+  assert.equal(await hiddenCourseLinks.count(), 0);
+  await visit('/student/course');
   await page.getByRole('heading', { name: 'Разделы курса', exact: true }).waitFor();
+  assert.equal(await hiddenCourseLinks.count(), 0);
   assert.equal(await page.getByText('Новые возможности Python', { exact: true }).count(), 0);
 
   await visit(path + '?step=2&keep=ok#anchor');
@@ -236,7 +243,8 @@ try {
     await visit('/student/dashboard');
     await page.getByRole('heading', { name: 'Мои курсы', exact: true }).waitFor();
     const cards = page.locator('section[aria-labelledby="my-courses"] a[href^="/student/course?course="]');
-    assert.equal(await cards.count(), 3);
+    assert.deepEqual(await cards.evaluateAll(elements => elements.map(element => element.getAttribute('href'))),
+      ['/student/course?course=python-practice']);
     assert(await cards.evaluateAll(elements => elements.every(element => {
       const { left, right } = element.getBoundingClientRect();
       return left >= -1 && right <= document.documentElement.clientWidth + 1;

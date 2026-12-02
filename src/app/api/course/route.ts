@@ -1,20 +1,20 @@
-import { publishedCourseWhere } from '@/lib/published-study';
+import { listedCourseWhere, publishedCourseWhere } from '@/lib/published-study';
 import { combineStudyCounts } from '@/lib/study-metrics';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { activeLessonStep, summarizeTrackedLesson, trackedProgressStepSelect } from '@/lib/lesson-steps';
 
-import { DEFAULT_COURSE } from '@/lib/courses';
+import { PRACTICE_PYTHON_COURSE } from '@/lib/courses';
 
 export async function GET(req: Request) {
   try {
     const user = await getCurrentUser();
 
-    const requested = new URL(req.url).searchParams.get('course') || DEFAULT_COURSE;
+    const requested = new URL(req.url).searchParams.get('course') || PRACTICE_PYTHON_COURSE;
     const [courses, course] = await Promise.all([
       db.course.findMany({
-      where: publishedCourseWhere,
+      where: listedCourseWhere,
       select: { slug: true, title: true, description: true, modules: { select: { _count: { select: { lessons: { where: { orderIndex: { gte: 0 } } } } } } } },
       orderBy: { title: 'asc' },
       }),
