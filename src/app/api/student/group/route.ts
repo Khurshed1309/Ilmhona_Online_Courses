@@ -13,25 +13,31 @@ export async function POST(req: Request) {
     if (!code || code.length > 80) {
       return NextResponse.json({ error: 'Введите действительный код группы.' }, { status: 400 });
     }
-    const group = await db.group.findUnique({
-      where: { code }, select: { id: true, code: true, name: true },
-    });
-    if (!group) return NextResponse.json({ error: 'Группа с таким кодом не найдена.' }, { status: 404 });
-    const existing = await db.user.findUnique({
-      where: { id: session.userId }, select: { groupId: true, role: true },
-    });
-    if (!existing || existing.role !== 'STUDENT') return NextResponse.json({ error: 'Ученик не найден.' }, { status: 403 });
-    if (existing.groupId && existing.groupId !== group.id) {
-      return NextResponse.json({ error: 'Вы уже состоите в другой группе. Обратитесь к преподавателю.' }, { status: 409 });
-    }
-    if (!existing.groupId) {
-      const update = await db.user.updateMany({
-        where: { id: session.userId, role: 'STUDENT', groupId: null },
-        data: { groupId: group.id, groupCode: group.code },
+    return await db.$transaction(async tx => {
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(714128410362214053)::text`;
+      if (await tx.platformOwner.findUnique({ where: { id: 'owner' }, select: { id: true } })) {
+        return NextResponse.json({ error: 'Ученики добавляются в группу автоматически.' }, { status: 410 });
+      }
+      const group = await tx.group.findUnique({
+        where: { code }, select: { id: true, code: true, name: true },
       });
-      if (!update.count) return NextResponse.json({ error: 'Состав группы изменился. Обновите страницу.' }, { status: 409 });
-    }
-    return NextResponse.json({ success: true, group });
+      if (!group) return NextResponse.json({ error: 'Группа с таким кодом не найдена.' }, { status: 404 });
+      const existing = await tx.user.findUnique({
+        where: { id: session.userId }, select: { groupId: true, role: true },
+      });
+      if (!existing || existing.role !== 'STUDENT') return NextResponse.json({ error: 'Ученик не найден.' }, { status: 403 });
+      if (existing.groupId && existing.groupId !== group.id) {
+        return NextResponse.json({ error: 'Вы уже состоите в другой группе. Обратитесь к преподавателю.' }, { status: 409 });
+      }
+      if (!existing.groupId) {
+        const update = await tx.user.updateMany({
+          where: { id: session.userId, role: 'STUDENT', isBlocked: false, groupId: null },
+          data: { groupId: group.id, groupCode: group.code },
+        });
+        if (!update.count) return NextResponse.json({ error: 'Состав группы изменился. Обновите страницу.' }, { status: 409 });
+      }
+      return NextResponse.json({ success: true, group });
+    });
   } catch (error) {
     console.error('student/group failed', error);
     return NextResponse.json({ error: 'Не удалось вступить в группу.' }, { status: 500 });

@@ -14,14 +14,14 @@ export async function GET(req: Request) {
     }
 
     const requested = new URL(req.url).searchParams.get('course');
-    const [teacherGroup, courses] = await Promise.all([
-      db.group.findFirst({
+    const [teacherGroups, courses, owner] = await Promise.all([
+      db.group.findMany({
         where: { teacherId: user.userId },
         orderBy: oldestGroupFirst,
         include: {
           students: {
             where: { role: 'STUDENT' },
-            select: { id: true, name: true, email: true, avatar: true },
+            select: { id: true, name: true, login: true, email: true, isBlocked: true, avatar: true },
             orderBy: [{ name: 'asc' }, { id: 'asc' }],
           },
         },
@@ -31,6 +31,7 @@ export async function GET(req: Request) {
         select: { id: true, slug: true, title: true },
         orderBy: [{ title: 'asc' }, { id: 'asc' }],
       }),
+      db.platformOwner.findUnique({ where: { id: 'owner' }, select: { userId: true } }),
     ]);
     const course = requested
       ? courses.find((candidate) => candidate.slug === requested)
@@ -40,7 +41,8 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: 'Курс не найден', courses: courseOptions }, { status: 404 });
     }
 
-    const students = teacherGroup?.students ?? [];
+    const teacherGroup = teacherGroups[0];
+    const students = teacherGroups.flatMap(group => group.students).sort((a,b) => a.name.localeCompare(b.name, 'ru'));
     const studentIds = students.map((student) => student.id);
     const lesson = { module: { courseId: course?.id } };
     const step = { ...activeLessonStep, lesson };
@@ -61,7 +63,7 @@ export async function GET(req: Request) {
     const stepKeys = new Set(stepRecords.map(record => `${record.studentId}:${record.stepId}`));
     const scores = new Map(stepRecords.map(row => [`${row.studentId}:${row.stepId}`, row.score]));
     const catalogSteps = lessons.flatMap(item => item.steps);
-    const studentsProgress = students.map((student) => {
+    const studentsProgress = students.map(({ email, ...student }) => {
       let completedLessons = 0;
       let completedSteps = 0;
       let solvedTasks = 0;
@@ -74,7 +76,7 @@ export async function GET(req: Request) {
       }
       const percent = totalCourseLessons ? Math.round((completedLessons / totalCourseLessons) * 100) : 0;
       return {
-        ...student, completedLessons, percent, completedSteps, solvedTasks,
+        ...student, login: student.login ?? email, completedLessons, percent, completedSteps, solvedTasks,
         study: measureStudy(catalogSteps, isDone, id => scores.get(`${student.id}:${id}`) ?? 0),
         isLagging: totalCourseLessons > 0 && percent < 30,
       };
@@ -87,7 +89,11 @@ export async function GET(req: Request) {
     return NextResponse.json({
       courses: courseOptions,
       selectedCourse: course?.slug ?? null,
-      group: teacherGroup ? { id: teacherGroup.id, name: teacherGroup.name, code: teacherGroup.code } : null,
+      group: teacherGroup ? {
+        id: teacherGroup.id,
+        name: owner ? 'Ученики Ilmhona' : teacherGroup.name,
+        code: owner ? undefined : teacherGroup.code,
+      } : null,
       totalStudents,
       study: measureStudy(catalogSteps, () => false),
       totalLessons: totalCourseLessons,

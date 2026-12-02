@@ -3,7 +3,7 @@
 import { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Mail, Key, ShieldAlert } from 'lucide-react';
+import { UserRound, Key, ShieldAlert } from 'lucide-react';
 import { authHref, safeAuthReturnTo } from '@/lib/auth-return';
 import { claimGuestDraftHandoff } from '@/lib/code-drafts';
 import s from '../auth.module.css';
@@ -13,13 +13,13 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const returnTo = safeAuthReturnTo(searchParams.get('returnTo'));
 
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const login = async (loginName: string, loginPassword: string) => {
+    if (loading) return;
     setError(null);
     setLoading(true);
 
@@ -27,7 +27,7 @@ function LoginForm() {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ login: loginName, password: loginPassword }),
       });
 
       const data = await res.json();
@@ -48,6 +48,11 @@ function LoginForm() {
     }
   };
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    login(username, password);
+  };
+
   return (
     <div className={s.box}>
       <div className={`card ${s.card}`}>
@@ -62,11 +67,11 @@ function LoginForm() {
           )}
 
           <div className="field">
-            <label htmlFor="email">Электронная почта</label>
+            <label htmlFor="login">Логин</label>
             <div className="input-icon">
-              <Mail />
-              <input id="email" className="input" type="email" autoComplete="email" required placeholder="name@example.com"
-                value={email} onChange={(e) => setEmail(e.target.value)} />
+              <UserRound />
+              <input id="login" className="input" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required placeholder="Ваш логин"
+                value={username} onChange={(e) => setUsername(e.target.value)} />
             </div>
           </div>
 
@@ -84,6 +89,7 @@ function LoginForm() {
           </button>
         </form>
 
+        <p className="muted">Если вы регистрировались раньше, можете войти по прежнему адресу почты. Свой логин можно посмотреть в настройках аккаунта.</p>
         <div className={s.switch}>
           Нет аккаунта? <Link href={authHref('register', returnTo)}>Зарегистрироваться</Link>
         </div>

@@ -2,77 +2,44 @@ import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { checkAuthLimit, isPublishedDemoPassword } from '@/lib/auth-limit';
 import { db } from '@/lib/db';
-import { signToken, AUTH_COOKIE_NAME, isUserRole, sessionsConfigured } from '@/lib/auth';
+import { signToken, AUTH_COOKIE_NAME, isUserRole, permittedAccount, sessionsConfigured } from '@/lib/auth';
+import { normalizeLogin } from '@/lib/account-login.cjs';
+import { admitLogin, clearLoginAttempts } from '@/lib/login-attempts';
 
-const INVALID_LOGIN = 'Неверный email или пароль';
 const DUMMY_PASSWORD_HASH = '$2a$10$7YFHsMVheWkBN90CoS6jZ.jJh3NWPhJba0v.jwdBn957CQP7u4jgK';
-
+const INVALID_LOGIN = 'Неверный логин или пароль';
 export async function POST(req: Request) {
   try {
-    if (!sessionsConfigured()) {
-      return NextResponse.json({ error: 'Вход временно недоступен' }, { status: 503 });
+    if (!sessionsConfigured()) return NextResponse.json({ error: 'Вход временно недоступен' }, { status: 503 });
+    const { login, email, password } = (await req.json().catch(() => null)) ?? {};
+    // Old email is accepted only as an alias for an existing legacy account.
+    const identifier = login ?? email;
+    if (typeof identifier !== 'string' || !identifier.trim() || identifier.length > 254 ||
+        typeof password !== 'string' || !password || Buffer.byteLength(password) > 72) {
+      return NextResponse.json({ error: 'Укажите логин и пароль' }, { status: 400 });
     }
-    const { email, password } = (await req.json().catch(() => null)) ?? {};
-
-    if (typeof email !== 'string' || !email.trim() || email.length > 254
-      || typeof password !== 'string' || !password || password.length > 256) {
-      return NextResponse.json(
-        { error: 'Укажите email и пароль' },
-        { status: 400 }
-      );
-    }
-
-    const normalizedEmail = email.trim().toLowerCase();
-    const limited = await checkAuthLimit('login', normalizedEmail);
+    const value = identifier.trim().toLowerCase();
+    const limited = await checkAuthLimit('login', value);
     if (limited) return limited;
-    if (isPublishedDemoPassword(normalizedEmail, password)) {
+    const normalized = normalizeLogin(value);
+    const user = normalized ? await db.user.findUnique({ where: { login: normalized } })
+      : value.includes('@') ? await db.user.findUnique({ where: { email: value } }) : null;
+    if (!user) await bcrypt.compare(password, DUMMY_PASSWORD_HASH);
+    if (!user || !isUserRole(user.role) || !(await permittedAccount(user))
+        || (user.email && isPublishedDemoPassword(user.email, password))) {
       return NextResponse.json({ error: INVALID_LOGIN }, { status: 401 });
     }
-    const user = await db.user.findUnique({
-      where: { email: normalizedEmail },
-      include: { group: true },
-    });
-
-    const isMatch = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_PASSWORD_HASH);
-    if (!user || !isUserRole(user.role) || !isMatch) {
-      return NextResponse.json({ error: INVALID_LOGIN }, { status: 401 });
+    if (!(await admitLogin(user.id))) {
+      return NextResponse.json({ error: 'Слишком много попыток. Попробуйте через 10 минут.' }, { status: 429 });
     }
-
-    const token = signToken({
-      userId: user.id,
-      email: user.email,
-      name: user.name,
-      role: user.role,
-      groupId: user.groupId,
-    });
-
-    const response = NextResponse.json({
-      success: true,
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        role: user.role,
-        avatar: user.avatar,
-        group: user.group ? { id: user.group.id, name: user.group.name, code: user.group.code } : null,
-      },
-    });
-
-    // Set HTTP-only cookie
-    response.cookies.set(AUTH_COOKIE_NAME, token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 7 * 24 * 60 * 60, // 7 days
-    });
-
+    if (!(await bcrypt.compare(password, user.passwordHash))) return NextResponse.json({ error: INVALID_LOGIN }, { status: 401 });
+    await clearLoginAttempts(user.id);
+    const token = signToken(user.id, user.sessionVersion);
+    const response = NextResponse.json({ success: true, user: { id: user.id, login: user.login, name: user.name, role: user.role, avatar: user.avatar } });
+    response.cookies.set(AUTH_COOKIE_NAME, token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 7 * 24 * 60 * 60 });
     return response;
   } catch {
     console.error('Login failed');
-    return NextResponse.json(
-      { error: 'Не удалось войти' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Не удалось войти' }, { status: 500 });
   }
 }

@@ -124,7 +124,7 @@ export default function TeacherDashboardPage() {
                   <span className="avatar" aria-hidden="true">{initials(st.name)}</span>
                   <span className={s.who}>
                     <b>{st.name}</b>
-                    <small>{st.email}</small>
+                    <small>{st.login}{st.isBlocked ? ' · Заблокирован' : ''}</small>
                   </span>
                   {st.isLagging && <span className={s.attention}>Отстаёт</span>}
                   <span className={s.progressCol}>
@@ -137,7 +137,7 @@ export default function TeacherDashboardPage() {
           </ul>
         ) : (
           <div className="empty">
-            {code ? <>В группе пока нет студентов. Передайте им код <b className="num">{code}</b> для регистрации.</> : 'Учебная группа пока не создана.'}
+            {code ? <>В группе пока нет студентов. Передайте им код <b className="num">{code}</b> для регистрации.</> : 'Пока нет учеников. Они появятся здесь после регистрации.'}
           </div>
         )}
       </section>
