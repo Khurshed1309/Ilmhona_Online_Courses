@@ -5,6 +5,7 @@ import { db } from '@/lib/db';
 import { signToken, AUTH_COOKIE_NAME, isUserRole, sessionsConfigured } from '@/lib/auth';
 
 const INVALID_LOGIN = 'Неверный email или пароль';
+const DUMMY_PASSWORD_HASH = '$2a$10$7YFHsMVheWkBN90CoS6jZ.jJh3NWPhJba0v.jwdBn957CQP7u4jgK';
 
 export async function POST(req: Request) {
   try {
@@ -32,19 +33,9 @@ export async function POST(req: Request) {
       include: { group: true },
     });
 
-    if (!user || !isUserRole(user.role)) {
-      return NextResponse.json(
-        { error: INVALID_LOGIN },
-        { status: 401 }
-      );
-    }
-
-    const isMatch = await bcrypt.compare(password, user.passwordHash);
-    if (!isMatch) {
-      return NextResponse.json(
-        { error: INVALID_LOGIN },
-        { status: 401 }
-      );
+    const isMatch = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_PASSWORD_HASH);
+    if (!user || !isUserRole(user.role) || !isMatch) {
+      return NextResponse.json({ error: INVALID_LOGIN }, { status: 401 });
     }
 
     const token = signToken({

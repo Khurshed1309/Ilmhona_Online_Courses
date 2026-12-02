@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import { cookies } from 'next/headers';
 import { db } from './db';
+import { sessionSecret } from './session-secret.cjs';
 
 const TOKEN_NAME = 'cpp_auth_token';
 
@@ -10,16 +11,6 @@ export interface UserJwtPayload {
   name: string;
   role: 'STUDENT' | 'TEACHER' | 'ADMIN';
   groupId?: string | null;
-}
-
-const publicJwtValues = new Set([
-  'cpp_platform_fallback_secret_key_314159',
-  'ilmhona_cpp_education_platform_secret_key_2026',
-]);
-
-function sessionSecret(): string | undefined {
-  const secret = process.env.JWT_SECRET?.trim();
-  return secret && !publicJwtValues.has(secret) ? secret : undefined;
 }
 
 export function sessionsConfigured(): boolean {
