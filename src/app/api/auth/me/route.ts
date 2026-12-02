@@ -18,6 +18,7 @@ export async function GET() {
         role: true,
         avatar: true,
         bio: true,
+        dailyStudyGoal: true,
         groupId: true,
         group: {
           select: {

@@ -7,6 +7,7 @@ import { type StudyCounts } from '@/lib/study-metrics';
 
 import PageSkeleton from '@/components/PageSkeleton';
 import LoadError from '@/components/LoadError';
+import StudyActivity, { type Activity } from '@/components/StudyActivity';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Award, BookOpen, Braces, Check, ClipboardList, Code2, Flag, Terminal, Trophy } from 'lucide-react';
@@ -57,6 +58,8 @@ export default function StudentDashboard() {
   const [inviteCode, setInviteCode] = useState('');
   const [joinError, setJoinError] = useState('');
   const [joining, setJoining] = useState(false);
+  const [activity, setActivity] = useState<Activity | null>(null);
+  const [activityUnavailable, setActivityUnavailable] = useState(false);
   const [assignments, setAssignments] = useState<Assignment[] | null>(null);
   const [recentCourse, setRecentCourse] = useState<string>();
   const [failed, setFailed] = useState(false);
@@ -66,6 +69,8 @@ export default function StudentDashboard() {
     const controller = new AbortController();
     setFailed(false);
     setAssignments(null);
+    setActivity(null);
+    setActivityUnavailable(false);
     const { signal } = controller;
     async function load() {
       try {
@@ -76,6 +81,13 @@ export default function StudentDashboard() {
         let recentLessonId: string | null = null;
         if (accountId) {
           try { recentLessonId = localStorage.getItem(lastLessonKey(accountId)); } catch {}
+          fetch('/api/student/activity', { signal })
+            .then(response => {
+              if (!response.ok) throw new Error();
+              return response.json();
+            })
+            .then(data => { if (!signal.aborted) setActivity(data); })
+            .catch(() => { if (!signal.aborted) setActivityUnavailable(true); });
           fetch('/api/student/assignments', { signal })
             .then(response => response.ok ? response.json() : null)
             .then(data => { if (!signal.aborted && Array.isArray(data?.assignments)) setAssignments(data.assignments); })
@@ -214,6 +226,9 @@ export default function StudentDashboard() {
             </section>}
           </div>
           {!guest && <aside className={s.flow} aria-label="Мой прогресс">
+            {activity ? <StudyActivity activity={activity} /> : activityUnavailable ?
+              <section className={s.panel}><LoadError message="Не удалось загрузить активность." onRetry={() => setAttempt(value => value + 1)} /></section> :
+              <p role="status" className="muted">Загрузка активности…</p>}
             <section className={`${s.panel} ${s.stats}`} aria-labelledby="study-numbers">
               <header><BookOpen aria-hidden /><h2 id="study-numbers">Мой прогресс</h2></header>
               <dl><div><dt>Уроков</dt><dd>{completed}</dd></div><div><dt>Заданий</dt><dd>{exercises}</dd></div><div><dt>Разделов</dt><dd>{finishedModules}</dd></div></dl>

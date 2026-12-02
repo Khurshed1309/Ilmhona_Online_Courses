@@ -1,0 +1,16 @@
+.panel { min-width: 0; }
+.panel h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 1.125rem; }
+.panel h3 { margin: 18px 0 8px; font-size: .9rem; }
+.summary { display: flex; gap: 4px 12px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.summary p { margin: 0; color: var(--text-muted); }
+.summary strong { color: var(--text); font-size: 1.3rem; }
+.summary a { min-height: 32px; display: inline-flex; align-items: center; }
+.goal { display: grid; gap: 6px; margin-top: 12px; }
+.goal span { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 3px 10px; }
+.goal progress { width: 100%; height: 8px; accent-color: var(--primary); }
+.calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; list-style: none; padding: 0; margin: 0; max-width: 340px; }
+.calendar li { display: grid; place-items: center; min-height: 28px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface-2); color: var(--text-muted); font-size: .81rem; }
+.calendar li[data-level='active'] { border-color: var(--primary-accessible); background: var(--primary-dim); color: var(--text); }
+.calendar li[data-level='goal'] { border-color: var(--success); background: var(--success-dim); color: var(--text); font-weight: 800; }
+.calendar li[aria-current] { outline: 2px solid var(--primary-accessible); outline-offset: -2px; font-weight: 850; }
+.note { margin: 10px 0 0; color: var(--text-muted); font-size: .85rem; }

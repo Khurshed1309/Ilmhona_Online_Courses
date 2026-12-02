@@ -2,6 +2,7 @@ import { combineStudyCounts } from '@/lib/study-metrics';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { studentActivity } from '@/lib/student-activity-store';
 import { activeLessonStep, summarizeTrackedLesson, trackedProgressStepSelect } from '@/lib/lesson-steps';
 import { CPP_COURSE, CPP_ACHIEVEMENT_CODES } from '@/lib/courses';
 import { publishedCourseWhere, publishedStepWhere, publishedSubmissionWhere } from '@/lib/published-study';
@@ -100,41 +101,10 @@ export async function GET() {
       unlockedAt: userAchievements.find((ua) => ua.achievementId === ach.id)?.unlockedAt || null,
     }));
 
-    // 5. Activity streak: a day counts if a step was completed or code was submitted
-    const [stepDates, submissionDates] = await Promise.all([
-      db.stepProgress.findMany({
-        where: { ...studentSteps, completedAt: { not: null } },
-        select: { completedAt: true },
-      }),
-      db.submission.findMany({
-        where: studentSubmissions,
-        select: { createdAt: true },
-      }),
+    const [activity, profile] = await Promise.all([
+      studentActivity(studentId),
+      db.user.findUnique({ where: { id: studentId }, select: { dailyStudyGoal: true } }),
     ]);
-
-    const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-    const activeDays = new Set([
-      ...stepDates.map((p) => dayKey(p.completedAt as Date)),
-      ...submissionDates.map((s) => dayKey(s.createdAt)),
-    ]);
-
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    // A streak is still alive if the student was active yesterday but not yet today
-    let streak = 0;
-    const cursor = new Date(today);
-    if (!activeDays.has(dayKey(cursor))) cursor.setDate(cursor.getDate() - 1);
-    while (activeDays.has(dayKey(cursor))) {
-      streak++;
-      cursor.setDate(cursor.getDate() - 1);
-    }
-
-    const lastWeek = Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(today);
-      d.setDate(today.getDate() - 6 + i);
-      return { date: d.toISOString(), active: activeDays.has(dayKey(d)), isToday: i === 6 };
-    });
 
     // 6. XP = баллы за пройденные шаги; уровень растёт каждые XP_PER_LEVEL очков
     const XP_PER_LEVEL = 200;
@@ -166,8 +136,11 @@ export async function GET() {
           : 0,
       weeklyProgress,
       study: combineStudyCounts(weeklyProgress.map(module => module.study)),
-      streak,
-      lastWeek,
+      activity: { ...activity, goal: profile?.dailyStudyGoal ?? 3 },
+      streak: activity.streak,
+      lastWeek: activity.calendar.slice(-7).map(({ date, steps, submissions, today }) => ({
+        date: date + 'T00:00:00.000Z', active: steps + submissions > 0, isToday: today,
+      })),
       xp,
       level,
       xpPerLevel: XP_PER_LEVEL,
