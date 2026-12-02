@@ -92,6 +92,10 @@ try {
   assert.match(await publicCourse.innerText(), new RegExp(`\\b${python.lessonCount}\\s*урок`));
   const hiddenCourseLinks = page.locator('a[href="/student/course?course=cpp-for-beginners"], a[href="/student/course?course=python-lvl-0"]');
   assert.equal(await hiddenCourseLinks.count(), 0);
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('href')), '#main-content');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.evaluate(() => document.activeElement?.id), 'main-content');
   await visit('/student/dashboard');
   await page.getByRole('region', { name: 'Гостевой просмотр' }).waitFor();
   assert.equal(await page.getByRole('heading', { name: 'Мой прогресс', exact: true }).count(), 0);
@@ -103,6 +107,7 @@ try {
   await visit('/student/course');
   await page.getByRole('heading', { name: 'Разделы курса', exact: true }).waitFor();
   assert.equal(await hiddenCourseLinks.count(), 0);
+  assert.equal(await page.getByRole('navigation', { name: 'Курсы', exact: true }).count(), 0);
   assert.equal(await page.getByText('Новые возможности Python', { exact: true }).count(), 0);
 
   await visit(path + '?step=2&keep=ok#anchor');
@@ -256,7 +261,10 @@ try {
     assert.equal(await mobileEditor.inputValue(), '# narrow viewport draft');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true,
       `No horizontal document overflow at ${width}px`);
-    const controls = await page.locator('header a, header button, header summary').evaluateAll(elements => elements
+    const wordmark = page.getByRole('link', { name: 'Ilmhona · мои курсы', exact: true });
+    assert.ok((await wordmark.boundingBox())?.height >= 44, 'The logo has a touch-friendly link');
+    assert.equal(await page.getByLabel('Настройки урока', { exact: true }).count(), 0);
+    const controls = await page.locator('header a:not(.skip-link), header button, header summary').evaluateAll(elements => elements
       .map(element => element.getBoundingClientRect()).filter(box => box.width && box.height)
       .map(box => ({ left: box.left, right: box.right, width: box.width })));
     assert(controls.length >= 4);

@@ -7,8 +7,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { parseDocument } from 'htmlparser2';
 import { findOne, textContent } from 'domutils';
-import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleDashed, Clipboard, Columns3, MoreHorizontal, Search, Sun, Moon, Trophy, X } from 'lucide-react';
-import { useDismissibleDetails } from '@/components/useDismissibleDetails';
+import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleDashed, Clipboard, Columns3, Search, Sun, Moon, Trophy, X } from 'lucide-react';
 import PageSkeleton from '@/components/PageSkeleton';
 import StepStepper, { noGrader, type StepItem } from '@/components/StepStepper';
 import CodeEditor, { type TestCase } from '@/components/CodeEditor';
@@ -183,7 +182,6 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
   const drafts = useRef(new Map<string, string>());
   const loadedPath = useRef('');
   const savePending = useRef(new Set<string>());
-  const settings = useDismissibleDetails();
   useEffect(() => () => { navigation.current++; }, []);
 
   const selectStep = useCallback((next: number, historyMode: 'push' | 'restore' = 'push') => {
@@ -519,6 +517,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
   return (
     <div data-language={lesson.language} data-outline={showSidebar ? 'pinned' : undefined} data-loading={changingLesson || undefined} className={`study-surface ${s.player}`}>
       <header className={s.header}>
+        <a className="skip-link" href="#lesson-content">К содержимому урока</a>
         <Link className={s.back} href={courseHref(lesson.courseSlug)} prefetch={false} aria-label="Курс">
           <ArrowLeft size={17} /> <span>Курс</span>
         </Link>
@@ -536,12 +535,6 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
             title={theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'} aria-label={theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}>
             {theme === 'dark' ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}
           </button>
-          <details ref={settings} className={`${s.settings} motion-popover`}>
-            <summary className="icon-btn" aria-label="Настройки урока"><MoreHorizontal size={19} /></summary>
-            <div>
-              <Link href="/student/dashboard" prefetch={false}>Мои курсы</Link>
-            </div>
-          </details>
         </div>
       </header>
       {milestone && <div className={s.milestone}>
@@ -556,7 +549,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
           </aside>
         </div>
         {narrow && <StudyDrawer ref={contents} title="Содержание курса">{courseOutline}</StudyDrawer>}
-        <section className={s.lessonPane} aria-label="Учебная область" aria-busy={changingLesson}>
+        <section id="lesson-content" tabIndex={-1} className={s.lessonPane} aria-label="Учебная область" aria-busy={changingLesson}>
           <div ref={lessonBody} className={s.lessonBody} inert={changingLesson} data-split={splitWorkspace || undefined} data-practice={code || undefined}>
           <div className={s.banner}>
             <div className={s.bannerArt} aria-hidden="true"><i /><i /><i /></div>
