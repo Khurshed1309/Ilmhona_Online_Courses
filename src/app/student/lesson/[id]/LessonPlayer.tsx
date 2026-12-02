@@ -9,6 +9,8 @@ import { parseDocument } from 'htmlparser2';
 import { findOne, textContent } from 'domutils';
 import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleDashed, Clipboard, Columns3, Search, Sun, Moon, Trophy, X } from 'lucide-react';
 import PageSkeleton from '@/components/PageSkeleton';
+import ExamClock from '@/components/ExamClock';
+import type { ExamInfo } from '@/lib/exam';
 import StepStepper, { noGrader, type StepItem } from '@/components/StepStepper';
 import CodeEditor, { type TestCase } from '@/components/CodeEditor';
 import QuizStep from '@/components/QuizStep';
@@ -57,7 +59,10 @@ interface Outline {
   totalLessons: number;
   modules: { id: string; title: string; lessons: OutlineLesson[] }[];
 }
+type ExamGate = { exam: ExamInfo; title: string; courseSlug: string; weekNumber: number };
+
 interface Lesson {
+  exam?: ExamInfo | null;
   id: string;
   title: string;
   courseSlug: string;
@@ -154,6 +159,9 @@ export default function LessonPlayerPage() {
 function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
   const router = useRouter();
   const { theme, toggleTheme } = useTheme();
+  const [examGate, setExamGate] = useState<ExamGate | null>(null);
+  const [startingExam, setStartingExam] = useState(false);
+  const [startError, setStartError] = useState('');
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const lessonId = lesson?.id ?? requestedLessonId;
   const changingLesson = lesson !== null && lesson.id !== requestedLessonId;
@@ -185,6 +193,11 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
   const drafts = useRef(new Map<string, string>());
   const loadedPath = useRef('');
   const savePending = useRef(new Set<string>());
+  const refreshExam = useCallback(() => {
+    setLesson(null);
+    setLoading(true);
+    setAttempt(value => value + 1);
+  }, []);
   useEffect(() => () => { navigation.current++; }, []);
 
   const selectStep = useCallback((next: number, historyMode: 'push' | 'restore' = 'push') => {
@@ -218,6 +231,8 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
     navigation.current++;
     setLoading(true);
     setFailure('');
+    setExamGate(null);
+    setStartError('');
     setSaveError('');
     setGuestHandoffError('');
     setMobileView('task');
@@ -227,8 +242,13 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
       try {
         const res = await fetch('/api/course/lesson/' + encodeURIComponent(publicLessonId(requestedLessonId)), { signal: controller.signal });
         const data = await res.json();
-        if (!res.ok || !data.lesson) throw new Error(data.error || 'Не удалось открыть урок.');
         if (controller.signal.aborted || window.location.pathname !== requestPath) return;
+        if ((res.status === 401 || res.status === 423) && data.exam) {
+          setLesson(null);
+          setExamGate(data);
+          return;
+        }
+        if (!res.ok || !data.lesson) throw new Error(data.error || 'Не удалось открыть урок.');
         if (data.lesson.draftOwner) {
           try { localStorage.setItem(lastLessonKey(data.lesson.draftOwner), requestedLessonId); } catch {}
         }
@@ -369,6 +389,39 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
     return data;
   }
 
+  async function beginExam(moduleId: string) {
+    setStartingExam(true);
+    setStartError('');
+    try {
+      const response = await fetch('/api/course/exam/' + encodeURIComponent(moduleId), { method: 'POST' });
+      const data = await response.json();
+      if (!response.ok || !data.exam) throw new Error(data.error || 'Не удалось начать работу.');
+      refreshExam();
+    } catch (error) {
+      setStartError(error instanceof Error ? error.message : 'Не удалось начать работу.');
+    } finally { setStartingExam(false); }
+  }
+
+  if (examGate && !lesson && !loading) {
+    const { exam, title, courseSlug, weekNumber } = examGate;
+    return <div className="page page-narrow">
+      <section className="card card-pad">
+        <h1 className="h1">{title}</h1>
+        {exam.state === 'expired' ? <p role="status">Время вышло. Попытка закрыта. Принятые ответы и баллы сохранены.</p>
+          : exam.state === 'completed' ? <p role="status">Итоговая работа пройдена. Результаты сохранены.</p>
+            : <p>На всю работу даётся 4 часа и одна попытка. Отсчёт пойдёт после старта и продолжится, даже если закрыть или обновить страницу. После окончания времени новые ответы не принимаются.</p>}
+        {startError && <p className="alert alert-danger" role="alert">{startError}</p>}
+        <div className="row gap-12">
+          {exam.state === 'ready' && <button className="btn btn-primary" type="button" disabled={startingExam}
+            onClick={() => void beginExam(exam.moduleId)}>{startingExam ? 'Начинаем…' : 'Начать итоговую работу'}</button>}
+          {exam.state === 'sign_in' && <Link className="btn btn-primary" href={authHref('login', lessonHref(requestedLessonId))}>Войти для прохождения</Link>}
+          {(exam.state === 'expired' || exam.state === 'completed') && <Link href="/student/progress" className="btn btn-secondary">Моя успеваемость</Link>}
+          <Link href={courseHref(courseSlug) + '#week-' + weekNumber} className="card-link">К разделам курса</Link>
+        </div>
+      </section>
+    </div>;
+  }
+
   if (loading && !lesson) return <PageSkeleton label="Загрузка урока" variant="lesson" />;
   if (!lesson || !lesson.steps[index]) {
     return <div className="page page-narrow">
@@ -387,7 +440,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
   const isInteraction = Boolean(imported && step.stepType.startsWith('STEPIK_'));
   const singleColumn = Boolean(imported && (!splitStepik || narrow));
   const splitWorkspace = code && !singleColumn;
-  const canSubmit = !imported || imported.grading === 'verified';
+  const canSubmit = lesson.exam?.state !== 'review' && (!imported || imported.grading === 'verified');
   const hints = practiceHints[step.id];
   const visibleExamples = imported ? cases.filter(sample => sample.origin === 'stepik-sample') : cases;
   const task = imported ? { heading: step.title, difficulty: null, body: step.content } : taskCopy(step);
@@ -412,7 +465,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
   async function next() {
     if (savePending.current.has(step.id) || !lesson) return;
     const selected = navigation.current;
-    if ((!imported ? !code && !quiz : ['THEORY', 'VIDEO'].includes(step.stepType)) && !step.isCompleted && lesson.draftOwner) {
+    if ((!imported ? !code && !quiz : ['THEORY', 'VIDEO'].includes(step.stepType)) && !step.isCompleted && lesson.draftOwner && lesson.exam?.state !== 'review') {
       savePending.current.add(step.id);
       setPendingTheory(new Set(savePending.current));
       setSaveError('');
@@ -520,7 +573,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
 
   return (
     <div data-language={lesson.language} data-outline={showSidebar ? 'pinned' : undefined} data-loading={changingLesson || undefined} className={`study-surface ${s.player}`}>
-      <header className={s.header}>
+      <header className={s.header} data-timed={lesson.exam?.state === 'active' || undefined}>
         <a className="skip-link" href="#lesson-content">К содержимому урока</a>
         <Link className={s.back} href={courseHref(lesson.courseSlug)} prefetch={false} aria-label="Курс">
           <ArrowLeft size={17} /> <span>Курс</span>
@@ -529,6 +582,9 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
           <IlmhonaLogo />
         </Link>
 
+        {lesson.exam?.state === 'active' && <div className={s.examClock}>
+          <span>До конца работы</span> <ExamClock exam={lesson.exam} onExpire={refreshExam} />
+        </div>}
         <div className={s.headerActions}>
           <button type="button" className={s.contents} aria-haspopup={narrow ? "dialog" : undefined}
             aria-expanded={narrow ? undefined : showSidebar} aria-label={showSidebar ? "Свернуть содержание курса" : "Содержание курса"}
@@ -560,6 +616,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
             <span>{stepikLabels[step.stepType] ?? (code ? 'Задача' : quiz ? 'Тест' : 'Теория')} · шаг {index + 1} из {lesson.steps.length}</span>
             <h1>{imported || quiz ? lesson.title : cleanTitle(step.title)}</h1>
           </div>
+          {lesson.exam?.state === 'review' && <p className={s.importedNotice}>Просмотр итоговой работы для преподавателя.</p>}
           {!lesson.draftOwner && <aside className={s.guestNotice} aria-label="Гостевой режим">
             <p>Гостевой режим · прогресс не сохраняется.</p>
             <button type="button" className="card-link" onClick={signInAndContinue}>Войти и продолжить</button>
@@ -594,7 +651,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
               {imported?.methodReview && canSubmit && <p className={s.context}>
                 Соблюдайте указанный в условии способ решения. Преподаватель может проверить алгоритм по вашему коду.
               </p>}
-              {imported && !canSubmit && <aside className={s.importedNotice}>
+              {imported && !canSubmit && lesson.exam?.state !== 'review' && <aside className={s.importedNotice}>
                 <strong>Зачёт пока недоступен</strong>
                 <p>Запускайте код с открытыми или своими данными. Можно перейти к следующему шагу.</p>
               </aside>}
@@ -662,7 +719,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
                   checkedLocally={imported.gradingOrigin === 'ilmhona'} adapted={imported.materialOrigin === 'ilmhona'}
                   survey={imported.survey}
                   onCheck={canSubmit ? async answer => Boolean((await saveStep(step.id, answer)).stepCompleted) : undefined} />}
-                {isInteraction && !canSubmit && <aside className={s.importedNotice}>
+                {isInteraction && !canSubmit && lesson.exam?.state !== 'review' && <aside className={s.importedNotice}>
                   <strong>Автопроверка в Ilmhona недоступна.</strong>
                   <p>Перейдите к следующему шагу или обратитесь к преподавателю. Зачёт по этому заданию пока не начисляется.</p>
                 </aside>}

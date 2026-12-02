@@ -2,13 +2,15 @@
 
 import { lessonHref } from '@/lib/lesson-address.cjs';
 import StudyMetrics from '@/components/StudyMetrics';
+import ExamClock from '@/components/ExamClock';
+import { examLabels, type ExamInfo } from '@/lib/exam';
 import LearningRing from '@/components/LearningRing';
 import { type StudyCounts } from '@/lib/study-metrics';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, useCallback, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { ArrowRight, BookOpen, Check, ChevronDown, CircleDashed, Flag, Route, Search, Trophy } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronDown, CircleDashed, Flag, Lock, Route, Search, Trophy } from 'lucide-react';
 import { CPP_COURSE, PRACTICE_PYTHON_COURSE, courseHref, lastLessonKey } from '@/lib/courses';
 import PageSkeleton from '@/components/PageSkeleton';
 import s from './course.module.css';
@@ -27,6 +29,7 @@ interface Module {
   weekNumber: number;
   title: string;
   lessons: Lesson[];
+  exam: ExamInfo | null;
 }
 
 interface Course {
@@ -37,6 +40,21 @@ interface Course {
   study: StudyCounts;
   completedLessons: number;
   modules: Module[];
+  lastProgressLessonId: string | null;
+}
+
+function isClosedExam(exam: ExamInfo | null) {
+  return exam?.state === 'expired' || exam?.state === 'completed';
+}
+
+function nextCourseLesson(modules: Module[], last: string | null) {
+  const lessons = modules.flatMap(module => module.lessons.map(lesson => ({ lesson, closed: isClosedExam(module.exam) })));
+  const incomplete = ({ lesson, closed }: (typeof lessons)[number]) => !closed && lesson.totalSteps > 0 && !lesson.isCompleted;
+  const recent = lessons.findIndex(({ lesson }) => lesson.id === last);
+  const next = (recent >= 0 ? lessons.slice(recent).find(incomplete) : undefined)
+    ?? lessons.find(item => incomplete(item) && item.lesson.completedSteps > 0)
+    ?? lessons.find(incomplete);
+  return next?.lesson;
 }
 
 function CourseTree() {
@@ -48,6 +66,8 @@ function CourseTree() {
   const [query, setQuery] = useState('');
   const [lastLesson, setLastLesson] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+
+  const reload = useCallback(() => setAttempt(value => value + 1), []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -71,9 +91,12 @@ function CourseTree() {
         if (account?.user?.id) {
           try { last = localStorage.getItem(lastLessonKey(account.user.id)); } catch {}
         }
+        if (!modules.some(module => module.lessons.some(lesson => lesson.id === last))) {
+          last = data.course.lastProgressLessonId ?? null;
+        }
         setLastLesson(last);
-        const current = modules.find(module => module.lessons.some(lesson => lesson.id === last)) ??
-          modules.find(module => module.lessons.some(lesson => lesson.totalSteps > 0 && !lesson.isCompleted));
+        const next = nextCourseLesson(modules, last);
+        const current = modules.find(module => module.lessons.some(lesson => lesson.id === next?.id));
         const anchor = Number(window.location.hash.replace('#week-', ''));
         setCourse({ ...data.course, modules });
         setExpanded({ [current?.weekNumber ?? modules[0]?.weekNumber ?? 1]: true, ...(anchor ? { [anchor]: true } : {}) });
@@ -90,9 +113,7 @@ function CourseTree() {
   }, [slug, attempt]);
 
   const term = query.trim().toLocaleLowerCase('ru');
-  const allLessons = course?.modules.flatMap(module => module.lessons) ?? [];
-  const nextLesson = allLessons.find(lesson => lesson.id === lastLesson) ??
-    allLessons.find(lesson => lesson.totalSteps > 0 && !lesson.isCompleted);
+  const nextLesson = course ? nextCourseLesson(course.modules, lastLesson) : undefined;
   const current = course?.modules.find(module => module.lessons.some(lesson => lesson.id === nextLesson?.id));
   const modules = course?.modules.flatMap((module, index) => {
     const matchesModule = module.title.toLocaleLowerCase('ru').includes(term);
@@ -112,7 +133,7 @@ function CourseTree() {
           ))}
         </nav>
       )}
-      {loading ? <PageSkeleton label="Загрузка уроков" /> : !course ? <><p role="alert">Курс недоступен.</p><button className="btn btn-secondary" onClick={() => setAttempt(value => value + 1)}>Повторить</button></> : (
+      {loading ? <PageSkeleton label="Загрузка уроков" /> : !course ? <><p role="alert">Курс недоступен.</p><button className="btn btn-secondary" onClick={reload}>Повторить</button></> : (
         <>
           <div className={s.heading}>
             <div>
@@ -139,16 +160,26 @@ function CourseTree() {
               const open = !!term || !!expanded[module.weekNumber];
               const active = current?.id === module.id;
               const eligible = module.lessons.filter(lesson => lesson.totalSteps > 0).length;
-              const final = /итогов|контрольн|экзамен/i.test(module.title);
-              const ChapterIcon = eligible > 0 && done === eligible ? Check : final ? Trophy : active ? Flag : BookOpen;
+              const complete = eligible > 0 && done === eligible;
+              const expired = module.exam?.state === 'expired';
+              const started = module.exam?.state === 'active' || module.lessons.some(lesson => lesson.completedSteps > 0);
+              const state = complete ? 'done' : expired ? 'expired' : active ? 'current' : started ? 'started' : 'new';
+              const progressLabel = complete ? 'Пройден' : active ? 'Текущий раздел' : started && !expired ? 'В процессе' : '';
+              const ChapterIcon = complete ? Check : expired ? Lock : active ? Flag : module.exam ? Trophy : BookOpen;
               return (
-                <section key={module.id} id={`week-${module.weekNumber}`} className={s.module} data-current={active || undefined} data-complete={eligible > 0 && done === eligible || undefined} data-final={final || undefined}>
+                <section key={module.id} id={`week-${module.weekNumber}`} className={s.module} data-state={state}>
                   <h2>
                     <button type="button" aria-expanded={open} aria-controls={`lessons-${module.weekNumber}`}
                       disabled={!!term} onClick={() => setExpanded((prev) => ({ ...prev, [module.weekNumber]: !open }))}>
                       <span className={s.chapterIcon}><ChapterIcon size={23} aria-hidden /></span>
                       <span className={s.chapterName}>{module.title}
-                        <small>Раздел {number}{active ? ' · Текущий' : final ? ' · Итоговая работа' : ''} · {module.lessons.length} ур. · {done}/{eligible} пройдено</small>
+                        <small>Раздел {number} · {done}/{eligible} пройдено
+                          {progressLabel && <> · <span className={s.progressLabel}>{progressLabel}</span></>}
+                        </small>
+                        {module.exam && <small>
+                          Итоговая работа{!complete && <> · {examLabels[module.exam.state]}</>}
+                          {module.exam.state === 'active' && !complete && <> · <ExamClock exam={module.exam} onExpire={reload} /></>}
+                        </small>}
                         {eligible > 0 && <progress max={eligible} value={done} aria-label="Завершённые уроки раздела" />}
                       </span>
                       <ChevronDown size={16} aria-hidden />
@@ -158,15 +189,17 @@ function CourseTree() {
                     {lessons.map((lesson) => (
                       <li key={lesson.id}>
                         <Link href={lessonHref(lesson.id)} prefetch={false}
-                          aria-current={lesson.id === lastLesson ? 'location' : undefined}
-                          data-state={lesson.totalSteps === 0 ? 'unavailable' : lesson.isCompleted ? 'done' : lesson.id === nextLesson?.id ? 'current' : lesson.completedSteps ? 'started' : 'new'}>
+                          aria-current={lesson.id === nextLesson?.id ? 'location' : undefined}
+                          data-state={lesson.totalSteps === 0 ? 'unavailable' : lesson.isCompleted ? 'done' : expired ? 'expired' : lesson.id === nextLesson?.id ? 'current' : lesson.completedSteps ? 'started' : 'new'}>
                           <span className={s.lessonIcon} aria-hidden>{lesson.totalSteps === 0 ? <CircleDashed size={17} /> : lesson.isCompleted ?
-                            <Check size={17} /> : lesson.id === nextLesson?.id ? <Flag size={17} /> : <BookOpen size={17} />}</span>
+                            <Check size={17} /> : expired ? <Lock size={17} /> : lesson.id === nextLesson?.id ? <Flag size={17} /> : <BookOpen size={17} />}</span>
                           <strong>{lesson.title}</strong>
                           <span className={s.lessonStatus}>{lesson.totalSteps === 0 ? (
                             <small>Без зачёта</small>
                           ) : lesson.isCompleted ? (
-                            <><Check size={16} aria-hidden /><span className="sr-only">Пройден</span></>
+                            <small>Пройден</small>
+                          ) : expired ? (
+                            <small>Закрыт</small>
                           ) : lesson.id === nextLesson?.id ? (
                             <small>{lesson.id === lastLesson ? 'Текущий' : 'Следующий'}</small>
                           ) : lesson.completedSteps > 0 ? (
