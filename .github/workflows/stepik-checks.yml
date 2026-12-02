@@ -113,5 +113,6 @@ jobs:
           node scripts/test-auth-security.mjs
           node scripts/test-stepik-progress.mjs
           node scripts/test-study-usability.mjs
+          node scripts/test-single-teacher-auth.mjs
       - if: failure()
         run: test ! -f next-ci.log || cat next-ci.log

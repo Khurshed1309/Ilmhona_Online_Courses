@@ -31,7 +31,8 @@ interface StudentRow {
   student: {
     id: string;
     name: string;
-    email: string;
+    login: string | null;
+    email: string | null;
   };
   completedLessons: number;
   totalLessonsCount: number;
@@ -75,7 +76,7 @@ export default function HomeworkMatrix({ lessons = [], assignments, matrix }: Ho
 
   const filteredMatrix = useMemo(() => {
     const q = searchQuery.toLowerCase();
-    return matrix.filter((row) => row.student.name.toLowerCase().includes(q) || row.student.email.toLowerCase().includes(q));
+    return matrix.filter((row) => row.student.name.toLowerCase().includes(q) || (row.student.login ?? row.student.email ?? "").toLowerCase().includes(q));
   }, [matrix, searchQuery]);
 
   const renderCell = (cell: StudentLessonCell | undefined, studentId: string, lessonId: string) => {
@@ -163,7 +164,7 @@ export default function HomeworkMatrix({ lessons = [], assignments, matrix }: Ho
                       </span>
                       <span>
                         <b>{row.student.name}</b>
-                        <small>{row.student.email}</small>
+                        <small>{row.student.login ?? row.student.email}</small>
                       </span>
                     </button>
                   </th>

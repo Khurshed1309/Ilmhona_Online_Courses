@@ -11,7 +11,7 @@ assert(urls.every(url => local.includes(url.hostname) && ['postgres:', 'postgres
 assert.equal(urls[0].host + urls[0].pathname, urls[1].host + urls[1].pathname);
 
 const db = new PrismaClient();
-const suffix = randomBytes(12).toString('hex');
+const suffix = randomBytes(10).toString('hex');
 const email = name => name + '-' + suffix + '@example.test';
 const password = randomBytes(20).toString('hex');
 const ids = [];
@@ -54,12 +54,13 @@ try {
   } finally {
     await db.user.update({ where: { id: demo.id }, data: { passwordHash: demo.passwordHash } });
   }
-  const created = await api('auth/register', { name: 'QA learner', email: email('learner'), password, inviteCode: first.group.code });
+  const created = await api('auth/register', { name: 'QA learner', login: 'learner-' + suffix, password });
   assert.equal(created.status, 200);
   const { user } = await created.json();
   ids.push(user.id);
   assert.equal(user.role, 'STUDENT');
-  assert.equal(user.group.id, first.group.id);
+  assert.equal((await api('student/group', { code: first.group.code }, session(created))).status, 200);
+  assert.equal((await api('student/group', { code: second.group.code }, session(created))).status, 409);
   assert.equal((await api('teacher/students', undefined, session(created))).status, 403);
   assert.equal((await api('teacher/students/' + user.id, undefined, first.cookie)).status, 200);
   assert.equal((await api('teacher/students/' + user.id, undefined, second.cookie)).status, 404);
@@ -72,9 +73,14 @@ try {
   assert.match(logout.headers.getSetCookie()[0], /^cpp_auth_token=;/);
   for (const [endpoint, count, body, expected] of [
     ['login', 8, { password }, 401],
-    ['register', 4, { name: 'QA', password, inviteCode: 'invalid-' + suffix }, 400],
+    ['register', 4, { name: 'QA', password }, 409],
   ]) {
-    const request = index => api('auth/' + endpoint, { ...body, email: index % 2 ? email(endpoint).toUpperCase() : email(endpoint) });
+    const login = endpoint + '-' + suffix;
+    if (endpoint === 'register') {
+      const existing = await db.user.create({ data: { login, name: 'Taken', passwordHash: await bcrypt.hash(password, 8) } });
+      ids.push(existing.id);
+    }
+    const request = index => api('auth/' + endpoint, { ...body, login: index % 2 ? login.toUpperCase() : login });
     const responses = await Promise.all(Array.from({ length: count + 3 }, (_, index) => request(index)));
     assert.equal(responses.filter(r => r.status === expected).length, count);
     assert.equal(responses.filter(r => r.status === 429 && Number(r.headers.get('retry-after')) > 0).length, 3);
