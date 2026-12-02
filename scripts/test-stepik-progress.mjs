@@ -269,6 +269,7 @@ try {
 
   const defaultCatalog = (await api('/api/course', { cookie: historical.cookie })).data;
   assert.equal(defaultCatalog.course.slug, 'python-practice');
+  assert.equal(defaultCatalog.course.title, 'Python level 0');
   const pythonModuleId = course.modules[0].id;
   const pythonAssignment = (await api('/api/teacher/assignments', { cookie: teacher.cookie,
     body: { title: 'Python starter fixture ' + nonce, moduleId: pythonModuleId } })).data.assignment;
