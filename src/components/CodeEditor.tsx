@@ -4,6 +4,7 @@ import { mono } from '@/app/fonts';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import Editor, { loader, type OnMount } from '@monaco-editor/react';
+import { pythonDiagnostic } from '@/lib/python-diagnostic';
 import {
   ChevronDown, ChevronUp, CheckCircle2, Copy, CornerDownRight,
   Maximize2, Minimize2, Minus, MoreHorizontal, Play, Plus, RotateCcw, XCircle,
@@ -671,6 +672,9 @@ export default function CodeEditor({
     });
   };
 
+  const pythonHelp = language === 'python' && runResult && !runResult.ok
+    ? pythonDiagnostic(runResult.stderr || runResult.detail || '')
+    : null;
   const sample = runResult?.source.sample;
   const matches = runResult?.ok && sample
     ? language === 'python'
@@ -914,6 +918,7 @@ export default function CodeEditor({
                   </>
                 ) : <span>Запустите код, чтобы увидеть вывод и ошибки.</span>}
             </div>
+            {pythonHelp && <p className="alert" role="note">{pythonHelp}</p>}
             {runResult && (
               <>
                 {(runResult.ok || runResult.output !== '') && <div className={`${s.consoleBlock} motion-enter`}>
