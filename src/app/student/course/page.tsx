@@ -9,7 +9,7 @@ import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { ArrowRight, BookOpen, Check, ChevronDown, CircleDashed, Flag, Route, Search, Trophy } from 'lucide-react';
-import { CPP_COURSE, DEFAULT_COURSE, courseHref, lastLessonKey } from '@/lib/courses';
+import { CPP_COURSE, PRACTICE_PYTHON_COURSE, courseHref, lastLessonKey } from '@/lib/courses';
 import PageSkeleton from '@/components/PageSkeleton';
 import s from './course.module.css';
 
@@ -40,7 +40,7 @@ interface Course {
 }
 
 function CourseTree() {
-  const slug = useSearchParams().get('course') || DEFAULT_COURSE;
+  const slug = useSearchParams().get('course') || PRACTICE_PYTHON_COURSE;
   const [course, setCourse] = useState<Course | null>(null);
   const [catalog, setCatalog] = useState<{ slug: string; title: string }[]>([]);
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});

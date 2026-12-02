@@ -1,4 +1,4 @@
-import { publishedCourseWhere } from '@/lib/published-study';
+import { listedCourseWhere } from '@/lib/published-study';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
@@ -12,7 +12,7 @@ export async function GET() {
   try {
     const user = await getCurrentUser();
     const catalog = await db.course.findMany({
-      where: publishedCourseWhere,
+      where: listedCourseWhere,
       orderBy: { title: 'asc' },
       select: {
         slug: true,

@@ -207,6 +207,7 @@ try {
   assert.equal(cpp.isPublished, true, 'The release keeps existing C++ available');
   const cppCatalog = (await api('/api/course?course=cpp-for-beginners')).data;
   assert.equal(cppCatalog.course.catalogLessonCount, 24);
+  assert.deepEqual(cppCatalog.courses.map(item => item.slug), ['python-practice']);
   assert.equal((await api('/api/course?course=python-lvl-0')).data.course.catalogLessonCount, 52);
   await api('/api/teacher/students', { cookie: historical.cookie, expected: 403 });
   const otherTeacher = await addUser('TEACHER', 'other-teacher');
@@ -267,7 +268,7 @@ try {
     'Repeated pause must not rewrite an already hidden course');
 
   const defaultCatalog = (await api('/api/course', { cookie: historical.cookie })).data;
-  assert.equal(defaultCatalog.course.slug, 'python-lvl-0');
+  assert.equal(defaultCatalog.course.slug, 'python-practice');
   const pythonModuleId = course.modules[0].id;
   const pythonAssignment = (await api('/api/teacher/assignments', { cookie: teacher.cookie,
     body: { title: 'Python starter fixture ' + nonce, moduleId: pythonModuleId } })).data.assignment;

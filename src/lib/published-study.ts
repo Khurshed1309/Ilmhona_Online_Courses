@@ -1,8 +1,15 @@
 import type { Prisma } from '@prisma/client';
+import { CPP_COURSE, PYTHON_COURSE } from './courses';
 
 // The added curriculum stays out of the previous app's catalog after a code rollback.
 export const publishedCourseWhere = {
   OR: [{ isPublished: true }, { isStudyPublished: true }],
+} satisfies Prisma.CourseWhereInput;
+
+// Keep the temporarily unlisted courses available by direct URL and in teaching reports.
+export const listedCourseWhere = {
+  ...publishedCourseWhere,
+  slug: { notIn: [CPP_COURSE, PYTHON_COURSE] },
 } satisfies Prisma.CourseWhereInput;
 
 export const publishedStepWhere = {
