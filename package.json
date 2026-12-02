@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build --webpack",
-    "start": "node prisma/seed-python.js --startup && next start",
+    "start": "node prisma/prepare-auth.js && node prisma/seed-python.js --startup && next start",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "node prisma/seed.js",

@@ -35,6 +35,7 @@ jobs:
       DATABASE_URL: postgresql://ilmhona_ci:ci-only-password@127.0.0.1:5432/ilmhona_ci
       DATABASE_URL_UNPOOLED: postgresql://ilmhona_ci:ci-only-password@127.0.0.1:5432/ilmhona_ci
       JWT_SECRET: ilmhona-ci-only-not-for-production-2026
+      ILMHONA_FIXTURE_STUDENT_PASSWORD: local-ci-fixture-student-2026
       NEXT_TELEMETRY_DISABLED: 1
       ILMHONA_TEST_URL: http://127.0.0.1:3000
     steps:
@@ -66,9 +67,10 @@ jobs:
             sleep 1
           done
           curl -fsS "$ILMHONA_TEST_URL/api/course/summary" >/dev/null
+          node scripts/test-auth-hardening.mjs
           node scripts/check-course-summary.mjs
-          ILMHONA_TEST_EMAIL=dmitry@cpp-edu.ru ILMHONA_TEST_PASSWORD=student123 node scripts/check-course-summary.mjs
-          ILMHONA_TEST_EMAIL=elena@cpp-edu.ru ILMHONA_TEST_PASSWORD=student123 node scripts/check-course-summary.mjs
+          ILMHONA_TEST_EMAIL=dmitry@cpp-edu.ru ILMHONA_TEST_PASSWORD="$ILMHONA_FIXTURE_STUDENT_PASSWORD" node scripts/check-course-summary.mjs
+          ILMHONA_TEST_EMAIL=elena@cpp-edu.ru ILMHONA_TEST_PASSWORD="$ILMHONA_FIXTURE_STUDENT_PASSWORD" node scripts/check-course-summary.mjs
           node scripts/benchmark-course-loading.mjs
       - name: Server log on failure
         if: failure()
