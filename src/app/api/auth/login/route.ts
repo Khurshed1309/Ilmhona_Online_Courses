@@ -1,9 +1,11 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
+import { checkAuthLimit, isPublishedDemoPassword } from '@/lib/auth-limit';
 import { db } from '@/lib/db';
 import { signToken, AUTH_COOKIE_NAME, isUserRole, sessionsConfigured } from '@/lib/auth';
 
 const INVALID_LOGIN = 'Неверный email или пароль';
+const DUMMY_PASSWORD_HASH = '$2a$10$7YFHsMVheWkBN90CoS6jZ.jJh3NWPhJba0v.jwdBn957CQP7u4jgK';
 
 export async function POST(req: Request) {
   try {
@@ -20,24 +22,20 @@ export async function POST(req: Request) {
       );
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
+    const limited = await checkAuthLimit('login', normalizedEmail);
+    if (limited) return limited;
+    if (isPublishedDemoPassword(normalizedEmail, password)) {
+      return NextResponse.json({ error: INVALID_LOGIN }, { status: 401 });
+    }
     const user = await db.user.findUnique({
-      where: { email: email.toLowerCase().trim() },
+      where: { email: normalizedEmail },
       include: { group: true },
     });
 
-    if (!user || !isUserRole(user.role)) {
-      return NextResponse.json(
-        { error: INVALID_LOGIN },
-        { status: 401 }
-      );
-    }
-
-    const isMatch = await bcrypt.compare(password, user.passwordHash);
-    if (!isMatch) {
-      return NextResponse.json(
-        { error: INVALID_LOGIN },
-        { status: 401 }
-      );
+    const isMatch = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_PASSWORD_HASH);
+    if (!user || !isUserRole(user.role) || !isMatch) {
+      return NextResponse.json({ error: INVALID_LOGIN }, { status: 401 });
     }
 
     const token = signToken({
@@ -70,8 +68,8 @@ export async function POST(req: Request) {
     });
 
     return response;
-  } catch (error) {
-    console.error('Login failed', error);
+  } catch {
+    console.error('Login failed');
     return NextResponse.json(
       { error: 'Не удалось войти' },
       { status: 500 }

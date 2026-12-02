@@ -49,6 +49,13 @@ jobs:
       - run: npx prisma generate
       - run: node --experimental-strip-types --test scripts/test-course-summary.mjs
       - run: npm run build
+      - name: Verify auth secrets are absent from the client bundle
+        run: node scripts/test-public-bundle.mjs
+      - name: Configure a disposable fixture password
+        run: |
+          fixture_password="$(openssl rand -hex 24)"
+          echo "::add-mask::$fixture_password"
+          echo "ILMHONA_DEMO_PASSWORD=$fixture_password" >> "$GITHUB_ENV"
       - name: Initialize disposable test database
         env:
           NODE_ENV: development
@@ -67,8 +74,8 @@ jobs:
           done
           curl -fsS "$ILMHONA_TEST_URL/api/course/summary" >/dev/null
           node scripts/check-course-summary.mjs
-          ILMHONA_TEST_EMAIL=dmitry@cpp-edu.ru ILMHONA_TEST_PASSWORD=student123 node scripts/check-course-summary.mjs
-          ILMHONA_TEST_EMAIL=elena@cpp-edu.ru ILMHONA_TEST_PASSWORD=student123 node scripts/check-course-summary.mjs
+          ILMHONA_TEST_EMAIL=dmitry@cpp-edu.ru ILMHONA_TEST_PASSWORD="$ILMHONA_DEMO_PASSWORD" node scripts/check-course-summary.mjs
+          ILMHONA_TEST_EMAIL=elena@cpp-edu.ru ILMHONA_TEST_PASSWORD="$ILMHONA_DEMO_PASSWORD" node scripts/check-course-summary.mjs
           node scripts/benchmark-course-loading.mjs
       - name: Server log on failure
         if: failure()

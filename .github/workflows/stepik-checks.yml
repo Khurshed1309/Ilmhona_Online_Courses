@@ -78,6 +78,13 @@ jobs:
       - run: npm ci
       - run: npx --no-install prisma generate
       - run: npm run build
+      - name: Verify auth secrets are absent from the client bundle
+        run: node scripts/test-public-bundle.mjs
+      - name: Configure a disposable fixture password
+        run: |
+          fixture_password="$(openssl rand -hex 24)"
+          echo "::add-mask::$fixture_password"
+          echo "ILMHONA_DEMO_PASSWORD=$fixture_password" >> "$GITHUB_ENV"
       - run: node scripts/audit-learning-branding.cjs
       - run: node scripts/verify-stepik-short-answers.mjs
       - run: python3 scripts/test-stepik-collector.py
@@ -103,6 +110,7 @@ jobs:
           curl --fail --silent --retry 15 --retry-connrefused http://127.0.0.1:3100/api/course > /dev/null
           node scripts/audit-learning-branding.cjs --database
           BRANDING_AUDIT_ORIGIN=http://127.0.0.1:3100 node scripts/audit-learning-branding.cjs
+          node scripts/test-auth-security.mjs
           node scripts/test-stepik-progress.mjs
           node scripts/test-study-usability.mjs
       - if: failure()

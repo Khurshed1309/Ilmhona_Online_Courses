@@ -16,6 +16,11 @@ async function main() {
   console.log('--- Инициализация образовательной платформы Ilmhona ---');
   console.log(`Загружено ${curriculum.length} уроков из учебной программы.`);
 
+  const fixturePassword = process.env.ILMHONA_DEMO_PASSWORD;
+  if (!fixturePassword || Buffer.byteLength(fixturePassword) < 16 || Buffer.byteLength(fixturePassword) > 72) {
+    throw new Error('Set ILMHONA_DEMO_PASSWORD (16–72 bytes) for the disposable local fixture.');
+  }
+
   // Очистка таблиц
   await prisma.feedback.deleteMany();
   await prisma.submission.deleteMany();
@@ -32,8 +37,8 @@ async function main() {
   await prisma.group.deleteMany();
 
   const salt = await bcrypt.genSalt(10);
-  const teacherPassword = await bcrypt.hash('teacher123', salt);
-  const studentPassword = await bcrypt.hash('student123', salt);
+  const teacherPassword = await bcrypt.hash(fixturePassword, salt);
+  const studentPassword = await bcrypt.hash(fixturePassword, salt);
 
   // 1. Преподаватель Ilmhona
   const teacher = await prisma.user.create({
