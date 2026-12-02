@@ -104,9 +104,9 @@ export async function GET(req: Request) {
         modules: formattedModules,
       },
     });
-  } catch (error: any) {
+  } catch {
     return NextResponse.json(
-      { error: error.message },
+      { error: 'Не удалось загрузить курс.' },
       { status: 500 }
     );
   }

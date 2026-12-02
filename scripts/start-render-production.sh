@@ -10,6 +10,8 @@ DATABASE_URL_UNPOOLED="${DATABASE_URL:?Configure DATABASE_URL before starting Il
   node node_modules/prisma/build/index.js db execute --schema prisma/schema.prisma --file prisma/sql/auth-rate-limit.sql
 DATABASE_URL_UNPOOLED="$DATABASE_URL" \
   node node_modules/prisma/build/index.js db execute --schema prisma/schema.prisma --file prisma/sql/single-teacher-schema.sql
+DATABASE_URL_UNPOOLED="$DATABASE_URL" \
+  node node_modules/prisma/build/index.js db execute --schema prisma/schema.prisma --file prisma/sql/study-activity.sql
 if [ "${ILMHONA_SINGLE_TEACHER:-}" = "1" ]; then
   node scripts/configure-single-teacher.cjs
 fi

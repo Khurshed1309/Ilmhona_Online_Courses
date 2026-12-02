@@ -297,3 +297,11 @@
 }
 @media(max-height:550px) { .lessonBody[data-split] .banner { display:none; } }
 @media(prefers-reduced-motion:reduce) { .sequence :global(.btn):active:not(:disabled) { transform:none; } }
+
+.resizeControls { display: flex; gap: 5px; }
+.resizeControls button { min-height: 32px; }
+.hints { margin-block: 18px; }
+.hints h2 { font-size: 1rem; margin: 0 0 8px; }
+.hints details { padding-inline: 12px; margin-block: 5px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.hints summary { padding-block: 9px; cursor: pointer; font-weight: 750; }
+.hints p { margin: 0 0 12px; color: var(--text-muted); }

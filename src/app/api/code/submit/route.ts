@@ -1,5 +1,6 @@
 import { isStepikStep, readStepik } from '@/lib/stepik';
 import { NextResponse } from 'next/server';
+import { readJson, RequestBodyTooLarge } from '@/lib/request-json';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { refreshLessonProgress } from '@/lib/lesson-progress-store';
@@ -33,14 +34,20 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
 
     let request;
     try {
-      request = await req.json();
-    } catch {
+      request = await readJson(req, 512 * 1024);
+    } catch (error) {
+      if (error instanceof RequestBodyTooLarge) {
+        return NextResponse.json({ error: 'Превышен размер запроса.' }, { status: 413 });
+      }
       return NextResponse.json({ error: 'Не удалось прочитать решение' }, { status: 400 });
     }
     if (!request || typeof request !== 'object' || Array.isArray(request)) {
       return NextResponse.json({ error: 'Некорректный запрос проверки' }, { status: 400 });
     }
-    const { code, stepId, assignmentId, taskIndex, expectedUserId } = request;
+    const { code, stepId: rawStepId, assignmentId: rawAssignmentId, taskIndex: rawTaskIndex, expectedUserId } = request as Record<string, unknown>;
+    const stepId = typeof rawStepId === 'string' ? rawStepId : undefined;
+    const assignmentId = typeof rawAssignmentId === 'string' ? rawAssignmentId : undefined;
+    const taskIndex = typeof rawTaskIndex === 'number' ? rawTaskIndex : undefined;
     if (expectedUserId !== undefined && expectedUserId !== user.userId) {
       return NextResponse.json({ error: 'Аккаунт изменился. Обновите страницу.' }, { status: 409 });
     }
@@ -53,9 +60,9 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
     }
 
     if ((typeof stepId === 'string' && !!stepId) === (typeof assignmentId === 'string' && !!assignmentId) ||
-        (stepId != null && typeof stepId !== 'string') ||
-        (assignmentId != null && typeof assignmentId !== 'string') ||
-        (taskIndex != null && (!Number.isInteger(taskIndex) || taskIndex < 0))) {
+        (rawStepId != null && stepId === undefined) ||
+        (rawAssignmentId != null && assignmentId === undefined) ||
+        (rawTaskIndex != null && (taskIndex === undefined || !Number.isInteger(taskIndex) || taskIndex < 0))) {
       return NextResponse.json({ error: 'Выберите задачу' }, { status: 400 });
     }
 

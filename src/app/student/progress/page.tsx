@@ -1,6 +1,7 @@
 'use client';
 
 import StudyMetrics from '@/components/StudyMetrics';
+import StudyActivity from '@/components/StudyActivity';
 import { studyPercent } from '@/lib/study-metrics';
 
 import PageSkeleton from '@/components/PageSkeleton';
@@ -90,6 +91,7 @@ export default function StudentProgressPage() {
       </dl>
 
       <StudyMetrics study={data?.study} />
+      {data?.activity && <div className={s.activity}><StudyActivity activity={data.activity} /></div>}
       <div className={s.grid}>
         <section className="card card-pad">
           <h2 className="h2" style={{ marginBottom: 16 }}>По разделам</h2>

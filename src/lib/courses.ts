@@ -1,7 +1,7 @@
 export const CPP_COURSE = 'cpp-for-beginners';
 export const PYTHON_COURSE = 'python-lvl-0';
 export const PRACTICE_PYTHON_COURSE = 'python-practice';
-export const DEFAULT_COURSE = PYTHON_COURSE;
+export const DEFAULT_COURSE = PRACTICE_PYTHON_COURSE;
 
 // Legacy course-specific awards stay stored while C++ is unpublished.
 export const CPP_ACHIEVEMENT_CODES = [

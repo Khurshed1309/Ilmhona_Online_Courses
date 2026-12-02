@@ -27,7 +27,10 @@ import { plural } from '@/lib/format';
 import { useTheme } from '@/components/ThemeProvider';
 import { prepareGuestDraftHandoff } from '@/lib/code-drafts';
 import { authHref, safeAuthReturnTo } from '@/lib/auth-return';
+import pythonHints from '@/data/stepik-58852/practice-hints.json';
 import s from './lesson.module.css';
+
+const practiceHints: Record<string, string[]> = pythonHints;
 
 const NARROW_QUERY = '(max-width: 800px)';
 const DEFAULT_SPLIT = 42;
@@ -385,6 +388,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
   const singleColumn = Boolean(imported && (!splitStepik || narrow));
   const splitWorkspace = code && !singleColumn;
   const canSubmit = !imported || imported.grading === 'verified';
+  const hints = practiceHints[step.id];
   const visibleExamples = imported ? cases.filter(sample => sample.origin === 'stepik-sample') : cases;
   const task = imported ? { heading: step.title, difficulty: null, body: step.content } : taskCopy(step);
   const taskHeading = imported && step.title.startsWith(lesson.title + ' · ') ? lesson.title : task.heading;
@@ -575,10 +579,18 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
                 <p className={s.context}>{stepProgressText}</p>
                 {!narrow && <button type="button" className="btn btn-ghost btn-sm" aria-pressed={splitStepik}
                   onClick={() => setSplitStepik(!splitStepik)}>{splitStepik ? 'Вертикальный режим' : 'Разделённый экран'}</button>}
+                {!narrow && splitWorkspace && <div className={s.resizeControls} aria-label="Ширина условия" role="group">
+                  <button type="button" className="btn btn-secondary btn-sm" disabled={split <= 30} onClick={() => setSplit(Math.max(30, split - 4))}>Уже</button>
+                  <button type="button" className="btn btn-secondary btn-sm" disabled={split >= 60} onClick={() => setSplit(Math.min(60, split + 4))}>Шире</button>
+                </div>}
               </div>}
               <h1 ref={title} tabIndex={-1}>{taskHeading}</h1>
               {task.difficulty && <p className={s.difficulty}>{task.difficulty}</p>}
               {imported ? <StepikMaterial html={taskHtml} data={imported} /> : <MarkdownView content={task.body} />}
+              {hints?.length > 0 && <section className={s.hints} aria-label="Подсказки">
+                <h2>Подсказки</h2>
+                {hints.map((hint, position) => <details key={hint}><summary>{position === 0 ? 'С чего начать' : 'Что проверить дальше'}</summary><p>{hint}</p></details>)}
+              </section>}
               {imported?.methodReview && canSubmit && <p className={s.context}>
                 Соблюдайте указанный в условии способ решения. Преподаватель может проверить алгоритм по вашему коду.
               </p>}

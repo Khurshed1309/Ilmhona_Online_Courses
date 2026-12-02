@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { readJson, RequestBodyTooLarge } from '@/lib/request-json';
 import bcrypt from 'bcryptjs';
 import { checkAuthLimit, isPublishedDemoPassword } from '@/lib/auth-limit';
 import { db } from '@/lib/db';
@@ -11,7 +12,16 @@ const INVALID_LOGIN = 'Неверный логин или пароль';
 export async function POST(req: Request) {
   try {
     if (!sessionsConfigured()) return NextResponse.json({ error: 'Вход временно недоступен' }, { status: 503 });
-    const { login, email, password } = (await req.json().catch(() => null)) ?? {};
+    let payload: unknown;
+    try {
+      payload = await readJson(req, 4096);
+    } catch (error) {
+      const status = error instanceof RequestBodyTooLarge ? 413 : 400;
+      return NextResponse.json({ error: 'Не удалось прочитать запрос.' }, { status });
+    }
+    const body = payload && typeof payload === 'object' && !Array.isArray(payload)
+      ? payload as Record<string, unknown> : {};
+    const { login, email, password } = body;
     // Old email is accepted only as an alias for an existing legacy account.
     const identifier = login ?? email;
     if (typeof identifier !== 'string' || !identifier.trim() || identifier.length > 254 ||

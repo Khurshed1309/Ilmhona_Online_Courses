@@ -18,7 +18,10 @@
   letter-spacing: 0.05em;
 }
 
-.search { max-width: 360px; margin-bottom: 16px; }
+.actions, .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.filters { margin-bottom: 16px; }
+.filters > label { display: grid; gap: 4px; font-size: .88rem; }
+.search { flex: 1 1 200px; max-width: 360px; }
 
 .student {
   display: flex;

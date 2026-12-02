@@ -7,8 +7,10 @@ import { ThemeProvider } from '@/components/ThemeProvider';
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, interactiveWidget: 'resizes-content' };
 
 export const metadata: Metadata = {
-  title: 'Ilmhona — практика программирования',
-  description: 'Практические задачи по Python с автоматической проверкой кода.',
+  metadataBase: new URL('https://ilmhona-courses.onrender.com'),
+  title: 'Ilmhona — практика Python',
+  openGraph: { siteName: 'Ilmhona', locale: 'ru_RU', type: 'website' },
+  description: 'Python с нуля. Учебные модули, редактор кода в браузере, автопроверка и личный прогресс.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
