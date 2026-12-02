@@ -4,6 +4,9 @@ set -eu
 # Reject a deployment with unusable auth before applying migrations or becoming live.
 node -e 'if (!require("./src/lib/session-secret.cjs").sessionSecret()) { console.error("Configure a private JWT_SECRET before starting Ilmhona"); process.exit(1); }'
 
-node node_modules/prisma/build/index.js db execute --schema prisma/schema.prisma --file prisma/sql/auth-rate-limit.sql
+# Render's database URL is the runtime connection. Prisma's CLI otherwise
+# prefers the optional directUrl, which may still be the image placeholder.
+DATABASE_URL_UNPOOLED="${DATABASE_URL:?Configure DATABASE_URL before starting Ilmhona}" \
+  node node_modules/prisma/build/index.js db execute --schema prisma/schema.prisma --file prisma/sql/auth-rate-limit.sql
 node prisma/seed-stepik.js --publish-study
 exec node node_modules/next/dist/bin/next start -H 0.0.0.0
