@@ -230,6 +230,32 @@ code, pre, kbd, .mono { font-family: var(--font-mono); }
   outline-offset: 2px;
 }
 
+.skip-link {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-start: 12px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 800;
+}
+
+.skip-link:not(:focus) {
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+  clip-path: inset(50%);
+}
+
+#main-content { scroll-margin-block-start: 60px; }
+
 /* ─── LAYOUT ─── */
 .page {
   width: 100%;

@@ -103,13 +103,15 @@ function CourseTree() {
 
   return (
     <div className={`page ${s.page}`} data-language={slug === CPP_COURSE ? 'cpp' : 'python'}>
-      <nav aria-label="Курсы" className={s.switcher}>
-        {catalog.map((item) => (
-          <Link key={item.slug} href={courseHref(item.slug)} aria-current={item.slug === slug ? 'page' : undefined}>
-            {item.title}
-          </Link>
-        ))}
-      </nav>
+      {catalog.some(item => item.slug !== slug) && (
+        <nav aria-label="Курсы" className={s.switcher}>
+          {catalog.map((item) => (
+            <Link key={item.slug} href={courseHref(item.slug)} aria-current={item.slug === slug ? 'page' : undefined}>
+              {item.title}
+            </Link>
+          ))}
+        </nav>
+      )}
       {loading ? <PageSkeleton label="Загрузка уроков" /> : !course ? <><p role="alert">Курс недоступен.</p><button className="btn btn-secondary" onClick={() => setAttempt(value => value + 1)}>Повторить</button></> : (
         <>
           <div className={s.heading}>

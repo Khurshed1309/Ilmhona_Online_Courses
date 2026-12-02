@@ -21,16 +21,16 @@
   background: var(--surface-raised); color: var(--text); border-bottom: 1px solid var(--border);
   position: relative; z-index: 5;
 }
-.back, .contents, .theme, .settings summary {
+.back, .contents, .theme {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  min-height: 40px; border-radius: 8px; padding: 0 9px; white-space: nowrap;
+  min-height: 44px; border-radius: 8px; padding: 0 9px; white-space: nowrap;
   font-size: .88rem; color: var(--text-muted); cursor: pointer;
   transition: background-color var(--motion-fast), color var(--motion-fast), scale var(--motion-fast);
 }
-.header :is(.back,.contents,.theme,.settings summary):hover { background: var(--primary-dim); color: var(--primary-accessible); }
-.header :is(.back,.contents,.theme,.settings summary):active { scale: .97; }
+.header :is(.back,.contents,.theme):hover { background: var(--primary-dim); color: var(--primary-accessible); }
+.header :is(.back,.contents,.theme):active { scale: .97; }
 .back svg, .contents svg { flex: none; }
-.wordmark { flex: none; text-decoration: none; }
+.wordmark { display: inline-flex; align-items: center; min-height: 44px; flex: none; text-decoration: none; }
 .lessonTitle {
   min-width: 0; padding-inline-start: 14px; border-inline-start: 1px solid var(--border);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -39,13 +39,7 @@
 .headerActions { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; flex: none; }
 .contents { border: 1px solid var(--border); font-weight: 600; }
 .contents[aria-expanded='true'] { background: var(--primary-dim); color: var(--primary-accessible); }
-.theme, .settings summary { min-width: 40px; }
-.settings { position: relative; }
-.settings summary { list-style: none; }
-.settings summary::-webkit-details-marker { display: none; }
-.settings div { position: absolute; inset: 100% 0 auto auto; min-width: 155px; padding: 5px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--text); }
-.settings div > a { display: block; padding: 9px; border-radius: 6px; font-size: .9rem; white-space: nowrap; }
-.settings div > a:hover { background: var(--surface-hover); }
+.theme { min-width: 44px; }
 
 .columns {
   min-width: 0; min-height: 0; display: grid;
@@ -299,7 +293,7 @@
   .header { height:52px; gap:4px; padding-inline:8px; }
   .headerActions { gap:2px; }
   .back span,.contents span { display:none; }
-  .back,.contents,.theme,.settings summary { width:44px; min-width:44px; min-height:44px; padding:0; gap:0; flex:none; }
+  .back,.contents,.theme { width:44px; min-width:44px; min-height:44px; padding:0; gap:0; flex:none; }
 }
 @media(max-height:550px) { .lessonBody[data-split] .banner { display:none; } }
 @media(prefers-reduced-motion:reduce) { .sequence :global(.btn):active:not(:disabled) { transform:none; } }
