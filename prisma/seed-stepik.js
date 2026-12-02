@@ -28,7 +28,7 @@ const liveSlug = 'python-lvl-0';
 const practiceSlug = 'python-practice';
 const stageSlug = 'python-stepik-58852-preview';
 const archiveSlug = 'python-ilmhona-archive';
-const importedTitle = '«Поколение Python»: курс для начинающих';
+const importedTitle = 'Python level 0';
 const types = {
   text: 'THEORY', code: 'CODE_PRACTICE', video: 'VIDEO', choice: 'STEPIK_CHOICE', string: 'STEPIK_STRING',
   number: 'STEPIK_NUMBER', matching: 'STEPIK_MATCHING', 'fill-blanks': 'STEPIK_FILL_BLANKS',
