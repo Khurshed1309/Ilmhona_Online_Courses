@@ -14,7 +14,7 @@ assert(databaseUrls.every(url => local.includes(url.hostname) && ['postgresql:',
 assert.equal(databaseUrls[0].host + databaseUrls[0].pathname, databaseUrls[1].host + databaseUrls[1].pathname);
 
 const db = new PrismaClient();
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.ILMHONA_TEST_CHROMIUM_PATH });
 const context = await browser.newContext({ viewport: { width: 1366, height: 900 }, reducedMotion: 'reduce' });
 const page = await context.newPage();
 page.setDefaultTimeout(15_000);
@@ -89,9 +89,16 @@ try {
   await visit('/');
   const publicCourse = page.locator('a[href="/student/course?course=python-practice"]');
   await publicCourse.waitFor();
+  const editorDemo = page.getByText('Пример вывода', { exact: true });
+  assert(await page.getByText('Привет, Амина!', { exact: true }).isVisible());
+  await editorDemo.click();
+  assert.equal(await page.getByText('Привет, Амина!', { exact: true }).isVisible(), false);
+  await page.getByText('Нужно ли устанавливать Python?', { exact: true }).click();
+  assert(await page.getByText('Редактор и консоль встроены в урок. Для обучения достаточно браузера.', { exact: true }).isVisible());
   assert.match(await publicCourse.innerText(), new RegExp(`\\b${python.lessonCount}\\s*урок`));
   const hiddenCourseLinks = page.locator('a[href="/student/course?course=cpp-for-beginners"], a[href="/student/course?course=python-lvl-0"]');
   assert.equal(await hiddenCourseLinks.count(), 0);
+  await visit('/');
   await page.keyboard.press('Tab');
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('href')), '#main-content');
   await page.keyboard.press('Enter');
@@ -247,6 +254,8 @@ try {
     await page.setViewportSize({ width, height: 844 });
     await visit('/student/dashboard');
     await page.getByRole('heading', { name: 'Мои курсы', exact: true }).waitFor();
+    await page.getByRole('heading', { name: 'Учебная активность', exact: true }).waitFor();
+    assert.equal(await page.getByRole('list', { name: 'Календарь активности' }).getByRole('listitem').count(), 28);
     const cards = page.locator('section[aria-labelledby="my-courses"] a[href^="/student/course?course="]');
     assert.deepEqual(await cards.evaluateAll(elements => elements.map(element => element.getAttribute('href'))),
       ['/student/course?course=python-practice']);
