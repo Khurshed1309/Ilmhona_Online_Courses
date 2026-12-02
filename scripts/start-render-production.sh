@@ -13,5 +13,11 @@ DATABASE_URL_UNPOOLED="$DATABASE_URL" \
 if [ "${ILMHONA_SINGLE_TEACHER:-}" = "1" ]; then
   node scripts/configure-single-teacher.cjs
 fi
+if [ -n "${ILMHONA_NEW_TEACHER_LOGIN:-}" ] || [ -n "${ILMHONA_NEW_TEACHER_PASSWORD:-}" ]; then
+  if ! node scripts/provision-teacher.cjs; then
+    echo "Teacher provisioning did not complete. See the message above." >&2
+  fi
+  unset ILMHONA_NEW_TEACHER_PASSWORD
+fi
 node prisma/seed-stepik.js --publish-study
 exec node node_modules/next/dist/bin/next start -H 0.0.0.0
