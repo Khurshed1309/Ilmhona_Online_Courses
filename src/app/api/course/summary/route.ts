@@ -62,7 +62,7 @@ export async function GET() {
         lessons: compactModules.flatMap(module => module.lessons.map(({ completedAt: _at, ...lesson }) => lesson)),
       };
     });
-    return NextResponse.json({ userId: user?.userId ?? null, name: user?.name ?? null, groupId: user?.groupId ?? null, courses }, { headers });
+    return NextResponse.json({ userId: user?.userId ?? null, name: user?.name ?? null, groupId: user?.groupId ?? null, role: user?.role ?? null, courses }, { headers });
   } catch {
     console.error('Course summary failed');
     return NextResponse.json({ error: 'Не удалось загрузить курсы' }, { status: 500, headers });

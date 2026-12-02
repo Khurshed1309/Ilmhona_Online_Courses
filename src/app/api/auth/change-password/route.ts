@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { readJson, RequestBodyTooLarge } from '@/lib/request-json';
 import bcrypt from 'bcryptjs';
 import { isPublishedDemoPassword } from '@/lib/auth-limit';
 import { db } from '@/lib/db';
@@ -9,8 +10,17 @@ import { admitLogin } from '@/lib/login-attempts';
 export async function POST(req: Request) {
   const session = await getCurrentUser();
   if (!session) return NextResponse.json({ error: 'Войдите в аккаунт.' }, { status: 401 });
-  const { currentPassword, newPassword } = (await req.json().catch(() => null)) ?? {};
-  if (typeof currentPassword !== 'string' || !currentPassword || Buffer.byteLength(currentPassword) > 72 || !validPassword(newPassword, session.role === 'TEACHER' ? 12 : 8) || currentPassword === newPassword) {
+  let payload: unknown;
+  try {
+    payload = await readJson(req, 4096);
+  } catch (error) {
+    const status = error instanceof RequestBodyTooLarge ? 413 : 400;
+    return NextResponse.json({ error: 'Не удалось прочитать запрос.' }, { status });
+  }
+  const body = payload && typeof payload === 'object' && !Array.isArray(payload)
+    ? payload as Record<string, unknown> : {};
+  const { currentPassword, newPassword } = body;
+  if (typeof currentPassword !== 'string' || !currentPassword || Buffer.byteLength(currentPassword) > 72 || typeof newPassword !== 'string' || !validPassword(newPassword, session.role === 'TEACHER' ? 12 : 8) || currentPassword === newPassword) {
     return NextResponse.json({ error: 'Укажите текущий и новый пароль (для ученика от 8 символов, для преподавателя от 12, до 72 байт). Они должны различаться.' }, { status: 400 });
   }
   try {

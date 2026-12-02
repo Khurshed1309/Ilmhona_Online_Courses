@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { readJson, RequestBodyTooLarge } from '@/lib/request-json';
 import bcrypt from 'bcryptjs';
 import { checkAuthLimit } from '@/lib/auth-limit';
 import { db } from '@/lib/db';
@@ -9,11 +10,20 @@ import { oldestGroupFirst } from '@/lib/teacher-scope';
 export async function POST(req: Request) {
   try {
     if (!sessionsConfigured()) return NextResponse.json({ error: 'Регистрация временно недоступна' }, { status: 503 });
-    const { name, login: rawLogin, password, role, inviteCode } = (await req.json().catch(() => null)) ?? {};
+    let payload: unknown;
+    try {
+      payload = await readJson(req, 4096);
+    } catch (error) {
+      const status = error instanceof RequestBodyTooLarge ? 413 : 400;
+      return NextResponse.json({ error: 'Не удалось прочитать запрос.' }, { status });
+    }
+    const body = payload && typeof payload === 'object' && !Array.isArray(payload)
+      ? payload as Record<string, unknown> : {};
+    const { name, login: rawLogin, password, role, inviteCode } = body;
     if (role !== undefined && role !== 'STUDENT') return NextResponse.json({ error: 'Доступ преподавателя не выдаётся при регистрации.' }, { status: 403 });
     if (inviteCode) return NextResponse.json({ error: 'Код группы больше не нужен. Обновите страницу регистрации.' }, { status: 400 });
     const login = normalizeLogin(rawLogin);
-    if (typeof name !== 'string' || !name.trim() || name.trim().length > 100 || !login || !validPassword(password)) {
+    if (typeof name !== 'string' || !name.trim() || name.trim().length > 100 || !login || typeof password !== 'string' || !validPassword(password)) {
       return NextResponse.json({ error: 'Укажите имя, логин (3–32 символа: латинские буквы, цифры, точка, дефис, подчёркивание) и пароль от 8 символов, до 72 байт.' }, { status: 400 });
     }
     const limited = await checkAuthLimit('register', login);

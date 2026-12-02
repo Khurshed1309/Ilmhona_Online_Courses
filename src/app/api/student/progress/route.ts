@@ -136,7 +136,7 @@ export async function GET() {
           : 0,
       weeklyProgress,
       study: combineStudyCounts(weeklyProgress.map(module => module.study)),
-      activity: { ...activity, goal: profile?.dailyStudyGoal ?? 3 },
+      activity: session.role === 'STUDENT' ? { ...activity, goal: profile?.dailyStudyGoal ?? 3 } : undefined,
       streak: activity.streak,
       lastWeek: activity.calendar.slice(-7).map(({ date, steps, submissions, today }) => ({
         date: date + 'T00:00:00.000Z', active: steps + submissions > 0, isToday: today,

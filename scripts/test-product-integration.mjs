@@ -27,6 +27,8 @@ const profile = { name: 'Учебный профиль', bio: 'Тестовый 
 
 try {
   assert.equal((await request('/api/student/activity')).status, 401);
+  assert.equal((await request('/api/auth/login', json('POST', { login: 'x'.repeat(5000) }))).status, 413);
+  assert.equal((await request('/api/auth/register', json('POST', { name: 'x'.repeat(5000) }))).status, 413);
   assert.equal((await request('/api/auth/logout', json('POST', {}, null, { Origin: 'https://outside.invalid' }))).status, 403);
   assert.equal((await request('/api/auth/logout', json('POST', {}, null, { 'Sec-Fetch-Site': 'cross-site' }))).status, 403);
   assert.equal((await request('/')).headers.get('x-content-type-options'), 'nosniff');
