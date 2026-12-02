@@ -28,31 +28,4 @@
 .switch a { color: var(--primary-accessible); font-weight: 600; text-decoration: none; }
 .switch a:hover { text-decoration: underline; }
 
-.demo { padding: 18px 20px; }
-.demo > p { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; font-size: 13.5px; font-weight: 700; color: var(--text-muted); }
-.demoRow + .demoRow { margin-top: 6px; }
-.demoStudent :global(.avatar), .demoTeacher :global(.avatar) { border-radius: var(--radius-sm); }
-.demoRow {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px;
-  margin: 0;
-  border: none;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.demoRow:hover { background: var(--surface-hover); }
-.demoRow span:nth-child(2) { display: flex; flex-direction: column; line-height: 1.3; flex: 1; min-width: 0; }
-.demoRow b { font-size: 14.5px; font-weight: 600; }
-.demoRow small { font-size: 13px; color: var(--text-3); font-family: var(--font-mono); }
-.demoRow svg { width: 16px; height: 16px; color: var(--text-3); }
-
-.roleLabel { font-size: 13.5px; font-weight: 600; }
 .box { animation: motion-enter var(--motion-normal) var(--motion-ease); }
-.demoRow { transition: background-color var(--motion-fast), color var(--motion-fast); }

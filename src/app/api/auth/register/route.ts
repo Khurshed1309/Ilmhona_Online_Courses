@@ -1,4 +1,3 @@
-import { randomBytes } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { db } from '@/lib/db';
@@ -10,16 +9,21 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Регистрация временно недоступна' }, { status: 503 });
     }
     const { name, email, password, role = 'STUDENT', inviteCode } = (await req.json().catch(() => null)) ?? {};
+    if (role !== 'STUDENT') {
+      return NextResponse.json(
+        { error: 'Самостоятельная регистрация доступна только ученикам' },
+        { status: 403 }
+      );
+    }
     if (typeof name !== 'string' || !name.trim() || name.trim().length > 100
       || typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
       || typeof password !== 'string' || password.length < 8 || Buffer.byteLength(password) > 72
-      || (role !== 'STUDENT' && role !== 'TEACHER')
       || (inviteCode !== undefined && (typeof inviteCode !== 'string' || inviteCode.length > 80))) {
       return NextResponse.json({ error: 'Укажите имя, действительный email и пароль (от 8 символов, до 72 байт)' }, { status: 400 });
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-    const invite = role === 'STUDENT' && inviteCode?.trim() ? inviteCode.trim().toUpperCase() : null;
+    const invite = inviteCode?.trim() ? inviteCode.trim().toUpperCase() : null;
     const group = invite ? await db.group.findUnique({
       where: { code: invite },
       select: { id: true, code: true },
@@ -29,35 +33,23 @@ export async function POST(req: Request) {
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
-    const user = await db.$transaction(async (tx) => {
-      const registered = await tx.user.create({
-        data: {
-          name: name.trim(),
-          email: normalizedEmail,
-          passwordHash,
-          role,
-          groupId: group?.id ?? null,
-          groupCode: group?.code ?? null,
-        },
-        include: { group: true },
-      });
-      if (role === 'TEACHER') {
-        await tx.group.create({
-          data: {
-            name: `Группа ${registered.name}`,
-            code: 'GRP-' + randomBytes(8).toString('hex').toUpperCase(),
-            teacherId: registered.id,
-          },
-        });
-      }
-      return registered;
+    const user = await db.user.create({
+      data: {
+        name: name.trim(),
+        email: normalizedEmail,
+        passwordHash,
+        role: 'STUDENT',
+        groupId: group?.id ?? null,
+        groupCode: group?.code ?? null,
+      },
+      include: { group: true },
     });
 
-    const token = signToken({ userId: user.id, email: user.email, name: user.name, role, groupId: user.groupId });
+    const token = signToken({ userId: user.id, email: user.email, name: user.name, role: 'STUDENT', groupId: user.groupId });
     const response = NextResponse.json({
       success: true,
       user: {
-        id: user.id, email: user.email, name: user.name, role,
+        id: user.id, email: user.email, name: user.name, role: 'STUDENT',
         group: user.group ? { id: user.group.id, name: user.group.name, code: user.group.code } : null,
       },
     });

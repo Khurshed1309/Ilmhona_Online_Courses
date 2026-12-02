@@ -82,6 +82,16 @@ try {
     assert(catalog.courses.some(course => course.slug === slug), 'Existing course remains available: ' + slug);
   }
 
+  await visit('/login?demo=teacher');
+  await page.getByRole('heading', { name: 'Вход' }).waitFor();
+  assert.equal(await page.getByRole('textbox', { name: 'Электронная почта' }).inputValue(), '');
+  assert.equal(await page.getByText('Быстрый вход для проверки').count(), 0);
+
+  await visit('/register');
+  await page.getByRole('heading', { name: 'Регистрация' }).waitFor();
+  assert.equal(await page.getByRole('button', { name: 'Преподаватель' }).count(), 0);
+  await page.getByLabel('Код группы (необязательно)').waitFor();
+
   await visit('/');
   const publicCourse = page.locator('a[href="/student/course?course=python-practice"]');
   await publicCourse.waitFor();

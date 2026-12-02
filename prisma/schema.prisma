@@ -219,3 +219,11 @@ model Feedback {
   text         String
   createdAt    DateTime   @default(now())
 }
+
+model LoginAttempt {
+  key       String   @id
+  attempts  Int
+  expiresAt DateTime @db.Timestamptz(3)
+
+  @@index([expiresAt])
+}

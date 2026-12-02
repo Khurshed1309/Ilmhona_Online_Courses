@@ -1,9 +1,19 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
+import { reserveLoginAttempt } from '@/lib/login-attempts';
 import { db } from '@/lib/db';
 import { signToken, AUTH_COOKIE_NAME, isUserRole, sessionsConfigured } from '@/lib/auth';
 
 const INVALID_LOGIN = 'Неверный email или пароль';
+// Maintain bcrypt's work for unknown accounts so their response timing is similar.
+const DUMMY_PASSWORD_HASH = '$2a$10$7YFHsMVheWkBN90CoS6jZ.jJh3NWPhJba0v.jwdBn957CQP7u4jgK';
+const LEGACY_FIXTURE_PASSWORDS = new Map([
+  ['teacher@cpp-edu.ru', 'teacher123'],
+  ['dmitry@cpp-edu.ru', 'student123'],
+  ['elena@cpp-edu.ru', 'student123'],
+  ['maxim@cpp-edu.ru', 'student123'],
+  ['anna@cpp-edu.ru', 'student123'],
+]);
 
 export async function POST(req: Request) {
   try {
@@ -20,24 +30,35 @@ export async function POST(req: Request) {
       );
     }
 
-    const user = await db.user.findUnique({
-      where: { email: email.toLowerCase().trim() },
-      include: { group: true },
-    });
-
-    if (!user || !isUserRole(user.role)) {
+    const normalizedEmail = email.trim().toLowerCase();
+    let retryAfter: number;
+    try {
+      retryAfter = await reserveLoginAttempt(normalizedEmail);
+    } catch {
+      console.error('Login attempt limiter unavailable');
+      return NextResponse.json({ error: 'Вход временно недоступен. Попробуйте позже' }, { status: 503 });
+    }
+    if (retryAfter > 0) {
       return NextResponse.json(
-        { error: INVALID_LOGIN },
-        { status: 401 }
+        { error: 'Слишком много попыток входа. Повторите позже' },
+        { status: 429, headers: { 'Retry-After': String(retryAfter) } }
       );
     }
 
-    const isMatch = await bcrypt.compare(password, user.passwordHash);
-    if (!isMatch) {
-      return NextResponse.json(
-        { error: INVALID_LOGIN },
-        { status: 401 }
-      );
+    const user = await db.user.findUnique({
+      where: { email: normalizedEmail },
+      include: { group: true },
+    });
+
+    const isMatch = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_PASSWORD_HASH);
+    if (!user || !isUserRole(user.role) || !isMatch) {
+      return NextResponse.json({ error: INVALID_LOGIN }, { status: 401 });
+    }
+
+    const legacyPassword = LEGACY_FIXTURE_PASSWORDS.get(normalizedEmail);
+    if (process.env.NODE_ENV === 'production' && legacyPassword
+      && await bcrypt.compare(legacyPassword, user.passwordHash)) {
+      return NextResponse.json({ error: INVALID_LOGIN }, { status: 401 });
     }
 
     const token = signToken({
@@ -70,8 +91,8 @@ export async function POST(req: Request) {
     });
 
     return response;
-  } catch (error) {
-    console.error('Login failed', error);
+  } catch {
+    console.error('Login failed');
     return NextResponse.json(
       { error: 'Не удалось войти' },
       { status: 500 }
