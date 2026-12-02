@@ -6,18 +6,26 @@ import { studyPercent, type StudyCounts } from '@/lib/study-metrics';
 import PageSkeleton from '@/components/PageSkeleton';
 import LoadError from '@/components/LoadError';
 import { useState, useEffect, useRef } from 'react';
-import { KeyRound, Lock, LockOpen, Search, UserPlus, X } from 'lucide-react';
+import { Download, KeyRound, Lock, LockOpen, Search, UserPlus, X } from 'lucide-react';
 import ModalDialog from '@/components/ModalDialog';
 import StudentDetailModal from '@/components/StudentDetailModal';
 import { initials } from '@/lib/format';
 import s from './students.module.css';
 
+type Student = {
+  id: string; name: string; login: string; isBlocked: boolean;
+  study: StudyCounts; completedLessons: number; totalLessons: number;
+  progressPercent: number; acceptedSubmissions: number; totalSubmissions: number;
+};
+
 export default function TeacherStudentsPage() {
-  const [students, setStudents] = useState<any[]>([]);
-  const [group, setGroup] = useState<any>(null);
+  const [students, setStudents] = useState<Student[]>([]);
+  const [group, setGroup] = useState<{ id: string; name: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [listError, setListError] = useState('');
   const adding = useRef(false);
+  const [accountFilter, setAccountFilter] = useState('all');
+  const [order, setOrder] = useState('name');
   const [search, setSearch] = useState('');
   const [accountBusy, setAccountBusy] = useState<string | null>(null);
   const [reset, setReset] = useState<{ name: string; password: string } | null>(null);
@@ -85,7 +93,7 @@ export default function TeacherStudentsPage() {
     }
   };
 
-  const updateAccount = async (student: any, action: 'block' | 'unblock' | 'reset-password') => {
+  const updateAccount = async (student: Student, action: 'block' | 'unblock' | 'reset-password') => {
     if (accountBusy) return;
     const question = action === 'block' ? 'Заблокировать аккаунт' : action === 'unblock' ? 'Разблокировать аккаунт' : 'Сбросить пароль';
     if (!confirm(question + ' ученика ' + student.name + '? Учебный прогресс сохранится.')) return;
@@ -102,9 +110,13 @@ export default function TeacherStudentsPage() {
     finally { setAccountBusy(null); }
   };
 
-  const filtered = students.filter(
-    (st) => st.name.toLowerCase().includes(search.toLowerCase()) || (st.login ?? '').toLowerCase().includes(search.toLowerCase())
-  );
+  const term = search.trim().toLocaleLowerCase('ru');
+  const filtered = students.filter(student => {
+    const matchesAccount = accountFilter === 'all' || (accountFilter === 'blocked') === student.isBlocked;
+    return matchesAccount && (student.name.toLocaleLowerCase('ru').includes(term) || student.login.toLowerCase().includes(term));
+  }).sort((left, right) =>
+    (order === 'progress' ? right.progressPercent - left.progressPercent : 0) || left.name.localeCompare(right.name, 'ru'));
+
 
   return (
     <div className="page">
@@ -113,15 +125,28 @@ export default function TeacherStudentsPage() {
           <h1 className="h1">Студенты</h1>
           <p>{students.length} учеников · самостоятельная регистрация</p>
         </div>
-        <button onClick={() => { setAddError(null); setIsAddOpen(true); }} disabled={!group} className="btn btn-primary">
-          <UserPlus /> Добавить студента
-        </button>
+        <div className={s.actions}>
+          {!loading && !listError && students.length > 0 && <a href="/api/teacher/students?format=csv" className="btn btn-secondary">
+            <Download aria-hidden /> Скачать отчёт CSV
+          </a>}
+          <button onClick={() => { setAddError(null); setIsAddOpen(true); }} disabled={!group} className="btn btn-primary">
+            <UserPlus /> Добавить студента
+          </button>
+        </div>
       </div>
 
       {addError && !isAddOpen && <p className="alert alert-danger" role="alert">{addError}</p>}
-      <div className={`input-icon ${s.search}`}>
-        <Search />
-        <input className="input" type="text" placeholder="Поиск по имени или логину" aria-label="Поиск по имени или логину" value={search} onChange={(e) => setSearch(e.target.value)} />
+      <div className={s.filters}>
+        <div className={`input-icon ${s.search}`}>
+          <Search />
+          <input className="input" type="text" placeholder="Поиск по имени или логину" aria-label="Поиск по имени или логину" value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
+        <label><span>Аккаунты</span><select className="input" value={accountFilter} onChange={event => setAccountFilter(event.target.value)}>
+          <option value="all">Все</option><option value="active">Активные</option><option value="blocked">Заблокированные</option>
+        </select></label>
+        <label><span>Сортировка</span><select className="input" value={order} onChange={event => setOrder(event.target.value)}>
+          <option value="name">По имени</option><option value="progress">По прогрессу</option>
+        </select></label>
       </div>
 
       <div className="card table-wrap" role="region" aria-label="Список студентов" tabIndex={0}>

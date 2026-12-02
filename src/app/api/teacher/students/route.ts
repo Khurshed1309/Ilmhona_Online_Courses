@@ -4,28 +4,28 @@ import { db } from '@/lib/db';
 import { activeLessonStep, countsTowardLesson, progressStepSelect, measureStudy, summarizeLessonProgress } from '@/lib/lesson-steps';
 import bcrypt from 'bcryptjs';
 import { normalizeLogin, validPassword } from '@/lib/account-login.cjs';
-import { oldestGroupFirst } from '@/lib/teacher-scope';
+import { oldestGroupFirst, studentsOf } from '@/lib/teacher-scope';
+import { toCsv } from '@/lib/csv';
 import { publishedCourseWhere, publishedSubmissionWhere } from '@/lib/published-study';
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const user = await getCurrentUser();
     if (!user || user.role !== 'TEACHER') {
       return NextResponse.json({ error: 'Доступ запрещен' }, { status: 403 });
     }
 
-    const groups = await db.group.findMany({
+    const lesson = { module: { course: publishedCourseWhere } };
+    const [groups, lessons, submissionCounts] = await Promise.all([db.group.findMany({
       where: { teacherId: user.userId },
       orderBy: oldestGroupFirst,
       include: {
         students: {
           where: { role: 'STUDENT' },
           orderBy: { name: 'asc' },
-          include: {
-            submissions: {
-              where: publishedSubmissionWhere,
-              select: { id: true, status: true, score: true, createdAt: true },
-            },
+          select: {
+            id: true, name: true, login: true, email: true, isBlocked: true,
+            avatar: true, bio: true, createdAt: true,
             lessonProgress: {
               where: { isCompleted: true, lesson: { module: { course: publishedCourseWhere } } },
               select: { lessonId: true },
@@ -37,12 +37,20 @@ export async function GET() {
           },
         },
       },
-    });
-
-    const lesson = { module: { course: publishedCourseWhere } };
-    const lessons = await db.lesson.findMany({
+    }), db.lesson.findMany({
       where: lesson, select: { id: true, steps: { where: activeLessonStep, select: progressStepSelect } },
-    });
+    }), db.submission.groupBy({
+      by: ['studentId', 'status'],
+      where: { student: studentsOf(user.userId), ...publishedSubmissionWhere },
+      _count: { _all: true },
+    })]);
+    const countsByStudent = new Map<string, { total: number; accepted: number }>();
+    for (const row of submissionCounts) {
+      const counts = countsByStudent.get(row.studentId) ?? { total: 0, accepted: 0 };
+      counts.total += row._count._all;
+      if (row.status === 'ACCEPTED') counts.accepted = row._count._all;
+      countsByStudent.set(row.studentId, counts);
+    }
     const available = lessons.map(item => ({ id: item.id, steps: item.steps.filter(countsTowardLesson) }))
       .filter(item => item.steps.length > 0);
     const totalLessons = available.length;
@@ -64,7 +72,7 @@ export async function GET() {
       const progressPercent = totalCourseSteps > 0
         ? Math.round((completedSteps / totalCourseSteps) * 100)
         : totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
-      const acceptedSubmissions = s.submissions.filter((sub) => sub.status === 'ACCEPTED').length;
+      const counts = countsByStudent.get(s.id);
 
       return {
         id: s.id,
@@ -80,10 +88,25 @@ export async function GET() {
         totalLessons,
         completedSteps,
         totalSteps: totalCourseSteps,
-        totalSubmissions: s.submissions.length,
-        acceptedSubmissions,
+        totalSubmissions: counts?.total ?? 0,
+        acceptedSubmissions: counts?.accepted ?? 0,
       };
     });
+
+    if (new URL(request.url).searchParams.get('format') === 'csv') {
+      const rows = [
+        ['Студент', 'Статус аккаунта', 'Прогресс (%)', 'Пройдено уроков', 'Принято решений', 'Всего отправок'],
+        ...students.map(student => [
+          student.name, student.isBlocked ? 'Заблокирован' : 'Активен',
+          student.progressPercent, student.completedLessons, student.acceptedSubmissions, student.totalSubmissions,
+        ]),
+      ];
+      return new Response(toCsv(rows), { headers: {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': 'attachment; filename="ilmhona-student-progress.csv"',
+        'Cache-Control': 'private, no-store',
+      } });
+    }
 
     return NextResponse.json({
       group: group ? { id: group.id, name: 'Ученики Ilmhona' } : null,
