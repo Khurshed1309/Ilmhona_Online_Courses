@@ -305,3 +305,13 @@
 .hints details { padding-inline: 12px; margin-block: 5px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
 .hints summary { padding-block: 9px; cursor: pointer; font-weight: 750; }
 .hints p { margin: 0 0 12px; color: var(--text-muted); }
+
+.examClock {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 5px 10px; border-radius: 8px; background: var(--warning-dim);
+  color: var(--text); font-size: .86rem; font-weight: 700; white-space: nowrap;
+}
+@media (max-width: 590px) {
+  .header[data-timed] { height: auto; min-height: 52px; flex-wrap: wrap; padding-block: 4px 7px; }
+  .examClock { order: 3; flex: 1 0 100%; }
+}

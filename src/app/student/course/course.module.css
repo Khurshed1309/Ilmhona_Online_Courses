@@ -23,8 +23,6 @@
 .module h2 button small { color: var(--text-3); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .module h2 button svg { color: var(--text-3); }
 .module h2 button[aria-expanded='true'] svg { transform: rotate(180deg); }
-.module[data-current] h2 button { background: var(--primary-dim); border-inline-start-color: var(--primary); }
-.module h2 .current { margin-inline-start: 8px; color: var(--primary-accessible); font-weight: 500; }
 .module ul { margin: 0; padding: 0; list-style: none; }
 .module a {
   display: flex; min-height: 45px; gap: 10px; justify-content: space-between; align-items: center;
@@ -33,11 +31,9 @@
 }
 .module a strong { font-weight: 530; }
 .lessonStatus { display: grid; place-items: center; min-width: 40px; color: var(--text-muted); font-size: 12px; white-space: nowrap; }
-.module a:has(.lessonStatus :global(.lucide-check)) .lessonStatus { color: var(--success); }
 @media (max-width: 500px) {
   .search { width: 100%; }
   .search input { width: 100%; height: 42px; }
-  .module h2 .current { display: block; margin-inline-start: 0; }
   .module a { padding-inline-start: 18px; }
 }
 
@@ -64,14 +60,20 @@
 .tools h2 { margin: 0; font: 820 1.25rem/1.25 var(--font-display); }
 .modules { display: grid; gap: 13px; }
 .module,.module:first-child {
-  --chapter: var(--python); --chapter-wash: var(--python-wash);
+  --chapter: var(--text-muted); --chapter-wash: var(--surface-2);
   border: 1px solid var(--border); border-radius: 19px; background: var(--surface); box-shadow: var(--shadow-sm);
 }
-.module:nth-child(3n + 2) { --chapter: var(--cpp); --chapter-wash: var(--cpp-wash); }
-.module:nth-child(3n), .module[data-final] { --chapter: var(--route-third); --chapter-wash: var(--route-third-wash); }
-.module[data-complete] { --chapter: var(--success); --chapter-wash: var(--success-dim); }
-.module h2 button, .module[data-current] h2 button { grid-template-columns: auto minmax(0,1fr) auto; min-height: 70px; border: 0; gap: 13px; padding: 12px 15px; border-radius: 18px; }
-.module h2 button:hover:not(:disabled), .module[data-current] h2 button { background: var(--chapter-wash); }
+.module[data-state='done'] { --chapter: var(--success); --chapter-wash: var(--success-dim); }
+.module[data-state='current'] { --chapter: var(--primary-accessible); --chapter-wash: var(--primary-dim); }
+.module[data-state='started'] { --chapter: var(--primary-accessible); }
+.module[data-state='expired'] { --chapter: var(--route-third); --chapter-wash: var(--route-third-wash); }
+.module:is([data-state='done'], [data-state='current'], [data-state='expired']) {
+  border-inline-start: 3px solid var(--chapter);
+}
+.module:is([data-state='done'], [data-state='current'], [data-state='expired']) h2 button { background: var(--chapter-wash); }
+.progressLabel { color: var(--chapter); font-weight: 750; }
+.module h2 button { grid-template-columns: auto minmax(0,1fr) auto; min-height: 70px; border: 0; gap: 13px; padding: 12px 15px; border-radius: 18px; }
+.module h2 button:hover:not(:disabled) { background: var(--surface-hover); }
 .module h2 button svg { color: inherit; }
 .module h2 button[aria-expanded='true'] > svg:last-child { transform: rotate(180deg); }
 .chapterIcon,.lessonIcon { display: grid; place-items: center; flex: none; color: var(--chapter); background: var(--chapter-wash); border-radius: 13px; width: 44px; height: 44px; }
@@ -80,16 +82,17 @@
 .chapterName small { margin-top: 4px; font: 600 .75rem/1.3 var(--font-sans); }
 .chapterName progress { width: min(95%,160px); height: 4px; margin-top: 6px; }
 .chapterName progress::-webkit-progress-value { background: var(--chapter); }
-.module ul { padding: 5px 10px 10px; }
+.module ul { display: grid; gap: 4px; padding: 5px 10px 10px; }
 .module a { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 9px; min-height: 45px; border: 0; border-radius: 10px; padding: 5px 8px; }
-.module a[data-state='done'] .lessonStatus { color: var(--success); }
-.module a[data-state='current'] { background: var(--primary-dim); color: var(--primary-accessible); }
+.module a[data-state='done'] { --chapter: var(--success); --chapter-wash: var(--success-dim); background: var(--success-dim); }
+.module a[data-state='done'] .lessonStatus { color: var(--success); font-weight: 700; }
+.module a[data-state='expired'] .lessonStatus { color: var(--route-third); }
 .module a[data-state='started'] .lessonStatus { color: var(--primary-accessible); font-weight: 750; }
 .module a[data-state='unavailable'] .lessonIcon { color: var(--text-muted); background: var(--surface-2); }
 .lessonIcon { width: 32px; height: 32px; border-radius: 8px; }
 .lessonStatus { justify-self: end; }
 @media(max-width: 500px) {
-  .chapterName small { white-space: normal !important; }
+  .chapterName small { white-space: normal; }
   .module h2 button { gap: 9px; padding-inline: 10px; }
   .chapterIcon { width: 36px; height: 36px; }
 }

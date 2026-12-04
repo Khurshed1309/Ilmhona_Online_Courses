@@ -91,6 +91,9 @@ async function auditRoutes(origin, revision) {
   const base = new URL(origin);
   assert(['localhost', '127.0.0.1'].includes(base.hostname), 'Route audit for the isolated local installation');
   let count = 0;
+  const examModules = new Set(revision.modules.filter(module => module.description === 'Проверочная работа').map(module => module.id));
+  const examLessons = new Set(revision.lessons.filter(lesson => examModules.has(lesson.moduleId)).map(lesson => lesson.id));
+  assert.equal(examModules.size, 6);
   for (const lesson of revision.lessons.filter(lesson => lesson.orderIndex >= 0)) {
     const href = lessonHref(lesson.id);
     const old = await fetch(new URL('/student/lesson/' + lesson.id + '?step=2', base), { redirect: 'manual' });
@@ -99,8 +102,14 @@ async function auditRoutes(origin, revision) {
     assert.equal(new URL(old.headers.get('location'), base).search, '?step=2');
     await old.body?.cancel();
     const response = await fetch(new URL(href.replace('/student/', '/api/course/'), base));
+    const { lesson: live, exam } = await response.json();
+    if (examLessons.has(lesson.id)) {
+      assert.equal(response.status, 401, href);
+      assert.equal(live, undefined);
+      assert.equal(exam.state, 'sign_in');
+      continue;
+    }
     assert.equal(response.status, 200, href);
-    const { lesson: live } = await response.json();
     assert.equal(live.id, lesson.id);
     assert(!hasBrand(live.title) && !hasBrand(live.description));
     for (const step of live.steps) {
@@ -109,7 +118,7 @@ async function auditRoutes(origin, revision) {
       count++;
     }
   }
-  assert.equal(count, 967);
+  assert.equal(count, revision.steps.filter(step => step.orderIndex >= 0 && !examLessons.has(step.lessonId)).length);
   for (const lesson of revision.lessons.filter(row => row.orderIndex < 0)) {
     const response = await fetch(new URL(lessonHref(lesson.id).replace('/student/', '/api/course/'), base));
     assert.equal(response.status, 404, 'Archived introduction must not be accessible');

@@ -8,6 +8,7 @@ import { db } from '@/lib/db';
 import { activeLessonStep, countsTowardLesson, summarizeTrackedLesson, trackedProgressStepSelect } from '@/lib/lesson-steps';
 import { readQuiz } from '@/lib/quizzes';
 import { courseLanguage } from '@/lib/courses';
+import { getExamInfo } from '@/lib/exam-store';
 
 export async function GET(
   req: Request,
@@ -34,6 +35,16 @@ export async function GET(
 
     if (!lesson) {
       return NextResponse.json({ error: 'Урок не найден' }, { status: 404 });
+    }
+
+    const exam = await getExamInfo(lesson.module, user);
+    if (exam && exam.state !== 'active' && exam.state !== 'review') {
+      return NextResponse.json({
+        exam,
+        title: lesson.module.title,
+        courseSlug: lesson.module.course.slug,
+        weekNumber: lesson.module.weekNumber,
+      }, { status: exam.state === 'sign_in' ? 401 : 423, headers: { 'Cache-Control': 'private, no-store' } });
     }
 
     // Fetch all course modules and lessons for left navigation sidebar
@@ -138,6 +149,7 @@ export async function GET(
         orderIndex: lesson.orderIndex,
         courseSlug: lesson.module.course.slug,
         courseTitle: lesson.module.course.title,
+        exam,
         draftOwner: user?.userId,
         historicalProgress,
         language: courseLanguage(lesson.module.course.slug),
@@ -160,7 +172,7 @@ export async function GET(
             : 0,
         modules: allModules,
       },
-    });
+    }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch {
     return NextResponse.json(
       { error: 'Не удалось загрузить урок.' },

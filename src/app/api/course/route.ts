@@ -1,3 +1,4 @@
+import { examInfo, isTimedExam } from '@/lib/exam';
 import { listedCourseWhere, publishedCourseWhere } from '@/lib/published-study';
 import { combineStudyCounts } from '@/lib/study-metrics';
 import { NextResponse } from 'next/server';
@@ -24,6 +25,8 @@ export async function GET(req: Request) {
         modules: {
           orderBy: { orderIndex: 'asc' },
           include: {
+            examAttempts: user?.role === 'STUDENT'
+              ? { where: { studentId: user.userId }, select: { expiresAt: true } } : false,
             lessons: {
             where: { orderIndex: { gte: 0 } },
               orderBy: { orderIndex: 'asc' },
@@ -51,15 +54,16 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: 'Курс не найден', courses }, { status: 404 });
     }
 
-    // Format response with lesson completion info
-    const formattedModules = course.modules.map((mod) => ({
-      id: mod.id,
-      weekNumber: mod.weekNumber,
-      title: mod.title,
-      description: mod.description,
-      lessons: mod.lessons.map((les) => {
+    const recent = user ? await db.stepProgress.findFirst({
+      where: { studentId: user.userId, step: { orderIndex: { gte: 0 }, lesson: { orderIndex: { gte: 0 }, module: { courseId: course.id } } } },
+      orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+      select: { step: { select: { lessonId: true } } },
+    }) : null;
+    const now = new Date();
+    const formattedModules = course.modules.map(mod => {
+      const timed = isTimedExam(mod);
+      const lessons = mod.lessons.map(les => {
         const progress = summarizeTrackedLesson(les.steps, les.progress?.[0]?.isCompleted);
-
         return {
           id: les.id,
           title: les.title,
@@ -68,10 +72,14 @@ export async function GET(req: Request) {
           stepsCount: les.steps.length,
           completedAt: progress.isCompleted ? les.progress?.[0]?.completedAt ?? null : null,
           ...progress,
-          steps: les.steps.map(({ id, stepType, title, maxScore }) => ({ id, stepType, title, maxScore })),
+          steps: timed ? [] : les.steps.map(({ id, stepType, title, maxScore }) => ({ id, stepType, title, maxScore })),
         };
-      }),
-    }));
+      });
+      const eligible = lessons.filter(lesson => lesson.totalSteps > 0);
+      const exam = timed ? examInfo(mod.id, user?.role, mod.examAttempts?.[0]?.expiresAt ?? null,
+        eligible.length > 0 && eligible.every(lesson => lesson.isCompleted), now) : null;
+      return { id: mod.id, weekNumber: mod.weekNumber, title: mod.title, description: mod.description, lessons, exam };
+    });
 
     // Calculate total stats
     let totalLessons = 0;
@@ -97,13 +105,14 @@ export async function GET(req: Request) {
         level: course.level,
         duration: course.duration,
         totalPercent,
+        lastProgressLessonId: recent?.step.lessonId ?? null,
         study: combineStudyCounts(formattedModules.flatMap(module => module.lessons.map(lesson => lesson.study))),
         totalLessons,
         catalogLessonCount: formattedModules.reduce((sum, mod) => sum + mod.lessons.length, 0),
         completedLessons,
         modules: formattedModules,
       },
-    });
+    }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch {
     return NextResponse.json(
       { error: 'Не удалось загрузить курс.' },

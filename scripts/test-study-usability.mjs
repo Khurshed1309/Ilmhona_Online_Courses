@@ -4,6 +4,8 @@ import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { PrismaClient } from '@prisma/client';
 import { chromium } from 'playwright';
+import { EXAM_DURATION_MS } from '../src/lib/exam.ts';
+import lessonAddress from '../src/lib/lesson-address.cjs';
 
 const origin = new URL(process.env.STEP_PROGRESS_TEST_ORIGIN ?? 'http://127.0.0.1:3100');
 const local = ['localhost', '127.0.0.1'];
@@ -291,6 +293,47 @@ try {
   } finally {
     await mobile.close();
   }
+  const coursePath = '/student/course?course=python-practice';
+  const intro = await db.module.findFirstOrThrow({
+    where: { courseId: 'stepik-58852-course', weekNumber: 1 },
+    include: { lessons: { where: { orderIndex: { gte: 0 } }, include: { steps: { where: { orderIndex: { gte: 0 } } } } } },
+  });
+  await db.stepProgress.createMany({ data: intro.lessons.flatMap(lesson => lesson.steps).map(step => ({
+    studentId: user.id, stepId: step.id, isCompleted: true, score: step.maxScore,
+  })), skipDuplicates: true });
+  await visit(coursePath);
+  await page.locator('#week-1[data-state="done"]').getByText('Пройден', { exact: true }).first().waitFor();
+  await page.locator('#week-4[data-state="current"]').getByText('Текущий раздел', { exact: true }).waitFor();
+  assert.notEqual(await page.locator('#week-1 h2 button').evaluate(el => getComputedStyle(el).backgroundColor),
+    await page.locator('#week-4 h2 button').evaluate(el => getComputedStyle(el).backgroundColor));
+
+  const final = await db.module.findFirstOrThrow({
+    where: { courseId: 'stepik-58852-course', weekNumber: 3, description: 'Проверочная работа' },
+    include: { lessons: { where: { orderIndex: { gte: 0 } }, orderBy: { orderIndex: 'asc' } } },
+  });
+  await visit(lessonAddress.lessonHref(final.lessons[0].id));
+  const startFinal = page.getByRole('button', { name: 'Начать итоговую работу', exact: true });
+  await startFinal.waitFor();
+  await startFinal.click();
+  const clock = page.getByRole('timer', { name: 'До окончания итоговой работы' });
+  await clock.waitFor();
+  assert.match((await clock.textContent()) ?? '', /^(04:00:00|03:59:[0-5]\d)$/);
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+  const attemptKey = { studentId_moduleId: { studentId: user.id, moduleId: final.id } };
+  const original = await db.examAttempt.findUniqueOrThrow({ where: attemptKey });
+  await visit(lessonAddress.lessonHref(final.lessons[1].id));
+  await clock.waitFor();
+  assert.deepEqual(await db.examAttempt.findUniqueOrThrow({ where: attemptKey }), original);
+
+  const deadline = new Date(Date.now() + 3500);
+  await db.examAttempt.update({ where: attemptKey,
+    data: { startedAt: new Date(deadline.getTime() - EXAM_DURATION_MS), expiresAt: deadline } });
+  await page.reload();
+  await clock.waitFor();
+  await page.getByText(/Время вышло. Попытка закрыта/).waitFor();
+  assert.equal(await startFinal.count(), 0);
+  await visit(coursePath);
+  await page.locator('#week-3[data-state="expired"]').getByText(/Время вышло/).waitFor();
   assert.deepEqual(errors, []);
   console.log('Study usability passed: guest handoff, versioned drafts, stale results, fullscreen, navigation, catalog and narrow layouts.');
 } catch (error) {
