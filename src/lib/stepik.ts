@@ -11,7 +11,7 @@ export type StepikInteraction =
 export interface StepikData {
   sourceId: number;
   kind: StepikKind;
-  grading: 'verified' | 'unavailable';
+  grading: 'verified' | 'examples' | 'unavailable';
   video: string | null;
   gradingOrigin?: 'ilmhona' | 'stepik' | null;
   materialOrigin?: 'ilmhona' | null;
@@ -31,13 +31,13 @@ export const stepikLabels: Record<string, string> = {
   STEPIK_SORTING: 'Сортировка', STEPIK_TABLE: 'Таблица',
 };
 
-export const isStepikStep = (id: string) => /^stepik-58852-step-\d+$/.test(id);
+export const isStepikStep = (id: string) => /^stepik-(?:58852|68343)-step-\d+$/.test(id);
 
 export function readStepik(id: string, raw: string | null): PrivateStepik | null {
   if (!isStepikStep(id) || !raw) return null;
   try {
     const data: PrivateStepik = JSON.parse(raw);
-    return 'stepik-58852-step-' + data.sourceId === id ? data : null;
+    return Number.isSafeInteger(data.sourceId) && id.endsWith('-step-' + data.sourceId) ? data : null;
   } catch { return null; }
 }
 

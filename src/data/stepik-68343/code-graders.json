@@ -1,0 +1,305 @@
+{
+  "1612732": {
+    "solution": "cents = len(input()) * 60\nprint(f'{cents // 100} р. {cents % 100} коп.')\n",
+    "tests": [
+      [
+        "точка.",
+        "3 р. 60 коп."
+      ],
+      [
+        "Ж й",
+        "1 р. 80 коп."
+      ]
+    ]
+  },
+  "1612734": {
+    "solution": "print(len(input().split()))\n",
+    "tests": [
+      [
+        "слово",
+        "1"
+      ],
+      [
+        "а б В г",
+        "4"
+      ]
+    ]
+  },
+  "1612731": {
+    "solution": "names = ['Дракон', 'Змея', 'Лошадь', 'Овца', 'Обезьяна', 'Петух',\n         'Собака', 'Свинья', 'Крыса', 'Бык', 'Тигр', 'Заяц']\nprint(names[(int(input()) + 4) % 12])\n",
+    "tests": [
+      [
+        "2036",
+        "Дракон"
+      ],
+      [
+        "1900",
+        "Крыса"
+      ]
+    ]
+  },
+  "2128856": {
+    "solution": "print(f'{int(input()):,}')\n",
+    "tests": [
+      [
+        "0",
+        "0"
+      ],
+      [
+        "101001000",
+        "101,001,000"
+      ]
+    ]
+  },
+  "2128857": {
+    "solution": "n = int(input())\nk = int(input())\nsurvivor = 0\nfor size in range(2, n + 1):\n    survivor = (survivor + k) % size\nprint(survivor + 1)\n",
+    "tests": [
+      [
+        "1\n12",
+        "1"
+      ],
+      [
+        "5\n2",
+        "3"
+      ]
+    ]
+  },
+  "1612747": {
+    "solution": "values = list(map(int, input().split()))\nprint(sum(curr > prev for prev, curr in zip(values, values[1:])))\n",
+    "tests": [
+      [
+        "5",
+        "0"
+      ],
+      [
+        "-3 -3 -1 -2",
+        "1"
+      ]
+    ]
+  },
+  "1612746": {
+    "solution": "values = input().split()\nfor i in range(0, len(values) - 1, 2):\n    values[i], values[i + 1] = values[i + 1], values[i]\nprint(*values)\n",
+    "tests": [
+      [
+        "1",
+        "1"
+      ],
+      [
+        "-1 0 99",
+        "0 -1 99"
+      ]
+    ]
+  },
+  "1612749": {
+    "solution": "values = input().split()\nprint(*values[-1:], *values[:-1])\n",
+    "tests": [
+      [
+        "11",
+        "11"
+      ],
+      [
+        "8 2 22",
+        "22 8 2"
+      ]
+    ]
+  },
+  "1612744": {
+    "solution": "print(len(set(map(int, input().split()))))\n",
+    "tests": [
+      [
+        "-1 -1 -1",
+        "1"
+      ],
+      [
+        "-2 -1 -1 0 2 2",
+        "4"
+      ]
+    ]
+  },
+  "1728265": {
+    "solution": "values = [int(input()) for _ in range(int(input()))]\ntarget = int(input())\nseen = set()\nfor value in values:\n    if value == 0 and target == 0 and seen or value and target % value == 0 and target // value in seen:\n        print('ДА')\n        break\n    seen.add(value)\nelse:\n    print('НЕТ')\n",
+    "tests": [
+      [
+        "2\n-4\n3\n-12",
+        "ДА"
+      ],
+      [
+        "2\n0\n4\n0",
+        "ДА"
+      ],
+      [
+        "2\n3\n4\n9",
+        "НЕТ"
+      ]
+    ]
+  },
+  "2128860": {
+    "solution": "a, b = input(), input()\nwins = {'камень': 'ножницы', 'ножницы': 'бумага', 'бумага': 'камень'}\nprint('ничья' if a == b else 'Тимур' if wins[a] == b else 'Руслан')\n",
+    "tests": [
+      [
+        "бумага\nкамень",
+        "Тимур"
+      ],
+      [
+        "бумага\nбумага",
+        "ничья"
+      ]
+    ]
+  },
+  "1612745": {
+    "solution": "sequence = input().split('О')\nprint(max(map(len, sequence)))\n",
+    "tests": [
+      [
+        "О",
+        "0"
+      ],
+      [
+        "ОРРРОРР",
+        "3"
+      ]
+    ]
+  },
+  "1837749": {
+    "solution": "n = int(input())\nfor _ in range(n):\n    print(list(range(1, n + 1)))\n",
+    "tests": [
+      [
+        "1",
+        "[1]"
+      ],
+      [
+        "2",
+        "[1, 2]\n[1, 2]"
+      ]
+    ]
+  },
+  "1837748": {
+    "solution": "for n in range(1, int(input()) + 1):\n    print(list(range(1, n + 1)))\n",
+    "tests": [
+      [
+        "1",
+        "[1]"
+      ],
+      [
+        "2",
+        "[1]\n[1, 2]"
+      ]
+    ]
+  },
+  "1836723": {
+    "solution": "from math import comb\nn = int(input())\nprint([comb(n, k) for k in range(n + 1)])\n",
+    "tests": [
+      [
+        "5",
+        "[1, 5, 10, 10, 5, 1]"
+      ],
+      [
+        "7",
+        "[1, 7, 21, 35, 35, 21, 7, 1]"
+      ]
+    ]
+  },
+  "1837728": {
+    "solution": "from math import comb\nfor n in range(int(input())):\n    print(*(comb(n, k) for k in range(n + 1)))\n",
+    "tests": [
+      [
+        "1",
+        "1"
+      ],
+      [
+        "3",
+        "1\n1 1\n1 2 1"
+      ]
+    ]
+  },
+  "1639287": {
+    "solution": "from itertools import groupby\nprint([list(group) for _, group in groupby(input().split())])\n",
+    "tests": [
+      [
+        "q",
+        "[['q']]"
+      ],
+      [
+        "a a b a",
+        "[['a', 'a'], ['b'], ['a']]"
+      ]
+    ]
+  },
+  "1836722": {
+    "solution": "values = input().split()\nsize = int(input())\nprint([values[i:i + size] for i in range(0, len(values), size)])\n",
+    "tests": [
+      [
+        "x y z\n1",
+        "[['x'], ['y'], ['z']]"
+      ],
+      [
+        "x y\n5",
+        "[['x', 'y']]"
+      ]
+    ]
+  },
+  "1837727": {
+    "solution": "values = input().split()\nprint([[]] + [values[i:i + size] for size in range(1, len(values) + 1)\n              for i in range(len(values) - size + 1)])\n",
+    "tests": [
+      [
+        "x",
+        "[[], ['x']]"
+      ],
+      [
+        "a b a",
+        "[[], ['a'], ['b'], ['a'], ['a', 'b'], ['b', 'a'], ['a', 'b', 'a']]"
+      ]
+    ]
+  },
+  "1837989": {
+    "solution": "size = int(input())\nprint(sum(int(input().split()[i]) for i in range(size)))\n",
+    "tests": [
+      [
+        "1\n-7",
+        "-7"
+      ],
+      [
+        "2\n9 8\n7 -9",
+        "0"
+      ]
+    ]
+  },
+  "1837992": {
+    "solution": "n = int(input())\nfor _ in range(n):\n    row = [int(x) for x in input().split()]\n    print(sum(x * n > sum(row) for x in row))\n",
+    "tests": [
+      [
+        "1\n-3",
+        "0"
+      ],
+      [
+        "2\n-2 -1\n5 5",
+        "1\n0"
+      ]
+    ]
+  },
+  "1836785": {
+    "solution": "n = int(input())\na = [list(map(int, input().split())) for _ in range(n)]\nprint('YES' if all(a[i][j] == a[j][i] for i in range(n) for j in range(i)) else 'NO')\n",
+    "tests": [
+      [
+        "1\n-2",
+        "YES"
+      ],
+      [
+        "2\n0 1\n-1 0",
+        "NO"
+      ]
+    ]
+  },
+  "1838019": {
+    "solution": "n, m = map(int, input().split())\nfor row in range(n):\n    print(*('.' if (row + col) % 2 == 0 else '*' for col in range(m)))\n",
+    "tests": [
+      [
+        "1 1",
+        "."
+      ],
+      [
+        "2 2",
+        ". *\n* ."
+      ]
+    ]
+  }
+}

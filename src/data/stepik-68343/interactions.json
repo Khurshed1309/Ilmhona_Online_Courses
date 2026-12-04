@@ -1,0 +1,290 @@
+{
+  "1714741": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "15"
+    ]
+  },
+  "1714729": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "5"
+    ]
+  },
+  "1855886": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "107"
+    ]
+  },
+  "1855894": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "636"
+    ]
+  },
+  "1859423": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "101"
+    ]
+  },
+  "2153370": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "2"
+    ]
+  },
+  "1996974": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "-*-*-*-*-*-"
+    ]
+  },
+  "1996975": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "-*-*-*-"
+    ]
+  },
+  "1996972": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      ".*.*.*."
+    ]
+  },
+  "1996973": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      ":|:|:"
+    ]
+  },
+  "1996977": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "-#-#-#-#-"
+    ]
+  },
+  "1996976": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "-$-$-$-"
+    ]
+  },
+  "2224722": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "24"
+    ]
+  },
+  "1996997": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "4"
+    ]
+  },
+  "2202321": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "101"
+    ]
+  },
+  "2029090": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "900"
+    ]
+  },
+  "2029226": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "21"
+    ]
+  },
+  "2021726": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "25"
+    ]
+  },
+  "2034272": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "19"
+    ]
+  },
+  "2218773": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "220"
+    ]
+  },
+  "2218775": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "35"
+    ]
+  },
+  "2218776": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "4"
+    ]
+  },
+  "2215291": {
+    "interaction": {
+      "kind": "string"
+    },
+    "accepted": [
+      "s.t.e.p.i.k"
+    ]
+  },
+  "2215438": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "5"
+    ]
+  },
+  "2215394": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "6"
+    ]
+  },
+  "2215367": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "60"
+    ]
+  },
+  "1620777": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "2"
+    ]
+  },
+  "1836689": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "4"
+    ]
+  },
+  "1836688": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "2"
+    ]
+  },
+  "1851806": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "5"
+    ]
+  },
+  "1887338": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "9"
+    ]
+  },
+  "1887342": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "34"
+    ]
+  },
+  "1887340": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "8"
+    ]
+  },
+  "1888429": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "6"
+    ]
+  },
+  "1888437": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "6"
+    ]
+  },
+  "2169303": {
+    "interaction": {
+      "kind": "number"
+    },
+    "accepted": [
+      "430"
+    ]
+  }
+}
