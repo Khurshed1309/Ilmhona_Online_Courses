@@ -1,6 +1,7 @@
-import catalog from '@/data/stepik-58852/media-origin.json';
+import beginnerMedia from '@/data/stepik-58852/media-origin.json';
+import advancedMedia from '@/data/stepik-68343/media-origin.json';
 
-const origins = catalog as Record<string, { url: string; kind: string }>;
+const origins: Record<string, { url: string; kind: string }> = { ...beginnerMedia, ...advancedMedia };
 const allowedTypes = /^(image\/(?:jpeg|png|gif|webp|avif|bmp|x-icon)|video\/mp4)(?:;|$)/i;
 const responseHeaders = ['content-length', 'content-range', 'content-type', 'accept-ranges', 'etag', 'last-modified'];
 

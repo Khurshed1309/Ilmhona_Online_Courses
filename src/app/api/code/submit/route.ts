@@ -74,6 +74,7 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
     let timeLimitMs = 2000;
     let targetLessonId: string | null = null;
     let manualReview = false;
+    let examplesOnly = false;
 
     if (stepId) {
       const step = await db.lessonStep.findFirst({
@@ -87,7 +88,9 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
         return NextResponse.json({ error: 'Шаг урока не найден' }, { status: 404 });
       }
 
-      if (isStepikStep(step.id) && readStepik(step.id, step.quizData)?.grading !== 'verified') {
+      const grading = readStepik(step.id, step.quizData)?.grading;
+      examplesOnly = step.id.startsWith('stepik-68343-') && grading === 'examples';
+      if (isStepikStep(step.id) && grading !== 'verified' && !examplesOnly) {
         return NextResponse.json({ error: 'Для этого задания пока нет проверенного набора тестов' }, { status: 422 });
       }
       language = courseLanguage(step.lesson.module.course.slug);
@@ -108,6 +111,7 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
           testCases = [];
         }
       }
+      if (examplesOnly) testCases = testCases.filter(test => !test.isHidden);
     } else if (assignmentId) {
       const assignment = await db.assignment.findFirst({
         where: { id: assignmentId, ...publishedAssignmentWhere },
@@ -176,6 +180,9 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
       const result = await (language === 'python' ? submitPythonCode : submitCppCode)(
         code, testCases, maxScore, timeLimitMs, { owner: user.userId, progress, signal });
       if (signal.aborted) return NextResponse.json({ error: 'Проверка была отменена.' }, { status: 408 });
+      if (examplesOnly) return executionJson({
+        ...result, status: result.status === 'ACCEPTED' ? 'SAMPLES_PASSED' : result.status, score: 0,
+      }, { auth, dbRead, queue, total: performance.now() - started });
       progress({ stage: 'saving' });
       const saveStarted = performance.now();
 
