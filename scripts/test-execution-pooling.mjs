@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { runCppCode, submitCppCode } from '../src/lib/cpp-runner.ts';
 import { runPythonCode, submitPythonCode } from '../src/lib/python-runner.ts';
 import { executionQueue } from '../src/lib/execution-queue.ts';
+import stepikSeed from '../prisma/seed-stepik.js';
 
 const first = 'int main(){ return 0; }';
 const second = '#include <cstdio>\nint main(){int n; scanf("%d", &n); printf("%d", n + 1);}';
@@ -27,6 +28,20 @@ assert.equal(foreign.output, '9');
 const timed = await runPythonCode('while True: pass', '', 250, learner);
 assert.equal(timed.status, 'TIME_LIMIT_EXCEEDED');
 assert.equal((await runPythonCode('print(42)', '', 2000, learner)).output, '42\n');
+
+const divisorStep = stepikSeed.buildRevision().steps.find(step => step.id === 'stepik-58852-step-1034865');
+assert.equal(divisorStep.timeLimitMs, 8000);
+const divisorScan = `n = int(input())
+total = 0
+for d in range(1, n + 1):
+    if n % d == 0:
+        total += d
+print(total)
+`;
+const divisorResult = await submitPythonCode(divisorScan, JSON.parse(divisorStep.testCases),
+  divisorStep.maxScore, divisorStep.timeLimitMs, learner);
+assert.deepEqual([divisorResult.status, divisorResult.passedTests, divisorResult.totalTests], ['ACCEPTED', 11, 11]);
+
 
 const order = [];
 let release;

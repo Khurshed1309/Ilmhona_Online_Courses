@@ -233,7 +233,9 @@ function buildRevision({ verifyCandidates = false } = {}) {
         }
         steps.push({ id, lessonId, orderIndex: visibleOrder, stepType: types[kind], title: replacement?.title ?? (survey && authorRecord?.replacement ? authorRecord.replacement : heading(adapt(originalHtml), lessonTitle + ' · ' + (orderIndex + 1))),
           content: html, starterCode, solutionCode, testCases: isCode ? JSON.stringify([...publicTests, ...checks]) : null,
-          quizData: JSON.stringify(metadata), maxScore: survey ? 0 : original.worth, timeLimitMs: 2500 });
+          quizData: JSON.stringify(metadata), maxScore: survey ? 0 : original.worth,
+          // The divisor-sum exercise accepts a full scan on the 2,111,131 sample in WASI.
+          timeLimitMs: sourceId === 1034865 ? 8000 : 2500 });
         audit.push({ sourceId, sourceUrl: original.source_url, id, lessonId, orderIndex, kind, status: 'imported', grading: ['text', 'video'].includes(kind) ? 'not-applicable' : grading,
           gradingOrigin: metadata.gradingOrigin ?? '', materialOrigin: materialOrigin ?? '', survey,
           structuredSamples: structured.length, openTableTests: publicTests.filter(test => test.origin === 'stepik-open-table').length,
