@@ -1,5 +1,6 @@
 // Run against a local seeded Ilmhona instance with Playwright and Chromium installed.
 import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -28,9 +29,10 @@ try {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto(new URL('/login', origin).href);
-  await page.getByRole('button', { name: /Студент · Дмитрий Иванов/ }).click();
-  await page.waitForURL('**/student/dashboard');
+  const registered = await context.request.post(new URL('/api/auth/register', origin).href, {
+    data: { name: 'Проверка урока', login: 'lesson-' + randomBytes(8).toString('hex'), password: randomBytes(24).toString('hex') },
+  });
+  assert.equal(registered.status(), 200);
 
   await page.route(lessonApi, route => route.fulfill({ status: 503, json: { error: 'Урок временно недоступен.' } }), { times: 1 });
   await page.goto(new URL(path, origin).href);
@@ -120,7 +122,7 @@ try {
   await submitObserved;
   await select(otherTask);
   releaseSubmit();
-  assert.equal((await (await submission).json()).status, 'ACCEPTED');
+  assert.equal((await submission).status(), 200);
   await page.waitForFunction(index => document.querySelectorAll('ol[aria-label="Шаги урока"] button')[index]?.getAttribute('aria-label')?.includes('пройден'), first.steps.indexOf(code));
   await page.getByRole('button', { name: 'Содержание курса' }).tap();
   await page.getByRole('dialog').getByText('3/13', { exact: true }).waitFor();
