@@ -9,6 +9,7 @@ generator client {
 }
 
 model User {
+  lastSeenAt DateTime?
   id           String      @id @default(uuid())
   email        String?     @unique
   login        String?     @unique
@@ -26,6 +27,8 @@ model User {
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
 
+  authoredCourses Course[]
+  rewards StudentReward[]
   taughtGroups Group[]     @relation("TeacherGroups")
   submissions  Submission[]
   stepProgress StepProgress[]
@@ -53,6 +56,7 @@ model AuthAttempt {
 }
 
 model Group {
+  archivedAt DateTime?
   id          String   @id @default(uuid())
   name        String
   code        String   @unique
@@ -66,6 +70,8 @@ model Group {
 }
 
 model Course {
+  authorId String?
+  author User? @relation(fields: [authorId],references:[id],onDelete:Restrict)
   id          String   @id @default(uuid())
   title       String
   slug        String   @unique
@@ -109,6 +115,8 @@ model Lesson {
 }
 
 model LessonStep {
+  editions StepEdition[]
+  rewardPointsOverride Int?
   id             String         @id @default(uuid())
   lessonId       String
   lesson         Lesson         @relation(fields: [lessonId], references: [id], onDelete: Cascade)
@@ -131,6 +139,7 @@ model LessonStep {
 }
 
 model Assignment {
+  rewardPointsOverride Int?
   id           String       @id @default(uuid())
   title        String
   description  String
@@ -181,6 +190,7 @@ model Submission {
 }
 
 model StepProgress {
+  fullyCorrect Boolean?
   id          String     @id @default(uuid())
   studentId   String
   student     User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
@@ -249,4 +259,25 @@ model AuthRateBucket {
   expiresAt DateTime @db.Timestamptz
 
   @@index([expiresAt])
+}
+
+model StudentReward {
+  sourceSubmissionId String? @unique
+  studentId String
+  student User @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  taskKey String
+  points Int
+  earnedAt DateTime
+
+  @@id([studentId, taskKey])
+  @@index([earnedAt, studentId])
+}
+
+model StepEdition {
+  stepId String
+  step LessonStep @relation(fields:[stepId], references:[id], onDelete:Restrict)
+  revision Int
+  createdAt DateTime @default(now())
+  payload Json
+  @@id([stepId,revision])
 }

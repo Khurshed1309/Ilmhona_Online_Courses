@@ -18,11 +18,14 @@ const studentLinks = [
   { href: '/student/dashboard', label: 'Мои курсы' },
   { href: '/student/course', label: 'Уроки' },
   { href: '/student/progress', label: 'Успеваемость' },
+  { href: '/student/rating', label: 'Рейтинг' },
 ];
 const teacherLinks = [
   { href: '/teacher/dashboard', label: 'Обзор' },
   { href: '/teacher/matrix', label: 'Матрица' },
   { href: '/teacher/students', label: 'Студенты' },
+  { href: '/teacher/groups', label: 'Группы' },
+  { href: '/teacher/studio', label: 'Курсы' },
 ];
 
 export default function Navbar() {

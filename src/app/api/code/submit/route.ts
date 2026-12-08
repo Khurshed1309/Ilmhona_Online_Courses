@@ -112,7 +112,7 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
       const assignment = await db.assignment.findFirst({
         where: { id: assignmentId, ...publishedAssignmentWhere },
         select: { groupId: true, maxScore: true, testCases: true, isAutoChecked: true,
-          step: { select: { id: true, quizData: true, testCases: true } },
+          step: { select: { id: true, quizData: true, testCases: true, timeLimitMs:true } },
           module: { select: { course: { select: { slug: true } } } } },
       });
 
@@ -124,6 +124,7 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
       language = courseLanguage(assignment.module.course.slug);
       maxScore = assignment.maxScore;
       manualReview = !assignment.isAutoChecked;
+      if (assignment.step) timeLimitMs = assignment.step.timeLimitMs;
       if (assignment.testCases) {
         try {
           const parsed = JSON.parse(assignment.testCases);
@@ -201,40 +202,43 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
       let userCodeUpdatedAt: string | null = null;
 
       if (stepId) {
-        // Check existing progress to never revoke already accepted step
-        const existingProg = await db.stepProgress.findUnique({
-          where: {
-            studentId_stepId: {
+        const savedProgress = await db.$transaction(async tx => {
+          await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${JSON.stringify([user.userId, stepId])},0))::text`;
+          // Check existing progress to never revoke already accepted step
+          const existingProg = await tx.stepProgress.findUnique({
+            where: {
+              studentId_stepId: {
+                studentId: user.userId,
+                stepId,
+              },
+            },
+          });
+
+          const stepCompleted = existingProg?.isCompleted || isAccepted;
+
+          // Update StepProgress
+          return tx.stepProgress.upsert({
+            where: {
+              studentId_stepId: {
+                studentId: user.userId,
+                stepId,
+              },
+            },
+            update: {
+              isCompleted: stepCompleted,
+              score: Math.max(existingProg?.score || 0, result.score || 0),
+              lastCode: code,
+              completedAt: stepCompleted ? (existingProg?.completedAt || new Date()) : undefined,
+            },
+            create: {
               studentId: user.userId,
               stepId,
+              isCompleted: isAccepted,
+              score: result.score || 0,
+              lastCode: code,
+              completedAt: isAccepted ? new Date() : undefined,
             },
-          },
-        });
-
-        const stepCompleted = existingProg?.isCompleted || isAccepted;
-
-        // Update StepProgress
-        const savedProgress = await db.stepProgress.upsert({
-          where: {
-            studentId_stepId: {
-              studentId: user.userId,
-              stepId,
-            },
-          },
-          update: {
-            isCompleted: stepCompleted,
-            score: Math.max(existingProg?.score || 0, result.score || 0),
-            lastCode: code,
-            completedAt: stepCompleted ? (existingProg?.completedAt || new Date()) : undefined,
-          },
-          create: {
-            studentId: user.userId,
-            stepId,
-            isCompleted: isAccepted,
-            score: result.score || 0,
-            lastCode: code,
-            completedAt: isAccepted ? new Date() : undefined,
-          },
+          });
         });
         userCodeUpdatedAt = savedProgress.updatedAt.toISOString();
 
@@ -281,8 +285,10 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
         }
       }
 
+      const reward = isAccepted ? await db.studentReward.findUnique({where:{sourceSubmissionId:submission.id},select:{points:true}}) : null;
       return executionJson({
         ...result,
+        rewardGranted: reward?.points ?? 0,
         submissionId: submission.id,
         userCodeUpdatedAt,
         lessonProgress: lessonProgressInfo,

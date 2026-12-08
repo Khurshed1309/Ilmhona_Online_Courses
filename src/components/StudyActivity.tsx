@@ -5,7 +5,7 @@ import { plural } from '@/lib/format';
 import type { ActivityDay } from '@/lib/study-activity';
 import s from './StudyActivity.module.css';
 
-export type Activity = { goal: number; streak: number; today: ActivityDay; calendar: ActivityDay[] };
+export type Activity = { rewardPoints?: number; goal: number; streak: number; today: ActivityDay; calendar: ActivityDay[] };
 const dateLabel = new Intl.DateTimeFormat('ru-RU', { month: 'long', day: 'numeric', timeZone: 'UTC' });
 
 export default function StudyActivity({ activity }: { activity: Activity }) {

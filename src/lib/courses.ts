@@ -10,7 +10,7 @@ export const CPP_ACHIEVEMENT_CODES = [
 ];
 
 export function courseLanguage(slug: string): 'cpp' | 'python' {
-  return [PYTHON_COURSE, PRACTICE_PYTHON_COURSE, 'python-ilmhona-archive', 'python-stepik-58852-preview'].includes(slug) ? 'python' : 'cpp';
+  return slug.startsWith('studio-python-') || [PYTHON_COURSE, PRACTICE_PYTHON_COURSE, 'python-ilmhona-archive', 'python-stepik-58852-preview'].includes(slug) ? 'python' : 'cpp';
 }
 
 export function courseHref(slug: string) {

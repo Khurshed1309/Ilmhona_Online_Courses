@@ -55,7 +55,7 @@ async function configureSingleTeacher(prisma, env = process.env) {
     // Preserve group IDs, assignments and student history. Only the explicitly configured teacher
     // can administer them. Existing students keep their assignment visibility.
     await tx.group.updateMany({ where: { teacherId: { not: owner.userId } }, data: { teacherId: owner.userId } });
-    let primary = await tx.group.findFirst({ where: { teacherId: owner.userId }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
+    let primary = await tx.group.findFirst({ where: { teacherId: owner.userId, archivedAt: null }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
     if (!primary) primary = await tx.group.create({ data: { name: 'Ученики Ilmhona', code: 'INTERNAL-' + randomBytes(16).toString('hex'), teacherId: owner.userId } });
     await tx.user.updateMany({ where: { role: 'STUDENT', groupId: null }, data: { groupId: primary.id, groupCode: null } });
     await tx.user.updateMany({ where: { role: 'STUDENT', groupCode: { not: null } }, data: { groupCode: null } });

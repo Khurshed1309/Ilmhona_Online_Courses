@@ -19,7 +19,7 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: 'Ученики добавляются в группу автоматически.' }, { status: 410 });
       }
       const group = await tx.group.findUnique({
-        where: { code }, select: { id: true, code: true, name: true },
+        where: { code, archivedAt: null }, select: { id: true, code: true, name: true },
       });
       if (!group) return NextResponse.json({ error: 'Группа с таким кодом не найдена.' }, { status: 404 });
       const existing = await tx.user.findUnique({

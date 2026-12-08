@@ -71,7 +71,7 @@ interface CodeEditorProps {
   testCases?: TestCase[];
   canSubmit?: boolean;
   inlineIO?: boolean;
-  onSubmissionSuccess?: (score: number) => void;
+  onSubmissionSuccess?: (score: number, reward: number) => void;
   onServerCodeSaved?: (code: string, updatedAt: string) => void;
   onDraftChange?: (code: string) => void;
   className?: string;
@@ -606,7 +606,7 @@ export default function CodeEditor({
         if (active.current === request && mounted.current) setStage(event);
       });
       if (active.current !== request) return;
-      if (ok && data?.status === 'ACCEPTED') onSubmissionSuccess?.(typeof data.score === 'number' ? data.score : 10);
+      if (ok && data?.status === 'ACCEPTED') onSubmissionSuccess?.(typeof data.score === 'number' ? data.score : 10, typeof data.rewardGranted === 'number' ? data.rewardGranted : 0);
       if (ok && text(data?.status) && typeof data?.userCodeUpdatedAt === 'string') {
         onServerCodeSaved?.(snapshot, data.userCodeUpdatedAt);
         if (isNewerServerVersion(data.userCodeUpdatedAt, serverVersion.current.updatedAt)) {

@@ -21,7 +21,7 @@ export async function GET() {
       include: {
         module: { select: { weekNumber: true, title: true, course: { select: { slug: true } } } },
         lesson: { select: { id: true, title: true } },
-        step: { select: { id: true, title: true } },
+        step: { select: { id: true, title: true, testCases:true } },
         submissions: {
           where: { studentId },
           orderBy: { createdAt: 'desc' },
@@ -30,6 +30,11 @@ export async function GET() {
       },
     });
 
+    const completed = await db.stepProgress.findMany({
+      where:{studentId,isCompleted:true,stepId:{in:assignments.flatMap(a=>a.stepId && a.isAutoChecked && !a.testCases ? [a.stepId]:[])}},
+      select:{stepId:true,score:true},
+    });
+    const stepScores = new Map(completed.map(p=>[p.stepId,p.score]));
     const now = new Date();
 
     const formatted = assignments.map((a) => {
@@ -40,7 +45,12 @@ export async function GET() {
       let statusLabel = 'Не начато';
       let statusColor = 'gray';
 
-      if (lastSub) {
+      const stepScore = a.stepId && a.isAutoChecked && !a.testCases ? stepScores.get(a.stepId) : undefined;
+      if (stepScore !== undefined && !lastSub) {
+        status='ACCEPTED';
+        statusLabel='Выполнено';
+        statusColor='emerald';
+      } else if (lastSub) {
         if (lastSub.status === 'ACCEPTED' || (lastSub.teacherGrade && lastSub.teacherGrade >= 60)) {
           status = 'ACCEPTED';
           statusLabel = 'Выполнено';
@@ -76,14 +86,14 @@ export async function GET() {
         starterCode: a.starterCode,
         lastCode: lastSub?.code ?? null,
         isAutoChecked: a.isAutoChecked,
-        hasTests: (() => { try { const cases = JSON.parse(a.testCases || '[]'); return Array.isArray(cases) && cases.length > 0; } catch { return false; } })(),
+        hasTests: (() => { try { const cases = JSON.parse(a.testCases || a.step?.testCases || '[]'); return Array.isArray(cases) && cases.length > 0; } catch { return false; } })(),
         deadline: a.deadline,
         isPastDeadline,
         maxScore: a.maxScore,
         status,
         statusLabel,
         statusColor,
-        score: lastSub?.teacherGrade ?? lastSub?.score ?? 0,
+        score: lastSub?.teacherGrade ?? lastSub?.score ?? stepScore ?? 0,
         teacherFeedback: lastSub?.teacherFeedback || null,
         lastSubmittedAt: lastSub?.createdAt || null,
       };
