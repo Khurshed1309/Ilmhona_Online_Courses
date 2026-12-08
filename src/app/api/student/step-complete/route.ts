@@ -41,6 +41,7 @@ export async function POST(req: Request) {
     }
 
     let score = step.maxScore;
+    let fullyCorrect: boolean | undefined;
     let quiz: QuizFeedback | undefined;
     if (isStepikStep(step.id) && !['THEORY', 'VIDEO'].includes(step.stepType)) {
       const result = checkStepik(readStepik(step.id, step.quizData), payload.answers);
@@ -55,7 +56,8 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: 'Ответьте на все вопросы теста.' }, { status: 400 });
       }
       const correctCount = questions.reduce((sum, question, index) => sum + Number(correctQuizAnswer(answers[index], question.correctIndexes)), 0);
-      score = correctCount === questions.length ? step.maxScore : Math.max(0, Math.min(step.maxScore - 1, Math.round(step.maxScore * correctCount / questions.length)));
+      fullyCorrect = correctCount === questions.length;
+      score = Math.round(step.maxScore * correctCount / questions.length);
       quiz = {
         correctCount,
         feedback: questions.map(({ correctIndexes, explanation }) => ({ correctIndex: correctIndexes[0], correctIndexes, explanation })),
@@ -76,10 +78,12 @@ export async function POST(req: Request) {
         where: stepWhere,
         update: {
           isCompleted: true,
+          fullyCorrect: priorStep?.fullyCorrect || fullyCorrect,
           score: Math.max(priorStep?.score ?? 0, score),
           completedAt: priorStep?.completedAt ?? new Date(),
         },
         create: {
+          fullyCorrect,
           studentId: user.userId,
           stepId,
           isCompleted: true,

@@ -104,6 +104,7 @@ jobs:
       - name: Test progress against isolated Postgres
         run: |
           npx --no-install prisma db push --skip-generate
+          sh scripts/migrate-student-features.sh
           node prisma/seed.js
           PORT=3100 npm run start:production > next-ci.log 2>&1 &
           server_pid=$!

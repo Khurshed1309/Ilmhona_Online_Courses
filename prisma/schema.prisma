@@ -9,6 +9,7 @@ generator client {
 }
 
 model User {
+  lastSeenAt DateTime?
   id           String      @id @default(uuid())
   email        String?     @unique
   login        String?     @unique
@@ -189,6 +190,7 @@ model Submission {
 }
 
 model StepProgress {
+  fullyCorrect Boolean?
   id          String     @id @default(uuid())
   studentId   String
   student     User       @relation(fields: [studentId], references: [id], onDelete: Cascade)

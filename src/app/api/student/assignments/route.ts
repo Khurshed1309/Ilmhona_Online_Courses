@@ -30,6 +30,11 @@ export async function GET() {
       },
     });
 
+    const completed = await db.stepProgress.findMany({
+      where:{studentId,isCompleted:true,stepId:{in:assignments.flatMap(a=>a.stepId && a.isAutoChecked && !a.testCases ? [a.stepId]:[])}},
+      select:{stepId:true,score:true},
+    });
+    const stepScores = new Map(completed.map(p=>[p.stepId,p.score]));
     const now = new Date();
 
     const formatted = assignments.map((a) => {
@@ -40,7 +45,12 @@ export async function GET() {
       let statusLabel = 'Не начато';
       let statusColor = 'gray';
 
-      if (lastSub) {
+      const stepScore = a.stepId && a.isAutoChecked && !a.testCases ? stepScores.get(a.stepId) : undefined;
+      if (stepScore !== undefined && !lastSub) {
+        status='ACCEPTED';
+        statusLabel='Выполнено';
+        statusColor='emerald';
+      } else if (lastSub) {
         if (lastSub.status === 'ACCEPTED' || (lastSub.teacherGrade && lastSub.teacherGrade >= 60)) {
           status = 'ACCEPTED';
           statusLabel = 'Выполнено';
@@ -83,7 +93,7 @@ export async function GET() {
         status,
         statusLabel,
         statusColor,
-        score: lastSub?.teacherGrade ?? lastSub?.score ?? 0,
+        score: lastSub?.teacherGrade ?? lastSub?.score ?? stepScore ?? 0,
         teacherFeedback: lastSub?.teacherFeedback || null,
         lastSubmittedAt: lastSub?.createdAt || null,
       };

@@ -157,7 +157,7 @@ export default function StudentDashboard() {
   const finishedModules = courses?.reduce((sum, course) => sum + course.finishedModules, 0) ?? 0;
   const recent = (courses ?? []).flatMap(course => course.recent.map(item => ({ ...item, course: course.slug })))
     .sort((left, right) => (right.completedAt ?? '').localeCompare(left.completedAt ?? '')).slice(0, 3);
-  const pending = assignments?.filter(item => item.status !== 'ACCEPTED') ?? [];
+  const pending = assignments?.filter(item => item.status !== 'ACCEPTED').sort((a,b)=>(a.deadline ?? '9999').localeCompare(b.deadline ?? '9999')) ?? [];
   const milestones = [
     { title: 'Первый урок', target: 'Завершить один урок', unlocked: completed > 0, icon: Flag },
     { title: 'Практик', target: 'Выполнить 10 заданий', unlocked: exercises >= 10, icon: Braces },
@@ -236,6 +236,7 @@ export default function StudentDashboard() {
               <header><BookOpen aria-hidden /><h2 id="study-numbers">Мой прогресс</h2></header>
               <dl><div><dt>Уроков</dt><dd>{completed}</dd></div><div><dt>Заданий</dt><dd>{exercises}</dd></div><div><dt>Разделов</dt><dd>{finishedModules}</dd></div></dl>
               <Link href="/student/progress" className={s.panelLink}>Вся успеваемость <ArrowRight size={16} aria-hidden /></Link>
+              {student && <Link href="/student/attempts" className={s.panelLink}>История решений <ArrowRight size={16} aria-hidden /></Link>}
             </section>
             {student && typeof activity?.rewardPoints === 'number' && <section className={s.panel} aria-labelledby="rating-balance">
               <h2 id="rating-balance">Баллы за задачи</h2><strong>{activity.rewardPoints} баллов · уровень {1+Math.floor(activity.rewardPoints/200)}</strong>

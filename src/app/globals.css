@@ -951,3 +951,15 @@ html.dark .btn-success { color:var(--ok-bg); }
 .studio-form label { display:grid; gap:.3rem; }
 .studio-form :is(input,textarea,select) { padding:.55rem; border:1px solid currentColor; border-radius:.5rem; background:var(--surface); color:inherit; }
 .studio-form button { justify-self:start; }
+.rating-table tbody tr:nth-child(even) { background:var(--surface); }
+.rating-table th[scope="row"] { overflow-wrap:anywhere; }
+.rating-filters + nav, .rating-table + nav { display:flex; gap:1rem; }
+.page:has(.studio-form) details, .page:has(.rating-filters) > details {
+  margin-block:.65rem; padding:.75rem 1rem; border:1px solid var(--border); border-radius:var(--radius-xs); background:var(--surface);
+}
+.page:has(.studio-form) summary, .page:has(.rating-filters) summary { cursor:pointer; font-weight:650; }
+@media(max-width:600px) {
+  .rating-filters { display:grid; }
+  .rating-filters > * { min-width:0; }
+  .rating-table :is(th,td) { font-size:.875rem; }
+}

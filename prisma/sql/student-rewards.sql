@@ -1,5 +1,6 @@
 BEGIN;
 SET LOCAL lock_timeout = '5s';
+ALTER TABLE "StepProgress" ADD COLUMN IF NOT EXISTS "fullyCorrect" boolean;
 ALTER TABLE "LessonStep" ADD COLUMN IF NOT EXISTS "rewardPointsOverride" integer CHECK ("rewardPointsOverride" IN (10,20,40,80));
 ALTER TABLE "Assignment" ADD COLUMN IF NOT EXISTS "rewardPointsOverride" integer CHECK ("rewardPointsOverride" IN (10,20,40,80));
 CREATE TABLE IF NOT EXISTS "StudentReward" (
@@ -26,15 +27,24 @@ WHERE s."stepType" IN ('CODE_PRACTICE','QUIZ','STEPIK_CHOICE','STEPIK_STRING','S
 UNION ALL
 SELECT 'assignment:' || id, coalesce("rewardPointsOverride",20) FROM "Assignment" WHERE "stepId" IS NULL;
 
+CREATE OR REPLACE FUNCTION reward_quiz_size(raw text) RETURNS integer LANGUAGE plpgsql IMMUTABLE AS $$
+BEGIN
+  RETURN jsonb_array_length(raw::jsonb);
+EXCEPTION WHEN invalid_text_representation OR invalid_parameter_value THEN RETURN NULL;
+END $$;
+
 CREATE OR REPLACE VIEW reward_evidence AS
 SELECT s.id, 'submission'::text AS source, s."studentId", coalesce('step:' || s."stepId",'step:' || a."stepId",'assignment:' || a.id) AS key,
   coalesce(s."reviewedAt",s."createdAt") AS earned
 FROM "Submission" s LEFT JOIN "Assignment" a ON a.id=s."assignmentId" WHERE s.status='ACCEPTED'
 UNION ALL
-SELECT p.id,'progress',p."studentId",'step:' || p."stepId",p."completedAt"
+SELECT p.id,'progress',p."studentId",'step:' || p."stepId",CASE WHEN p."fullyCorrect" THEN p."updatedAt" ELSE p."completedAt" END
 FROM "StepProgress" p JOIN "LessonStep" s ON s.id=p."stepId"
 WHERE p."isCompleted" AND p."completedAt" IS NOT NULL AND (s."stepType" <> 'CODE_PRACTICE' OR NOT EXISTS (SELECT 1 FROM "Submission" h WHERE h."studentId"=p."studentId" AND h."stepId"=p."stepId"))
-AND p.score=s."maxScore" AND s."maxScore">0;
+AND p.score=s."maxScore" AND s."maxScore">0
+AND (s."stepType" <> 'QUIZ' OR p."fullyCorrect" OR (p."fullyCorrect" IS NULL AND
+  CASE WHEN s."quizData" IS NULL THEN true
+       ELSE reward_quiz_size(s."quizData") < 2*s."maxScore" END));
 
 CREATE OR REPLACE FUNCTION record_student_reward() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN

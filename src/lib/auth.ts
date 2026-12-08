@@ -61,9 +61,14 @@ export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
   if (!session) return null;
   const user = await db.user.findUnique({
     where: session,
-    select: { id: true, email: true, login: true, name: true, role: true, groupId: true, isBlocked: true },
+    select: { id: true, email: true, login: true, name: true, role: true, groupId: true, isBlocked: true, lastSeenAt:true },
   });
   if (!user || !isUserRole(user.role) || !(await permittedAccount(user))) return null;
+  const cutoff = new Date(Date.now()-60*60*1000);
+  if (user.role==='STUDENT' && (!user.lastSeenAt || user.lastSeenAt<cutoff)) {
+    await db.$executeRaw`UPDATE "User" SET "lastSeenAt"=timezone('UTC',now()) WHERE id=${user.id}
+      AND ("lastSeenAt" IS NULL OR "lastSeenAt"<${cutoff})`.catch(()=>{});
+  }
   return { userId: user.id, email: user.email, login: user.login, name: user.name, role: user.role, groupId: user.groupId, sessionVersion: session.sessionVersion };
 }
 

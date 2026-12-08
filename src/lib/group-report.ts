@@ -1,7 +1,19 @@
 import { db } from './db';
 
-export function groupReport(teacherId:string) {
-  return db.$queryRaw<{id:string;name:string;students:number; activeDay:number;activeWeek:number;activeMonth:number;avgPoints:number;attempts:number;accepted:number}[]>`
+export function groupReport(teacherId: string) {
+  return db.$queryRaw<
+    {
+      id: string;
+      name: string;
+      students: number;
+      activeDay: number;
+      activeWeek: number;
+      activeMonth: number;
+      avgPoints: number;
+      attempts: number;
+      accepted: number;
+    }[]
+  >`
     WITH roster AS (SELECT u.id,u."groupId" FROM "User" u JOIN "Group" g ON g.id=u."groupId" WHERE g."teacherId"=${teacherId} AND u.role='STUDENT'),
     attempts AS (SELECT s."studentId",count(*) AS n,count(*) FILTER(WHERE s.status='ACCEPTED') AS ok,max(s."createdAt") AS last
       FROM "Submission" s JOIN roster r ON r.id=s."studentId" GROUP BY 1),

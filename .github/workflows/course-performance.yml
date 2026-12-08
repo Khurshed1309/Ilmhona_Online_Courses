@@ -61,6 +61,7 @@ jobs:
           NODE_ENV: development
         run: |
           npx prisma db push --skip-generate
+          sh scripts/migrate-student-features.sh
           npm run db:seed
       - name: Integration and performance checks
         shell: bash
