@@ -40,6 +40,7 @@ const DIFFICULTY = /^>\s*\*\*Сложность:\*\*\s*(.+)\n?/m;
 type MobileView = 'task' | 'code' | 'result';
 
 interface Step extends StepItem {
+  rewardPoints?: number;
   content: string;
   maxScore: number;
   score?: number;
@@ -355,6 +356,8 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
     });
   }
 
+  const [earned,setEarned] = useState<{id:string;points:number}|null>(null);
+
   async function saveStep(stepId: string, answers?: unknown) {
     const res = await fetch('/api/student/step-complete', {
       signal: AbortSignal.timeout(18_000),
@@ -365,6 +368,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
     const data = await res.json().catch(() => null);
     if (res.status === 401) { signInAndContinue(); throw new Error('Сессия завершилась. Войдите, чтобы сохранить ответ.'); }
     if (!res.ok || !data?.success) throw new Error(data?.error || 'Не удалось сохранить результат шага.');
+    if (data.rewardGranted) setEarned({id:stepId,points:data.rewardGranted});
     if (data.stepCompleted) markComplete(stepId, data.score);
     return data;
   }
@@ -558,6 +562,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
           <div className={s.banner}>
             <div className={s.bannerArt} aria-hidden="true"><i /><i /><i /></div>
             <span>{stepikLabels[step.stepType] ?? (code ? 'Задача' : quiz ? 'Тест' : 'Теория')} · шаг {index + 1} из {lesson.steps.length}</span>
+            {Boolean(step.rewardPoints) && <span>{step.rewardPoints} рейтинговых баллов за первое решение</span>}
             <h1>{imported || quiz ? lesson.title : cleanTitle(step.title)}</h1>
           </div>
           {!lesson.draftOwner && <aside className={s.guestNotice} aria-label="Гостевой режим">
@@ -565,6 +570,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
             <button type="button" className="card-link" onClick={signInAndContinue}>Войти и продолжить</button>
             {guestHandoffError && <p role="alert">{guestHandoffError}</p>}
           </aside>}
+          {earned?.id===step.id && <p role="status">Начислено {earned.points} рейтинговых баллов.</p>}
           <StepStepper key={lessonId} steps={lesson.steps} currentStepIndex={index} onSelectStep={selectStep} />
       {code ? (
         <>
@@ -639,7 +645,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
                 returnTo={returnTo || lessonHref(lessonId) + '?step=' + (index + 1)}
                 onDraftChange={code => drafts.current.set(step.id, code)}
                 onServerCodeSaved={(code, updatedAt) => rememberServerCode(lessonId, step.id, code, updatedAt)}
-                testCases={cases} onSubmissionSuccess={score => markComplete(step.id, score)}
+                testCases={cases} onSubmissionSuccess={(score,reward) => { markComplete(step.id,score); if(reward) setEarned({id:step.id,points:reward}); }}
                 reference={step.hasSolution && step.isCompleted ? <PythonReference key={step.id} stepId={step.id} /> : null} />
             </div>
           </div>

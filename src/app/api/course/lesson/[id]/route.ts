@@ -68,6 +68,9 @@ export async function GET(
         : 0,
     ]);
 
+    const rewards = await db.$queryRaw<{key:string; points:number}[]>`
+      SELECT key,points FROM reward_tasks WHERE key = ANY(${lesson.steps.map(step=>'step:'+step.id)}::text[])`;
+    const points = new Map(rewards.map(r=>[r.key,r.points]));
     let totalLessonsCount = 0;
     let completedLessonsCount = 0;
 
@@ -115,6 +118,7 @@ export async function GET(
       }
       return {
         ...step,
+        rewardPoints: step.maxScore > 0 ? points.get('step:'+step.id) ?? 0 : 0,
         testCases: JSON.stringify(publicTests),
         stepik: publicStepik(step.id, quizData),
         progressEligible: countsTowardLesson({ ...step, quizData }),

@@ -21,7 +21,7 @@ export async function GET() {
       include: {
         module: { select: { weekNumber: true, title: true, course: { select: { slug: true } } } },
         lesson: { select: { id: true, title: true } },
-        step: { select: { id: true, title: true } },
+        step: { select: { id: true, title: true, testCases:true } },
         submissions: {
           where: { studentId },
           orderBy: { createdAt: 'desc' },
@@ -76,7 +76,7 @@ export async function GET() {
         starterCode: a.starterCode,
         lastCode: lastSub?.code ?? null,
         isAutoChecked: a.isAutoChecked,
-        hasTests: (() => { try { const cases = JSON.parse(a.testCases || '[]'); return Array.isArray(cases) && cases.length > 0; } catch { return false; } })(),
+        hasTests: (() => { try { const cases = JSON.parse(a.testCases || a.step?.testCases || '[]'); return Array.isArray(cases) && cases.length > 0; } catch { return false; } })(),
         deadline: a.deadline,
         isPastDeadline,
         maxScore: a.maxScore,

@@ -939,3 +939,15 @@ html { scrollbar-gutter: stable; }
 .md-cell-code { color:#e6edf5; }
 .homework-overview { border-top:6px solid var(--yellow); border-radius:20px; }
 html.dark .btn-success { color:var(--ok-bg); }
+
+.rating-filters { display:flex; flex-wrap:wrap; gap:1rem; align-items:end; margin-block:1.5rem; }
+.rating-filters label { min-width:0; max-width:100%; display:grid; gap:.35rem; }
+.rating-filters :is(input,select) { padding:.55rem; background:var(--surface); color:inherit; border:1px solid currentColor; border-radius:.5rem; min-width:0; max-width:100%; }
+.rating-table { width:100%; border-collapse:collapse; margin-block:1rem; }
+.rating-table caption { text-align:start; font-weight:700; margin-bottom:.75rem; }
+.rating-table :is(th,td) { text-align:start; padding:.65rem .3rem; border-bottom:1px solid var(--border); }
+.rating-table tr[data-top="true"] td:first-child { font-weight:800; text-decoration:underline; text-decoration-color:var(--yellow); text-underline-offset:.25em; }
+.studio-form { display:grid; gap:.85rem; max-width:48rem; margin-block:1rem; }
+.studio-form label { display:grid; gap:.3rem; }
+.studio-form :is(input,textarea,select) { padding:.55rem; border:1px solid currentColor; border-radius:.5rem; background:var(--surface); color:inherit; }
+.studio-form button { justify-self:start; }

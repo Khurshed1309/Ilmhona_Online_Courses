@@ -32,7 +32,7 @@ export async function POST(req: Request) {
     const user = await db.$transaction(async tx => {
       await tx.$queryRaw`SELECT pg_advisory_xact_lock(714128410362214053)::text`;
       const owner = await tx.platformOwner.findUnique({ where: { id: 'owner' }, select: { userId: true } });
-      const group = owner ? await tx.group.findFirst({ where: { teacherId: owner.userId }, orderBy: oldestGroupFirst, select: { id: true } }) : null;
+      const group = owner ? await tx.group.findFirst({ where: { teacherId: owner.userId, archivedAt: null }, orderBy: oldestGroupFirst, select: { id: true } }) : null;
       if (owner && !group) throw new Error('The configured owner needs a group');
       return tx.user.create({ data: { name: name.trim(), login, passwordHash, role: 'STUDENT', groupId: group?.id ?? null } });
     });

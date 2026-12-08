@@ -55,7 +55,7 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: 'Ответьте на все вопросы теста.' }, { status: 400 });
       }
       const correctCount = questions.reduce((sum, question, index) => sum + Number(correctQuizAnswer(answers[index], question.correctIndexes)), 0);
-      score = Math.round(step.maxScore * correctCount / questions.length);
+      score = correctCount === questions.length ? step.maxScore : Math.max(0, Math.min(step.maxScore - 1, Math.round(step.maxScore * correctCount / questions.length)));
       quiz = {
         correctCount,
         feedback: questions.map(({ correctIndexes, explanation }) => ({ correctIndex: correctIndexes[0], correctIndexes, explanation })),
@@ -66,21 +66,29 @@ export async function POST(req: Request) {
     }
 
     const stepWhere = { studentId_stepId: { studentId: user.userId, stepId } };
-    const priorStep = await db.stepProgress.findUnique({ where: stepWhere });
-    await db.stepProgress.upsert({
-      where: stepWhere,
-      update: {
-        isCompleted: true,
-        score: Math.max(priorStep?.score ?? 0, score),
-        completedAt: priorStep?.completedAt ?? new Date(),
-      },
-      create: {
-        studentId: user.userId,
-        stepId,
-        isCompleted: true,
-        score,
-        completedAt: new Date(),
-      },
+    const rewardGranted = await db.$transaction(async tx => {
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${JSON.stringify([user.userId, stepId])},0))::text`;
+      const rewardWhere = {studentId_taskKey:{studentId:user.userId,taskKey:'step:'+stepId}};
+      const eligible = !['THEORY','VIDEO','SUMMARY'].includes(step.stepType) && step.maxScore>0;
+      const priorReward = eligible && await tx.studentReward.findUnique({where:rewardWhere,select:{points:true}});
+      const priorStep = await tx.stepProgress.findUnique({ where: stepWhere });
+      await tx.stepProgress.upsert({
+        where: stepWhere,
+        update: {
+          isCompleted: true,
+          score: Math.max(priorStep?.score ?? 0, score),
+          completedAt: priorStep?.completedAt ?? new Date(),
+        },
+        create: {
+          studentId: user.userId,
+          stepId,
+          isCompleted: true,
+          score,
+          completedAt: new Date(),
+        },
+      });
+      if (!eligible || priorReward) return 0;
+      return (await tx.studentReward.findUnique({where:rewardWhere,select:{points:true}}))?.points ?? 0;
     });
 
     const { percent, completedSteps, totalSteps, isCompleted: isLessonCompleted } =
@@ -89,6 +97,7 @@ export async function POST(req: Request) {
     return NextResponse.json({
       success: true,
       stepCompleted: true,
+      rewardGranted,
       score,
       quiz,
       percent,

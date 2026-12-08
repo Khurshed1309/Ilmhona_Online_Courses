@@ -134,7 +134,7 @@ export async function POST(req: Request) {
     }
 
     const group = await db.group.findFirst({
-      where: { teacherId: user.userId },
+      where: { teacherId: user.userId, archivedAt: null },
       orderBy: oldestGroupFirst,
     });
 
