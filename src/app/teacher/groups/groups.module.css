@@ -1,0 +1,32 @@
+.page { display: grid; gap: 20px; padding-block: clamp(24px, 4vw, 48px); }
+.hero { padding: clamp(18px, 4vw, 34px); border: 1px solid var(--border); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--primary) 10%, var(--surface)); }
+.hero h1 { font-size: clamp(27px, 5vw, 42px); font-weight: 850; line-height: 1.15; }
+.hero p, .empty { margin-top: 8px; color: var(--text-muted); }
+.panel { min-width: 0; padding: clamp(12px, 3vw, 24px); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.sectionHead { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 14px; }
+.panel h2 { font-size: clamp(18px, 3vw, 23px); font-weight: 800; }
+.sectionHead h2 { display: flex; align-items: center; gap: 8px; }
+.count { flex: none; padding: 4px 9px; color: var(--text-muted); border: 1px solid var(--border); border-radius: 8px; font-size: .85rem; }
+.filters, .assign, .bulk { display: grid; align-items: end; gap: 10px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.filters label { display: grid; gap: 5px; font-weight: 700; }
+.search { position: relative; }
+.search svg { position: absolute; inset-inline-start: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.search input { padding-inline-start: 34px; }
+.bulk { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; background: var(--bg); border-radius: var(--radius-sm); padding: 10px; margin-top: 12px; }
+.roster { list-style: none; padding: 0; margin-top: 14px; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 12px; border-top: 1px solid var(--border); padding-block: 10px; }
+.student { display: flex; gap: 10px; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
+.student input { width: 18px; height: 18px; flex: none; accent-color: var(--primary); }
+.student small { display: block; color: var(--text-muted); }
+.assign { grid-template-columns: minmax(0, 1fr) auto; }
+.filters :is(input, select), .assign select, .bulk select { min-width: 0; width: 100%; min-height: 44px; }
+.groupList { display: grid; gap: 10px; }
+.groupCard { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; }
+.groupCard summary { cursor: pointer; font-weight: 750; }
+.groupCard summary span { color: var(--text-muted); font-size: .875rem; }
+.members { padding-inline-start: 1.8em; }
+.notice { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+@media (max-width: 620px) {
+  .row, .filters { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .bulk { grid-template-columns: minmax(0, 1fr); }
+}
