@@ -9,7 +9,7 @@ import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { ArrowRight, BookOpen, Check, ChevronDown, CircleDashed, Flag, Route, Search, Trophy } from 'lucide-react';
-import { CPP_COURSE, PRACTICE_PYTHON_COURSE, courseHref, lastLessonKey } from '@/lib/courses';
+import { ADVANCED_PYTHON_COURSE, CPP_COURSE, PRACTICE_PYTHON_COURSE, courseHref, lastLessonKey } from '@/lib/courses';
 import PageSkeleton from '@/components/PageSkeleton';
 import s from './course.module.css';
 
@@ -118,7 +118,8 @@ function CourseTree() {
             <div>
               <span className={s.routeLabel}><Route size={17} aria-hidden /> Маршрут курса</span>
               <h1 className="h1">{course.title}</h1>
-              {course.modules[0]?.id.startsWith("stepik-58852-section-") && <Link className="card-link" href="/student/course/materials">Об учебных материалах</Link>}
+              {(course.modules[0]?.id.startsWith("stepik-58852-section-") || slug === ADVANCED_PYTHON_COURSE) &&
+                <Link className="card-link" href={slug === ADVANCED_PYTHON_COURSE ? '/student/course/advanced-materials' : '/student/course/materials'}>Об учебных материалах</Link>}
               <StudyMetrics study={course.study} />
 
             </div>

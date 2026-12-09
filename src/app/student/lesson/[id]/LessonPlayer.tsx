@@ -391,7 +391,8 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
   const isInteraction = Boolean(imported && step.stepType.startsWith('STEPIK_'));
   const singleColumn = Boolean(imported && (!splitStepik || narrow));
   const splitWorkspace = code && !singleColumn;
-  const canSubmit = !imported || imported.grading === 'verified';
+  const examplesOnly = code && imported?.grading === 'examples';
+  const canSubmit = !imported || imported.grading === 'verified' || examplesOnly;
   const hints = practiceHints[step.id];
   const visibleExamples = imported ? cases.filter(sample => sample.origin === 'stepik-sample') : cases;
   const task = imported ? { heading: step.title, difficulty: null, body: step.content } : taskCopy(step);
@@ -600,6 +601,10 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
               {imported?.methodReview && canSubmit && <p className={s.context}>
                 Соблюдайте указанный в условии способ решения. Преподаватель может проверить алгоритм по вашему коду.
               </p>}
+              {examplesOnly && <aside className={s.importedNotice}>
+                <strong>Проверка по открытым тестам</strong>
+                <p>Результат доступен для самопроверки. Зачёт появится после проверки полного набора тестов.</p>
+              </aside>}
               {imported && !canSubmit && <aside className={s.importedNotice}>
                 <strong>Зачёт пока недоступен</strong>
                 <p>Запускайте код с открытыми или своими данными. Можно перейти к следующему шагу.</p>
@@ -671,6 +676,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
                 {isInteraction && !canSubmit && <aside className={s.importedNotice}>
                   <strong>Автопроверка в Ilmhona недоступна.</strong>
                   <p>Перейдите к следующему шагу или обратитесь к преподавателю. Зачёт по этому заданию пока не начисляется.</p>
+                  {/^stepik-[1-9][0-9]*-step-[0-9]+$/.test(step.id) && !step.id.startsWith('stepik-58852-') && <p><Link href={`https://stepik.org/lesson/${lesson.id.split('-').at(-1)}/step/${index + 1}`}>Открыть исходное задание на Stepik</Link></p>}
                 </aside>}
               </> : <MarkdownView content={step.content} />}
           {imported && <StudyMetrics study={study} />}
