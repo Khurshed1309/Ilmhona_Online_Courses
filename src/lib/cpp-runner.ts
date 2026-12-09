@@ -1,7 +1,10 @@
 import { runIsolatedBatch } from './execution-worker.ts';
 import type { ExecutionProgress } from './execution-events';
 
+export interface PythonFixture { name: string; content: string }
+
 export interface TestCase {
+  fixtures?: PythonFixture[];
   input: string;
   expectedOutput: string;
   isHidden?: boolean;

@@ -1,0 +1,33 @@
+module	step_id	type	public_cases	hidden_cases	status
+Повторяем основные конструкции языка Python 🐍	1612737	code	8	6	verified
+Повторяем основные конструкции языка Python 🐍	1612735	code	10	6	verified
+Повторяем основные конструкции языка Python 🐍	1612739	code	9	6	verified
+Повторяем основные конструкции языка Python 🐍	1614436	code	8	4	verified
+Повторяем основные конструкции языка Python 🐍	2128859	code	18	25	verified
+Повторяем основные конструкции языка Python 🐍	1612750	code	8	4	verified
+Повторяем основные конструкции языка Python 🐍	2128858	code	5	5	verified
+Тип данных bool и NoneType	1714550	table	0	0	verified
+Тип данных bool и NoneType	1714553	table	0	0	verified
+Тип данных bool и NoneType	1716046	choice	0	0	verified
+Тип данных bool и NoneType	1716045	choice	0	0	verified
+Тип данных bool и NoneType	1715326	choice	0	0	verified
+Тип данных bool и NoneType	1709888	choice	0	0	verified
+Тип данных bool и NoneType	1715322	choice	0	0	verified
+Тип данных bool и NoneType	1709886	choice	0	0	verified
+Тип данных bool и NoneType	1715321	choice	0	0	verified
+Тип данных bool и NoneType	1715337	matching	0	0	verified
+Тип данных bool и NoneType	1715324	code	9	7	verified
+Тип данных bool и NoneType	1716165	choice	0	0	verified
+Тип данных bool и NoneType	1716168	choice	0	0	verified
+Тип данных bool и NoneType	1716166	choice	0	0	verified
+Тип данных bool и NoneType	1716170	choice	0	0	verified
+Тип данных bool и NoneType	1716167	choice	0	0	verified
+Тип данных bool и NoneType	1716164	choice	0	0	verified
+Тип данных bool и NoneType	1716169	choice	0	0	verified
+Тип данных bool и NoneType	2130880	choice	0	0	verified
+Вложенные списки	1836728	code	8	5	verified
+Вложенные списки	1836730	code	7	5	verified
+Вложенные списки	1838008	code	11	4	verified
+Работа с файлами	2112082	code	3	3	verified
+Работа с файлами	2112084	code	3	3	verified
+Работа с файлами	2072431	code	3	3	verified

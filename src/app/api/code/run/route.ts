@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { readJson, RequestBodyTooLarge } from '@/lib/request-json';
-import { runCppCode } from '@/lib/cpp-runner';
+import { runCppCode, type TestCase } from '@/lib/cpp-runner';
+import { db } from '@/lib/db';
+import { publishedStepWhere } from '@/lib/published-study';
 import { getCurrentUser } from '@/lib/auth';
 import { runPythonCode } from '@/lib/python-runner';
 
@@ -36,7 +38,7 @@ async function runCode(req: Request, progress: ExecutionProgress, signal: AbortS
     if (!request || typeof request !== 'object' || Array.isArray(request)) {
       return NextResponse.json({ error: 'Некорректный запрос запуска.' }, { status: 400 });
     }
-    const { code, input = '', language, expectedUserId } = request as Record<string, unknown>;
+    const { code, input = '', language, expectedUserId, stepId } = request as Record<string, unknown>;
     if (expectedUserId !== undefined && expectedUserId !== user.userId) {
       return NextResponse.json({ error: 'Аккаунт изменился. Обновите страницу.' }, { status: 409 });
     }
@@ -50,11 +52,20 @@ async function runCode(req: Request, progress: ExecutionProgress, signal: AbortS
       return NextResponse.json({ error: 'Слишком большой код или ввод.' }, { status: 400 });
     }
 
+    let fixtures: TestCase['fixtures'];
+    if (language === 'python' && typeof stepId === 'string' && /^stepik-68343-step-[1-9][0-9]*$/.test(stepId)) {
+      const step = await db.lessonStep.findFirst({
+        where: { id: stepId, orderIndex: { gte: 0 }, stepType: 'CODE_PRACTICE', ...publishedStepWhere },
+        select: { testCases: true },
+      });
+      const tests: TestCase[] = JSON.parse(step?.testCases || '[]');
+      fixtures = tests.find(test => test.isHidden === false && test.input.trim() === input.trim() && test.fixtures)?.fixtures;
+    }
     const enqueued = performance.now();
     const response = await executionQueue.schedule(user.userId, signal, progress, async () => {
       const queue = performance.now() - enqueued;
       const options = { owner: user.userId, progress, signal };
-      const result = await (language === 'python' ? runPythonCode(code, input, 4500, options) : runCppCode(code, input, options));
+      const result = await (language === 'python' ? runPythonCode(code, input, 4500, { ...options, fixtures }) : runCppCode(code, input, options));
       return executionJson(result, { auth, queue, total: performance.now() - started });
     });
     return response ?? NextResponse.json({ error: 'Очередь запуска занята. Повторите через несколько секунд.' }, { status: 429 });

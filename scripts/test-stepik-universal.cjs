@@ -4,6 +4,7 @@ const { mkdtempSync, rmSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { gzipSync } = require('node:zlib');
+const { loadPrivateGraders } = require('./stepik-private-graders.cjs');
 const { buildRevision, assertPreviewDatabase } = require('./import-stepik.cjs');
 
 const directory = mkdtempSync(join(tmpdir(), 'stepik-import-'));
@@ -34,6 +35,14 @@ try {
   assert.throws(() => assertPreviewDatabase({ ILMHONA_ADVANCED_PREVIEW: '1',
     DATABASE_URL: 'postgresql://preview-a/ilmhona_advanced_preview',
     DATABASE_URL_UNPOOLED: 'postgresql://preview-b/ilmhona_advanced_preview' }));
+  const bank = { version: 1, courseId: config.id, archiveDigest: config.archiveDigest,
+    code: { 101: { solution: 'print(4)', tests: [['3','6'], ['4','8']] } }, interactions: {} };
+  const privateGraders = loadPrivateGraders(JSON.stringify(bank), config);
+  const graded = buildRevision(config, directory, { codeGraders: privateGraders.code, privateStepIds: new Set([101]) });
+  assert.equal(JSON.parse(graded.steps[1].quizData).privateGrading, true);
+  assert.equal(JSON.parse(graded.steps[1].testCases).filter(test => test.isHidden).length, 2);
+  assert.throws(() => loadPrivateGraders(JSON.stringify({ ...bank, courseId: 902 }), config));
+  assert.throws(() => loadPrivateGraders('{ private contents', config), error => !error.message.includes('contents'));
   console.log('Universal Stepik adapter checks passed');
 } finally {
   rmSync(directory, { recursive: true, force: true });

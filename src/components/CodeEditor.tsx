@@ -556,7 +556,7 @@ export default function CodeEditor({
       const res = await fetch('/api/code/run', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: executionStreamType },
-        body: JSON.stringify({ code, input: stdin, language, expectedUserId: draftOwner }),
+        body: JSON.stringify({ code, input: stdin, language, stepId, expectedUserId: draftOwner }),
         signal: request.controller.signal,
       });
       const response = await readExecution(res, event => {

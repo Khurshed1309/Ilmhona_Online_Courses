@@ -1,3 +1,5 @@
+const { publicTextFixtures } = require('./stepik-file-fixtures.cjs');
+const { fixtureSize } = require('./python-fixtures.cjs');
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const { readFileSync, writeFileSync } = require('node:fs');
@@ -41,6 +43,11 @@ async function importRevision(prisma, config, revision, publishPreview = false) 
         const missing = batch.filter(row => !existing.has(row.id));
         if (missing.length) await model.createMany({ data: missing });
         for (const { id, ...values } of batch) {
+          if ('quizData' in values && existing.has(id)) {
+            const previous = JSON.parse(existing.get(id).quizData ?? '{}') ?? {};
+            const next = JSON.parse(values.quizData ?? '{}') ?? {};
+            assert.ok(!previous.privateGrading || next.privateGrading, 'Отсутствует закрытый банк для ранее проверяемого шага ' + id);
+          }
           if (existing.has(id) && Object.entries(values).some(([key, value]) => existing.get(id)[key] !== value)) {
             await model.update({ where: { id }, data: values });
           }
@@ -65,7 +72,7 @@ function buildRevision(config, directory, overlays = {}) {
   const source = JSON.parse(gunzipSync(archive));
   assert.equal(source.course.id, config.id);
   assert.ok(source.course.is_public === true && source.course.is_paid === false);
-  const { codeGraders = {}, interactiveGraders = {}, guide = {} } = overlays;
+  const { codeGraders = {}, interactiveGraders = {}, guide = {}, privateStepIds = new Set() } = overlays;
   const sections = index(source.sections);
 
   const units = index(source.units);
@@ -132,7 +139,20 @@ function buildRevision(config, directory, overlays = {}) {
         const interaction = authored && interactionRecord(kind, block.options?.is_multiple_choice, authored);
         const tests = isCode ? originalTests(block) : [];
         const openTests = tests.length;
-        if (code) tests.push(...code.tests.map(([input, expectedOutput]) => ({ input, expectedOutput, isHidden: true, origin: 'ilmhona' })));
+        if (code?.useLessonFiles) {
+          const files = publicTextFixtures(block.text);
+          for (const test of tests) {
+            const name = test.input.trim();
+            assert.ok(files.has(name), 'Не найден открытый учебный файл для шага ' + stepId);
+            test.fixtures = [{ name, content: files.get(name) }];
+            fixtureSize(test.fixtures);
+          }
+        }
+        if (code) {
+          tests.push(...code.tests.map(([input, expectedOutput, fixtures]) => ({ input, expectedOutput, isHidden: true, origin: 'ilmhona', ...(fixtures ? { fixtures } : {}) })));
+          if (code.comparison) tests.forEach(test => Object.assign(test, code.comparison));
+          assert.ok(tests.length <= 128, 'Слишком много тестов для шага ' + stepId);
+        }
         const grading = code || interaction?.accepted?.length ? 'verified' : isCode && openTests > 0 ? 'examples' : 'unavailable';
         let video = null;
         if (kind === 'video') {
@@ -156,7 +176,8 @@ function buildRevision(config, directory, overlays = {}) {
         const metadata = {
           sourceId: stepId, sourceUrl: url, kind, grading, missing, video,
           ...(code || interaction?.accepted?.length ? { gradingOrigin: 'ilmhona' } : {}),
-          ...(replacement ? { materialOrigin: 'ilmhona' } : {}),
+          ...(replacement || authored?.adapted ? { materialOrigin: 'ilmhona' } : {}),
+          ...(privateStepIds.has(stepId) ? { privateGrading: true } : {}),
           ...(interaction || {}),
         };
         const version = ['python3.12', 'python3.10', 'python3'].find(key => typeof block.options?.code_templates?.[key] === 'string');
@@ -179,6 +200,9 @@ function buildRevision(config, directory, overlays = {}) {
   }
   assert.equal(new Set(steps.map(step => step.id)).size, steps.length, 'Дубли шагов');
   assert.equal(new Set(lessons.map(lesson => lesson.id)).size, lessons.length, 'Дубли уроков');
+  const matchedPrivateSteps = new Set(steps.filter(step => JSON.parse(step.quizData).privateGrading &&
+    JSON.parse(step.quizData).grading === 'verified').map(step => JSON.parse(step.quizData).sourceId));
+  assert.equal(matchedPrivateSteps.size, privateStepIds.size, 'В закрытом банке есть шаг без проверенного соответствия');
   return { modules, lessons, steps, inventory, media };
 }
 

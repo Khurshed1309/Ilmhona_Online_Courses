@@ -2,15 +2,18 @@ const assert = require('node:assert/strict');
 const { writeFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { buildRevision, importRevision, assertPreviewDatabase } = require('../scripts/import-stepik.cjs');
+const { loadPrivateGraders } = require('../scripts/stepik-private-graders.cjs');
 const config = require('../src/data/stepik-68343/import.json');
 const data = join(__dirname, '../src/data/stepik-68343');
 const sourceUrl = 'https://stepik.org/course/68343/syllabus';
 
-function buildAdvancedRevision() {
+function buildAdvancedRevision(raw = process.env.ILMHONA_LEVEL1_PRIVATE_GRADERS) {
+  const privateGraders = loadPrivateGraders(raw, config);
   return buildRevision(config, data, {
     guide: require('../src/data/stepik-68343/editorial-guide.json'),
-    codeGraders: require('../src/data/stepik-68343/code-graders.json'),
-    interactiveGraders: require('../src/data/stepik-68343/interactions.json'),
+    codeGraders: { ...require('../src/data/stepik-68343/code-graders.json'), ...privateGraders.code },
+    interactiveGraders: { ...require('../src/data/stepik-68343/interactions.json'), ...privateGraders.interactions },
+    privateStepIds: new Set([...Object.keys(privateGraders.code), ...Object.keys(privateGraders.interactions)].map(Number)),
   });
 }
 
