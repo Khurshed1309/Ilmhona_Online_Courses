@@ -939,9 +939,9 @@ lesson_id	step_id	type	coverage	open_tests	stepik_url
 2535814	11020023	text	material	0	https://stepik.org/lesson/2535814/step/15
 2535814	11020024	text	material	0	https://stepik.org/lesson/2535814/step/16
 2535814	11020025	text	material	0	https://stepik.org/lesson/2535814/step/17
-2584819			lesson-unavailable		https://stepik.org/lesson/2584819
-2584820			lesson-unavailable		https://stepik.org/lesson/2584820
-2584821			lesson-unavailable		https://stepik.org/lesson/2584821
+2584819			lesson-unavailable	0	https://stepik.org/lesson/2584819
+2584820			lesson-unavailable	0	https://stepik.org/lesson/2584820
+2584821			lesson-unavailable	0	https://stepik.org/lesson/2584821
 531451	2116093	text	material	0	https://stepik.org/lesson/531451/step/1
 531451	7213838	text	material	0	https://stepik.org/lesson/531451/step/2
 531451	2219562	text	material	0	https://stepik.org/lesson/531451/step/3

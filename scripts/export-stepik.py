@@ -22,13 +22,28 @@ BLOCK_FIELDS = ('name', 'text', 'options', 'video', 'subtitle_files')
 OPTION_FIELDS = ('is_multiple_choice', 'samples', 'code_templates', 'execution_time_limit',
                  'execution_memory_limit', 'limits', 'is_run_user_code_allowed',
                  'code_templates_header_lines_count', 'code_templates_footer_lines_count')
+LABEL_FIELDS = ('options', 'choices', 'pairs', 'rows', 'columns', 'items', 'segments')
+
+def public_labels(value):
+    if isinstance(value, str):
+        return value
+    if isinstance(value, list):
+        return [item for part in value if (item := public_labels(part)) is not None]
+    if isinstance(value, dict):
+        labels = {key: value[key] for key in ('text', 'label', 'prompt') if isinstance(value.get(key), str)}
+        return labels or None
+    return None
 
 def public_record(kind, row):
     record = {key: row[key] for key in FIELDS[kind] if key in row}
     if kind == 'steps' and isinstance(record.get('block'), dict):
         block = {key: record['block'][key] for key in BLOCK_FIELDS if key in record['block']}
         if isinstance(block.get('options'), dict):
-            block['options'] = {key: block['options'][key] for key in OPTION_FIELDS if key in block['options']}
+            original = block['options']
+            block['options'] = {key: original[key] for key in OPTION_FIELDS if key in original}
+            for key in LABEL_FIELDS:
+                if key in original and (labels := public_labels(original[key])) is not None:
+                    block['options'][key] = labels
         record['block'] = block
     return record
 
@@ -128,7 +143,7 @@ def export(course_id):
         if kind not in supported:
             unsupported.append(dict(id=s['id'],kind=kind,url=s['source_url']))
         if kind not in ('text','video'):
-            review.append(dict(id=s['id'],kind=kind,url=s['source_url'],public_samples=len(options.get('samples') or []),status='grading-review-required'))
+            review.append(dict(id=s['id'],kind=kind,url=s['source_url'],public_samples=len(options.get('samples') or []),public_option_fields=[key for key in LABEL_FIELDS if options.get(key)],status='grading-review-required'))
     report=dict(course_id=course_id,title=course.get('title'),source_url=f'https://stepik.org/course/{course_id}/syllabus',license_review='CC BY-SA 4.0 for applicable public free content; verify third-party assets and attribution',counts=dict(sections=len(sections),units=len(units),lessons=len(lessons),steps=len(steps)),step_types=dict(kinds),missing=missing,unsupported=unsupported,authors=authors,grading_review=review)
     return source,report
 
