@@ -1,0 +1,41 @@
+name: Stepik public course export
+on:
+  push:
+    branches: [feat/stepik-course-exporter]
+    paths:
+      - scripts/export-stepik.py
+      - .github/workflows/stepik-export.yml
+  workflow_dispatch:
+    inputs:
+      course:
+        description: Public free Stepik course ID or URL
+        required: true
+        default: '68343'
+      attribution:
+        description: Verified author or organization credit
+        required: true
+        default: BEEGEEK
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      COURSE: ${{ inputs.course || '68343' }}
+      ATTRIBUTION: ${{ inputs.attribution || 'BEEGEEK' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Offline tests
+        run: python3 scripts/export-stepik.py --self-test
+      - name: Export public course
+        run: python3 scripts/export-stepik.py "$COURSE" --attribution "$ATTRIBUTION" --output stepik-exports
+      - name: Upload export for review (not production)
+        uses: actions/upload-artifact@v4
+        with:
+          name: stepik-public-course-export
+          path: stepik-exports/
+          if-no-files-found: error
+          retention-days: 14
