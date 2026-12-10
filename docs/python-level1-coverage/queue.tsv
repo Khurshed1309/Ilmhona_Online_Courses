@@ -262,8 +262,6 @@ module	lesson	step	type	reason	source
 Модули decimal, fraction и complex	360941	1966147	choice	needs-task-specific-oracle	https://stepik.org/lesson/360941/step/5
 Модули decimal, fraction и complex	360941	1966253	choice	needs-task-specific-oracle	https://stepik.org/lesson/360941/step/6
 Модули decimal, fraction и complex	360941	1966255	choice	needs-task-specific-oracle	https://stepik.org/lesson/360941/step/7
-Модули decimal, fraction и complex	360941	1966151	choice	requires-reviewed-runtime	https://stepik.org/lesson/360941/step/8
-Модули decimal, fraction и complex	360941	1966146	choice	requires-reviewed-runtime	https://stepik.org/lesson/360941/step/9
 Модули decimal, fraction и complex	360941	1964741	code	needs-task-specific-oracle	https://stepik.org/lesson/360941/step/10
 Модули decimal, fraction и complex	360941	1964742	code	needs-task-specific-oracle	https://stepik.org/lesson/360941/step/11
 Модули decimal, fraction и complex	360941	1966254	code	needs-task-specific-oracle	https://stepik.org/lesson/360941/step/12
@@ -271,7 +269,6 @@ module	lesson	step	type	reason	source
 Модули decimal, fraction и complex	362369	1967345	choice	needs-task-specific-oracle	https://stepik.org/lesson/362369/step/2
 Модули decimal, fraction и complex	362369	1967346	choice	needs-task-specific-oracle	https://stepik.org/lesson/362369/step/3
 Модули decimal, fraction и complex	362369	1967348	choice	needs-task-specific-oracle	https://stepik.org/lesson/362369/step/4
-Модули decimal, fraction и complex	362369	1967347	choice	requires-reviewed-runtime	https://stepik.org/lesson/362369/step/5
 Модули decimal, fraction и complex	362369	1964750	code	needs-task-specific-oracle	https://stepik.org/lesson/362369/step/6
 Модули decimal, fraction и complex	362369	1968386	code	needs-task-specific-oracle	https://stepik.org/lesson/362369/step/7
 Модули decimal, fraction и complex	362369	1357349	code	needs-task-specific-oracle	https://stepik.org/lesson/362369/step/8
@@ -324,8 +321,6 @@ module	lesson	step	type	reason	source
 Функции	508318	2016433	choice	needs-task-specific-oracle	https://stepik.org/lesson/508318/step/14
 Функции	508318	2016436	choice	needs-task-specific-oracle	https://stepik.org/lesson/508318/step/15
 Функции	508939	2018472	choice	needs-task-specific-oracle	https://stepik.org/lesson/508939/step/2
-Функции	508939	2014750	choice	requires-reviewed-runtime	https://stepik.org/lesson/508939/step/4
-Функции	508939	2018474	choice	requires-reviewed-runtime	https://stepik.org/lesson/508939/step/5
 Функции	508939	2018547	matching	needs-task-specific-oracle	https://stepik.org/lesson/508939/step/9
 Функции	508939	2019663	code	needs-task-specific-oracle	https://stepik.org/lesson/508939/step/10
 Функции	508939	2016602	code	needs-task-specific-oracle	https://stepik.org/lesson/508939/step/11
@@ -354,7 +349,6 @@ module	lesson	step	type	reason	source
 Функции	503099	2030155	choice	needs-task-specific-oracle	https://stepik.org/lesson/503099/step/4
 Функции	503099	1986105	choice	needs-task-specific-oracle	https://stepik.org/lesson/503099/step/5
 Функции	503099	1986107	choice	needs-task-specific-oracle	https://stepik.org/lesson/503099/step/6
-Функции	503099	2034248	choice	requires-reviewed-runtime	https://stepik.org/lesson/503099/step/9
 Функции	503099	2034296	code	needs-task-specific-oracle	https://stepik.org/lesson/503099/step/15
 Функции	503099	2034396	code	needs-task-specific-oracle	https://stepik.org/lesson/503099/step/16
 Функции	512854	2224028	choice	needs-task-specific-oracle	https://stepik.org/lesson/512854/step/2
@@ -383,7 +377,6 @@ module	lesson	step	type	reason	source
 Итоговая работа на функции	513589	2038714	choice	needs-task-specific-oracle	https://stepik.org/lesson/513589/step/4
 Итоговая работа на функции	513589	2038737	choice	needs-task-specific-oracle	https://stepik.org/lesson/513589/step/6
 Итоговая работа на функции	513589	2038733	choice	needs-task-specific-oracle	https://stepik.org/lesson/513589/step/9
-Итоговая работа на функции	513589	2038740	choice	requires-reviewed-runtime	https://stepik.org/lesson/513589/step/12
 Итоговая работа на функции	513589	2215463	code	needs-task-specific-oracle	https://stepik.org/lesson/513589/step/15
 Итоговая работа на функции	513589	2215462	code	needs-task-specific-oracle	https://stepik.org/lesson/513589/step/16
 Итоговая работа на функции	512800	2216779	choice	needs-task-specific-oracle	https://stepik.org/lesson/512800/step/3

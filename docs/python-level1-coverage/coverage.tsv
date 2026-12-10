@@ -550,8 +550,8 @@ module	lessonId	stepId	type	status	origin	publicCases	privateCases	bank	url
 Модули decimal, fraction и complex	360941	1966147	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/360941/step/5
 Модули decimal, fraction и complex	360941	1966253	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/360941/step/6
 Модули decimal, fraction и complex	360941	1966255	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/360941/step/7
-Модули decimal, fraction и complex	360941	1966151	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/360941/step/8
-Модули decimal, fraction и complex	360941	1966146	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/360941/step/9
+Модули decimal, fraction и complex	360941	1966151	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/360941/step/8
+Модули decimal, fraction и complex	360941	1966146	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/360941/step/9
 Модули decimal, fraction и complex	360941	1964741	code	examples-only	stepik	3	0		https://stepik.org/lesson/360941/step/10
 Модули decimal, fraction и complex	360941	1964742	code	examples-only	stepik	3	0		https://stepik.org/lesson/360941/step/11
 Модули decimal, fraction и complex	360941	1966254	code	examples-only	stepik	6	0		https://stepik.org/lesson/360941/step/12
@@ -561,7 +561,7 @@ module	lessonId	stepId	type	status	origin	publicCases	privateCases	bank	url
 Модули decimal, fraction и complex	362369	1967345	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/362369/step/2
 Модули decimal, fraction и complex	362369	1967346	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/362369/step/3
 Модули decimal, fraction и complex	362369	1967348	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/362369/step/4
-Модули decimal, fraction и complex	362369	1967347	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/362369/step/5
+Модули decimal, fraction и complex	362369	1967347	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/362369/step/5
 Модули decimal, fraction и complex	362369	1964750	code	examples-only	stepik	3	0		https://stepik.org/lesson/362369/step/6
 Модули decimal, fraction и complex	362369	1968386	code	examples-only	stepik	3	0		https://stepik.org/lesson/362369/step/7
 Модули decimal, fraction и complex	362369	1357349	code	examples-only	stepik	16	0		https://stepik.org/lesson/362369/step/8
@@ -685,8 +685,8 @@ module	lessonId	stepId	type	status	origin	publicCases	privateCases	bank	url
 Функции	508939	2014728	text	material	stepik	0	0		https://stepik.org/lesson/508939/step/1
 Функции	508939	2018472	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/508939/step/2
 Функции	508939	2014747	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/508939/step/3
-Функции	508939	2014750	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/508939/step/4
-Функции	508939	2018474	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/508939/step/5
+Функции	508939	2014750	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/508939/step/4
+Функции	508939	2018474	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/508939/step/5
 Функции	508939	2018538	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/508939/step/6
 Функции	508939	2018540	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/508939/step/7
 Функции	508939	2018546	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/508939/step/8
@@ -739,7 +739,7 @@ module	lessonId	stepId	type	status	origin	publicCases	privateCases	bank	url
 Функции	503099	1986107	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/503099/step/6
 Функции	503099	2034250	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/503099/step/7
 Функции	503099	2034249	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/503099/step/8
-Функции	503099	2034248	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/503099/step/9
+Функции	503099	2034248	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/503099/step/9
 Функции	503099	2034365	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/503099/step/10
 Функции	503099	2021726	number	verified	stepik	0	0	legacy	https://stepik.org/lesson/503099/step/11
 Функции	503099	2034271	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/503099/step/12
@@ -790,7 +790,7 @@ module	lessonId	stepId	type	status	origin	publicCases	privateCases	bank	url
 Итоговая работа на функции	513589	2038733	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/513589/step/9
 Итоговая работа на функции	513589	2038732	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/513589/step/10
 Итоговая работа на функции	513589	2038736	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/513589/step/11
-Итоговая работа на функции	513589	2038740	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/513589/step/12
+Итоговая работа на функции	513589	2038740	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/513589/step/12
 Итоговая работа на функции	513589	2202256	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/513589/step/13
 Итоговая работа на функции	513589	2215160	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/513589/step/14
 Итоговая работа на функции	513589	2215463	code	examples-only	stepik	3	0		https://stepik.org/lesson/513589/step/15
