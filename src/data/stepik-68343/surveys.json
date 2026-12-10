@@ -1,0 +1,62 @@
+{
+  "1709771": {
+    "adapted": true,
+    "survey": true,
+    "interaction": {
+      "kind": "choice",
+      "options": [
+        "Да, прошёл полностью",
+        "Прошёл частично",
+        "Нет",
+        "Предпочитаю не отвечать"
+      ],
+      "multiple": false
+    }
+  },
+  "1709690": {
+    "adapted": true,
+    "survey": true,
+    "interaction": {
+      "kind": "choice",
+      "options": [
+        "До 18 лет",
+        "18–24 года",
+        "25–34 года",
+        "35 лет или старше",
+        "Предпочитаю не отвечать"
+      ],
+      "multiple": false
+    }
+  },
+  "1709688": {
+    "adapted": true,
+    "survey": true,
+    "interaction": {
+      "kind": "choice",
+      "options": [
+        "Школа",
+        "Среднее профессиональное",
+        "Высшее",
+        "Другое",
+        "Предпочитаю не отвечать"
+      ],
+      "multiple": false
+    }
+  },
+  "1709689": {
+    "adapted": true,
+    "survey": true,
+    "interaction": {
+      "kind": "choice",
+      "options": [
+        "Поиск в интернете",
+        "Рекомендация знакомых",
+        "Каталог Stepik",
+        "Социальные сети",
+        "Другой источник",
+        "Предпочитаю не отвечать"
+      ],
+      "multiple": true
+    }
+  }
+}

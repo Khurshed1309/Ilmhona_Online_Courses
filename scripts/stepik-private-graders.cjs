@@ -26,12 +26,13 @@ function loadPrivateGraders(raw, config) {
     assert.ok(record.useLessonFiles === undefined || typeof record.useLessonFiles === 'boolean');
     if (record.timeLimitMs !== undefined) assert.ok(Number.isInteger(record.timeLimitMs) && record.timeLimitMs >= 250 && record.timeLimitMs <= 8000);
     if (record.comparison !== undefined) {
-      const { numericAbsoluteTolerance, ignoreEmptyArtifact, ignoreFinalSpace, codeRules } = record.comparison;
+      const { numericAbsoluteTolerance, ignoreEmptyArtifact, ignoreFinalSpace, normalizeHorizontalSpace, codeRules } = record.comparison;
       assert.ok(numericAbsoluteTolerance === undefined || (Number.isFinite(numericAbsoluteTolerance) && numericAbsoluteTolerance >= 0 && numericAbsoluteTolerance <= 1e-6));
       assert.ok(ignoreEmptyArtifact === undefined || typeof ignoreEmptyArtifact === 'boolean');
       assert.ok(ignoreFinalSpace === undefined || typeof ignoreFinalSpace === 'boolean');
+      assert.ok(normalizeHorizontalSpace === undefined || typeof normalizeHorizontalSpace === 'boolean');
       assert.ok(codeRules === undefined || (Array.isArray(codeRules) && codeRules.every(rule => /^function:[A-Za-z_]\w*$/.test(rule))));
-      record.comparison = { numericAbsoluteTolerance, ignoreEmptyArtifact, ignoreFinalSpace, codeRules };
+      record.comparison = { numericAbsoluteTolerance, ignoreEmptyArtifact, ignoreFinalSpace, normalizeHorizontalSpace, codeRules };
     }
   }
   return bundle;

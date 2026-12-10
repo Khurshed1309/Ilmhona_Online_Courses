@@ -111,7 +111,7 @@ export async function submitPythonCode(
   const testResults = batch.cases.map((run, index): TestResult => {
     const test = tests[index];
     executionTimeMs += run.executionTimeMs;
-    const passed = run.status === 'SUCCESS' && matchesPythonOutput(run.output ?? '', test.expectedOutput, test.numericAbsoluteTolerance, test.unorderedLines, test.ignoreFinalSpace, test.ignoreEmptyArtifact, test.numericRelativeTolerance);
+    const passed = run.status === 'SUCCESS' && matchesPythonOutput(run.output ?? '', test.expectedOutput, test.numericAbsoluteTolerance, test.unorderedLines, test.ignoreFinalSpace, test.ignoreEmptyArtifact, test.numericRelativeTolerance, test.normalizeHorizontalSpace);
     if (passed) passedTests++;
     else if (status === 'ACCEPTED' || status === 'WRONG_ANSWER') {
       status = run.status === 'SUCCESS' ? 'WRONG_ANSWER' : run.status;

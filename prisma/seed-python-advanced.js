@@ -13,7 +13,7 @@ function buildAdvancedRevision(raw = process.env.ILMHONA_LEVEL1_PRIVATE_GRADERS)
   return buildRevision(config, data, {
     guide: require('../src/data/stepik-68343/editorial-guide.json'),
     codeGraders: { ...require('../src/data/stepik-68343/code-graders.json'), ...privateGraders.code },
-    interactiveGraders: { ...require('../src/data/stepik-68343/interactions.json'), ...privateGraders.interactions },
+    interactiveGraders: { ...require('../src/data/stepik-68343/interactions.json'), ...require('../src/data/stepik-68343/surveys.json'), ...privateGraders.interactions },
     privateStepIds: new Set([...Object.keys(privateGraders.code), ...Object.keys(privateGraders.interactions)].map(Number)),
   });
 }

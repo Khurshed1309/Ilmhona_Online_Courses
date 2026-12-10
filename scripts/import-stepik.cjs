@@ -137,6 +137,12 @@ function buildRevision(config, directory, overlays = {}) {
         const code = isCode && codeGraders[stepId];
         const authored = !isCode && interactiveGraders[stepId];
         const interaction = authored && interactionRecord(kind, block.options?.is_multiple_choice, authored);
+        const survey = authored?.survey === true;
+        if (survey) {
+          assert.equal(kind, 'choice');
+          assert.equal(interaction.accepted.length, 0);
+        }
+        const verified = Boolean(code || survey || interaction?.accepted?.length);
         const tests = isCode ? originalTests(block) : [];
         const openTests = tests.length;
         if (code?.useLessonFiles) {
@@ -153,7 +159,7 @@ function buildRevision(config, directory, overlays = {}) {
           if (code.comparison) tests.forEach(test => Object.assign(test, code.comparison));
           assert.ok(tests.length <= 128, 'Слишком много тестов для шага ' + stepId);
         }
-        const grading = code || interaction?.accepted?.length ? 'verified' : isCode && openTests > 0 ? 'examples' : 'unavailable';
+        const grading = verified ? 'verified' : isCode && openTests > 0 ? 'examples' : 'unavailable';
         let video = null;
         if (kind === 'video') {
           const mp4 = (block.video?.urls ?? []).toSorted((a,b) => Number(b.quality) - Number(a.quality));
@@ -163,7 +169,7 @@ function buildRevision(config, directory, overlays = {}) {
             if (video) break;
           }
         }
-        const missing = reading ? [] : code || interaction?.accepted?.length ? []
+        const missing = reading || verified ? []
           : isCode ? ['Проверенное решение и набор предельных тестов'] : ['Оригинальные варианты ответа и проверенный ключ'];
         const replacement = guide[stepId];
         const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -175,6 +181,7 @@ function buildRevision(config, directory, overlays = {}) {
           ? `<p><a href="${url}">Открыть исходный шаг на Stepik</a></p>` : '');
         const metadata = {
           sourceId: stepId, sourceUrl: url, kind, grading, missing, video,
+          ...(survey ? { survey: true } : {}),
           ...(code || interaction?.accepted?.length ? { gradingOrigin: 'ilmhona' } : {}),
           ...(replacement || authored?.adapted ? { materialOrigin: 'ilmhona' } : {}),
           ...(privateStepIds.has(stepId) ? { privateGrading: true } : {}),
@@ -188,11 +195,11 @@ function buildRevision(config, directory, overlays = {}) {
           starterCode: isCode ? block.options?.code_templates?.[version] ?? '' : null,
           solutionCode: code?.solution ?? null, quizData: JSON.stringify(metadata),
           testCases: isCode ? JSON.stringify(tests) : null,
-          maxScore: grading === 'verified' ? (original.worth ?? 1) : 0,
+          maxScore: grading === 'verified' && !survey ? (original.worth ?? 1) : 0,
           timeLimitMs: code?.timeLimitMs ?? 2500,
         });
         inventory.push({ lessonId: lesson.id, stepId, url, kind, openTests, state: !Object.hasOwn(types, kind) ? 'unsupported' : kind === 'video' && !video
-          ? 'external-video' : reading ? 'material' : grading === 'verified' ? 'verified' : grading === 'examples' ? 'examples-only' : 'needs-grading',
+          ? 'external-video' : reading ? 'material' : survey ? 'survey' : grading === 'verified' ? 'verified' : grading === 'examples' ? 'examples-only' : 'needs-grading',
           ...(missing.length ? { missing } : {}),
         });
       }

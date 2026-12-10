@@ -11,6 +11,7 @@ export interface TestCase {
   numericAbsoluteTolerance?: number;
   unorderedLines?: boolean;
   ignoreFinalSpace?: boolean;
+  normalizeHorizontalSpace?: boolean;
   ignoreEmptyArtifact?: boolean;
   numericRelativeTolerance?: number;
   codeRules?: string[];

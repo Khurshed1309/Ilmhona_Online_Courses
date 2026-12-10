@@ -1,10 +1,15 @@
 const normalize = text => text.replace(/\r\n?/g, '\n').replace(/\n$/, '');
 const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 
-function matchesPythonOutput(actual, expected, tolerance, unorderedLines = false, ignoreFinalSpace = false, ignoreEmptyArtifact = false, relativeTolerance = 0) {
+function matchesPythonOutput(actual, expected, tolerance, unorderedLines = false, ignoreFinalSpace = false, ignoreEmptyArtifact = false, relativeTolerance = 0, normalizeHorizontalSpace = false) {
   let left = normalize(actual);
   let right = normalize(expected);
-  if (ignoreFinalSpace) {
+  if (normalizeHorizontalSpace) {
+    // Matrix rows are significant. Accept equivalent horizontal separators only.
+    const normalizeRow = row => row.replace(/^[ \t]+|[ \t]+$/g, '').replace(/[ \t]+/g, ' ');
+    left = left.split('\n').map(normalizeRow).join('\n');
+    right = right.split('\n').map(normalizeRow).join('\n');
+  } else if (ignoreFinalSpace) {
     left = left.replace(/[ \t]+$/gm, '');
     right = right.replace(/[ \t]+$/gm, '');
   }
