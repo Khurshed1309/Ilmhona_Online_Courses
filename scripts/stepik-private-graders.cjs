@@ -1,5 +1,6 @@
 const { fixtureSize } = require('./python-fixtures.cjs');
 const assert = require('node:assert/strict');
+const { validateFunctionName, validateExerciseVariables } = require('./python-function-exercise.cjs');
 
 function loadPrivateGraders(raw, config) {
   if (!raw) return { code: {}, interactions: {} };
@@ -23,6 +24,11 @@ function loadPrivateGraders(raw, config) {
       Array.isArray(pair) && (pair.length === 2 || pair.length === 3) &&
       typeof pair[0] === 'string' && typeof pair[1] === 'string'), 'Некорректный закрытый тест');
     for (const [, , fixtures] of record.tests) if (fixtures !== undefined) fixtureSize(fixtures);
+    if (record.functionName !== undefined) validateFunctionName(record.functionName);
+    if (record.exerciseVariables !== undefined) {
+      assert.equal(record.functionName, undefined);
+      validateExerciseVariables(record.exerciseVariables);
+    }
     assert.ok(record.useLessonFiles === undefined || typeof record.useLessonFiles === 'boolean');
     if (record.timeLimitMs !== undefined) assert.ok(Number.isInteger(record.timeLimitMs) && record.timeLimitMs >= 250 && record.timeLimitMs <= 8000);
     if (record.comparison !== undefined) {

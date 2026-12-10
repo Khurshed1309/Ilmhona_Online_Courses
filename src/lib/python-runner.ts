@@ -1,3 +1,4 @@
+import { functionExerciseCode, starterDataExerciseCode } from '../../scripts/python-function-exercise.cjs';
 import { validateFixtures } from '../../scripts/python-fixtures.cjs';
 import { matchesPythonOutput } from './python-output.cjs';
 import { runIsolatedBatch } from './execution-worker.ts';
@@ -9,10 +10,18 @@ const MAX_GRADE_BUDGET_MS = 60_000;
 const GRADE_BUDGET_PER_TEST_MS = 1_200;
 type PythonRunResult = RunResult & { output: string; stderr: string; startupTimeMs?: number };
 
-export async function runPythonCode(code: string, input: string, timeLimitMs = 4500, options: ExecutionOptions & { fixtures?: TestCase['fixtures'] } = {}): Promise<PythonRunResult> {
-  const { fixtures, ...execution } = options;
+type ExerciseInput = Pick<TestCase, 'functionName' | 'exerciseVariables'>;
+
+function scriptForExercise(code: string, exercise: ExerciseInput) {
+  if (exercise.functionName) return functionExerciseCode(code, exercise.functionName);
+  if (exercise.exerciseVariables) return starterDataExerciseCode(code, exercise.exerciseVariables);
+  return code;
+}
+
+export async function runPythonCode(code: string, input: string, timeLimitMs = 4500, options: ExecutionOptions & { fixtures?: TestCase['fixtures'] } & ExerciseInput = {}): Promise<PythonRunResult> {
+  const { fixtures, functionName, exerciseVariables, ...execution } = options;
   const batch = await runIsolatedBatch('python', {
-    ...execution, code, inputs: [input], fixtures: fixtures ? [fixtures] : undefined, startupMs: STARTUP_LIMIT_MS,
+    ...execution, code: scriptForExercise(code,{functionName,exerciseVariables}), inputs: [input], fixtures: fixtures ? [fixtures] : undefined, startupMs: STARTUP_LIMIT_MS,
     deadlineMs: STARTUP_LIMIT_MS + timeLimitMs, perTestMs: timeLimitMs,
   });
   const run = batch.failure ?? batch.cases[0];
@@ -80,6 +89,11 @@ export async function submitPythonCode(
   if (!tests.length || tests.length > 128) {
     return { ...totals, status: 'RUNTIME_ERROR', executionTimeMs: 0, error: 'Неверное количество тестов Python.' };
   }
+  const { functionName, exerciseVariables } = tests[0];
+  const variableNames = JSON.stringify(exerciseVariables);
+  if (!tests.every(test => test.functionName === functionName && JSON.stringify(test.exerciseVariables) === variableNames)) {
+    return { ...totals, status: 'RUNTIME_ERROR', executionTimeMs: 0, error: 'Несогласованное имя функции в проверочных данных.' };
+  }
   const fixtures = tests.some(test => test.fixtures !== undefined) ? tests.map(test => test.fixtures ?? []) : undefined;
   if (fixtures) {
     try {
@@ -97,7 +111,7 @@ export async function submitPythonCode(
   const gradingMs = Math.min(MAX_GRADE_BUDGET_MS, Math.max(MIN_GRADE_BUDGET_MS, tests.length * GRADE_BUDGET_PER_TEST_MS));
   const remaining = Math.max(1, STARTUP_LIMIT_MS + gradingMs - rulesMs);
   const batch = await runIsolatedBatch('python', {
-    ...options, code, inputs: tests.map(test => test.input), fixtures, grading: true,
+    ...options, code: scriptForExercise(code,{functionName,exerciseVariables}), inputs: tests.map(test => test.input), fixtures, grading: true,
     startupMs: Math.min(STARTUP_LIMIT_MS, remaining), deadlineMs: remaining,
     gradingMs, perTestMs: timeLimitMs,
   });

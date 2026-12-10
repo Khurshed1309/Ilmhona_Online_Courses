@@ -1,3 +1,4 @@
+import "./test-python-function-exercise.mjs";
 import "./test-python-matrix-output.cjs";
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

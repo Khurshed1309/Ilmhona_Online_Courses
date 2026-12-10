@@ -5,6 +5,8 @@ export interface PythonFixture { name: string; content: string }
 
 export interface TestCase {
   fixtures?: PythonFixture[];
+  functionName?: string;
+  exerciseVariables?: string[];
   input: string;
   expectedOutput: string;
   isHidden?: boolean;

@@ -156,6 +156,8 @@ function buildRevision(config, directory, overlays = {}) {
         }
         if (code) {
           tests.push(...code.tests.map(([input, expectedOutput, fixtures]) => ({ input, expectedOutput, isHidden: true, origin: 'ilmhona', ...(fixtures ? { fixtures } : {}) })));
+          if (code.functionName) tests.forEach(test => { test.functionName = code.functionName; });
+          if (code.exerciseVariables) tests.forEach(test => { test.exerciseVariables = code.exerciseVariables; });
           if (code.comparison) tests.forEach(test => Object.assign(test, code.comparison));
           assert.ok(tests.length <= 128, 'Слишком много тестов для шага ' + stepId);
         }
