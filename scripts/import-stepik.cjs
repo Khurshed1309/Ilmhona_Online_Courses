@@ -26,17 +26,48 @@ function index(rows) {
   return items;
 }
 
-async function importRevision(prisma, config, revision, publishPreview = false) {
+// Preserve the source revision and lesson/step identities when an introductory
+// module is removed from the learner-facing preview curriculum.
+function planModuleArchive(config, revision, archivedModuleIds = []) {
+  const archived = new Set(archivedModuleIds);
+  if (!archived.size) return { modules: revision.modules, visibleLessons: revision.lessons.length, archive: null };
+  assert.equal(revision.modules.filter(module => archived.has(module.id)).length, archived.size, 'Unknown archived module');
+  assert.ok(archived.size < revision.modules.length, 'Cannot archive the entire course');
+  const archiveId = `stepik-${config.id}-intro-archive`;
+  const archivedLessons = revision.lessons.filter(lesson => archived.has(lesson.moduleId)).length;
+  let activeIndex = 0;
+  const modules = revision.modules.map(module => archived.has(module.id)
+    ? { ...module, courseId: archiveId }
+    : { ...module, orderIndex: activeIndex, weekNumber: ++activeIndex });
+  return {
+    modules, visibleLessons: revision.lessons.length - archivedLessons,
+    archive: {
+      id: archiveId, slug: `stepik-python-${config.id}-intro-archive`,
+      title: config.title + ' — архив вводного раздела',
+      description: 'Вводные материалы сохранены в неопубликованном архиве.',
+      level: config.level || 'Python', duration: archivedLessons + ' уроков',
+      isPublished: false, isStudyPublished: false,
+    },
+  };
+}
+
+async function importRevision(prisma, config, revision, publishPreview = false, archivedModuleIds = []) {
   const id = `stepik-${config.id}-course`;
+  const layout = planModuleArchive(config, revision, archivedModuleIds);
+  if (layout.archive) assertPreviewDatabase(process.env);
   await prisma.$transaction(async db => {
     await db.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${id}, 0))::text`;
     const values = {
       slug: config.slug, title: config.title, level: config.level || 'Python',
-      description: config.description + (config.id === 68343 ? '' : ` Источник и авторство: ${config.attribution}. ${config.license}.`), duration: revision.lessons.length + ' уроков',
+      description: config.description + (config.id === 68343 ? '' : ` Источник и авторство: ${config.attribution}. ${config.license}.`), duration: layout.visibleLessons + ' уроков',
     };
     await db.course.upsert({ where: { id }, create: { id, ...values, isPublished: false, isStudyPublished: publishPreview },
       update: { ...values, ...(publishPreview ? { isStudyPublished: true } : {}) } });
-    for (const [model, rows] of [[db.module, revision.modules], [db.lesson, revision.lessons], [db.lessonStep, revision.steps]]) {
+    if (layout.archive) {
+      const { id: archiveId, ...values } = layout.archive;
+      await db.course.upsert({ where: { id: archiveId }, create: layout.archive, update: values });
+    }
+    for (const [model, rows] of [[db.module, layout.modules], [db.lesson, revision.lessons], [db.lessonStep, revision.steps]]) {
       for (let offset = 0; offset < rows.length; offset += 100) {
         const batch = rows.slice(offset, offset + 100);
         const existing = indexImported(await model.findMany({ where: { id: { in: batch.map(row => row.id) } } }));
@@ -284,4 +315,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { buildRevision, importRevision, assertPreviewDatabase };
+module.exports = { buildRevision, importRevision, assertPreviewDatabase, planModuleArchive };

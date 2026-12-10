@@ -5,7 +5,7 @@ const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { gzipSync } = require('node:zlib');
 const { loadPrivateGraders } = require('./stepik-private-graders.cjs');
-const { buildRevision, assertPreviewDatabase } = require('./import-stepik.cjs');
+const { buildRevision, assertPreviewDatabase, planModuleArchive } = require('./import-stepik.cjs');
 
 const directory = mkdtempSync(join(tmpdir(), 'stepik-import-'));
 try {
@@ -43,6 +43,26 @@ try {
   assert.equal(JSON.parse(graded.steps[1].testCases).filter(test => test.isHidden).length, 2);
   assert.throws(() => loadPrivateGraders(JSON.stringify({ ...bank, courseId: 902 }), config));
   assert.throws(() => loadPrivateGraders('{ private contents', config), error => !error.message.includes('contents'));
+  const archiveConfig = { id: 68343, title: 'Python Level 1' };
+  const full = {
+    modules: [
+      { id: 'intro', courseId: 'stepik-68343-course', orderIndex: 0, weekNumber: 1 },
+      { id: 'recap', courseId: 'stepik-68343-course', orderIndex: 1, weekNumber: 2 },
+    ],
+    lessons: [{ id: 'original-intro-lesson', moduleId: 'intro' }, { id: 'recap-lesson', moduleId: 'recap' }],
+  };
+  const layout = planModuleArchive(archiveConfig, full, ['intro']);
+  assert.equal(layout.archive.isPublished, false);
+  assert.equal(layout.archive.isStudyPublished, false);
+  assert.equal(layout.visibleLessons, 1);
+  assert.equal(layout.modules[0].courseId, layout.archive.id);
+  assert.equal(layout.modules[1].courseId, 'stepik-68343-course');
+  assert.equal(layout.modules[1].orderIndex, 0);
+  assert.equal(layout.modules[1].weekNumber, 1);
+  assert.equal(full.modules[0].courseId, 'stepik-68343-course');
+  assert.equal(full.modules[1].orderIndex, 1);
+  assert.equal(planModuleArchive(archiveConfig, full).visibleLessons, 2);
+  assert.throws(() => planModuleArchive(archiveConfig, full, ['unknown']));
   console.log('Universal Stepik adapter checks passed');
 } finally {
   rmSync(directory, { recursive: true, force: true });

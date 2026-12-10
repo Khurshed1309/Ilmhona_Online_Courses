@@ -22,7 +22,9 @@ function buildAdvancedRevision(raw = process.env.ILMHONA_LEVEL1_PRIVATE_GRADERS)
 
 async function seedAdvanced(prisma) {
   assertPreviewDatabase(process.env);
-  return importRevision(prisma, config, buildAdvancedRevision(await previewBank(prisma, config)), true);
+  // Keep the original Stepik introductory section in an unpublished archive.
+  // The learner-facing Level 1 starts with the Python recap.
+  return importRevision(prisma, config, buildAdvancedRevision(await previewBank(prisma, config)), true, ['stepik-68343-section-155055']);
 }
 
 if (require.main === module) {
