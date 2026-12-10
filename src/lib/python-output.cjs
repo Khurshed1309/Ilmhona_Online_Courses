@@ -18,7 +18,13 @@ function matchesPythonOutput(actual, expected, tolerance, unorderedLines = false
   if (unorderedLines) return JSON.stringify(left.split('\n').sort()) === JSON.stringify(right.split('\n').sort());
   if (!Number.isFinite(tolerance) || tolerance <= 0) return false;
 
-  const fields = value => value.split(/([ \n\t]+)/);
+  // Coordinates are presented as a Python tuple. Keep the delimiters and
+  // compare the numeric fields with the same tolerance as other numbers.
+  const tuple = /^\(\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?\s*,\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?\s*\)$/i;
+  const tupleFields = tuple.test(left) && tuple.test(right);
+  const fields = value => tupleFields
+    ? value.slice(1,-1).split(',').map(field => field.trim())
+    : value.split(/([ \n\t]+)/);
   const observed = fields(left);
   const wanted = fields(right);
   return observed.length === wanted.length && observed.every((value, index) => {

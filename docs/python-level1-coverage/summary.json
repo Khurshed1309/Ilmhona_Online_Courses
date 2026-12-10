@@ -1,302 +1,183 @@
 {
-  "summary": {
-    "material": 212,
-    "external-video": 0,
-    "verified": 272,
-    "examples-only": 227,
-    "needs-grading": 237,
-    "unsupported": 0,
-    "lesson-unavailable": 3,
-    "step-unavailable": 0,
-    "section-unavailable": 0
-  },
-  "code": 297,
-  "verifiedCode": 70,
-  "verifiedInteractive": 202,
-  "adapted": 182,
-  "byModule": [
-    {
-      "title": "Общая информация о курсе",
-      "total": 31,
-      "material": 27,
-      "external-video": 0,
-      "verified": 0,
-      "examples-only": 0,
-      "needs-grading": 4,
-      "unsupported": 0,
-      "lesson-unavailable": 0,
-      "step-unavailable": 0,
-      "section-unavailable": 0
-    },
-    {
-      "title": "Повторяем основные конструкции языка Python 🐍",
-      "total": 21,
-      "material": 2,
-      "external-video": 0,
-      "verified": 19,
-      "examples-only": 0,
-      "needs-grading": 0,
-      "unsupported": 0,
-      "lesson-unavailable": 0,
-      "step-unavailable": 0,
-      "section-unavailable": 0
-    },
-    {
-      "title": "Тип данных bool и NoneType",
-      "total": 26,
-      "material": 5,
-      "external-video": 0,
-      "verified": 21,
-      "examples-only": 0,
-      "needs-grading": 0,
-      "unsupported": 0,
-      "lesson-unavailable": 0,
-      "step-unavailable": 0,
-      "section-unavailable": 0
-    },
-    {
-      "title": "Вложенные списки",
-      "total": 94,
-      "material": 9,
-      "external-video": 0,
-      "verified": 54,
-      "examples-only": 23,
-      "needs-grading": 8,
-      "unsupported": 0,
-      "lesson-unavailable": 0,
-      "step-unavailable": 0,
-      "section-unavailable": 0
-    },
-    {
-      "title": "Итоговая работа на вложенные списки и матрицы",
-      "total": 8,
-      "material": 0,
-      "external-video": 0,
-      "verified": 0,
-      "examples-only": 8,
-      "needs-grading": 0,
-      "unsupported": 0,
-      "lesson-unavailable": 0,
-      "step-unavailable": 0,
-      "section-unavailable": 0
-    },
-    {
-      "title": "Кортежи",
-      "total": 45,
-      "material": 7,
-      "external-video": 0,
-      "verified": 11,
-      "examples-only": 19,
-      "needs-grading": 8,
-      "unsupported": 0,
-      "lesson-unavailable": 0,
-      "step-unavailable": 0,
-      "section-unavailable": 0
-    },
-    {
-      "title": "Итоговая работа на кортежи",
-      "total": 16,
-      "material": 0,
-      "external-video": 0,
-      "verified": 9,
-      "examples-only": 0,
-      "needs-grading": 7,
-      "unsupported": 0,
-      "lesson-unavailable": 0,
-      "step-unavailable": 0,
-      "section-unavailable": 0
-    },
-    {
-      "title": "Множества",
-      "total": 126,
-      "material": 20,
-      "external-video": 0,
-      "verified": 48,
-      "examples-only": 13,
-      "needs-grading": 45,
-      "unsupported": 0,
-      "lesson-unavailable": 0,
-      "step-unavailable": 0,
-      "section-unavailable": 0
-    },
-    {
-      "title": "Итоговая работа на множества",
-      "total": 28,
-      "material": 0,
-      "external-video": 0,
-      "verified": 8,
-      "examples-only": 10,
-      "needs-grading": 10,
-      "unsupported": 0,
-      "lesson-unavailable": 0,
-      "step-unavailable": 0,
-      "section-unavailable": 0
-    },
-    {
-      "title": "Словари",
-      "total": 88,
-      "material": 10,
-      "external-video": 0,
-      "verified": 23,
-      "examples-only": 40,
-      "needs-grading": 15,
-      "unsupported": 0,
-      "lesson-unavailable": 0,
-      "step-unavailable": 0,
-      "section-unavailable": 0
-    },
-    {
-      "title": "Итоговая работа на словари",
-      "total": 22,
-      "material": 0,
-      "external-video": 0,
-      "verified": 5,
-      "examples-only": 8,
-      "needs-grading": 9,
-      "unsupported": 0,
-      "lesson-unavailable": 0,
-      "step-unavailable": 0,
-      "section-unavailable": 0
-    },
-    {
-      "title": "Модули random и string",
-      "total": 39,
-      "material": 9,
-      "external-video": 0,
-      "verified": 0,
-      "examples-only": 13,
-      "needs-grading": 17,
-      "unsupported": 0,
-      "lesson-unavailable": 0,
-      "step-unavailable": 0,
-      "section-unavailable": 0
-    },
-    {
-      "title": "Модули decimal, fraction и complex",
-      "total": 43,
-      "material": 7,
-      "external-video": 0,
-      "verified": 6,
-      "examples-only": 12,
-      "needs-grading": 18,
-      "unsupported": 0,
-      "lesson-unavailable": 0,
-      "step-unavailable": 0,
-      "section-unavailable": 0
-    },
-    {
-      "title": "🐢 Модуль turtle 🐢",
-      "total": 47,
-      "material": 46,
-      "external-video": 0,
-      "verified": 0,
-      "examples-only": 0,
-      "needs-grading": 1,
-      "unsupported": 0,
-      "lesson-unavailable": 0,
-      "step-unavailable": 0,
-      "section-unavailable": 0
-    },
-    {
-      "title": "Функции",
-      "total": 146,
-      "material": 16,
-      "external-video": 0,
-      "verified": 45,
-      "examples-only": 39,
-      "needs-grading": 46,
-      "unsupported": 0,
-      "lesson-unavailable": 0,
-      "step-unavailable": 0,
-      "section-unavailable": 0
-    },
-    {
-      "title": "Итоговая работа на функции",
-      "total": 42,
-      "material": 0,
-      "external-video": 0,
-      "verified": 20,
-      "examples-only": 13,
-      "needs-grading": 9,
-      "unsupported": 0,
-      "lesson-unavailable": 0,
-      "step-unavailable": 0,
-      "section-unavailable": 0
-    },
-    {
-      "title": "Работа с файлами",
-      "total": 69,
-      "material": 8,
-      "external-video": 0,
-      "verified": 3,
-      "examples-only": 21,
-      "needs-grading": 37,
-      "unsupported": 0,
-      "lesson-unavailable": 0,
-      "step-unavailable": 0,
-      "section-unavailable": 0
-    },
-    {
-      "title": "Итоговая работа на файлы",
-      "total": 8,
-      "material": 0,
-      "external-video": 0,
-      "verified": 0,
-      "examples-only": 8,
-      "needs-grading": 0,
-      "unsupported": 0,
-      "lesson-unavailable": 0,
-      "step-unavailable": 0,
-      "section-unavailable": 0
-    },
-    {
-      "title": "Работа над мини-проектом",
-      "total": 41,
-      "material": 38,
-      "external-video": 0,
-      "verified": 0,
-      "examples-only": 0,
-      "needs-grading": 3,
-      "unsupported": 0,
-      "lesson-unavailable": 0,
-      "step-unavailable": 0,
-      "section-unavailable": 0
-    },
-    {
-      "title": "Новые возможности Python",
-      "total": 0,
-      "material": 0,
-      "external-video": 0,
-      "verified": 0,
-      "examples-only": 0,
-      "needs-grading": 0,
-      "unsupported": 0,
-      "lesson-unavailable": 0,
-      "step-unavailable": 0,
-      "section-unavailable": 0
-    },
-    {
-      "title": "Заключение",
-      "total": 8,
-      "material": 8,
-      "external-video": 0,
-      "verified": 0,
-      "examples-only": 0,
-      "needs-grading": 0,
-      "unsupported": 0,
-      "lesson-unavailable": 0,
-      "step-unavailable": 0,
-      "section-unavailable": 0
-    }
-  ],
   "course": 68343,
   "availableSteps": 948,
   "assignments": 736,
-  "gradedWithCandidateRuntime": 303,
-  "previewRemaining": 464,
-  "localRemaining": 433,
-  "newlyVerifiedHere": 143,
-  "queueAssertions": 1852,
+  "surveys": 4,
+  "verified": 590,
+  "verifiedCode": 155,
+  "verifiedInteractive": 435,
+  "adapted": 419,
+  "remainingGraded": 142,
+  "previouslyVerifiedMatrixRestored": 14,
+  "newCode": 71,
+  "newInteractions": 233,
+  "queueAssertions": 3468,
+  "statuses": {
+    "material": 212,
+    "survey": 4,
+    "verified": 590,
+    "examples-only": 142,
+    "lesson-unavailable": 3
+  },
+  "pendingReasons": {
+    "needs-task-specific-oracle": 57,
+    "function-harness-runtime": 17,
+    "lesson-file-or-file-output": 4,
+    "function-or-starter-data-harness": 50,
+    "property-based-grading": 14,
+    "source-lesson-unavailable": 3
+  },
+  "byModule": [
+    {
+      "title": "Общая информация о курсе",
+      "statuses": {
+        "material": 27,
+        "survey": 4
+      }
+    },
+    {
+      "title": "Повторяем основные конструкции языка Python 🐍",
+      "statuses": {
+        "material": 2,
+        "verified": 19
+      }
+    },
+    {
+      "title": "Тип данных bool и NoneType",
+      "statuses": {
+        "material": 5,
+        "verified": 21
+      }
+    },
+    {
+      "title": "Вложенные списки",
+      "statuses": {
+        "material": 9,
+        "verified": 80,
+        "examples-only": 5
+      }
+    },
+    {
+      "title": "Итоговая работа на вложенные списки и матрицы",
+      "statuses": {
+        "verified": 8
+      }
+    },
+    {
+      "title": "Кортежи",
+      "statuses": {
+        "material": 7,
+        "verified": 21,
+        "examples-only": 17
+      }
+    },
+    {
+      "title": "Итоговая работа на кортежи",
+      "statuses": {
+        "verified": 16
+      }
+    },
+    {
+      "title": "Множества",
+      "statuses": {
+        "material": 20,
+        "verified": 96,
+        "examples-only": 10
+      }
+    },
+    {
+      "title": "Итоговая работа на множества",
+      "statuses": {
+        "verified": 27,
+        "examples-only": 1
+      }
+    },
+    {
+      "title": "Словари",
+      "statuses": {
+        "material": 10,
+        "verified": 46,
+        "examples-only": 32
+      }
+    },
+    {
+      "title": "Итоговая работа на словари",
+      "statuses": {
+        "verified": 17,
+        "examples-only": 5
+      }
+    },
+    {
+      "title": "Модули random и string",
+      "statuses": {
+        "material": 9,
+        "verified": 17,
+        "examples-only": 13
+      }
+    },
+    {
+      "title": "Модули decimal, fraction и complex",
+      "statuses": {
+        "material": 7,
+        "verified": 31,
+        "examples-only": 5
+      }
+    },
+    {
+      "title": "🐢 Модуль turtle 🐢",
+      "statuses": {
+        "material": 46,
+        "verified": 1
+      }
+    },
+    {
+      "title": "Функции",
+      "statuses": {
+        "material": 16,
+        "verified": 100,
+        "examples-only": 30
+      }
+    },
+    {
+      "title": "Итоговая работа на функции",
+      "statuses": {
+        "verified": 32,
+        "examples-only": 10
+      }
+    },
+    {
+      "title": "Работа с файлами",
+      "statuses": {
+        "material": 8,
+        "verified": 49,
+        "examples-only": 12
+      }
+    },
+    {
+      "title": "Итоговая работа на файлы",
+      "statuses": {
+        "verified": 6,
+        "examples-only": 2
+      }
+    },
+    {
+      "title": "Работа над мини-проектом",
+      "statuses": {
+        "material": 38,
+        "verified": 3
+      }
+    },
+    {
+      "title": "Новые возможности Python",
+      "statuses": {}
+    },
+    {
+      "title": "Заключение",
+      "statuses": {
+        "material": 8
+      }
+    }
+  ],
   "unavailableLessons": [
     2584819,
     2584820,

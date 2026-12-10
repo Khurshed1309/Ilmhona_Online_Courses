@@ -1,468 +1,146 @@
 module	lesson	step	type	reason	source
-Общая информация о курсе	429226	1709771	choice	needs-task-specific-oracle	https://stepik.org/lesson/429226/step/7
-Общая информация о курсе	429226	1709690	choice	needs-task-specific-oracle	https://stepik.org/lesson/429226/step/8
-Общая информация о курсе	429226	1709688	choice	needs-task-specific-oracle	https://stepik.org/lesson/429226/step/9
-Общая информация о курсе	429226	1709689	choice	needs-task-specific-oracle	https://stepik.org/lesson/429226/step/10
-Вложенные списки	417187	1621929	choice	needs-task-specific-oracle	https://stepik.org/lesson/417187/step/3
 Вложенные списки	416752	1620782	code	needs-task-specific-oracle	https://stepik.org/lesson/416752/step/12
 Вложенные списки	416752	1620781	code	needs-task-specific-oracle	https://stepik.org/lesson/416752/step/13
 Вложенные списки	416752	1852229	code	needs-task-specific-oracle	https://stepik.org/lesson/416752/step/14
-Вложенные списки	416752	1837697	code	runtime-upgrade-required	https://stepik.org/lesson/416752/step/15
-Вложенные списки	416752	1837700	code	runtime-upgrade-required	https://stepik.org/lesson/416752/step/16
-Вложенные списки	416754	1838134	code	needs-task-specific-oracle	https://stepik.org/lesson/416754/step/13
-Вложенные списки	416754	1838007	code	needs-task-specific-oracle	https://stepik.org/lesson/416754/step/14
-Вложенные списки	416755	1836799	code	needs-task-specific-oracle	https://stepik.org/lesson/416755/step/1
-Вложенные списки	416755	1836780	code	runtime-upgrade-required	https://stepik.org/lesson/416755/step/3
-Вложенные списки	416755	1836783	code	runtime-upgrade-required	https://stepik.org/lesson/416755/step/5
-Вложенные списки	416755	1837997	code	runtime-upgrade-required	https://stepik.org/lesson/416755/step/6
-Вложенные списки	416755	1916035	code	runtime-upgrade-required	https://stepik.org/lesson/416755/step/7
-Вложенные списки	416757	1838020	code	runtime-upgrade-required	https://stepik.org/lesson/416757/step/2
-Вложенные списки	416757	1840128	code	runtime-upgrade-required	https://stepik.org/lesson/416757/step/3
-Вложенные списки	416757	1840127	code	runtime-upgrade-required	https://stepik.org/lesson/416757/step/4
-Вложенные списки	416757	1840130	code	runtime-upgrade-required	https://stepik.org/lesson/416757/step/5
-Вложенные списки	416757	1840133	code	runtime-upgrade-required	https://stepik.org/lesson/416757/step/6
-Вложенные списки	416757	1837901	code	runtime-upgrade-required	https://stepik.org/lesson/416757/step/7
-Вложенные списки	416757	1838016	code	runtime-upgrade-required	https://stepik.org/lesson/416757/step/8
-Вложенные списки	416757	1838017	code	runtime-upgrade-required	https://stepik.org/lesson/416757/step/9
-Вложенные списки	416757	2266750	code	runtime-upgrade-required	https://stepik.org/lesson/416757/step/10
-Вложенные списки	416756	1867668	fill-blanks	needs-task-specific-oracle	https://stepik.org/lesson/416756/step/2
-Вложенные списки	416756	1867667	fill-blanks	needs-task-specific-oracle	https://stepik.org/lesson/416756/step/3
-Вложенные списки	416756	2141464	choice	needs-task-specific-oracle	https://stepik.org/lesson/416756/step/4
-Вложенные списки	416756	2141330	choice	needs-task-specific-oracle	https://stepik.org/lesson/416756/step/5
-Вложенные списки	416756	1838280	fill-blanks	needs-task-specific-oracle	https://stepik.org/lesson/416756/step/6
-Вложенные списки	416756	1838282	fill-blanks	needs-task-specific-oracle	https://stepik.org/lesson/416756/step/7
-Вложенные списки	416756	1838281	fill-blanks	needs-task-specific-oracle	https://stepik.org/lesson/416756/step/8
-Вложенные списки	416756	1836802	code	runtime-upgrade-required	https://stepik.org/lesson/416756/step/10
-Вложенные списки	416756	1837986	code	needs-task-specific-oracle	https://stepik.org/lesson/416756/step/11
-Итоговая работа на вложенные списки и матрицы	416759	1882501	code	needs-task-specific-oracle	https://stepik.org/lesson/416759/step/1
-Итоговая работа на вложенные списки и матрицы	416759	1882502	code	needs-task-specific-oracle	https://stepik.org/lesson/416759/step/2
-Итоговая работа на вложенные списки и матрицы	416759	2144010	code	matrix-output-spacing	https://stepik.org/lesson/416759/step/3
-Итоговая работа на вложенные списки и матрицы	416759	1882505	code	needs-task-specific-oracle	https://stepik.org/lesson/416759/step/4
-Итоговая работа на вложенные списки и матрицы	416759	1882503	code	needs-task-specific-oracle	https://stepik.org/lesson/416759/step/5
-Итоговая работа на вложенные списки и матрицы	416759	1882504	code	needs-task-specific-oracle	https://stepik.org/lesson/416759/step/6
-Итоговая работа на вложенные списки и матрицы	416759	1882510	code	needs-task-specific-oracle	https://stepik.org/lesson/416759/step/7
-Итоговая работа на вложенные списки и матрицы	416759	1882506	code	needs-task-specific-oracle	https://stepik.org/lesson/416759/step/8
-Кортежи	443989	1867851	choice	needs-task-specific-oracle	https://stepik.org/lesson/443989/step/2
-Кортежи	443989	1729855	choice	needs-task-specific-oracle	https://stepik.org/lesson/443989/step/3
-Кортежи	443989	1867850	choice	needs-task-specific-oracle	https://stepik.org/lesson/443989/step/4
-Кортежи	443989	1867853	choice	needs-task-specific-oracle	https://stepik.org/lesson/443989/step/6
-Кортежи	443989	1728536	choice	needs-task-specific-oracle	https://stepik.org/lesson/443989/step/7
-Кортежи	444816	1873134	choice	needs-task-specific-oracle	https://stepik.org/lesson/444816/step/2
+Вложенные списки	416752	1837697	code	function-harness-runtime	https://stepik.org/lesson/416752/step/15
+Вложенные списки	416752	1837700	code	function-harness-runtime	https://stepik.org/lesson/416752/step/16
 Кортежи	444816	1731685	code	needs-task-specific-oracle	https://stepik.org/lesson/444816/step/4
-Кортежи	444816	1868029	code	runtime-upgrade-required	https://stepik.org/lesson/444816/step/5
-Кортежи	444816	1731666	code	runtime-upgrade-required	https://stepik.org/lesson/444816/step/6
-Кортежи	444816	1734173	code	runtime-upgrade-required	https://stepik.org/lesson/444816/step/7
-Кортежи	444816	1734174	code	runtime-upgrade-required	https://stepik.org/lesson/444816/step/8
-Кортежи	444816	1734193	code	runtime-upgrade-required	https://stepik.org/lesson/444816/step/9
-Кортежи	444816	1868028	code	runtime-upgrade-required	https://stepik.org/lesson/444816/step/10
-Кортежи	444816	1731676	code	runtime-upgrade-required	https://stepik.org/lesson/444816/step/11
-Кортежи	444816	1867864	code	runtime-upgrade-required	https://stepik.org/lesson/444816/step/12
-Кортежи	444816	1867863	code	runtime-upgrade-required	https://stepik.org/lesson/444816/step/13
-Кортежи	444816	1867862	code	runtime-upgrade-required	https://stepik.org/lesson/444816/step/14
-Кортежи	444816	1867879	code	runtime-upgrade-required	https://stepik.org/lesson/444816/step/15
-Кортежи	444816	1867861	code	runtime-upgrade-required	https://stepik.org/lesson/444816/step/16
-Кортежи	443990	1843478	choice	needs-task-specific-oracle	https://stepik.org/lesson/443990/step/2
-Кортежи	443990	1877460	choice	needs-task-specific-oracle	https://stepik.org/lesson/443990/step/3
+Кортежи	444816	1868029	code	function-harness-runtime	https://stepik.org/lesson/444816/step/5
+Кортежи	444816	1731666	code	function-harness-runtime	https://stepik.org/lesson/444816/step/6
+Кортежи	444816	1734173	code	function-harness-runtime	https://stepik.org/lesson/444816/step/7
+Кортежи	444816	1734174	code	function-harness-runtime	https://stepik.org/lesson/444816/step/8
+Кортежи	444816	1734193	code	function-harness-runtime	https://stepik.org/lesson/444816/step/9
+Кортежи	444816	1868028	code	function-harness-runtime	https://stepik.org/lesson/444816/step/10
+Кортежи	444816	1731676	code	function-harness-runtime	https://stepik.org/lesson/444816/step/11
+Кортежи	444816	1867864	code	function-harness-runtime	https://stepik.org/lesson/444816/step/12
+Кортежи	444816	1867863	code	function-harness-runtime	https://stepik.org/lesson/444816/step/13
+Кортежи	444816	1867862	code	function-harness-runtime	https://stepik.org/lesson/444816/step/14
+Кортежи	444816	1867879	code	function-harness-runtime	https://stepik.org/lesson/444816/step/15
+Кортежи	444816	1867861	code	function-harness-runtime	https://stepik.org/lesson/444816/step/16
 Кортежи	443990	1734219	code	needs-task-specific-oracle	https://stepik.org/lesson/443990/step/4
-Кортежи	443990	1875238	code	runtime-upgrade-required	https://stepik.org/lesson/443990/step/5
-Кортежи	443990	1875275	code	runtime-upgrade-required	https://stepik.org/lesson/443990/step/6
-Кортежи	443990	1875239	code	runtime-upgrade-required	https://stepik.org/lesson/443990/step/7
-Кортежи	443990	1731562	code	needs-task-specific-oracle	https://stepik.org/lesson/443990/step/8
-Кортежи	443990	1731542	code	needs-task-specific-oracle	https://stepik.org/lesson/443990/step/9
-Итоговая работа на кортежи	478421	1875257	choice	needs-task-specific-oracle	https://stepik.org/lesson/478421/step/1
-Итоговая работа на кортежи	478421	1875269	choice	needs-task-specific-oracle	https://stepik.org/lesson/478421/step/6
-Итоговая работа на кортежи	478421	1875268	choice	needs-task-specific-oracle	https://stepik.org/lesson/478421/step/8
-Итоговая работа на кортежи	478421	1879828	choice	needs-task-specific-oracle	https://stepik.org/lesson/478421/step/13
-Итоговая работа на кортежи	478421	2215155	choice	needs-task-specific-oracle	https://stepik.org/lesson/478421/step/14
-Итоговая работа на кортежи	478421	2215153	choice	needs-task-specific-oracle	https://stepik.org/lesson/478421/step/15
-Итоговая работа на кортежи	478421	2215154	choice	needs-task-specific-oracle	https://stepik.org/lesson/478421/step/16
-Множества	445789	1879941	choice	needs-task-specific-oracle	https://stepik.org/lesson/445789/step/2
-Множества	445789	1879933	choice	needs-task-specific-oracle	https://stepik.org/lesson/445789/step/3
-Множества	445789	1883233	choice	needs-task-specific-oracle	https://stepik.org/lesson/445789/step/4
-Множества	445789	1879934	choice	needs-task-specific-oracle	https://stepik.org/lesson/445789/step/5
-Множества	445789	1882329	choice	needs-task-specific-oracle	https://stepik.org/lesson/445789/step/6
-Множества	445789	1883230	matching	needs-task-specific-oracle	https://stepik.org/lesson/445789/step/7
-Множества	445789	1883234	choice	needs-task-specific-oracle	https://stepik.org/lesson/445789/step/9
-Множества	445789	1883281	choice	needs-task-specific-oracle	https://stepik.org/lesson/445789/step/10
-Множества	445789	1883285	choice	needs-task-specific-oracle	https://stepik.org/lesson/445789/step/11
-Множества	445789	1883280	choice	needs-task-specific-oracle	https://stepik.org/lesson/445789/step/12
-Множества	445789	1883284	choice	needs-task-specific-oracle	https://stepik.org/lesson/445789/step/13
-Множества	445789	1883282	choice	needs-task-specific-oracle	https://stepik.org/lesson/445789/step/14
-Множества	445789	1883283	choice	needs-task-specific-oracle	https://stepik.org/lesson/445789/step/15
-Множества	445789	1883286	choice	needs-task-specific-oracle	https://stepik.org/lesson/445789/step/16
-Множества	479457	1882347	choice	needs-task-specific-oracle	https://stepik.org/lesson/479457/step/2
-Множества	479457	1882344	choice	needs-task-specific-oracle	https://stepik.org/lesson/479457/step/3
-Множества	479457	2151800	choice	needs-task-specific-oracle	https://stepik.org/lesson/479457/step/4
-Множества	479457	1882349	choice	needs-task-specific-oracle	https://stepik.org/lesson/479457/step/5
-Множества	479457	1920543	choice	needs-task-specific-oracle	https://stepik.org/lesson/479457/step/6
-Множества	479457	1887373	number	needs-task-specific-oracle	https://stepik.org/lesson/479457/step/11
-Множества	479457	1887987	number	needs-task-specific-oracle	https://stepik.org/lesson/479457/step/12
-Множества	479457	1887415	number	needs-task-specific-oracle	https://stepik.org/lesson/479457/step/13
-Множества	479457	2169302	code	needs-task-specific-oracle	https://stepik.org/lesson/479457/step/14
-Множества	479457	2160317	code	needs-task-specific-oracle	https://stepik.org/lesson/479457/step/15
-Множества	481524	1888431	choice	needs-task-specific-oracle	https://stepik.org/lesson/481524/step/2
-Множества	481524	1888433	choice	needs-task-specific-oracle	https://stepik.org/lesson/481524/step/3
-Множества	481524	1888430	choice	needs-task-specific-oracle	https://stepik.org/lesson/481524/step/4
-Множества	481524	1888434	choice	needs-task-specific-oracle	https://stepik.org/lesson/481524/step/5
-Множества	481524	1888432	choice	needs-task-specific-oracle	https://stepik.org/lesson/481524/step/6
-Множества	481524	1888428	choice	needs-task-specific-oracle	https://stepik.org/lesson/481524/step/7
-Множества	481524	1888436	choice	needs-task-specific-oracle	https://stepik.org/lesson/481524/step/9
-Множества	481524	1888435	choice	needs-task-specific-oracle	https://stepik.org/lesson/481524/step/10
-Множества	481525	1888447	fill-blanks	needs-task-specific-oracle	https://stepik.org/lesson/481525/step/4
+Кортежи	443990	1875238	code	function-harness-runtime	https://stepik.org/lesson/443990/step/5
+Кортежи	443990	1875275	code	function-harness-runtime	https://stepik.org/lesson/443990/step/6
+Кортежи	443990	1875239	code	function-harness-runtime	https://stepik.org/lesson/443990/step/7
 Множества	481525	1891667	code	needs-task-specific-oracle	https://stepik.org/lesson/481525/step/6
 Множества	481525	1891670	code	needs-task-specific-oracle	https://stepik.org/lesson/481525/step/7
 Множества	481525	1891669	code	needs-task-specific-oracle	https://stepik.org/lesson/481525/step/10
 Множества	481525	1891668	code	needs-task-specific-oracle	https://stepik.org/lesson/481525/step/11
-Множества	445791	1892435	choice	needs-task-specific-oracle	https://stepik.org/lesson/445791/step/2
-Множества	445791	1892463	choice	needs-task-specific-oracle	https://stepik.org/lesson/445791/step/3
-Множества	445791	1892465	choice	needs-task-specific-oracle	https://stepik.org/lesson/445791/step/4
-Множества	445791	1734914	choice	needs-task-specific-oracle	https://stepik.org/lesson/445791/step/5
-Множества	445791	1892400	choice	needs-task-specific-oracle	https://stepik.org/lesson/445791/step/6
-Множества	445791	2152296	choice	needs-task-specific-oracle	https://stepik.org/lesson/445791/step/8
-Множества	445791	1892438	code	needs-task-specific-oracle	https://stepik.org/lesson/445791/step/13
 Множества	445791	5636576	code	needs-task-specific-oracle	https://stepik.org/lesson/445791/step/15
-Множества	482377	1895701	matching	needs-task-specific-oracle	https://stepik.org/lesson/482377/step/2
-Множества	482377	1892428	matching	needs-task-specific-oracle	https://stepik.org/lesson/482377/step/3
-Множества	482377	1895833	matching	needs-task-specific-oracle	https://stepik.org/lesson/482377/step/11
-Множества	445793	1910941	choice	needs-task-specific-oracle	https://stepik.org/lesson/445793/step/2
 Множества	445793	1846152	code	needs-task-specific-oracle	https://stepik.org/lesson/445793/step/3
 Множества	445793	1900174	code	needs-task-specific-oracle	https://stepik.org/lesson/445793/step/4
 Множества	445793	1899680	code	needs-task-specific-oracle	https://stepik.org/lesson/445793/step/5
 Множества	445793	1899681	code	needs-task-specific-oracle	https://stepik.org/lesson/445793/step/6
-Множества	445793	1900173	code	needs-task-specific-oracle	https://stepik.org/lesson/445793/step/7
-Множества	445793	1904507	choice	needs-task-specific-oracle	https://stepik.org/lesson/445793/step/9
-Множества	445793	1911671	choice	needs-task-specific-oracle	https://stepik.org/lesson/445793/step/10
-Множества	445793	1913743	choice	needs-task-specific-oracle	https://stepik.org/lesson/445793/step/11
-Множества	445793	1904506	choice	needs-task-specific-oracle	https://stepik.org/lesson/445793/step/13
-Итоговая работа на множества	479453	1914222	choice	needs-task-specific-oracle	https://stepik.org/lesson/479453/step/1
-Итоговая работа на множества	479453	1879858	choice	needs-task-specific-oracle	https://stepik.org/lesson/479453/step/2
-Итоговая работа на множества	479453	1879860	choice	needs-task-specific-oracle	https://stepik.org/lesson/479453/step/3
-Итоговая работа на множества	479453	1914221	choice	needs-task-specific-oracle	https://stepik.org/lesson/479453/step/4
-Итоговая работа на множества	479453	1879857	choice	needs-task-specific-oracle	https://stepik.org/lesson/479453/step/5
-Итоговая работа на множества	479453	1879856	choice	needs-task-specific-oracle	https://stepik.org/lesson/479453/step/6
-Итоговая работа на множества	479453	1879874	choice	needs-task-specific-oracle	https://stepik.org/lesson/479453/step/7
-Итоговая работа на множества	479453	1920686	choice	needs-task-specific-oracle	https://stepik.org/lesson/479453/step/11
-Итоговая работа на множества	479453	1879881	choice	needs-task-specific-oracle	https://stepik.org/lesson/479453/step/14
+Множества	445793	1900173	code	lesson-file-or-file-output	https://stepik.org/lesson/445793/step/7
 Итоговая работа на множества	479453	1920811	code	needs-task-specific-oracle	https://stepik.org/lesson/479453/step/15
-Итоговая работа на множества	479453	1879879	choice	needs-task-specific-oracle	https://stepik.org/lesson/479453/step/16
-Итоговая работа на множества	445985	2168409	code	needs-task-specific-oracle	https://stepik.org/lesson/445985/step/2
-Итоговая работа на множества	445985	2169305	code	needs-task-specific-oracle	https://stepik.org/lesson/445985/step/3
-Итоговая работа на множества	445985	1735037	code	needs-task-specific-oracle	https://stepik.org/lesson/445985/step/4
-Итоговая работа на множества	445985	1735034	code	needs-task-specific-oracle	https://stepik.org/lesson/445985/step/5
-Итоговая работа на множества	445985	1735033	code	needs-task-specific-oracle	https://stepik.org/lesson/445985/step/6
-Итоговая работа на множества	445985	1913752	code	needs-task-specific-oracle	https://stepik.org/lesson/445985/step/8
-Итоговая работа на множества	445985	1735038	code	needs-task-specific-oracle	https://stepik.org/lesson/445985/step/9
-Итоговая работа на множества	445985	1735032	code	needs-task-specific-oracle	https://stepik.org/lesson/445985/step/11
-Итоговая работа на множества	445985	1735036	code	needs-task-specific-oracle	https://stepik.org/lesson/445985/step/12
-Словари	488832	9959852	choice	needs-task-specific-oracle	https://stepik.org/lesson/488832/step/2
-Словари	488832	1933402	choice	needs-task-specific-oracle	https://stepik.org/lesson/488832/step/3
-Словари	488832	1933392	choice	needs-task-specific-oracle	https://stepik.org/lesson/488832/step/4
-Словари	488832	9959851	choice	needs-task-specific-oracle	https://stepik.org/lesson/488832/step/5
-Словари	488832	9959859	matching	needs-task-specific-oracle	https://stepik.org/lesson/488832/step/12
-Словари	488832	1933390	choice	needs-task-specific-oracle	https://stepik.org/lesson/488832/step/14
 Словари	488830	1934342	code	needs-task-specific-oracle	https://stepik.org/lesson/488830/step/5
-Словари	488830	9960321	choice	needs-task-specific-oracle	https://stepik.org/lesson/488830/step/7
-Словари	488830	1933500	choice	needs-task-specific-oracle	https://stepik.org/lesson/488830/step/9
 Словари	488830	1933550	code	needs-task-specific-oracle	https://stepik.org/lesson/488830/step/10
 Словари	488830	1934475	code	needs-task-specific-oracle	https://stepik.org/lesson/488830/step/11
 Словари	488830	1934357	code	needs-task-specific-oracle	https://stepik.org/lesson/488830/step/13
 Словари	488830	1934366	code	needs-task-specific-oracle	https://stepik.org/lesson/488830/step/14
-Словари	488830	1934365	code	needs-task-specific-oracle	https://stepik.org/lesson/488830/step/15
-Словари	446696	1935192	matching	needs-task-specific-oracle	https://stepik.org/lesson/446696/step/2
-Словари	446696	9992746	choice	needs-task-specific-oracle	https://stepik.org/lesson/446696/step/10
-Словари	446696	1935265	choice	needs-task-specific-oracle	https://stepik.org/lesson/446696/step/14
 Словари	446696	1934346	code	needs-task-specific-oracle	https://stepik.org/lesson/446696/step/15
-Словари	446696	1934358	code	needs-task-specific-oracle	https://stepik.org/lesson/446696/step/16
+Словари	446696	1934358	code	function-or-starter-data-harness	https://stepik.org/lesson/446696/step/16
 Словари	446696	1935348	code	needs-task-specific-oracle	https://stepik.org/lesson/446696/step/17
 Словари	446696	1936367	code	needs-task-specific-oracle	https://stepik.org/lesson/446696/step/18
 Словари	446696	1935822	code	needs-task-specific-oracle	https://stepik.org/lesson/446696/step/19
-Словари	488831	2171569	code	needs-task-specific-oracle	https://stepik.org/lesson/488831/step/1
-Словари	488831	1935308	code	needs-task-specific-oracle	https://stepik.org/lesson/488831/step/3
-Словари	488831	1936391	code	needs-task-specific-oracle	https://stepik.org/lesson/488831/step/5
-Словари	488831	1936387	code	needs-task-specific-oracle	https://stepik.org/lesson/488831/step/6
-Словари	488831	2171570	code	needs-task-specific-oracle	https://stepik.org/lesson/488831/step/7
-Словари	488831	10036678	code	needs-task-specific-oracle	https://stepik.org/lesson/488831/step/8
-Словари	488831	10036679	code	needs-task-specific-oracle	https://stepik.org/lesson/488831/step/9
 Словари	488831	10036697	code	needs-task-specific-oracle	https://stepik.org/lesson/488831/step/10
-Словари	2351845	10102163	code	needs-task-specific-oracle	https://stepik.org/lesson/2351845/step/1
-Словари	2351845	10102168	code	needs-task-specific-oracle	https://stepik.org/lesson/2351845/step/2
-Словари	2351845	10102164	code	needs-task-specific-oracle	https://stepik.org/lesson/2351845/step/3
-Словари	2351845	10102169	code	needs-task-specific-oracle	https://stepik.org/lesson/2351845/step/4
-Словари	2351845	10102166	code	needs-task-specific-oracle	https://stepik.org/lesson/2351845/step/5
-Словари	2351845	10102171	code	needs-task-specific-oracle	https://stepik.org/lesson/2351845/step/6
-Словари	2351845	10102162	code	needs-task-specific-oracle	https://stepik.org/lesson/2351845/step/7
-Словари	2351845	10102167	code	needs-task-specific-oracle	https://stepik.org/lesson/2351845/step/8
-Словари	2351845	10102165	code	needs-task-specific-oracle	https://stepik.org/lesson/2351845/step/9
-Словари	2351845	10102170	code	needs-task-specific-oracle	https://stepik.org/lesson/2351845/step/10
-Словари	446698	1941130	choice	needs-task-specific-oracle	https://stepik.org/lesson/446698/step/2
-Словари	446698	2169333	choice	needs-task-specific-oracle	https://stepik.org/lesson/446698/step/3
-Словари	446698	2174332	matching	needs-task-specific-oracle	https://stepik.org/lesson/446698/step/4
-Словари	446698	2169334	choice	needs-task-specific-oracle	https://stepik.org/lesson/446698/step/5
+Словари	2351845	10102163	code	function-or-starter-data-harness	https://stepik.org/lesson/2351845/step/1
+Словари	2351845	10102168	code	function-or-starter-data-harness	https://stepik.org/lesson/2351845/step/2
+Словари	2351845	10102164	code	function-or-starter-data-harness	https://stepik.org/lesson/2351845/step/3
+Словари	2351845	10102169	code	function-or-starter-data-harness	https://stepik.org/lesson/2351845/step/4
+Словари	2351845	10102166	code	function-or-starter-data-harness	https://stepik.org/lesson/2351845/step/5
+Словари	2351845	10102171	code	function-or-starter-data-harness	https://stepik.org/lesson/2351845/step/6
+Словари	2351845	10102162	code	function-or-starter-data-harness	https://stepik.org/lesson/2351845/step/7
+Словари	2351845	10102167	code	function-or-starter-data-harness	https://stepik.org/lesson/2351845/step/8
+Словари	2351845	10102165	code	function-or-starter-data-harness	https://stepik.org/lesson/2351845/step/9
+Словари	2351845	10102170	code	function-or-starter-data-harness	https://stepik.org/lesson/2351845/step/10
 Словари	446698	1941984	code	needs-task-specific-oracle	https://stepik.org/lesson/446698/step/6
 Словари	446698	1739284	code	needs-task-specific-oracle	https://stepik.org/lesson/446698/step/7
 Словари	446698	1941139	code	needs-task-specific-oracle	https://stepik.org/lesson/446698/step/8
 Словари	446698	1941127	code	needs-task-specific-oracle	https://stepik.org/lesson/446698/step/9
 Словари	446698	1739285	code	needs-task-specific-oracle	https://stepik.org/lesson/446698/step/10
 Словари	446698	1941128	code	needs-task-specific-oracle	https://stepik.org/lesson/446698/step/11
-Словари	446698	1941129	code	needs-task-specific-oracle	https://stepik.org/lesson/446698/step/12
-Словари	446698	1941182	code	needs-task-specific-oracle	https://stepik.org/lesson/446698/step/13
+Словари	446698	1941129	code	function-or-starter-data-harness	https://stepik.org/lesson/446698/step/12
+Словари	446698	1941182	code	function-or-starter-data-harness	https://stepik.org/lesson/446698/step/13
 Словари	446698	1941150	code	needs-task-specific-oracle	https://stepik.org/lesson/446698/step/14
 Словари	446698	1941137	code	needs-task-specific-oracle	https://stepik.org/lesson/446698/step/15
-Словари	446698	1941145	code	needs-task-specific-oracle	https://stepik.org/lesson/446698/step/16
-Итоговая работа на словари	491382	1957074	choice	needs-task-specific-oracle	https://stepik.org/lesson/491382/step/1
-Итоговая работа на словари	491382	1957075	choice	needs-task-specific-oracle	https://stepik.org/lesson/491382/step/2
-Итоговая работа на словари	491382	1957123	choice	needs-task-specific-oracle	https://stepik.org/lesson/491382/step/3
-Итоговая работа на словари	491382	1957754	choice	needs-task-specific-oracle	https://stepik.org/lesson/491382/step/4
-Итоговая работа на словари	491382	1934448	choice	needs-task-specific-oracle	https://stepik.org/lesson/491382/step/6
-Итоговая работа на словари	491382	1957755	choice	needs-task-specific-oracle	https://stepik.org/lesson/491382/step/8
-Итоговая работа на словари	491382	1957761	choice	needs-task-specific-oracle	https://stepik.org/lesson/491382/step/11
-Итоговая работа на словари	491382	2174414	choice	needs-task-specific-oracle	https://stepik.org/lesson/491382/step/12
-Итоговая работа на словари	491382	2174415	choice	needs-task-specific-oracle	https://stepik.org/lesson/491382/step/13
+Словари	446698	1941145	code	function-or-starter-data-harness	https://stepik.org/lesson/446698/step/16
 Итоговая работа на словари	491382	1957777	code	needs-task-specific-oracle	https://stepik.org/lesson/491382/step/14
-Итоговая работа на словари	491382	2174406	code	needs-task-specific-oracle	https://stepik.org/lesson/491382/step/15
+Итоговая работа на словари	491382	2174406	code	function-or-starter-data-harness	https://stepik.org/lesson/491382/step/15
 Итоговая работа на словари	492141	1954113	code	needs-task-specific-oracle	https://stepik.org/lesson/492141/step/1
-Итоговая работа на словари	492141	1957071	code	needs-task-specific-oracle	https://stepik.org/lesson/492141/step/3
-Итоговая работа на словари	492141	1954114	code	needs-task-specific-oracle	https://stepik.org/lesson/492141/step/4
-Итоговая работа на словари	492141	1954109	code	needs-task-specific-oracle	https://stepik.org/lesson/492141/step/5
-Итоговая работа на словари	492141	1957068	code	needs-task-specific-oracle	https://stepik.org/lesson/492141/step/6
-Итоговая работа на словари	492141	1957070	code	needs-task-specific-oracle	https://stepik.org/lesson/492141/step/7
-Модули random и string	356379	1957831	choice	needs-task-specific-oracle	https://stepik.org/lesson/356379/step/2
-Модули random и string	356379	1958838	choice	needs-task-specific-oracle	https://stepik.org/lesson/356379/step/3
-Модули random и string	356379	1958837	choice	needs-task-specific-oracle	https://stepik.org/lesson/356379/step/4
-Модули random и string	356379	1958839	choice	needs-task-specific-oracle	https://stepik.org/lesson/356379/step/5
-Модули random и string	356379	1958836	choice	needs-task-specific-oracle	https://stepik.org/lesson/356379/step/6
-Модули random и string	356379	1958840	choice	needs-task-specific-oracle	https://stepik.org/lesson/356379/step/7
-Модули random и string	356379	1958841	choice	needs-task-specific-oracle	https://stepik.org/lesson/356379/step/8
-Модули random и string	356379	1958843	choice	needs-task-specific-oracle	https://stepik.org/lesson/356379/step/9
-Модули random и string	356379	1957866	choice	needs-task-specific-oracle	https://stepik.org/lesson/356379/step/10
-Модули random и string	356379	1742362	code	needs-task-specific-oracle	https://stepik.org/lesson/356379/step/11
-Модули random и string	356379	1958859	code	needs-task-specific-oracle	https://stepik.org/lesson/356379/step/12
-Модули random и string	356379	1742364	code	needs-task-specific-oracle	https://stepik.org/lesson/356379/step/13
-Модули random и string	356379	1742363	code	needs-task-specific-oracle	https://stepik.org/lesson/356379/step/14
-Модули random и string	356380	1961415	matching	needs-task-specific-oracle	https://stepik.org/lesson/356380/step/2
-Модули random и string	356380	1961417	choice	needs-task-specific-oracle	https://stepik.org/lesson/356380/step/3
-Модули random и string	356380	1961418	choice	needs-task-specific-oracle	https://stepik.org/lesson/356380/step/4
-Модули random и string	356380	1961416	choice	needs-task-specific-oracle	https://stepik.org/lesson/356380/step/5
-Модули random и string	356380	1961427	code	needs-task-specific-oracle	https://stepik.org/lesson/356380/step/6
-Модули random и string	356380	1958829	code	needs-task-specific-oracle	https://stepik.org/lesson/356380/step/7
-Модули random и string	356380	1958872	code	needs-task-specific-oracle	https://stepik.org/lesson/356380/step/8
-Модули random и string	356380	1958871	code	needs-task-specific-oracle	https://stepik.org/lesson/356380/step/9
-Модули random и string	356380	1958856	code	needs-task-specific-oracle	https://stepik.org/lesson/356380/step/10
-Модули random и string	356380	1958873	code	needs-task-specific-oracle	https://stepik.org/lesson/356380/step/11
-Модули random и string	356380	1961430	code	needs-task-specific-oracle	https://stepik.org/lesson/356380/step/12
-Модули random и string	499669	1983152	choice	needs-task-specific-oracle	https://stepik.org/lesson/499669/step/2
-Модули random и string	499669	1983150	choice	needs-task-specific-oracle	https://stepik.org/lesson/499669/step/3
-Модули random и string	499669	1983151	choice	needs-task-specific-oracle	https://stepik.org/lesson/499669/step/4
-Модули random и string	499669	1983147	choice	needs-task-specific-oracle	https://stepik.org/lesson/499669/step/5
+Итоговая работа на словари	492141	1954114	code	function-or-starter-data-harness	https://stepik.org/lesson/492141/step/4
+Итоговая работа на словари	492141	1954109	code	function-or-starter-data-harness	https://stepik.org/lesson/492141/step/5
+Модули random и string	356379	1742362	code	property-based-grading	https://stepik.org/lesson/356379/step/11
+Модули random и string	356379	1958859	code	property-based-grading	https://stepik.org/lesson/356379/step/12
+Модули random и string	356379	1742364	code	property-based-grading	https://stepik.org/lesson/356379/step/13
+Модули random и string	356379	1742363	code	property-based-grading	https://stepik.org/lesson/356379/step/14
+Модули random и string	356380	1961427	code	property-based-grading	https://stepik.org/lesson/356380/step/6
+Модули random и string	356380	1958829	code	property-based-grading	https://stepik.org/lesson/356380/step/7
+Модули random и string	356380	1958872	code	property-based-grading	https://stepik.org/lesson/356380/step/8
+Модули random и string	356380	1958871	code	property-based-grading	https://stepik.org/lesson/356380/step/9
+Модули random и string	356380	1958856	code	property-based-grading	https://stepik.org/lesson/356380/step/10
+Модули random и string	356380	1958873	code	property-based-grading	https://stepik.org/lesson/356380/step/11
+Модули random и string	356380	1961430	code	property-based-grading	https://stepik.org/lesson/356380/step/12
 Модули random и string	499669	1968913	code	needs-task-specific-oracle	https://stepik.org/lesson/499669/step/6
 Модули random и string	499669	1968910	code	needs-task-specific-oracle	https://stepik.org/lesson/499669/step/8
-Модули decimal, fraction и complex	360941	1967267	choice	needs-task-specific-oracle	https://stepik.org/lesson/360941/step/2
-Модули decimal, fraction и complex	360941	1966119	choice	needs-task-specific-oracle	https://stepik.org/lesson/360941/step/3
-Модули decimal, fraction и complex	360941	1967098	choice	needs-task-specific-oracle	https://stepik.org/lesson/360941/step/4
-Модули decimal, fraction и complex	360941	1966147	choice	needs-task-specific-oracle	https://stepik.org/lesson/360941/step/5
-Модули decimal, fraction и complex	360941	1966253	choice	needs-task-specific-oracle	https://stepik.org/lesson/360941/step/6
-Модули decimal, fraction и complex	360941	1966255	choice	needs-task-specific-oracle	https://stepik.org/lesson/360941/step/7
 Модули decimal, fraction и complex	360941	1964741	code	needs-task-specific-oracle	https://stepik.org/lesson/360941/step/10
 Модули decimal, fraction и complex	360941	1964742	code	needs-task-specific-oracle	https://stepik.org/lesson/360941/step/11
-Модули decimal, fraction и complex	360941	1966254	code	needs-task-specific-oracle	https://stepik.org/lesson/360941/step/12
-Модули decimal, fraction и complex	360941	1964743	code	needs-task-specific-oracle	https://stepik.org/lesson/360941/step/13
-Модули decimal, fraction и complex	362369	1967345	choice	needs-task-specific-oracle	https://stepik.org/lesson/362369/step/2
-Модули decimal, fraction и complex	362369	1967346	choice	needs-task-specific-oracle	https://stepik.org/lesson/362369/step/3
-Модули decimal, fraction и complex	362369	1967348	choice	needs-task-specific-oracle	https://stepik.org/lesson/362369/step/4
 Модули decimal, fraction и complex	362369	1964750	code	needs-task-specific-oracle	https://stepik.org/lesson/362369/step/6
 Модули decimal, fraction и complex	362369	1968386	code	needs-task-specific-oracle	https://stepik.org/lesson/362369/step/7
-Модули decimal, fraction и complex	362369	1357349	code	needs-task-specific-oracle	https://stepik.org/lesson/362369/step/8
-Модули decimal, fraction и complex	362369	1964751	code	needs-task-specific-oracle	https://stepik.org/lesson/362369/step/9
-Модули decimal, fraction и complex	362369	1968296	code	needs-task-specific-oracle	https://stepik.org/lesson/362369/step/12
-Модули decimal, fraction и complex	360942	1969060	table	needs-task-specific-oracle	https://stepik.org/lesson/360942/step/2
-Модули decimal, fraction и complex	360942	1969066	choice	needs-task-specific-oracle	https://stepik.org/lesson/360942/step/3
-Модули decimal, fraction и complex	360942	1969018	choice	needs-task-specific-oracle	https://stepik.org/lesson/360942/step/4
-Модули decimal, fraction и complex	360942	1969016	choice	needs-task-specific-oracle	https://stepik.org/lesson/360942/step/5
-Модули decimal, fraction и complex	360942	1969017	choice	needs-task-specific-oracle	https://stepik.org/lesson/360942/step/6
-Модули decimal, fraction и complex	360942	1969023	choice	needs-task-specific-oracle	https://stepik.org/lesson/360942/step/7
-Модули decimal, fraction и complex	360942	1969021	choice	needs-task-specific-oracle	https://stepik.org/lesson/360942/step/8
-Модули decimal, fraction и complex	360942	1969024	choice	needs-task-specific-oracle	https://stepik.org/lesson/360942/step/9
-Модули decimal, fraction и complex	360942	1969084	choice	needs-task-specific-oracle	https://stepik.org/lesson/360942/step/10
 Модули decimal, fraction и complex	360942	1964730	code	needs-task-specific-oracle	https://stepik.org/lesson/360942/step/12
-Модули decimal, fraction и complex	360942	1964729	code	needs-task-specific-oracle	https://stepik.org/lesson/360942/step/13
-Модули decimal, fraction и complex	360942	1964728	code	needs-task-specific-oracle	https://stepik.org/lesson/360942/step/14
-🐢 Модуль turtle 🐢	330014	1984859	choice	needs-task-specific-oracle	https://stepik.org/lesson/330014/step/10
-Функции	503029	1996903	choice	needs-task-specific-oracle	https://stepik.org/lesson/503029/step/2
-Функции	503029	1996905	choice	needs-task-specific-oracle	https://stepik.org/lesson/503029/step/3
-Функции	503029	1996902	choice	needs-task-specific-oracle	https://stepik.org/lesson/503029/step/4
-Функции	503029	1996953	choice	needs-task-specific-oracle	https://stepik.org/lesson/503029/step/5
-Функции	503029	1996906	choice	needs-task-specific-oracle	https://stepik.org/lesson/503029/step/6
-Функции	503029	1996951	choice	needs-task-specific-oracle	https://stepik.org/lesson/503029/step/7
-Функции	503029	1996952	choice	needs-task-specific-oracle	https://stepik.org/lesson/503029/step/8
-Функции	503029	2202251	code	needs-task-specific-oracle	https://stepik.org/lesson/503029/step/16
-Функции	503036	1996996	choice	needs-task-specific-oracle	https://stepik.org/lesson/503036/step/3
-Функции	503036	2000823	choice	needs-task-specific-oracle	https://stepik.org/lesson/503036/step/6
-Функции	503036	1986040	choice	needs-task-specific-oracle	https://stepik.org/lesson/503036/step/7
-Функции	503036	2006444	choice	needs-task-specific-oracle	https://stepik.org/lesson/503036/step/8
-Функции	503036	2196771	choice	needs-task-specific-oracle	https://stepik.org/lesson/503036/step/9
-Функции	503036	2202253	code	needs-task-specific-oracle	https://stepik.org/lesson/503036/step/10
-Функции	503036	2004899	code	needs-task-specific-oracle	https://stepik.org/lesson/503036/step/11
-Функции	503036	1996998	code	needs-task-specific-oracle	https://stepik.org/lesson/503036/step/12
-Функции	503036	1997012	code	needs-task-specific-oracle	https://stepik.org/lesson/503036/step/13
-Функции	503036	2202254	code	needs-task-specific-oracle	https://stepik.org/lesson/503036/step/14
-Функции	503036	2202252	code	needs-task-specific-oracle	https://stepik.org/lesson/503036/step/15
-Функции	508318	2016374	choice	needs-task-specific-oracle	https://stepik.org/lesson/508318/step/2
-Функции	508318	2016405	choice	needs-task-specific-oracle	https://stepik.org/lesson/508318/step/3
-Функции	508318	2016406	choice	needs-task-specific-oracle	https://stepik.org/lesson/508318/step/4
-Функции	508318	2016407	choice	needs-task-specific-oracle	https://stepik.org/lesson/508318/step/5
-Функции	508318	2014746	choice	needs-task-specific-oracle	https://stepik.org/lesson/508318/step/6
-Функции	508318	2016408	choice	needs-task-specific-oracle	https://stepik.org/lesson/508318/step/7
-Функции	508318	2016413	choice	needs-task-specific-oracle	https://stepik.org/lesson/508318/step/8
-Функции	508318	2011533	choice	needs-task-specific-oracle	https://stepik.org/lesson/508318/step/9
-Функции	508318	2011537	choice	needs-task-specific-oracle	https://stepik.org/lesson/508318/step/10
-Функции	508318	2016435	choice	needs-task-specific-oracle	https://stepik.org/lesson/508318/step/11
-Функции	508318	2016432	choice	needs-task-specific-oracle	https://stepik.org/lesson/508318/step/12
-Функции	508318	2016434	choice	needs-task-specific-oracle	https://stepik.org/lesson/508318/step/13
-Функции	508318	2016433	choice	needs-task-specific-oracle	https://stepik.org/lesson/508318/step/14
-Функции	508318	2016436	choice	needs-task-specific-oracle	https://stepik.org/lesson/508318/step/15
-Функции	508939	2018472	choice	needs-task-specific-oracle	https://stepik.org/lesson/508939/step/2
-Функции	508939	2018547	matching	needs-task-specific-oracle	https://stepik.org/lesson/508939/step/9
+Функции	503029	2202251	code	function-or-starter-data-harness	https://stepik.org/lesson/503029/step/16
+Функции	503036	2202253	code	function-or-starter-data-harness	https://stepik.org/lesson/503036/step/10
+Функции	503036	2004899	code	function-or-starter-data-harness	https://stepik.org/lesson/503036/step/11
+Функции	503036	1996998	code	function-or-starter-data-harness	https://stepik.org/lesson/503036/step/12
+Функции	503036	1997012	code	function-or-starter-data-harness	https://stepik.org/lesson/503036/step/13
+Функции	503036	2202254	code	function-or-starter-data-harness	https://stepik.org/lesson/503036/step/14
+Функции	503036	2202252	code	function-or-starter-data-harness	https://stepik.org/lesson/503036/step/15
 Функции	508939	2019663	code	needs-task-specific-oracle	https://stepik.org/lesson/508939/step/10
 Функции	508939	2016602	code	needs-task-specific-oracle	https://stepik.org/lesson/508939/step/11
 Функции	508939	2019664	code	needs-task-specific-oracle	https://stepik.org/lesson/508939/step/12
 Функции	508939	2016603	code	needs-task-specific-oracle	https://stepik.org/lesson/508939/step/13
-Функции	508939	2018468	code	needs-task-specific-oracle	https://stepik.org/lesson/508939/step/14
-Функции	508939	2202259	code	needs-task-specific-oracle	https://stepik.org/lesson/508939/step/15
-Функции	508939	2215035	code	needs-task-specific-oracle	https://stepik.org/lesson/508939/step/16
-Функции	508556	2012508	choice	needs-task-specific-oracle	https://stepik.org/lesson/508556/step/2
-Функции	508556	2020052	choice	needs-task-specific-oracle	https://stepik.org/lesson/508556/step/3
-Функции	508556	2020056	choice	needs-task-specific-oracle	https://stepik.org/lesson/508556/step/4
-Функции	508556	2020051	choice	needs-task-specific-oracle	https://stepik.org/lesson/508556/step/5
-Функции	508556	2020615	number	needs-task-specific-oracle	https://stepik.org/lesson/508556/step/7
-Функции	508556	2020055	number	needs-task-specific-oracle	https://stepik.org/lesson/508556/step/8
-Функции	508556	2199699	number	needs-task-specific-oracle	https://stepik.org/lesson/508556/step/9
-Функции	508556	2029082	code	needs-task-specific-oracle	https://stepik.org/lesson/508556/step/10
+Функции	508556	2029082	code	function-or-starter-data-harness	https://stepik.org/lesson/508556/step/10
 Функции	508556	2029084	code	needs-task-specific-oracle	https://stepik.org/lesson/508556/step/11
 Функции	508556	2029083	code	needs-task-specific-oracle	https://stepik.org/lesson/508556/step/12
 Функции	508556	2029088	code	needs-task-specific-oracle	https://stepik.org/lesson/508556/step/13
-Функции	508556	2223904	code	needs-task-specific-oracle	https://stepik.org/lesson/508556/step/14
-Функции	511145	2029135	choice	needs-task-specific-oracle	https://stepik.org/lesson/511145/step/2
-Функции	511145	2029244	choice	needs-task-specific-oracle	https://stepik.org/lesson/511145/step/3
-Функции	511145	2029246	choice	needs-task-specific-oracle	https://stepik.org/lesson/511145/step/4
-Функции	503099	1986106	choice	needs-task-specific-oracle	https://stepik.org/lesson/503099/step/2
-Функции	503099	2034241	choice	needs-task-specific-oracle	https://stepik.org/lesson/503099/step/3
-Функции	503099	2030155	choice	needs-task-specific-oracle	https://stepik.org/lesson/503099/step/4
-Функции	503099	1986105	choice	needs-task-specific-oracle	https://stepik.org/lesson/503099/step/5
-Функции	503099	1986107	choice	needs-task-specific-oracle	https://stepik.org/lesson/503099/step/6
-Функции	503099	2034296	code	needs-task-specific-oracle	https://stepik.org/lesson/503099/step/15
+Функции	508556	2223904	code	function-or-starter-data-harness	https://stepik.org/lesson/508556/step/14
+Функции	503099	2034296	code	function-or-starter-data-harness	https://stepik.org/lesson/503099/step/15
 Функции	503099	2034396	code	needs-task-specific-oracle	https://stepik.org/lesson/503099/step/16
-Функции	512854	2224028	choice	needs-task-specific-oracle	https://stepik.org/lesson/512854/step/2
-Функции	512854	2038169	code	needs-task-specific-oracle	https://stepik.org/lesson/512854/step/5
-Функции	512854	2038170	code	needs-task-specific-oracle	https://stepik.org/lesson/512854/step/6
-Функции	512854	2038171	code	needs-task-specific-oracle	https://stepik.org/lesson/512854/step/7
-Функции	512854	2219460	code	needs-task-specific-oracle	https://stepik.org/lesson/512854/step/8
+Функции	512854	2038169	code	function-or-starter-data-harness	https://stepik.org/lesson/512854/step/5
+Функции	512854	2038170	code	function-or-starter-data-harness	https://stepik.org/lesson/512854/step/6
+Функции	512854	2038171	code	function-or-starter-data-harness	https://stepik.org/lesson/512854/step/7
+Функции	512854	2219460	code	function-or-starter-data-harness	https://stepik.org/lesson/512854/step/8
 Функции	512854	2038159	code	needs-task-specific-oracle	https://stepik.org/lesson/512854/step/9
 Функции	512854	2223920	code	needs-task-specific-oracle	https://stepik.org/lesson/512854/step/10
 Функции	512854	2038172	code	needs-task-specific-oracle	https://stepik.org/lesson/512854/step/11
 Функции	512854	2038161	code	needs-task-specific-oracle	https://stepik.org/lesson/512854/step/12
 Функции	512854	2038166	code	needs-task-specific-oracle	https://stepik.org/lesson/512854/step/13
 Функции	512854	2038164	code	needs-task-specific-oracle	https://stepik.org/lesson/512854/step/14
-Функции	512854	2219363	code	needs-task-specific-oracle	https://stepik.org/lesson/512854/step/15
-Функции	512854	2223983	code	needs-task-specific-oracle	https://stepik.org/lesson/512854/step/16
-Функции	511854	2041927	table	needs-task-specific-oracle	https://stepik.org/lesson/511854/step/2
-Функции	511854	2041929	table	needs-task-specific-oracle	https://stepik.org/lesson/511854/step/3
-Функции	511854	2218778	code	needs-task-specific-oracle	https://stepik.org/lesson/511854/step/8
-Функции	511854	2044378	code	needs-task-specific-oracle	https://stepik.org/lesson/511854/step/9
-Функции	511854	2042486	code	needs-task-specific-oracle	https://stepik.org/lesson/511854/step/10
-Функции	511854	2218770	code	needs-task-specific-oracle	https://stepik.org/lesson/511854/step/12
-Функции	511854	2218771	code	needs-task-specific-oracle	https://stepik.org/lesson/511854/step/13
-Функции	511854	2041301	code	needs-task-specific-oracle	https://stepik.org/lesson/511854/step/14
-Итоговая работа на функции	513589	2038741	choice	needs-task-specific-oracle	https://stepik.org/lesson/513589/step/1
-Итоговая работа на функции	513589	2038715	choice	needs-task-specific-oracle	https://stepik.org/lesson/513589/step/3
-Итоговая работа на функции	513589	2038714	choice	needs-task-specific-oracle	https://stepik.org/lesson/513589/step/4
-Итоговая работа на функции	513589	2038737	choice	needs-task-specific-oracle	https://stepik.org/lesson/513589/step/6
-Итоговая работа на функции	513589	2038733	choice	needs-task-specific-oracle	https://stepik.org/lesson/513589/step/9
-Итоговая работа на функции	513589	2215463	code	needs-task-specific-oracle	https://stepik.org/lesson/513589/step/15
-Итоговая работа на функции	513589	2215462	code	needs-task-specific-oracle	https://stepik.org/lesson/513589/step/16
-Итоговая работа на функции	512800	2216779	choice	needs-task-specific-oracle	https://stepik.org/lesson/512800/step/3
-Итоговая работа на функции	512800	2215471	choice	needs-task-specific-oracle	https://stepik.org/lesson/512800/step/4
-Итоговая работа на функции	512800	2215472	choice	needs-task-specific-oracle	https://stepik.org/lesson/512800/step/5
-Итоговая работа на функции	512800	2215280	choice	needs-task-specific-oracle	https://stepik.org/lesson/512800/step/8
-Итоговая работа на функции	507310	2217379	code	needs-task-specific-oracle	https://stepik.org/lesson/507310/step/1
-Итоговая работа на функции	507310	2215475	code	needs-task-specific-oracle	https://stepik.org/lesson/507310/step/2
-Итоговая работа на функции	507310	2215532	code	needs-task-specific-oracle	https://stepik.org/lesson/507310/step/3
-Итоговая работа на функции	507310	2215614	code	needs-task-specific-oracle	https://stepik.org/lesson/507310/step/4
+Функции	511854	2218778	code	function-or-starter-data-harness	https://stepik.org/lesson/511854/step/8
+Функции	511854	2044378	code	function-or-starter-data-harness	https://stepik.org/lesson/511854/step/9
+Итоговая работа на функции	513589	2215463	code	function-or-starter-data-harness	https://stepik.org/lesson/513589/step/15
+Итоговая работа на функции	513589	2215462	code	function-or-starter-data-harness	https://stepik.org/lesson/513589/step/16
+Итоговая работа на функции	507310	2217379	code	function-or-starter-data-harness	https://stepik.org/lesson/507310/step/1
+Итоговая работа на функции	507310	2215475	code	function-or-starter-data-harness	https://stepik.org/lesson/507310/step/2
+Итоговая работа на функции	507310	2215532	code	function-or-starter-data-harness	https://stepik.org/lesson/507310/step/3
+Итоговая работа на функции	507310	2215614	code	function-or-starter-data-harness	https://stepik.org/lesson/507310/step/4
 Итоговая работа на функции	507310	2215613	code	needs-task-specific-oracle	https://stepik.org/lesson/507310/step/5
-Итоговая работа на функции	507310	2217246	code	needs-task-specific-oracle	https://stepik.org/lesson/507310/step/6
-Итоговая работа на функции	507310	2217196	code	needs-task-specific-oracle	https://stepik.org/lesson/507310/step/7
-Итоговая работа на функции	507310	2217198	code	needs-task-specific-oracle	https://stepik.org/lesson/507310/step/8
-Итоговая работа на функции	507310	2223916	code	needs-task-specific-oracle	https://stepik.org/lesson/507310/step/9
-Итоговая работа на функции	507310	2217375	code	needs-task-specific-oracle	https://stepik.org/lesson/507310/step/10
-Итоговая работа на функции	507310	2217380	code	needs-task-specific-oracle	https://stepik.org/lesson/507310/step/11
-Работа с файлами	519124	2072459	choice	needs-task-specific-oracle	https://stepik.org/lesson/519124/step/2
-Работа с файлами	519124	2072455	choice	needs-task-specific-oracle	https://stepik.org/lesson/519124/step/3
-Работа с файлами	519124	2072462	choice	needs-task-specific-oracle	https://stepik.org/lesson/519124/step/4
-Работа с файлами	519124	2072463	choice	needs-task-specific-oracle	https://stepik.org/lesson/519124/step/5
-Работа с файлами	519124	2072461	choice	needs-task-specific-oracle	https://stepik.org/lesson/519124/step/6
-Работа с файлами	519124	2072464	choice	needs-task-specific-oracle	https://stepik.org/lesson/519124/step/7
-Работа с файлами	519124	2072457	choice	needs-task-specific-oracle	https://stepik.org/lesson/519124/step/8
-Работа с файлами	519124	2072456	choice	needs-task-specific-oracle	https://stepik.org/lesson/519124/step/9
-Работа с файлами	519124	2072460	choice	needs-task-specific-oracle	https://stepik.org/lesson/519124/step/10
-Работа с файлами	519124	2072458	choice	needs-task-specific-oracle	https://stepik.org/lesson/519124/step/11
-Работа с файлами	519124	2068224	choice	needs-task-specific-oracle	https://stepik.org/lesson/519124/step/12
-Работа с файлами	519125	2112074	matching	needs-task-specific-oracle	https://stepik.org/lesson/519125/step/2
-Работа с файлами	519125	2112070	choice	needs-task-specific-oracle	https://stepik.org/lesson/519125/step/3
-Работа с файлами	519125	2068240	choice	needs-task-specific-oracle	https://stepik.org/lesson/519125/step/4
-Работа с файлами	519125	2068242	choice	needs-task-specific-oracle	https://stepik.org/lesson/519125/step/5
-Работа с файлами	519125	2112069	choice	needs-task-specific-oracle	https://stepik.org/lesson/519125/step/6
-Работа с файлами	519125	2112075	choice	needs-task-specific-oracle	https://stepik.org/lesson/519125/step/7
-Работа с файлами	519125	2068237	choice	needs-task-specific-oracle	https://stepik.org/lesson/519125/step/8
-Работа с файлами	519125	2068232	choice	needs-task-specific-oracle	https://stepik.org/lesson/519125/step/9
-Работа с файлами	519125	2068239	choice	needs-task-specific-oracle	https://stepik.org/lesson/519125/step/10
-Работа с файлами	519125	2072430	code	needs-task-specific-oracle	https://stepik.org/lesson/519125/step/13
-Работа с файлами	519125	2112083	code	needs-task-specific-oracle	https://stepik.org/lesson/519125/step/14
-Работа с файлами	519125	2112085	code	needs-task-specific-oracle	https://stepik.org/lesson/519125/step/16
-Работа с файлами	530408	2114729	choice	needs-task-specific-oracle	https://stepik.org/lesson/530408/step/2
-Работа с файлами	530408	2114732	choice	needs-task-specific-oracle	https://stepik.org/lesson/530408/step/3
-Работа с файлами	530408	2114730	choice	needs-task-specific-oracle	https://stepik.org/lesson/530408/step/4
-Работа с файлами	530408	2114731	choice	needs-task-specific-oracle	https://stepik.org/lesson/530408/step/5
-Работа с файлами	530408	2117208	string	needs-task-specific-oracle	https://stepik.org/lesson/530408/step/6
-Работа с файлами	530408	10158389	choice	needs-task-specific-oracle	https://stepik.org/lesson/530408/step/7
-Работа с файлами	530408	10158390	choice	needs-task-specific-oracle	https://stepik.org/lesson/530408/step/8
-Работа с файлами	530408	2112103	code	needs-task-specific-oracle	https://stepik.org/lesson/530408/step/9
-Работа с файлами	530408	2112104	code	needs-task-specific-oracle	https://stepik.org/lesson/530408/step/10
-Работа с файлами	530408	2112106	code	needs-task-specific-oracle	https://stepik.org/lesson/530408/step/11
-Работа с файлами	530408	2112108	code	needs-task-specific-oracle	https://stepik.org/lesson/530408/step/12
-Работа с файлами	530408	2112109	code	needs-task-specific-oracle	https://stepik.org/lesson/530408/step/13
-Работа с файлами	530408	2112110	code	needs-task-specific-oracle	https://stepik.org/lesson/530408/step/14
-Работа с файлами	530408	2114022	code	needs-task-specific-oracle	https://stepik.org/lesson/530408/step/15
-Работа с файлами	530408	2114021	code	needs-task-specific-oracle	https://stepik.org/lesson/530408/step/16
-Работа с файлами	530408	2115119	code	needs-task-specific-oracle	https://stepik.org/lesson/530408/step/17
-Работа с файлами	530408	10158391	code	needs-task-specific-oracle	https://stepik.org/lesson/530408/step/18
-Работа с файлами	530408	10158392	code	needs-task-specific-oracle	https://stepik.org/lesson/530408/step/19
-Работа с файлами	519126	2115335	choice	needs-task-specific-oracle	https://stepik.org/lesson/519126/step/2
-Работа с файлами	519126	2117253	string	needs-task-specific-oracle	https://stepik.org/lesson/519126/step/3
-Работа с файлами	519126	10165922	string	needs-task-specific-oracle	https://stepik.org/lesson/519126/step/4
-Работа с файлами	519126	2117210	string	needs-task-specific-oracle	https://stepik.org/lesson/519126/step/5
-Работа с файлами	519126	10165924	choice	needs-task-specific-oracle	https://stepik.org/lesson/519126/step/6
-Работа с файлами	519126	2117287	string	needs-task-specific-oracle	https://stepik.org/lesson/519126/step/7
-Работа с файлами	519126	10165925	choice	needs-task-specific-oracle	https://stepik.org/lesson/519126/step/8
-Работа с файлами	519126	2117288	string	needs-task-specific-oracle	https://stepik.org/lesson/519126/step/9
-Работа с файлами	519126	2117289	string	needs-task-specific-oracle	https://stepik.org/lesson/519126/step/10
-Работа с файлами	519126	10165923	string	needs-task-specific-oracle	https://stepik.org/lesson/519126/step/11
-Работа с файлами	519126	2115913	code	needs-task-specific-oracle	https://stepik.org/lesson/519126/step/12
-Работа с файлами	519126	2115917	code	needs-task-specific-oracle	https://stepik.org/lesson/519126/step/13
-Работа с файлами	519126	2115336	code	needs-task-specific-oracle	https://stepik.org/lesson/519126/step/14
-Работа с файлами	519126	2115915	code	needs-task-specific-oracle	https://stepik.org/lesson/519126/step/15
-Работа с файлами	519126	2115925	code	needs-task-specific-oracle	https://stepik.org/lesson/519126/step/16
-Работа с файлами	519126	2115914	code	needs-task-specific-oracle	https://stepik.org/lesson/519126/step/17
-Работа с файлами	519126	2117646	code	needs-task-specific-oracle	https://stepik.org/lesson/519126/step/18
-Итоговая работа на файлы	448983	1750243	code	needs-task-specific-oracle	https://stepik.org/lesson/448983/step/1
-Итоговая работа на файлы	448983	2118779	code	needs-task-specific-oracle	https://stepik.org/lesson/448983/step/2
-Итоговая работа на файлы	448983	1750246	code	needs-task-specific-oracle	https://stepik.org/lesson/448983/step/3
-Итоговая работа на файлы	448983	1750244	code	needs-task-specific-oracle	https://stepik.org/lesson/448983/step/4
-Итоговая работа на файлы	448983	1750245	code	needs-task-specific-oracle	https://stepik.org/lesson/448983/step/5
-Итоговая работа на файлы	448983	1750251	code	needs-task-specific-oracle	https://stepik.org/lesson/448983/step/6
-Итоговая работа на файлы	448983	2233644	code	needs-task-specific-oracle	https://stepik.org/lesson/448983/step/7
-Итоговая работа на файлы	448983	2235257	code	needs-task-specific-oracle	https://stepik.org/lesson/448983/step/8
-Работа над мини-проектом	2542097	11054780	matching	needs-task-specific-oracle	https://stepik.org/lesson/2542097/step/2
-Работа над мини-проектом	2542097	11054784	matching	needs-task-specific-oracle	https://stepik.org/lesson/2542097/step/4
-Работа над мини-проектом	2542097	11054785	matching	needs-task-specific-oracle	https://stepik.org/lesson/2542097/step/5
+Итоговая работа на функции	507310	2217246	code	function-or-starter-data-harness	https://stepik.org/lesson/507310/step/6
+Итоговая работа на функции	507310	2217196	code	function-or-starter-data-harness	https://stepik.org/lesson/507310/step/7
+Итоговая работа на функции	507310	2217198	code	function-or-starter-data-harness	https://stepik.org/lesson/507310/step/8
+Работа с файлами	519125	2072430	code	property-based-grading	https://stepik.org/lesson/519125/step/13
+Работа с файлами	530408	2114022	code	property-based-grading	https://stepik.org/lesson/530408/step/15
+Работа с файлами	530408	2115119	code	function-or-starter-data-harness	https://stepik.org/lesson/530408/step/17
+Работа с файлами	530408	10158391	code	lesson-file-or-file-output	https://stepik.org/lesson/530408/step/18
+Работа с файлами	530408	10158392	code	lesson-file-or-file-output	https://stepik.org/lesson/530408/step/19
+Работа с файлами	519126	2115913	code	function-or-starter-data-harness	https://stepik.org/lesson/519126/step/12
+Работа с файлами	519126	2115917	code	property-based-grading	https://stepik.org/lesson/519126/step/13
+Работа с файлами	519126	2115336	code	function-or-starter-data-harness	https://stepik.org/lesson/519126/step/14
+Работа с файлами	519126	2115915	code	function-or-starter-data-harness	https://stepik.org/lesson/519126/step/15
+Работа с файлами	519126	2115925	code	function-or-starter-data-harness	https://stepik.org/lesson/519126/step/16
+Работа с файлами	519126	2115914	code	function-or-starter-data-harness	https://stepik.org/lesson/519126/step/17
+Работа с файлами	519126	2117646	code	function-or-starter-data-harness	https://stepik.org/lesson/519126/step/18
+Итоговая работа на файлы	448983	1750251	code	lesson-file-or-file-output	https://stepik.org/lesson/448983/step/6
+Итоговая работа на файлы	448983	2233644	code	function-or-starter-data-harness	https://stepik.org/lesson/448983/step/7
 	2584819			source-lesson-unavailable	https://stepik.org/lesson/2584819
 	2584820			source-lesson-unavailable	https://stepik.org/lesson/2584820
 	2584821			source-lesson-unavailable	https://stepik.org/lesson/2584821

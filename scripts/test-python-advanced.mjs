@@ -1,3 +1,4 @@
+import "./test-python-matrix-output.cjs";
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildAdvancedRevision, assertPreviewDatabase } from '../prisma/seed-python-advanced.js';
@@ -18,12 +19,20 @@ for (const lesson of revision.lessons) assert.equal(storedLessonId(lessonHref(le
 let code = 0;
 let answers = 0;
 let tests = 0;
+let surveys = 0;
 for (const step of revision.steps) {
   assert.equal(storedStepId(publicStepId(step.id)), step.id);
   const metadata = readStepik(step.id, step.quizData);
   assert(metadata, step.id);
   if (metadata.grading !== 'verified') continue;
-  if (step.solutionCode) {
+  if (metadata.survey) {
+    assert.equal(step.maxScore, 0, step.id);
+    assert.equal(metadata.accepted.length, 0, step.id);
+    assert.equal(checkStepik(metadata, [0]), true, step.id);
+    assert.equal(checkStepik(metadata, []), false, step.id);
+    assert.equal(checkStepik(metadata, [metadata.interaction.options.length]), false, step.id);
+    surveys++;
+  } else if (step.solutionCode) {
     const cases = JSON.parse(step.testCases);
     const accepted = await submitPythonCode(step.solutionCode, cases, step.maxScore, step.timeLimitMs);
     assert.deepEqual([accepted.status, accepted.passedTests], ['ACCEPTED', cases.length], step.id);
@@ -38,4 +47,5 @@ for (const step of revision.steps) {
     answers++;
   }
 }
-console.log({ code, answers, tests, inventory: revision.inventory.length });
+assert.equal(surveys, 4);
+console.log({ code, answers, surveys, tests, inventory: revision.inventory.length });
