@@ -132,7 +132,7 @@ export async function submitPythonCode(
       test.normalizeHorizontalSpace, test.compareListTokens);
     // Imported printed file examples omit the original file's final newline.
     const passed = run.status === 'SUCCESS' && (test.outputProperty
-      ? matchesPythonProperties(output, test)
+      ? matchesPythonProperties(output, { outputProperty: test.outputProperty, input: test.input, isHidden: test.isHidden })
       : matches(output) || Boolean(test.resultFile && !test.isHidden && output.endsWith('\n\n') && matches(output.slice(0,-1))));
     if (passed) passedTests++;
     else if (status === 'ACCEPTED' || status === 'WRONG_ANSWER') {
