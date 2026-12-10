@@ -8,7 +8,10 @@ export interface TestCase {
   functionName?: string;
   resultFile?: string;
   outputProperty?: string;
+  seededSampling?: boolean;
+  samplingTolerance?: number;
   exerciseVariables?: string[];
+  sampleAssignments?: string;
   input: string;
   expectedOutput: string;
   isHidden?: boolean;

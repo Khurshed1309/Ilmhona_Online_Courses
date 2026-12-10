@@ -27,3 +27,12 @@ const dataRun = await runPythonCode('print(sum(numbers))','numbers = [2, 5, -1]'
 assert.equal(dataRun.output, '6\n');
 const wrongVariable = await runPythonCode('print(sum(numbers))','values = [2, 5, -1]',2500,{exerciseVariables:['numbers']});
 assert.equal(wrongVariable.status, 'RUNTIME_ERROR');
+
+const scaffold = 'numbers = [99]';
+const scaffoldRun = await runPythonCode(scaffold+'\nprint(sum(numbers))','numbers = [5, 7]',2500,{exerciseVariables:['numbers'],sampleAssignments:scaffold});
+assert.equal(scaffoldRun.output, '12\n');
+const fileProgram = 'def copy(name):\n    with open(name) as data, open("output.txt", "w") as out: out.write(data.read())';
+const fromFile = await runPythonCode(fileProgram,
+  'copy("start.txt")\nwith open("output.txt") as f:\n    print(f.read())',2500,
+  {functionName:'copy',resultFile:'output.txt',fixtures:[{name:'start.txt',content:'Олма'}]});
+assert.equal(fromFile.output,'Олма\n');

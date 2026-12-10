@@ -21,7 +21,13 @@ function loadPrivateGraders(raw, config) {
   for (const record of Object.values(bundle.code)) {
     assert.ok(typeof record?.solution === 'string' && record.solution.trim() && Buffer.byteLength(record.solution) <= 65536,
       'Некорректный эталон в закрытом банке');
-    assert.ok(Array.isArray(record.tests) && record.tests.length >= 2 && record.tests.every(pair =>
+    const domain = record.completeInputDomain;
+    if (domain !== undefined) {
+      assert.ok(Array.isArray(domain) && domain.length > 0 && domain.length <= 128);
+      assert.ok(domain.every(input => typeof input === 'string' && Buffer.byteLength(input) <= 256));
+      assert.equal(new Set(domain).size, domain.length);
+    }
+    assert.ok(Array.isArray(record.tests) && record.tests.length >= (domain ? 0 : 2) && record.tests.every(pair =>
       Array.isArray(pair) && (pair.length === 2 || pair.length === 3) &&
       typeof pair[0] === 'string' && typeof pair[1] === 'string'), 'Некорректный закрытый тест');
     for (const [, , fixtures] of record.tests) if (fixtures !== undefined) fixtureSize(fixtures);
@@ -30,22 +36,38 @@ function loadPrivateGraders(raw, config) {
       assert.equal(record.functionName, undefined);
       validateExerciseVariables(record.exerciseVariables);
     }
+    if (record.sampleAssignments !== undefined) {
+      assert.ok(record.exerciseVariables && typeof record.sampleAssignments === 'string' && Buffer.byteLength(record.sampleAssignments) <= 8192);
+    }
+    if (record.seededSampling !== undefined) {
+      assert.equal(record.seededSampling, true);
+      assert.ok(Number.isFinite(record.samplingTolerance) && record.samplingTolerance > 0 && record.samplingTolerance <= 0.12);
+    }
+
     if (record.outputProperty !== undefined) assert.ok(outputProperties.has(record.outputProperty), 'Unknown Python output property');
     if (record.resultFile !== undefined) {
       assert.ok(record.functionName);
       validateResultFile(record.resultFile);
     }
     assert.ok(record.useLessonFiles === undefined || typeof record.useLessonFiles === 'boolean');
+    for (const names of [record.fixedLessonFiles, record.trimFixtureBlankLine]) {
+      if (names !== undefined) {
+        assert.equal(record.useLessonFiles, true);
+        assert.ok(Array.isArray(names) && names.length > 0 && names.length <= 16);
+        fixtureSize(names.map(name => ({ name, content: '' })));
+      }
+    }
     if (record.timeLimitMs !== undefined) assert.ok(Number.isInteger(record.timeLimitMs) && record.timeLimitMs >= 250 && record.timeLimitMs <= 8000);
     if (record.comparison !== undefined) {
-      const { numericAbsoluteTolerance, ignoreEmptyArtifact, ignoreFinalSpace, normalizeHorizontalSpace, compareListTokens, codeRules } = record.comparison;
+      const { numericAbsoluteTolerance, ignoreEmptyArtifact, ignoreFinalSpace, normalizeHorizontalSpace, compareListTokens, unorderedLines, codeRules } = record.comparison;
       assert.ok(numericAbsoluteTolerance === undefined || (Number.isFinite(numericAbsoluteTolerance) && numericAbsoluteTolerance >= 0 && numericAbsoluteTolerance <= 1e-6));
       assert.ok(ignoreEmptyArtifact === undefined || typeof ignoreEmptyArtifact === 'boolean');
       assert.ok(ignoreFinalSpace === undefined || typeof ignoreFinalSpace === 'boolean');
       assert.ok(normalizeHorizontalSpace === undefined || typeof normalizeHorizontalSpace === 'boolean');
       assert.ok(compareListTokens === undefined || typeof compareListTokens === 'boolean');
-      assert.ok(codeRules === undefined || (Array.isArray(codeRules) && codeRules.every(rule => /^function:[A-Za-z_]\w*$/.test(rule))));
-      record.comparison = { numericAbsoluteTolerance, ignoreEmptyArtifact, ignoreFinalSpace, normalizeHorizontalSpace, compareListTokens, codeRules };
+      assert.ok(unorderedLines === undefined || typeof unorderedLines === 'boolean');
+      assert.ok(codeRules === undefined || (Array.isArray(codeRules) && codeRules.every(rule => /^function:[A-Za-z_]\w*$/.test(rule) || ['set-difference','dict-output','random-sampling'].includes(rule))));
+      record.comparison = { numericAbsoluteTolerance, ignoreEmptyArtifact, ignoreFinalSpace, normalizeHorizontalSpace, compareListTokens, unorderedLines, codeRules };
     }
   }
   return bundle;

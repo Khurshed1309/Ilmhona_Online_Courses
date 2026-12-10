@@ -8,7 +8,7 @@ function validateResultFile(name) {
   assert.ok(typeof name === 'string' && /^[A-Za-z0-9][A-Za-z_0-9.-]{0,55}\.txt$/.test(name), 'Invalid result filename');
 }
 
-function functionExerciseCode(code, functionName, resultFile) {
+function functionExerciseCode(code, functionName, resultFile, serializeResult = false) {
   validateFunctionName(functionName);
   if (resultFile !== undefined) validateResultFile(resultFile);
   const source = Buffer.from(code, 'utf8').toString('hex');
@@ -17,6 +17,7 @@ function functionExerciseCode(code, functionName, resultFile) {
   return `
 import ast
 import builtins
+import json
 import operator
 import sys
 
@@ -27,6 +28,7 @@ def exercise():
         raise ValueError("Expected between 1 and 128 calls")
     scope = {"__name__": "__main__"}
     display = builtins.print
+    serialize = ${serializeResult ? 'True' : 'False'}
     builtins.exec(builtins.compile(source, "/main.py", "exec"), scope)
     target = scope["${functionName}"]
     result_file = ${resultFile ? JSON.stringify(resultFile) : 'None'}
@@ -83,6 +85,12 @@ def exercise():
                 return helpers[node.id]
             if node.id in literal_bindings:
                 return literal_bindings[node.id]
+        if isinstance(node, ast.List):
+            return [argument(item) for item in node.elts]
+        if isinstance(node, ast.Tuple):
+            return tuple(argument(item) for item in node.elts)
+        if isinstance(node, ast.Dict) and all(key is not None for key in node.keys):
+            return {argument(key): argument(value) for key, value in zip(node.keys,node.values)}
         return ast.literal_eval(node)
 
     def invoke(node):
@@ -129,7 +137,7 @@ def exercise():
             if isinstance(stmt.value, ast.Call):
                 results[stmt.targets[0].id] = invoke(stmt.value)
             else:
-                literal_bindings[stmt.targets[0].id] = ast.literal_eval(stmt.value)
+                literal_bindings[stmt.targets[0].id] = argument(stmt.value)
         elif isinstance(stmt, ast.With):
             read_result(stmt)
         elif isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call):
@@ -137,7 +145,8 @@ def exercise():
             if isinstance(call.func, ast.Name) and call.func.id == "print":
                 if len(call.args) != 1 or call.keywords:
                     raise ValueError("Expected print(function(...))")
-                display(invoke(call.args[0]))
+                answer = invoke(call.args[0])
+                display(json.dumps(answer, ensure_ascii=False) if serialize else answer)
             else:
                 invoke(call)
         else:
@@ -152,6 +161,17 @@ def exercise():
             perform(stmt)
             continue
         iterator = stmt.iter
+        if (isinstance(stmt.target, ast.Name) and isinstance(iterator, ast.Name)
+                and iterator.id in literal_bindings and len(stmt.body) == 1
+                and isinstance(stmt.body[0], ast.Expr) and not stmt.orelse):
+            values = literal_bindings[iterator.id]
+            if not isinstance(values, (list, tuple)) or len(values) > budget:
+                raise ValueError("Exercise call limit exceeded")
+            budget -= len(values)
+            for value in values:
+                literal_bindings[stmt.target.id] = value
+                perform(stmt.body[0])
+            continue
         if (not isinstance(stmt.target, ast.Name) or stmt.target.id != "_"
                 or len(stmt.body) != 1 or stmt.orelse
                 or not isinstance(stmt.body[0], ast.Expr)
@@ -176,9 +196,10 @@ function validateExerciseVariables(names) {
   names.forEach(validateFunctionName);
 }
 
-function starterDataExerciseCode(code, names) {
+function starterDataExerciseCode(code, names, sampleAssignments) {
   validateExerciseVariables(names);
   const source = Buffer.from(code, 'utf8').toString('hex');
+  const sample = Buffer.from(sampleAssignments ?? '', 'utf8').toString('hex');
   // The course supplies data assignments, parsed as literals in the guest.
   return `
 import ast
@@ -196,7 +217,13 @@ for statement in ast.parse(sys.stdin.read().strip()).body:
     allowed.remove(name)
 if allowed:
     raise ValueError("Missing exercise variables")
-exec(compile(bytes.fromhex("${source}").decode("utf-8"), "/main.py", "exec"), values)
+program = ast.parse(bytes.fromhex("${source}").decode("utf-8"), filename="/main.py")
+sample_source = bytes.fromhex("${sample}").decode("utf-8")
+if sample_source:
+    originals = {ast.dump(node, include_attributes=False) for node in ast.parse(sample_source).body}
+    # Skip only exact starter assignments. The exercise supplies their actual values.
+    program.body = [stmt for stmt in program.body if ast.dump(stmt, include_attributes=False) not in originals]
+exec(compile(program, "/main.py", "exec"), values)
 `;
 }
 

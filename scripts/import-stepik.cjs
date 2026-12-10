@@ -145,6 +145,22 @@ function buildRevision(config, directory, overlays = {}) {
         const verified = Boolean(code || survey || interaction?.accepted?.length);
         const tests = isCode ? originalTests(block) : [];
         const openTests = tests.length;
+        if (code?.sampleAssignments) {
+          assert.ok(tests.every(test => test.input.trim() === ''), 'Starter setup conflicts with existing sample inputs');
+          tests.forEach(test => { test.input = code.sampleAssignments; });
+        }
+        if (code?.outputProperty === 'bingo') {
+          for (const test of tests) {
+            if (test.input.startsWith('for row in generate_bingo():')) test.input = 'print(generate_bingo())';
+          }
+        }
+        if (code?.outputProperty === 'secret-friend') {
+          for (const test of tests) {
+            if (test.input.includes('for name, friend in get_secret_friend(students).items():')) {
+              test.input = test.input.split('for name, friend in get_secret_friend(students).items():')[0] + 'print(get_secret_friend(students))';
+            }
+          }
+        }
         if (code?.useLessonFiles) {
           const files = publicTextFixtures(block.text);
           for (const test of tests) {
@@ -157,7 +173,13 @@ function buildRevision(config, directory, overlays = {}) {
                 return alias !== filename && !files.has(alias) && listed(alias) ? [{ name: alias, content }] : [];
               });
             } else {
-              test.fixtures = [{ name, content: files.get(name) }];
+              const names = code.fixedLessonFiles ?? name.split('\n').map(line => line.trim()).filter(line => files.has(line));
+              test.fixtures = names.map(filename => ({
+                name: filename,
+                content: code.trimFixtureBlankLine?.includes(filename)
+                  ? files.get(filename)?.replace(/\n\n$/, '\n')
+                  : files.get(filename),
+              }));
             }
             assert.ok(test.fixtures.length, 'Не найден открытый учебный файл для шага ' + stepId);
             fixtureSize(test.fixtures);
@@ -166,10 +188,17 @@ function buildRevision(config, directory, overlays = {}) {
         if (code) {
           tests.push(...code.tests.map(([input, expectedOutput, fixtures]) => ({ input, expectedOutput, isHidden: true, origin: 'ilmhona', ...(fixtures ? { fixtures } : {}) })));
           if (code.functionName) tests.forEach(test => { test.functionName = code.functionName; });
+          if (code.seededSampling) tests.forEach(test => Object.assign(test,{ seededSampling: true, samplingTolerance: code.samplingTolerance }));
           if (code.outputProperty) tests.forEach(test => { test.outputProperty = code.outputProperty; });
+          if (code.sampleAssignments) tests.forEach(test => { test.sampleAssignments = code.sampleAssignments; });
           if (code.resultFile) tests.forEach(test => { test.resultFile = code.resultFile; });
           if (code.exerciseVariables) tests.forEach(test => { test.exerciseVariables = code.exerciseVariables; });
           if (code.comparison) tests.forEach(test => Object.assign(test, code.comparison));
+          if (code.completeInputDomain) {
+            const present = new Set(tests.map(test => test.input));
+            assert.equal(present.size, code.completeInputDomain.length);
+            assert.ok(code.completeInputDomain.every(input => present.has(input)), 'Finite input domain does not match the test cases');
+          }
           assert.ok(tests.length <= 128, 'Слишком много тестов для шага ' + stepId);
         }
         const grading = verified ? 'verified' : isCode && openTests > 0 ? 'examples' : 'unavailable';

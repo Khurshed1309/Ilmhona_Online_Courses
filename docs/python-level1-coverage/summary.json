@@ -3,28 +3,23 @@
   "availableSteps": 948,
   "assignments": 736,
   "surveys": 4,
-  "verified": 686,
-  "verifiedCode": 251,
+  "verified": 732,
+  "verifiedCode": 297,
   "verifiedInteractive": 435,
   "adapted": 419,
-  "remainingGraded": 46,
+  "remainingGraded": 0,
   "previouslyVerifiedMatrixRestored": 14,
   "previouslyVerifiedStarterRestored": 17,
-  "newCode": 150,
+  "newCode": 196,
   "newInteractions": 233,
-  "queueAssertions": 5368,
+  "queueAssertions": 6353,
   "statuses": {
     "material": 212,
     "survey": 4,
-    "verified": 686,
-    "examples-only": 46,
+    "verified": 732,
     "lesson-unavailable": 3
   },
   "pendingReasons": {
-    "needs-task-specific-oracle": 23,
-    "function-or-starter-data-harness": 15,
-    "property-based-grading": 5,
-    "lesson-file-or-file-output": 3,
     "source-lesson-unavailable": 3
   },
   "byModule": [
@@ -53,8 +48,7 @@
       "title": "Вложенные списки",
       "statuses": {
         "material": 9,
-        "verified": 82,
-        "examples-only": 3
+        "verified": 85
       }
     },
     {
@@ -67,8 +61,7 @@
       "title": "Кортежи",
       "statuses": {
         "material": 7,
-        "verified": 36,
-        "examples-only": 2
+        "verified": 38
       }
     },
     {
@@ -81,46 +74,40 @@
       "title": "Множества",
       "statuses": {
         "material": 20,
-        "verified": 105,
-        "examples-only": 1
+        "verified": 106
       }
     },
     {
       "title": "Итоговая работа на множества",
       "statuses": {
-        "verified": 27,
-        "examples-only": 1
+        "verified": 28
       }
     },
     {
       "title": "Словари",
       "statuses": {
         "material": 10,
-        "verified": 59,
-        "examples-only": 19
+        "verified": 78
       }
     },
     {
       "title": "Итоговая работа на словари",
       "statuses": {
-        "verified": 19,
-        "examples-only": 3
+        "verified": 22
       }
     },
     {
       "title": "Модули random и string",
       "statuses": {
         "material": 9,
-        "verified": 26,
-        "examples-only": 4
+        "verified": 30
       }
     },
     {
       "title": "Модули decimal, fraction и complex",
       "statuses": {
         "material": 7,
-        "verified": 35,
-        "examples-only": 1
+        "verified": 36
       }
     },
     {
@@ -134,30 +121,26 @@
       "title": "Функции",
       "statuses": {
         "material": 16,
-        "verified": 125,
-        "examples-only": 5
+        "verified": 130
       }
     },
     {
       "title": "Итоговая работа на функции",
       "statuses": {
-        "verified": 41,
-        "examples-only": 1
+        "verified": 42
       }
     },
     {
       "title": "Работа с файлами",
       "statuses": {
         "material": 8,
-        "verified": 56,
-        "examples-only": 5
+        "verified": 61
       }
     },
     {
       "title": "Итоговая работа на файлы",
       "statuses": {
-        "verified": 7,
-        "examples-only": 1
+        "verified": 8
       }
     },
     {

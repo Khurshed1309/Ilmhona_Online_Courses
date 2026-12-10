@@ -11,18 +11,27 @@ const MAX_GRADE_BUDGET_MS = 60_000;
 const GRADE_BUDGET_PER_TEST_MS = 1_200;
 type PythonRunResult = RunResult & { output: string; stderr: string; startupTimeMs?: number };
 
-type ExerciseInput = Pick<TestCase, 'functionName' | 'exerciseVariables' | 'resultFile'>;
+type ExerciseInput = Pick<TestCase, 'functionName' | 'exerciseVariables' | 'resultFile' | 'outputProperty' | 'sampleAssignments' | 'seededSampling'>;
 
 function scriptForExercise(code: string, exercise: ExerciseInput) {
-  if (exercise.functionName) return functionExerciseCode(code, exercise.functionName, exercise.resultFile);
-  if (exercise.exerciseVariables) return starterDataExerciseCode(code, exercise.exerciseVariables);
+  if (exercise.functionName) return functionExerciseCode(code, exercise.functionName, exercise.resultFile, exercise.outputProperty === 'secret-friend');
+  if (exercise.exerciseVariables) return starterDataExerciseCode(code, exercise.exerciseVariables, exercise.sampleAssignments);
+  if (exercise.seededSampling) {
+    const source = Buffer.from(code, 'utf8').toString('hex');
+    return `import random, sys
+trial = sys.stdin.read().strip()
+if trial:
+    random.seed(int(trial))
+exec(compile(bytes.fromhex("${source}").decode("utf-8"), "/main.py", "exec"), {"__name__": "__main__"})
+`;
+  }
   return code;
 }
 
 export async function runPythonCode(code: string, input: string, timeLimitMs = 4500, options: ExecutionOptions & { fixtures?: TestCase['fixtures'] } & ExerciseInput = {}): Promise<PythonRunResult> {
-  const { fixtures, functionName, exerciseVariables, resultFile, ...execution } = options;
+  const { fixtures, functionName, exerciseVariables, resultFile, outputProperty, sampleAssignments, seededSampling, ...execution } = options;
   const batch = await runIsolatedBatch('python', {
-    ...execution, code: scriptForExercise(code,{functionName,exerciseVariables,resultFile}), inputs: [input], fixtures: fixtures ? [fixtures] : undefined, startupMs: STARTUP_LIMIT_MS,
+    ...execution, code: scriptForExercise(code,{functionName,exerciseVariables,resultFile,outputProperty,sampleAssignments,seededSampling}), inputs: [input], fixtures: fixtures ? [fixtures] : undefined, startupMs: STARTUP_LIMIT_MS,
     deadlineMs: STARTUP_LIMIT_MS + timeLimitMs, perTestMs: timeLimitMs,
   });
   const run = batch.failure ?? batch.cases[0];
@@ -62,6 +71,19 @@ for rule in ${ruleList}:
         ok = any(isinstance(n, ast.Attribute) and n.attr == "format" for n in nodes)
     elif rule == "fstring":
         ok = any(isinstance(n, ast.JoinedStr) for n in nodes)
+    elif rule == "set-difference":
+        ok = any(isinstance(n, ast.BinOp) and isinstance(n.op, ast.Sub) or isinstance(n, ast.Attribute) and n.attr == "difference" for n in nodes)
+    elif rule == "dict-output":
+        ok = any(isinstance(n, (ast.Dict, ast.DictComp)) or isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "dict" for n in nodes)
+    elif rule == "random-sampling":
+        modules = {alias.asname or alias.name for n in nodes if isinstance(n, ast.Import) for alias in n.names if alias.name == "random"}
+        draws = {"random", "uniform", "randrange", "randint", "getrandbits"}
+        functions = {alias.asname or alias.name for n in nodes if isinstance(n, ast.ImportFrom) and n.module == "random" for alias in n.names if alias.name in draws}
+        ok = any(isinstance(n, ast.Call) and (
+            isinstance(n.func, ast.Attribute) and isinstance(n.func.value, ast.Name)
+            and n.func.value.id in modules and n.func.attr in draws
+            or isinstance(n.func, ast.Name) and n.func.id in functions
+        ) for n in nodes)
     elif rule == "base":
         calls = {n.func.id for n in nodes if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
         ok = {"bin", "oct", "hex"} <= calls
@@ -90,9 +112,9 @@ export async function submitPythonCode(
   if (!tests.length || tests.length > 128) {
     return { ...totals, status: 'RUNTIME_ERROR', executionTimeMs: 0, error: 'Неверное количество тестов Python.' };
   }
-  const { functionName, exerciseVariables, resultFile } = tests[0];
+  const { functionName, exerciseVariables, resultFile, outputProperty, sampleAssignments, seededSampling } = tests[0];
   const variableNames = JSON.stringify(exerciseVariables);
-  if (!tests.every(test => test.functionName === functionName && test.resultFile === resultFile && JSON.stringify(test.exerciseVariables) === variableNames)) {
+  if (!tests.every(test => test.functionName === functionName && test.resultFile === resultFile && test.outputProperty === outputProperty && test.sampleAssignments === sampleAssignments && test.seededSampling === seededSampling && JSON.stringify(test.exerciseVariables) === variableNames)) {
     return { ...totals, status: 'RUNTIME_ERROR', executionTimeMs: 0, error: 'Несогласованное имя функции в проверочных данных.' };
   }
   const fixtures = tests.some(test => test.fixtures !== undefined) ? tests.map(test => test.fixtures ?? []) : undefined;
@@ -112,7 +134,7 @@ export async function submitPythonCode(
   const gradingMs = Math.min(MAX_GRADE_BUDGET_MS, Math.max(MIN_GRADE_BUDGET_MS, tests.length * GRADE_BUDGET_PER_TEST_MS));
   const remaining = Math.max(1, STARTUP_LIMIT_MS + gradingMs - rulesMs);
   const batch = await runIsolatedBatch('python', {
-    ...options, code: scriptForExercise(code,{functionName,exerciseVariables,resultFile}), inputs: tests.map(test => test.input), fixtures, grading: true,
+    ...options, code: scriptForExercise(code,{functionName,exerciseVariables,resultFile,outputProperty,sampleAssignments,seededSampling}), inputs: tests.map(test => test.input), fixtures, grading: true,
     startupMs: Math.min(STARTUP_LIMIT_MS, remaining), deadlineMs: remaining,
     gradingMs, perTestMs: timeLimitMs,
   });
@@ -127,12 +149,12 @@ export async function submitPythonCode(
     const test = tests[index];
     executionTimeMs += run.executionTimeMs;
     const output = run.output ?? '';
-    const matches = (value: string) => matchesPythonOutput(value, test.expectedOutput, test.numericAbsoluteTolerance,
+    const matches = (value: string) => matchesPythonOutput(value, test.expectedOutput, test.seededSampling ? test.samplingTolerance : test.numericAbsoluteTolerance,
       test.unorderedLines, test.ignoreFinalSpace, test.ignoreEmptyArtifact, test.numericRelativeTolerance,
       test.normalizeHorizontalSpace, test.compareListTokens);
     // Imported printed file examples omit the original file's final newline.
     const passed = run.status === 'SUCCESS' && (test.outputProperty
-      ? matchesPythonProperties(output, { outputProperty: test.outputProperty, input: test.input, isHidden: test.isHidden })
+      ? matchesPythonProperties(output, { outputProperty: test.outputProperty, input: test.input, isHidden: test.isHidden, fixtures: test.fixtures ?? [] })
       : matches(output) || Boolean(test.resultFile && !test.isHidden && output.endsWith('\n\n') && matches(output.slice(0,-1))));
     if (passed) passedTests++;
     else if (status === 'ACCEPTED' || status === 'WRONG_ANSWER') {

@@ -19,7 +19,14 @@ async function verify(item) {
   if (item.kind === 'code') {
     const hidden = item.tests.filter(t => t.isHidden);
     const open = new Set(item.tests.filter(t => !t.isHidden).map(t => t.input));
-    assert(new Set(hidden.map(t => t.input).filter(input => !open.has(input))).size >= 2);
+    if (item.completeInputDomain) {
+      const cases = new Set(item.tests.map(t => t.input));
+      assert.equal(cases.size, item.completeInputDomain.length);
+      assert(item.completeInputDomain.every(input => cases.has(input)));
+    } else {
+      assert(new Set(hidden.map(t => t.input).filter(input => !open.has(input))).size >= 2);
+    }
+    const mutationCases = item.completeInputDomain ? item.tests : hidden;
     assert(item.reference.trim() && item.alternative.trim() && item.reference !== item.alternative);
     assert(item.mutations.length && item.mutations.every(code => code.trim()));
     for (const code of [item.reference, item.alternative]) {
@@ -27,10 +34,10 @@ async function verify(item) {
       assert(r.status === 'ACCEPTED' && r.passedTests === item.tests.length);
     }
     for (const code of item.mutations) {
-      const r = await submitPythonCode(code, hidden, 1, item.timeLimitMs);
+      const r = await submitPythonCode(code, mutationCases, 1, item.timeLimitMs);
       assert(r.status === 'WRONG_ANSWER');
     }
-    return item.tests.length * 2 + hidden.length * item.mutations.length;
+    return item.tests.length * 2 + mutationCases.length * item.mutations.length;
   }
   assert(item.kind === 'interaction' && item.data.accepted?.length && item.wrongAnswers?.length);
   const exposed = publicStepik(item.id, JSON.stringify(item.data));

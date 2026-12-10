@@ -2,6 +2,24 @@ const { canonicalPythonContainer } = require('./python-literal-output.cjs');
 const normalize = text => text.replace(/\r\n?/g, '\n').replace(/\n$/, '');
 const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 
+function outputGroups(text) {
+  const groups = [];
+  let depth = 0, quote = '', escaped = false, start = 0;
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (char === '\\') escaped = true;
+      else if (char === quote) quote = '';
+    } else if (char === "'" || char === '"') quote = char;
+    else if ('([{'.includes(char)) depth++;
+    else if (')]}'.includes(char)) depth--;
+    else if (char === '\n' && depth === 0) { groups.push(text.slice(start,i)); start = i+1; }
+  }
+  groups.push(text.slice(start));
+  return groups;
+}
+
 function matchesPythonOutput(actual, expected, tolerance, unorderedLines = false, ignoreFinalSpace = false, ignoreEmptyArtifact = false, relativeTolerance = 0, normalizeHorizontalSpace = false, compareListTokens = false) {
   let left = normalize(actual);
   let right = normalize(expected);
@@ -18,7 +36,13 @@ function matchesPythonOutput(actual, expected, tolerance, unorderedLines = false
   if (left === right) return true;
   if (compareListTokens) {
     const actualValue = canonicalPythonContainer(left);
-    return actualValue !== null && actualValue === canonicalPythonContainer(right);
+    if (actualValue !== null) return actualValue === canonicalPythonContainer(right);
+    const lines = outputGroups(left), expectedLines = outputGroups(right);
+    return lines.length === expectedLines.length && lines.every((line,index) => {
+      if (line === expectedLines[index]) return true;
+      const value = canonicalPythonContainer(line);
+      return value !== null && value === canonicalPythonContainer(expectedLines[index]);
+    });
   }
   if (unorderedLines) return JSON.stringify(left.split('\n').sort()) === JSON.stringify(right.split('\n').sort());
   if (!Number.isFinite(tolerance) || tolerance <= 0) return false;
