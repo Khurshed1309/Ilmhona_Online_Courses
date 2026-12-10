@@ -3,6 +3,7 @@ const { writeFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { buildRevision, importRevision, assertPreviewDatabase } = require('../scripts/import-stepik.cjs');
 const { loadPrivateGraders } = require('../scripts/stepik-private-graders.cjs');
+const { previewBank } = require('../scripts/stepik-preview-bank.cjs');
 const config = require('../src/data/stepik-68343/import.json');
 const data = join(__dirname, '../src/data/stepik-68343');
 const sourceUrl = 'https://stepik.org/course/68343/syllabus';
@@ -19,7 +20,7 @@ function buildAdvancedRevision(raw = process.env.ILMHONA_LEVEL1_PRIVATE_GRADERS)
 
 async function seedAdvanced(prisma) {
   assertPreviewDatabase(process.env);
-  return importRevision(prisma, config, buildAdvancedRevision(), true);
+  return importRevision(prisma, config, buildAdvancedRevision(await previewBank(prisma, config)), true);
 }
 
 if (require.main === module) {
