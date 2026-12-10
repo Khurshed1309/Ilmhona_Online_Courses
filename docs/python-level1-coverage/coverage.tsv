@@ -46,7 +46,7 @@ module	lessonId	stepId	type	status	origin	publicCases	privateCases	bank	url
 Повторяем основные конструкции языка Python 🐍	415554	1612749	code	verified	stepik	7	4	private	https://stepik.org/lesson/415554/step/4
 Повторяем основные конструкции языка Python 🐍	415554	1612744	code	verified	stepik	8	4	private	https://stepik.org/lesson/415554/step/5
 Повторяем основные конструкции языка Python 🐍	415554	1728265	code	verified	stepik	18	6	private	https://stepik.org/lesson/415554/step/6
-Повторяем основные конструкции языка Python 🐍	415554	2128860	code	verified	stepik	9	0	private	https://stepik.org/lesson/415554/step/7
+Повторяем основные конструкции языка Python 🐍	415554	2128860	code	verified	stepik	9	2	legacy	https://stepik.org/lesson/415554/step/7
 Повторяем основные конструкции языка Python 🐍	415554	2128859	code	verified	stepik	18	25	private	https://stepik.org/lesson/415554/step/8
 Повторяем основные конструкции языка Python 🐍	415554	1612745	code	verified	stepik	10	5	private	https://stepik.org/lesson/415554/step/9
 Повторяем основные конструкции языка Python 🐍	415554	1612750	code	verified	stepik	8	4	private	https://stepik.org/lesson/415554/step/10
@@ -107,8 +107,8 @@ module	lessonId	stepId	type	status	origin	publicCases	privateCases	bank	url
 Вложенные списки	416752	1620782	code	examples-only	stepik	1	0		https://stepik.org/lesson/416752/step/12
 Вложенные списки	416752	1620781	code	examples-only	stepik	1	0		https://stepik.org/lesson/416752/step/13
 Вложенные списки	416752	1852229	code	examples-only	stepik	1	0		https://stepik.org/lesson/416752/step/14
-Вложенные списки	416752	1837697	code	verified	stepik	3	4	private	https://stepik.org/lesson/416752/step/15
-Вложенные списки	416752	1837700	code	verified	stepik	3	4	private	https://stepik.org/lesson/416752/step/16
+Вложенные списки	416752	1837697	code	examples-only	stepik	3	0		https://stepik.org/lesson/416752/step/15
+Вложенные списки	416752	1837700	code	examples-only	stepik	3	0		https://stepik.org/lesson/416752/step/16
 Вложенные списки	416752	7826688	text	material	stepik	0	0		https://stepik.org/lesson/416752/step/17
 Вложенные списки	416753	1855700	text	material	stepik	0	0		https://stepik.org/lesson/416753/step/1
 Вложенные списки	416753	1855748	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/416753/step/2
@@ -142,23 +142,23 @@ module	lessonId	stepId	type	status	origin	publicCases	privateCases	bank	url
 Вложенные списки	416754	7826701	text	material	stepik	0	0		https://stepik.org/lesson/416754/step/15
 Вложенные списки	416755	1836799	code	examples-only	stepik	8	0		https://stepik.org/lesson/416755/step/1
 Вложенные списки	416755	1836777	code	verified	stepik	10	4	private	https://stepik.org/lesson/416755/step/2
-Вложенные списки	416755	1836780	code	verified	stepik	8	3	private	https://stepik.org/lesson/416755/step/3
+Вложенные списки	416755	1836780	code	examples-only	stepik	8	0		https://stepik.org/lesson/416755/step/3
 Вложенные списки	416755	1836785	code	verified	stepik	12	4	private	https://stepik.org/lesson/416755/step/4
-Вложенные списки	416755	1836783	code	verified	stepik	8	4	private	https://stepik.org/lesson/416755/step/5
-Вложенные списки	416755	1837997	code	verified	stepik	8	4	private	https://stepik.org/lesson/416755/step/6
-Вложенные списки	416755	1916035	code	verified	stepik	8	4	private	https://stepik.org/lesson/416755/step/7
+Вложенные списки	416755	1836783	code	examples-only	stepik	8	0		https://stepik.org/lesson/416755/step/5
+Вложенные списки	416755	1837997	code	examples-only	stepik	8	0		https://stepik.org/lesson/416755/step/6
+Вложенные списки	416755	1916035	code	examples-only	stepik	8	0		https://stepik.org/lesson/416755/step/7
 Вложенные списки	416755	1916034	code	verified	stepik	11	6	private	https://stepik.org/lesson/416755/step/8
 Вложенные списки	416755	1836784	code	verified	stepik	20	5	private	https://stepik.org/lesson/416755/step/9
 Вложенные списки	416757	1838019	code	verified	stepik	9	5	private	https://stepik.org/lesson/416757/step/1
-Вложенные списки	416757	1838020	code	verified	stepik	8	5	private	https://stepik.org/lesson/416757/step/2
-Вложенные списки	416757	1840128	code	verified	stepik	8	7	private	https://stepik.org/lesson/416757/step/3
-Вложенные списки	416757	1840127	code	verified	stepik	8	7	private	https://stepik.org/lesson/416757/step/4
-Вложенные списки	416757	1840130	code	verified	stepik	8	5	private	https://stepik.org/lesson/416757/step/5
-Вложенные списки	416757	1840133	code	verified	stepik	5	5	private	https://stepik.org/lesson/416757/step/6
-Вложенные списки	416757	1837901	code	verified	stepik	10	7	private	https://stepik.org/lesson/416757/step/7
-Вложенные списки	416757	1838016	code	verified	stepik	6	7	private	https://stepik.org/lesson/416757/step/8
-Вложенные списки	416757	1838017	code	verified	stepik	8	7	private	https://stepik.org/lesson/416757/step/9
-Вложенные списки	416757	2266750	code	verified	stepik	10	7	private	https://stepik.org/lesson/416757/step/10
+Вложенные списки	416757	1838020	code	examples-only	stepik	8	0		https://stepik.org/lesson/416757/step/2
+Вложенные списки	416757	1840128	code	examples-only	stepik	8	0		https://stepik.org/lesson/416757/step/3
+Вложенные списки	416757	1840127	code	examples-only	stepik	8	0		https://stepik.org/lesson/416757/step/4
+Вложенные списки	416757	1840130	code	examples-only	stepik	8	0		https://stepik.org/lesson/416757/step/5
+Вложенные списки	416757	1840133	code	examples-only	stepik	5	0		https://stepik.org/lesson/416757/step/6
+Вложенные списки	416757	1837901	code	examples-only	stepik	10	0		https://stepik.org/lesson/416757/step/7
+Вложенные списки	416757	1838016	code	examples-only	stepik	6	0		https://stepik.org/lesson/416757/step/8
+Вложенные списки	416757	1838017	code	examples-only	stepik	8	0		https://stepik.org/lesson/416757/step/9
+Вложенные списки	416757	2266750	code	examples-only	stepik	10	0		https://stepik.org/lesson/416757/step/10
 Вложенные списки	416756	1836801	text	material	stepik	0	0		https://stepik.org/lesson/416756/step/1
 Вложенные списки	416756	1867668	fill-blanks	needs-grading	stepik	0	0		https://stepik.org/lesson/416756/step/2
 Вложенные списки	416756	1867667	fill-blanks	needs-grading	stepik	0	0		https://stepik.org/lesson/416756/step/3
@@ -168,7 +168,7 @@ module	lessonId	stepId	type	status	origin	publicCases	privateCases	bank	url
 Вложенные списки	416756	1838282	fill-blanks	needs-grading	stepik	0	0		https://stepik.org/lesson/416756/step/7
 Вложенные списки	416756	1838281	fill-blanks	needs-grading	stepik	0	0		https://stepik.org/lesson/416756/step/8
 Вложенные списки	416756	1838278	code	verified	stepik	8	3	private	https://stepik.org/lesson/416756/step/9
-Вложенные списки	416756	1836802	code	verified	stepik	10	3	private	https://stepik.org/lesson/416756/step/10
+Вложенные списки	416756	1836802	code	examples-only	stepik	10	0		https://stepik.org/lesson/416756/step/10
 Вложенные списки	416756	1837986	code	examples-only	stepik	8	0		https://stepik.org/lesson/416756/step/11
 Вложенные списки	416756	7826709	text	material	stepik	0	0		https://stepik.org/lesson/416756/step/12
 Итоговая работа на вложенные списки и матрицы	416759	1882501	code	examples-only	stepik	10	0		https://stepik.org/lesson/416759/step/1
@@ -183,38 +183,38 @@ module	lessonId	stepId	type	status	origin	publicCases	privateCases	bank	url
 Кортежи	443989	1867851	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/443989/step/2
 Кортежи	443989	1729855	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/443989/step/3
 Кортежи	443989	1867850	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/443989/step/4
-Кортежи	443989	1867849	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/443989/step/5
+Кортежи	443989	1867849	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/443989/step/5
 Кортежи	443989	1867853	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/443989/step/6
 Кортежи	443989	1728536	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/443989/step/7
-Кортежи	443989	1867854	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/443989/step/8
-Кортежи	443989	1874242	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/443989/step/9
-Кортежи	443989	1728338	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/443989/step/10
-Кортежи	443989	1874243	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/443989/step/11
+Кортежи	443989	1867854	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/443989/step/8
+Кортежи	443989	1874242	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/443989/step/9
+Кортежи	443989	1728338	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/443989/step/10
+Кортежи	443989	1874243	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/443989/step/11
 Кортежи	443989	7827214	text	material	stepik	0	0		https://stepik.org/lesson/443989/step/12
 Кортежи	444816	1729996	text	material	stepik	0	0		https://stepik.org/lesson/444816/step/1
 Кортежи	444816	1873134	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/444816/step/2
-Кортежи	444816	1875159	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/444816/step/3
+Кортежи	444816	1875159	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/444816/step/3
 Кортежи	444816	1731685	code	examples-only	stepik	1	0		https://stepik.org/lesson/444816/step/4
-Кортежи	444816	1868029	code	verified	stepik	3	4	private	https://stepik.org/lesson/444816/step/5
-Кортежи	444816	1731666	code	verified	stepik	3	3	private	https://stepik.org/lesson/444816/step/6
-Кортежи	444816	1734173	code	verified	stepik	3	4	private	https://stepik.org/lesson/444816/step/7
-Кортежи	444816	1734174	code	verified	stepik	3	4	private	https://stepik.org/lesson/444816/step/8
-Кортежи	444816	1734193	code	verified	stepik	3	4	private	https://stepik.org/lesson/444816/step/9
-Кортежи	444816	1868028	code	verified	stepik	3	4	private	https://stepik.org/lesson/444816/step/10
-Кортежи	444816	1731676	code	verified	stepik	3	4	private	https://stepik.org/lesson/444816/step/11
-Кортежи	444816	1867864	code	verified	stepik	3	4	private	https://stepik.org/lesson/444816/step/12
-Кортежи	444816	1867863	code	verified	stepik	3	4	private	https://stepik.org/lesson/444816/step/13
-Кортежи	444816	1867862	code	verified	stepik	4	3	private	https://stepik.org/lesson/444816/step/14
-Кортежи	444816	1867879	code	verified	stepik	4	4	private	https://stepik.org/lesson/444816/step/15
-Кортежи	444816	1867861	code	verified	stepik	3	3	private	https://stepik.org/lesson/444816/step/16
+Кортежи	444816	1868029	code	examples-only	stepik	3	0		https://stepik.org/lesson/444816/step/5
+Кортежи	444816	1731666	code	examples-only	stepik	3	0		https://stepik.org/lesson/444816/step/6
+Кортежи	444816	1734173	code	examples-only	stepik	3	0		https://stepik.org/lesson/444816/step/7
+Кортежи	444816	1734174	code	examples-only	stepik	3	0		https://stepik.org/lesson/444816/step/8
+Кортежи	444816	1734193	code	examples-only	stepik	3	0		https://stepik.org/lesson/444816/step/9
+Кортежи	444816	1868028	code	examples-only	stepik	3	0		https://stepik.org/lesson/444816/step/10
+Кортежи	444816	1731676	code	examples-only	stepik	3	0		https://stepik.org/lesson/444816/step/11
+Кортежи	444816	1867864	code	examples-only	stepik	3	0		https://stepik.org/lesson/444816/step/12
+Кортежи	444816	1867863	code	examples-only	stepik	3	0		https://stepik.org/lesson/444816/step/13
+Кортежи	444816	1867862	code	examples-only	stepik	4	0		https://stepik.org/lesson/444816/step/14
+Кортежи	444816	1867879	code	examples-only	stepik	4	0		https://stepik.org/lesson/444816/step/15
+Кортежи	444816	1867861	code	examples-only	stepik	3	0		https://stepik.org/lesson/444816/step/16
 Кортежи	444816	7827544	text	material	stepik	0	0		https://stepik.org/lesson/444816/step/17
 Кортежи	443990	1727327	text	material	stepik	0	0		https://stepik.org/lesson/443990/step/1
 Кортежи	443990	1843478	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/443990/step/2
 Кортежи	443990	1877460	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/443990/step/3
 Кортежи	443990	1734219	code	examples-only	stepik	1	0		https://stepik.org/lesson/443990/step/4
-Кортежи	443990	1875238	code	verified	stepik	3	4	private	https://stepik.org/lesson/443990/step/5
-Кортежи	443990	1875275	code	verified	stepik	3	4	private	https://stepik.org/lesson/443990/step/6
-Кортежи	443990	1875239	code	verified	stepik	3	4	private	https://stepik.org/lesson/443990/step/7
+Кортежи	443990	1875238	code	examples-only	stepik	3	0		https://stepik.org/lesson/443990/step/5
+Кортежи	443990	1875275	code	examples-only	stepik	3	0		https://stepik.org/lesson/443990/step/6
+Кортежи	443990	1875239	code	examples-only	stepik	3	0		https://stepik.org/lesson/443990/step/7
 Кортежи	443990	1731562	code	examples-only	stepik	7	0		https://stepik.org/lesson/443990/step/8
 Кортежи	443990	1731542	code	examples-only	stepik	8	0		https://stepik.org/lesson/443990/step/9
 Кортежи	443990	1875240	text	material	stepik	0	0		https://stepik.org/lesson/443990/step/10
@@ -225,17 +225,17 @@ module	lessonId	stepId	type	status	origin	publicCases	privateCases	bank	url
 Кортежи	443990	1731559	code	verified	stepik	7	5	private	https://stepik.org/lesson/443990/step/15
 Кортежи	443990	7828059	text	material	stepik	0	0		https://stepik.org/lesson/443990/step/16
 Итоговая работа на кортежи	478421	1875257	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/478421/step/1
-Итоговая работа на кортежи	478421	1879826	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/478421/step/2
-Итоговая работа на кортежи	478421	1875261	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/478421/step/3
-Итоговая работа на кортежи	478421	1875262	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/478421/step/4
-Итоговая работа на кортежи	478421	1875259	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/478421/step/5
+Итоговая работа на кортежи	478421	1879826	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/478421/step/2
+Итоговая работа на кортежи	478421	1875261	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/478421/step/3
+Итоговая работа на кортежи	478421	1875262	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/478421/step/4
+Итоговая работа на кортежи	478421	1875259	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/478421/step/5
 Итоговая работа на кортежи	478421	1875269	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/478421/step/6
-Итоговая работа на кортежи	478421	1875256	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/478421/step/7
+Итоговая работа на кортежи	478421	1875256	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/478421/step/7
 Итоговая работа на кортежи	478421	1875268	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/478421/step/8
-Итоговая работа на кортежи	478421	1875267	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/478421/step/9
-Итоговая работа на кортежи	478421	1875258	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/478421/step/10
-Итоговая работа на кортежи	478421	1875265	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/478421/step/11
-Итоговая работа на кортежи	478421	1875263	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/478421/step/12
+Итоговая работа на кортежи	478421	1875267	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/478421/step/9
+Итоговая работа на кортежи	478421	1875258	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/478421/step/10
+Итоговая работа на кортежи	478421	1875265	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/478421/step/11
+Итоговая работа на кортежи	478421	1875263	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/478421/step/12
 Итоговая работа на кортежи	478421	1879828	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/478421/step/13
 Итоговая работа на кортежи	478421	2215155	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/478421/step/14
 Итоговая работа на кортежи	478421	2215153	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/478421/step/15
@@ -280,28 +280,28 @@ module	lessonId	stepId	type	status	origin	publicCases	privateCases	bank	url
 Множества	481524	1888434	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/481524/step/5
 Множества	481524	1888432	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/481524/step/6
 Множества	481524	1888428	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/481524/step/7
-Множества	481524	1888438	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/481524/step/8
+Множества	481524	1888438	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/481524/step/8
 Множества	481524	1888436	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/481524/step/9
 Множества	481524	1888435	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/481524/step/10
 Множества	481524	1888429	number	verified	stepik	0	0	legacy	https://stepik.org/lesson/481524/step/11
 Множества	481524	1888437	number	verified	stepik	0	0	legacy	https://stepik.org/lesson/481524/step/12
 Множества	481524	7828981	text	material	stepik	0	0		https://stepik.org/lesson/481524/step/13
 Множества	481525	1888021	text	material	stepik	0	0		https://stepik.org/lesson/481525/step/1
-Множества	481525	1888444	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/481525/step/2
-Множества	481525	1888446	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/481525/step/3
+Множества	481525	1888444	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/481525/step/2
+Множества	481525	1888446	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/481525/step/3
 Множества	481525	1888447	fill-blanks	needs-grading	stepik	0	0		https://stepik.org/lesson/481525/step/4
-Множества	481525	1892468	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/481525/step/5
+Множества	481525	1892468	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/481525/step/5
 Множества	481525	1891667	code	examples-only	stepik	3	0		https://stepik.org/lesson/481525/step/6
 Множества	481525	1891670	code	examples-only	stepik	3	0		https://stepik.org/lesson/481525/step/7
 Множества	481525	1891466	text	material	stepik	0	0		https://stepik.org/lesson/481525/step/8
-Множества	481525	1891656	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/481525/step/9
+Множества	481525	1891656	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/481525/step/9
 Множества	481525	1891669	code	examples-only	stepik	3	0		https://stepik.org/lesson/481525/step/10
 Множества	481525	1891668	code	examples-only	stepik	3	0		https://stepik.org/lesson/481525/step/11
-Множества	481525	1891679	code	examples-only	stepik	8	0		https://stepik.org/lesson/481525/step/12
-Множества	481525	1891686	code	examples-only	stepik	11	0		https://stepik.org/lesson/481525/step/13
-Множества	481525	1891685	code	examples-only	stepik	8	0		https://stepik.org/lesson/481525/step/14
-Множества	481525	1891687	code	examples-only	stepik	8	0		https://stepik.org/lesson/481525/step/15
-Множества	481525	1891689	code	examples-only	stepik	11	0		https://stepik.org/lesson/481525/step/16
+Множества	481525	1891679	code	verified	stepik	8	14	private	https://stepik.org/lesson/481525/step/12
+Множества	481525	1891686	code	verified	stepik	11	11	private	https://stepik.org/lesson/481525/step/13
+Множества	481525	1891685	code	verified	stepik	8	18	private	https://stepik.org/lesson/481525/step/14
+Множества	481525	1891687	code	verified	stepik	8	18	private	https://stepik.org/lesson/481525/step/15
+Множества	481525	1891689	code	verified	stepik	11	7	private	https://stepik.org/lesson/481525/step/16
 Множества	481525	7829087	text	material	stepik	0	0		https://stepik.org/lesson/481525/step/17
 Множества	445791	1733862	text	material	stepik	0	0		https://stepik.org/lesson/445791/step/1
 Множества	445791	1892435	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/445791/step/2
@@ -309,46 +309,46 @@ module	lessonId	stepId	type	status	origin	publicCases	privateCases	bank	url
 Множества	445791	1892465	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/445791/step/4
 Множества	445791	1734914	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/445791/step/5
 Множества	445791	1892400	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/445791/step/6
-Множества	445791	1892433	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/445791/step/7
+Множества	445791	1892433	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/445791/step/7
 Множества	445791	2152296	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/445791/step/8
-Множества	445791	1893556	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/445791/step/9
+Множества	445791	1893556	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/445791/step/9
 Множества	445791	2153370	number	verified	stepik	0	0	legacy	https://stepik.org/lesson/445791/step/10
-Множества	445791	1892439	code	examples-only	stepik	8	0		https://stepik.org/lesson/445791/step/11
-Множества	445791	1920729	code	examples-only	stepik	8	0		https://stepik.org/lesson/445791/step/12
+Множества	445791	1892439	code	verified	stepik	8	5	private	https://stepik.org/lesson/445791/step/11
+Множества	445791	1920729	code	verified	stepik	8	5	private	https://stepik.org/lesson/445791/step/12
 Множества	445791	1892438	code	examples-only	stepik	6	0		https://stepik.org/lesson/445791/step/13
-Множества	445791	2159630	code	examples-only	stepik	9	0		https://stepik.org/lesson/445791/step/14
+Множества	445791	2159630	code	verified	stepik	9	6	private	https://stepik.org/lesson/445791/step/14
 Множества	445791	5636576	code	examples-only	stepik	13	0		https://stepik.org/lesson/445791/step/15
 Множества	445791	7829092	text	material	stepik	0	0		https://stepik.org/lesson/445791/step/16
 Множества	482377	1892408	text	material	stepik	0	0		https://stepik.org/lesson/482377/step/1
 Множества	482377	1895701	matching	needs-grading	stepik	0	0		https://stepik.org/lesson/482377/step/2
 Множества	482377	1892428	matching	needs-grading	stepik	0	0		https://stepik.org/lesson/482377/step/3
-Множества	482377	1892426	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/482377/step/4
-Множества	482377	1892423	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/482377/step/5
-Множества	482377	1892425	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/482377/step/6
-Множества	482377	1892427	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/482377/step/7
-Множества	482377	1892429	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/482377/step/8
-Множества	482377	1892420	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/482377/step/9
-Множества	482377	1892424	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/482377/step/10
+Множества	482377	1892426	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/482377/step/4
+Множества	482377	1892423	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/482377/step/5
+Множества	482377	1892425	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/482377/step/6
+Множества	482377	1892427	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/482377/step/7
+Множества	482377	1892429	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/482377/step/8
+Множества	482377	1892420	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/482377/step/9
+Множества	482377	1892424	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/482377/step/10
 Множества	482377	1895833	matching	needs-grading	stepik	0	0		https://stepik.org/lesson/482377/step/11
-Множества	482377	1895831	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/482377/step/12
-Множества	482377	1895869	code	examples-only	stepik	4	0		https://stepik.org/lesson/482377/step/13
-Множества	482377	1895870	code	examples-only	stepik	9	0		https://stepik.org/lesson/482377/step/14
-Множества	482377	1895871	code	examples-only	stepik	8	0		https://stepik.org/lesson/482377/step/15
-Множества	482377	1895832	code	examples-only	stepik	6	0		https://stepik.org/lesson/482377/step/16
+Множества	482377	1895831	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/482377/step/12
+Множества	482377	1895869	code	verified	stepik	4	10	private	https://stepik.org/lesson/482377/step/13
+Множества	482377	1895870	code	verified	stepik	9	10	private	https://stepik.org/lesson/482377/step/14
+Множества	482377	1895871	code	verified	stepik	8	10	private	https://stepik.org/lesson/482377/step/15
+Множества	482377	1895832	code	verified	stepik	6	5	private	https://stepik.org/lesson/482377/step/16
 Множества	482377	7829148	text	material	stepik	0	0		https://stepik.org/lesson/482377/step/17
 Множества	483114	1895835	text	material	stepik	0	0		https://stepik.org/lesson/483114/step/1
-Множества	483114	2159559	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/483114/step/2
-Множества	483114	2159555	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/483114/step/3
-Множества	483114	2159557	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/483114/step/4
-Множества	483114	2159558	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/483114/step/5
-Множества	483114	2159556	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/483114/step/6
-Множества	483114	1896950	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/483114/step/7
-Множества	483114	1896953	code	examples-only	stepik	8	0		https://stepik.org/lesson/483114/step/8
-Множества	483114	1896951	code	examples-only	stepik	8	0		https://stepik.org/lesson/483114/step/9
-Множества	483114	1920820	code	examples-only	stepik	5	0		https://stepik.org/lesson/483114/step/10
-Множества	483114	1920821	code	examples-only	stepik	5	0		https://stepik.org/lesson/483114/step/11
-Множества	483114	1920818	code	examples-only	stepik	5	0		https://stepik.org/lesson/483114/step/12
-Множества	483114	1920819	code	examples-only	stepik	5	0		https://stepik.org/lesson/483114/step/13
+Множества	483114	2159559	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/483114/step/2
+Множества	483114	2159555	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/483114/step/3
+Множества	483114	2159557	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/483114/step/4
+Множества	483114	2159558	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/483114/step/5
+Множества	483114	2159556	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/483114/step/6
+Множества	483114	1896950	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/483114/step/7
+Множества	483114	1896953	code	verified	stepik	8	18	private	https://stepik.org/lesson/483114/step/8
+Множества	483114	1896951	code	verified	stepik	8	18	private	https://stepik.org/lesson/483114/step/9
+Множества	483114	1920820	code	verified	stepik	5	9	private	https://stepik.org/lesson/483114/step/10
+Множества	483114	1920821	code	verified	stepik	5	9	private	https://stepik.org/lesson/483114/step/11
+Множества	483114	1920818	code	verified	stepik	5	9	private	https://stepik.org/lesson/483114/step/12
+Множества	483114	1920819	code	verified	stepik	5	9	private	https://stepik.org/lesson/483114/step/13
 Множества	483114	7829185	text	material	stepik	0	0		https://stepik.org/lesson/483114/step/14
 Множества	445793	1899685	text	material	stepik	0	0		https://stepik.org/lesson/445793/step/1
 Множества	445793	1910941	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/445793/step/2
@@ -361,10 +361,10 @@ module	lessonId	stepId	type	status	origin	publicCases	privateCases	bank	url
 Множества	445793	1904507	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/445793/step/9
 Множества	445793	1911671	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/445793/step/10
 Множества	445793	1913743	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/445793/step/11
-Множества	445793	1904509	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/445793/step/12
+Множества	445793	1904509	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/445793/step/12
 Множества	445793	1904506	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/445793/step/13
-Множества	445793	1911672	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/445793/step/14
-Множества	445793	1911674	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/445793/step/15
+Множества	445793	1911672	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/445793/step/14
+Множества	445793	1911674	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/445793/step/15
 Множества	445793	7829260	text	material	stepik	0	0		https://stepik.org/lesson/445793/step/16
 Итоговая работа на множества	479453	1914222	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/479453/step/1
 Итоговая работа на множества	479453	1879858	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/479453/step/2
@@ -373,12 +373,12 @@ module	lessonId	stepId	type	status	origin	publicCases	privateCases	bank	url
 Итоговая работа на множества	479453	1879857	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/479453/step/5
 Итоговая работа на множества	479453	1879856	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/479453/step/6
 Итоговая работа на множества	479453	1879874	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/479453/step/7
-Итоговая работа на множества	479453	1879877	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/479453/step/8
-Итоговая работа на множества	479453	1879859	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/479453/step/9
-Итоговая работа на множества	479453	1879871	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/479453/step/10
+Итоговая работа на множества	479453	1879877	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/479453/step/8
+Итоговая работа на множества	479453	1879859	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/479453/step/9
+Итоговая работа на множества	479453	1879871	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/479453/step/10
 Итоговая работа на множества	479453	1920686	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/479453/step/11
-Итоговая работа на множества	479453	1879872	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/479453/step/12
-Итоговая работа на множества	479453	1879876	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/479453/step/13
+Итоговая работа на множества	479453	1879872	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/479453/step/12
+Итоговая работа на множества	479453	1879876	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/479453/step/13
 Итоговая работа на множества	479453	1879881	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/479453/step/14
 Итоговая работа на множества	479453	1920811	code	examples-only	stepik	1	0		https://stepik.org/lesson/479453/step/15
 Итоговая работа на множества	479453	1879879	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/479453/step/16
@@ -388,10 +388,10 @@ module	lessonId	stepId	type	status	origin	publicCases	privateCases	bank	url
 Итоговая работа на множества	445985	1735037	code	examples-only	stepik	8	0		https://stepik.org/lesson/445985/step/4
 Итоговая работа на множества	445985	1735034	code	examples-only	stepik	8	0		https://stepik.org/lesson/445985/step/5
 Итоговая работа на множества	445985	1735033	code	examples-only	stepik	8	0		https://stepik.org/lesson/445985/step/6
-Итоговая работа на множества	445985	1913750	code	examples-only	stepik	9	0		https://stepik.org/lesson/445985/step/7
+Итоговая работа на множества	445985	1913750	code	verified	stepik	9	10	private	https://stepik.org/lesson/445985/step/7
 Итоговая работа на множества	445985	1913752	code	examples-only	stepik	8	0		https://stepik.org/lesson/445985/step/8
 Итоговая работа на множества	445985	1735038	code	examples-only	stepik	8	0		https://stepik.org/lesson/445985/step/9
-Итоговая работа на множества	445985	1913754	code	examples-only	stepik	8	0		https://stepik.org/lesson/445985/step/10
+Итоговая работа на множества	445985	1913754	code	verified	stepik	8	4	private	https://stepik.org/lesson/445985/step/10
 Итоговая работа на множества	445985	1735032	code	examples-only	stepik	10	0		https://stepik.org/lesson/445985/step/11
 Итоговая работа на множества	445985	1735036	code	examples-only	stepik	9	0		https://stepik.org/lesson/445985/step/12
 Словари	488832	1922228	text	material	stepik	0	0		https://stepik.org/lesson/488832/step/1
@@ -399,45 +399,45 @@ module	lessonId	stepId	type	status	origin	publicCases	privateCases	bank	url
 Словари	488832	1933402	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/488832/step/3
 Словари	488832	1933392	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/488832/step/4
 Словари	488832	9959851	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/488832/step/5
-Словари	488832	1933403	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/488832/step/6
-Словари	488832	1924111	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/488832/step/7
-Словари	488832	9959853	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/488832/step/8
-Словари	488832	1933410	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/488832/step/9
-Словари	488832	1933424	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/488832/step/10
-Словари	488832	1933494	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/488832/step/11
+Словари	488832	1933403	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/488832/step/6
+Словари	488832	1924111	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/488832/step/7
+Словари	488832	9959853	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/488832/step/8
+Словари	488832	1933410	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/488832/step/9
+Словари	488832	1933424	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/488832/step/10
+Словари	488832	1933494	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/488832/step/11
 Словари	488832	9959859	matching	needs-grading	stepik	0	0		https://stepik.org/lesson/488832/step/12
 Словари	488832	1922682	text	material	stepik	0	0		https://stepik.org/lesson/488832/step/13
 Словари	488832	1933390	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/488832/step/14
 Словари	488832	7838666	text	material	stepik	0	0		https://stepik.org/lesson/488832/step/15
 Словари	488830	1933429	text	material	stepik	0	0		https://stepik.org/lesson/488830/step/1
-Словари	488830	9960304	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/488830/step/2
-Словари	488830	9960305	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/488830/step/3
-Словари	488830	9960326	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/488830/step/4
+Словари	488830	9960304	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/488830/step/2
+Словари	488830	9960305	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/488830/step/3
+Словари	488830	9960326	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/488830/step/4
 Словари	488830	1934342	code	examples-only	stepik	3	0		https://stepik.org/lesson/488830/step/5
 Словари	488830	1933493	text	material	stepik	0	0		https://stepik.org/lesson/488830/step/6
 Словари	488830	9960321	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/488830/step/7
-Словари	488830	1933540	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/488830/step/8
+Словари	488830	1933540	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/488830/step/8
 Словари	488830	1933500	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/488830/step/9
 Словари	488830	1933550	code	examples-only	stepik	3	0		https://stepik.org/lesson/488830/step/10
 Словари	488830	1934475	code	examples-only	stepik	3	0		https://stepik.org/lesson/488830/step/11
-Словари	488830	1933546	code	examples-only	stepik	8	0		https://stepik.org/lesson/488830/step/12
+Словари	488830	1933546	code	verified	stepik	8	6	private	https://stepik.org/lesson/488830/step/12
 Словари	488830	1934357	code	examples-only	stepik	5	0		https://stepik.org/lesson/488830/step/13
 Словари	488830	1934366	code	examples-only	stepik	8	0		https://stepik.org/lesson/488830/step/14
 Словари	488830	1934365	code	examples-only	stepik	9	0		https://stepik.org/lesson/488830/step/15
 Словари	488830	7838701	text	material	stepik	0	0		https://stepik.org/lesson/488830/step/16
 Словари	446696	1933552	text	material	stepik	0	0		https://stepik.org/lesson/446696/step/1
 Словари	446696	1935192	matching	needs-grading	stepik	0	0		https://stepik.org/lesson/446696/step/2
-Словари	446696	9992697	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/446696/step/3
-Словари	446696	9992699	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/446696/step/4
-Словари	446696	9992700	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/446696/step/5
-Словари	446696	9992702	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/446696/step/6
-Словари	446696	9992743	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/446696/step/7
-Словари	446696	9992744	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/446696/step/8
-Словари	446696	9992745	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/446696/step/9
+Словари	446696	9992697	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/446696/step/3
+Словари	446696	9992699	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/446696/step/4
+Словари	446696	9992700	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/446696/step/5
+Словари	446696	9992702	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/446696/step/6
+Словари	446696	9992743	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/446696/step/7
+Словари	446696	9992744	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/446696/step/8
+Словари	446696	9992745	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/446696/step/9
 Словари	446696	9992746	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/446696/step/10
-Словари	446696	9992747	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/446696/step/11
-Словари	446696	9992748	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/446696/step/12
-Словари	446696	9992749	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/446696/step/13
+Словари	446696	9992747	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/446696/step/11
+Словари	446696	9992748	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/446696/step/12
+Словари	446696	9992749	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/446696/step/13
 Словари	446696	1935265	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/446696/step/14
 Словари	446696	1934346	code	examples-only	stepik	1	0		https://stepik.org/lesson/446696/step/15
 Словари	446696	1934358	code	examples-only	stepik	3	0		https://stepik.org/lesson/446696/step/16
@@ -446,9 +446,9 @@ module	lessonId	stepId	type	status	origin	publicCases	privateCases	bank	url
 Словари	446696	1935822	code	examples-only	stepik	3	0		https://stepik.org/lesson/446696/step/19
 Словари	446696	7839513	text	material	stepik	0	0		https://stepik.org/lesson/446696/step/20
 Словари	488831	2171569	code	examples-only	stepik	3	0		https://stepik.org/lesson/488831/step/1
-Словари	488831	1935304	code	examples-only	stepik	12	0		https://stepik.org/lesson/488831/step/2
+Словари	488831	1935304	code	verified	stepik	12	6	private	https://stepik.org/lesson/488831/step/2
 Словари	488831	1935308	code	examples-only	stepik	8	0		https://stepik.org/lesson/488831/step/3
-Словари	488831	1936388	code	examples-only	stepik	8	0		https://stepik.org/lesson/488831/step/4
+Словари	488831	1936388	code	verified	stepik	8	4	private	https://stepik.org/lesson/488831/step/4
 Словари	488831	1936391	code	examples-only	stepik	8	0		https://stepik.org/lesson/488831/step/5
 Словари	488831	1936387	code	examples-only	stepik	8	0		https://stepik.org/lesson/488831/step/6
 Словари	488831	2171570	code	examples-only	stepik	5	0		https://stepik.org/lesson/488831/step/7
@@ -486,19 +486,19 @@ module	lessonId	stepId	type	status	origin	publicCases	privateCases	bank	url
 Итоговая работа на словари	491382	1957075	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/491382/step/2
 Итоговая работа на словари	491382	1957123	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/491382/step/3
 Итоговая работа на словари	491382	1957754	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/491382/step/4
-Итоговая работа на словари	491382	1957756	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/491382/step/5
+Итоговая работа на словари	491382	1957756	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/491382/step/5
 Итоговая работа на словари	491382	1934448	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/491382/step/6
-Итоговая работа на словари	491382	2174407	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/491382/step/7
+Итоговая работа на словари	491382	2174407	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/491382/step/7
 Итоговая работа на словари	491382	1957755	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/491382/step/8
-Итоговая работа на словари	491382	2174412	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/491382/step/9
-Итоговая работа на словари	491382	2174409	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/491382/step/10
+Итоговая работа на словари	491382	2174412	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/491382/step/9
+Итоговая работа на словари	491382	2174409	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/491382/step/10
 Итоговая работа на словари	491382	1957761	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/491382/step/11
 Итоговая работа на словари	491382	2174414	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/491382/step/12
 Итоговая работа на словари	491382	2174415	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/491382/step/13
 Итоговая работа на словари	491382	1957777	code	examples-only	stepik	3	0		https://stepik.org/lesson/491382/step/14
 Итоговая работа на словари	491382	2174406	code	examples-only	stepik	3	0		https://stepik.org/lesson/491382/step/15
 Итоговая работа на словари	492141	1954113	code	examples-only	stepik	12	0		https://stepik.org/lesson/492141/step/1
-Итоговая работа на словари	492141	1957067	code	examples-only	stepik	9	0		https://stepik.org/lesson/492141/step/2
+Итоговая работа на словари	492141	1957067	code	verified	stepik	9	5	private	https://stepik.org/lesson/492141/step/2
 Итоговая работа на словари	492141	1957071	code	examples-only	stepik	8	0		https://stepik.org/lesson/492141/step/3
 Итоговая работа на словари	492141	1954114	code	examples-only	stepik	11	0		https://stepik.org/lesson/492141/step/4
 Итоговая работа на словари	492141	1954109	code	examples-only	stepik	5	0		https://stepik.org/lesson/492141/step/5
@@ -566,10 +566,10 @@ module	lessonId	stepId	type	status	origin	publicCases	privateCases	bank	url
 Модули decimal, fraction и complex	362369	1968386	code	examples-only	stepik	3	0		https://stepik.org/lesson/362369/step/7
 Модули decimal, fraction и complex	362369	1357349	code	examples-only	stepik	16	0		https://stepik.org/lesson/362369/step/8
 Модули decimal, fraction и complex	362369	1964751	code	examples-only	stepik	8	0		https://stepik.org/lesson/362369/step/9
-Модули decimal, fraction и complex	362369	1968436	code	examples-only	stepik	9	0		https://stepik.org/lesson/362369/step/10
-Модули decimal, fraction и complex	362369	1968341	code	examples-only	stepik	8	0		https://stepik.org/lesson/362369/step/11
+Модули decimal, fraction и complex	362369	1968436	code	verified	stepik	9	9	private	https://stepik.org/lesson/362369/step/10
+Модули decimal, fraction и complex	362369	1968341	code	verified	stepik	8	9	private	https://stepik.org/lesson/362369/step/11
 Модули decimal, fraction и complex	362369	1968296	code	examples-only	stepik	31	0		https://stepik.org/lesson/362369/step/12
-Модули decimal, fraction и complex	362369	1962128	code	examples-only	stepik	6	0		https://stepik.org/lesson/362369/step/13
+Модули decimal, fraction и complex	362369	1962128	code	verified	stepik	6	7	private	https://stepik.org/lesson/362369/step/13
 Модули decimal, fraction и complex	362369	7841722	text	material	stepik	0	0		https://stepik.org/lesson/362369/step/14
 Модули decimal, fraction и complex	360942	1968917	text	material	stepik	0	0		https://stepik.org/lesson/360942/step/1
 Модули decimal, fraction и complex	360942	1969060	table	needs-grading	stepik	0	0		https://stepik.org/lesson/360942/step/2
@@ -647,7 +647,7 @@ module	lessonId	stepId	type	status	origin	publicCases	privateCases	bank	url
 Функции	503029	1996973	string	verified	stepik	0	0	legacy	https://stepik.org/lesson/503029/step/12
 Функции	503029	1996977	string	verified	stepik	0	0	legacy	https://stepik.org/lesson/503029/step/13
 Функции	503029	1996976	string	verified	stepik	0	0	legacy	https://stepik.org/lesson/503029/step/14
-Функции	503029	1996982	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/503029/step/15
+Функции	503029	1996982	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/503029/step/15
 Функции	503029	2202251	code	examples-only	stepik	7	0		https://stepik.org/lesson/503029/step/16
 Функции	503029	7845989	text	material	stepik	0	0		https://stepik.org/lesson/503029/step/17
 Функции	503036	1996990	text	material	stepik	0	0		https://stepik.org/lesson/503036/step/1
@@ -684,12 +684,12 @@ module	lessonId	stepId	type	status	origin	publicCases	privateCases	bank	url
 Функции	508318	7846320	text	material	stepik	0	0		https://stepik.org/lesson/508318/step/16
 Функции	508939	2014728	text	material	stepik	0	0		https://stepik.org/lesson/508939/step/1
 Функции	508939	2018472	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/508939/step/2
-Функции	508939	2014747	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/508939/step/3
+Функции	508939	2014747	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/508939/step/3
 Функции	508939	2014750	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/508939/step/4
 Функции	508939	2018474	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/508939/step/5
-Функции	508939	2018538	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/508939/step/6
-Функции	508939	2018540	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/508939/step/7
-Функции	508939	2018546	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/508939/step/8
+Функции	508939	2018538	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/508939/step/6
+Функции	508939	2018540	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/508939/step/7
+Функции	508939	2018546	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/508939/step/8
 Функции	508939	2018547	matching	needs-grading	stepik	0	0		https://stepik.org/lesson/508939/step/9
 Функции	508939	2019663	code	examples-only	stepik	3	0		https://stepik.org/lesson/508939/step/10
 Функции	508939	2016602	code	examples-only	stepik	3	0		https://stepik.org/lesson/508939/step/11
@@ -718,18 +718,18 @@ module	lessonId	stepId	type	status	origin	publicCases	privateCases	bank	url
 Функции	511145	2029135	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/511145/step/2
 Функции	511145	2029244	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/511145/step/3
 Функции	511145	2029246	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/511145/step/4
-Функции	511145	2027773	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/511145/step/5
-Функции	511145	2027769	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/511145/step/6
-Функции	511145	2027777	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/511145/step/7
-Функции	511145	2027775	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/511145/step/8
-Функции	511145	2029220	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/511145/step/9
-Функции	511145	2029221	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/511145/step/10
-Функции	511145	2029222	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/511145/step/11
+Функции	511145	2027773	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/511145/step/5
+Функции	511145	2027769	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/511145/step/6
+Функции	511145	2027777	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/511145/step/7
+Функции	511145	2027775	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/511145/step/8
+Функции	511145	2029220	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/511145/step/9
+Функции	511145	2029221	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/511145/step/10
+Функции	511145	2029222	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/511145/step/11
 Функции	511145	2029226	number	verified	stepik	0	0	legacy	https://stepik.org/lesson/511145/step/12
-Функции	511145	2029238	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/511145/step/13
-Функции	511145	2029241	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/511145/step/14
-Функции	511145	2029237	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/511145/step/15
-Функции	511145	2029239	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/511145/step/16
+Функции	511145	2029238	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/511145/step/13
+Функции	511145	2029241	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/511145/step/14
+Функции	511145	2029237	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/511145/step/15
+Функции	511145	2029239	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/511145/step/16
 Функции	511145	7846950	text	material	stepik	0	0		https://stepik.org/lesson/511145/step/17
 Функции	503099	1985905	text	material	stepik	0	0		https://stepik.org/lesson/503099/step/1
 Функции	503099	1986106	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/503099/step/2
@@ -737,21 +737,21 @@ module	lessonId	stepId	type	status	origin	publicCases	privateCases	bank	url
 Функции	503099	2030155	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/503099/step/4
 Функции	503099	1986105	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/503099/step/5
 Функции	503099	1986107	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/503099/step/6
-Функции	503099	2034250	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/503099/step/7
-Функции	503099	2034249	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/503099/step/8
+Функции	503099	2034250	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/503099/step/7
+Функции	503099	2034249	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/503099/step/8
 Функции	503099	2034248	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/503099/step/9
-Функции	503099	2034365	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/503099/step/10
+Функции	503099	2034365	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/503099/step/10
 Функции	503099	2021726	number	verified	stepik	0	0	legacy	https://stepik.org/lesson/503099/step/11
-Функции	503099	2034271	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/503099/step/12
+Функции	503099	2034271	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/503099/step/12
 Функции	503099	2034272	number	verified	stepik	0	0	legacy	https://stepik.org/lesson/503099/step/13
-Функции	503099	2034407	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/503099/step/14
+Функции	503099	2034407	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/503099/step/14
 Функции	503099	2034296	code	examples-only	stepik	3	0		https://stepik.org/lesson/503099/step/15
 Функции	503099	2034396	code	examples-only	stepik	3	0		https://stepik.org/lesson/503099/step/16
 Функции	503099	7847066	text	material	stepik	0	0		https://stepik.org/lesson/503099/step/17
-Функции	512854	2224035	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/512854/step/1
+Функции	512854	2224035	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/512854/step/1
 Функции	512854	2224028	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/512854/step/2
-Функции	512854	2223995	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/512854/step/3
-Функции	512854	2223994	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/512854/step/4
+Функции	512854	2223995	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/512854/step/3
+Функции	512854	2223994	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/512854/step/4
 Функции	512854	2038169	code	examples-only	stepik	5	0		https://stepik.org/lesson/512854/step/5
 Функции	512854	2038170	code	examples-only	stepik	7	0		https://stepik.org/lesson/512854/step/6
 Функции	512854	2038171	code	examples-only	stepik	9	0		https://stepik.org/lesson/512854/step/7
@@ -767,49 +767,49 @@ module	lessonId	stepId	type	status	origin	publicCases	privateCases	bank	url
 Функции	511854	2029521	text	material	stepik	0	0		https://stepik.org/lesson/511854/step/1
 Функции	511854	2041927	table	needs-grading	stepik	0	0		https://stepik.org/lesson/511854/step/2
 Функции	511854	2041929	table	needs-grading	stepik	0	0		https://stepik.org/lesson/511854/step/3
-Функции	511854	2042439	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/511854/step/4
+Функции	511854	2042439	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/511854/step/4
 Функции	511854	2218773	number	verified	stepik	0	0	legacy	https://stepik.org/lesson/511854/step/5
 Функции	511854	2218775	number	verified	stepik	0	0	legacy	https://stepik.org/lesson/511854/step/6
 Функции	511854	2218776	number	verified	stepik	0	0	legacy	https://stepik.org/lesson/511854/step/7
 Функции	511854	2218778	code	examples-only	stepik	8	0		https://stepik.org/lesson/511854/step/8
 Функции	511854	2044378	code	examples-only	stepik	3	0		https://stepik.org/lesson/511854/step/9
 Функции	511854	2042486	code	examples-only	stepik	7	0		https://stepik.org/lesson/511854/step/10
-Функции	511854	2041893	code	examples-only	stepik	14	0		https://stepik.org/lesson/511854/step/11
+Функции	511854	2041893	code	verified	stepik	14	9	private	https://stepik.org/lesson/511854/step/11
 Функции	511854	2218770	code	examples-only	stepik	4	0		https://stepik.org/lesson/511854/step/12
 Функции	511854	2218771	code	examples-only	stepik	10	0		https://stepik.org/lesson/511854/step/13
 Функции	511854	2041301	code	examples-only	stepik	5	0		https://stepik.org/lesson/511854/step/14
 Функции	511854	7847110	text	material	stepik	0	0		https://stepik.org/lesson/511854/step/15
 Итоговая работа на функции	513589	2038741	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/513589/step/1
-Итоговая работа на функции	513589	2038731	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/513589/step/2
+Итоговая работа на функции	513589	2038731	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/513589/step/2
 Итоговая работа на функции	513589	2038715	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/513589/step/3
 Итоговая работа на функции	513589	2038714	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/513589/step/4
-Итоговая работа на функции	513589	2038908	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/513589/step/5
+Итоговая работа на функции	513589	2038908	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/513589/step/5
 Итоговая работа на функции	513589	2038737	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/513589/step/6
-Итоговая работа на функции	513589	2038713	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/513589/step/7
-Итоговая работа на функции	513589	2038734	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/513589/step/8
+Итоговая работа на функции	513589	2038713	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/513589/step/7
+Итоговая работа на функции	513589	2038734	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/513589/step/8
 Итоговая работа на функции	513589	2038733	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/513589/step/9
-Итоговая работа на функции	513589	2038732	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/513589/step/10
-Итоговая работа на функции	513589	2038736	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/513589/step/11
+Итоговая работа на функции	513589	2038732	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/513589/step/10
+Итоговая работа на функции	513589	2038736	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/513589/step/11
 Итоговая работа на функции	513589	2038740	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/513589/step/12
-Итоговая работа на функции	513589	2202256	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/513589/step/13
-Итоговая работа на функции	513589	2215160	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/513589/step/14
+Итоговая работа на функции	513589	2202256	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/513589/step/13
+Итоговая работа на функции	513589	2215160	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/513589/step/14
 Итоговая работа на функции	513589	2215463	code	examples-only	stepik	3	0		https://stepik.org/lesson/513589/step/15
 Итоговая работа на функции	513589	2215462	code	examples-only	stepik	5	0		https://stepik.org/lesson/513589/step/16
-Итоговая работа на функции	512800	2215292	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/512800/step/1
-Итоговая работа на функции	512800	2215293	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/512800/step/2
+Итоговая работа на функции	512800	2215292	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/512800/step/1
+Итоговая работа на функции	512800	2215293	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/512800/step/2
 Итоговая работа на функции	512800	2216779	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/512800/step/3
 Итоговая работа на функции	512800	2215471	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/512800/step/4
 Итоговая работа на функции	512800	2215472	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/512800/step/5
 Итоговая работа на функции	512800	2215291	string	verified	stepik	0	0	legacy	https://stepik.org/lesson/512800/step/6
-Итоговая работа на функции	512800	2215278	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/512800/step/7
+Итоговая работа на функции	512800	2215278	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/512800/step/7
 Итоговая работа на функции	512800	2215280	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/512800/step/8
 Итоговая работа на функции	512800	2215438	number	verified	stepik	0	0	legacy	https://stepik.org/lesson/512800/step/9
-Итоговая работа на функции	512800	2215473	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/512800/step/10
+Итоговая работа на функции	512800	2215473	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/512800/step/10
 Итоговая работа на функции	512800	2215394	number	verified	stepik	0	0	legacy	https://stepik.org/lesson/512800/step/11
 Итоговая работа на функции	512800	2215367	number	verified	stepik	0	0	legacy	https://stepik.org/lesson/512800/step/12
-Итоговая работа на функции	512800	2215287	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/512800/step/13
-Итоговая работа на функции	512800	2215281	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/512800/step/14
-Итоговая работа на функции	512800	2215282	choice	needs-grading	stepik	0	0		https://stepik.org/lesson/512800/step/15
+Итоговая работа на функции	512800	2215287	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/512800/step/13
+Итоговая работа на функции	512800	2215281	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/512800/step/14
+Итоговая работа на функции	512800	2215282	choice	verified	ilmhona	0	0	private	https://stepik.org/lesson/512800/step/15
 Итоговая работа на функции	507310	2217379	code	examples-only	stepik	6	0		https://stepik.org/lesson/507310/step/1
 Итоговая работа на функции	507310	2215475	code	examples-only	stepik	5	0		https://stepik.org/lesson/507310/step/2
 Итоговая работа на функции	507310	2215532	code	examples-only	stepik	4	0		https://stepik.org/lesson/507310/step/3
