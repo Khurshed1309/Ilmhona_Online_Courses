@@ -4,8 +4,13 @@ function validateFunctionName(name) {
   assert.ok(typeof name === 'string' && /^[A-Za-z][A-Za-z_0-9]{0,63}$/.test(name), 'Invalid Python exercise function name');
 }
 
-function functionExerciseCode(code, functionName) {
+function validateResultFile(name) {
+  assert.ok(typeof name === 'string' && /^[A-Za-z0-9][A-Za-z_0-9.-]{0,55}\.txt$/.test(name), 'Invalid result filename');
+}
+
+function functionExerciseCode(code, functionName, resultFile) {
   validateFunctionName(functionName);
+  if (resultFile !== undefined) validateResultFile(resultFile);
   const source = Buffer.from(code, 'utf8').toString('hex');
   // The request is parsed as a call to the declared function. Each argument is
   // a literal or a member of the fixed builtin list. No expression is evaluated.
@@ -24,6 +29,7 @@ def exercise():
     display = builtins.print
     builtins.exec(builtins.compile(source, "/main.py", "exec"), scope)
     target = scope["${functionName}"]
+    result_file = ${resultFile ? JSON.stringify(resultFile) : 'None'}
     allowed_builtins = {
         "abs": abs, "bool": bool, "float": float, "int": int, "len": len,
         "list": list, "max": max, "min": min, "round": round, "sorted": sorted,
@@ -36,6 +42,7 @@ def exercise():
     }
     helpers = {}
     results = {}
+    literal_bindings = {}
 
     def helper_value(node, arguments):
         if isinstance(node, ast.Name) and node.id in arguments:
@@ -74,6 +81,8 @@ def exercise():
                 return allowed_builtins[node.id]
             if node.id in helpers:
                 return helpers[node.id]
+            if node.id in literal_bindings:
+                return literal_bindings[node.id]
         return ast.literal_eval(node)
 
     def invoke(node):
@@ -90,11 +99,39 @@ def exercise():
         return fn(*[argument(arg) for arg in node.args],
                   **{key.arg: argument(key.value) for key in node.keywords})
 
-    for stmt in requests:
+    def read_result(stmt):
+        if result_file is None or len(stmt.items) != 1 or len(stmt.body) != 1:
+            raise ValueError("Only the exercise result file can be shown")
+        item = stmt.items[0]
+        context = item.context_expr
+        if (not isinstance(context, ast.Call) or not isinstance(context.func, ast.Name)
+                or context.func.id != "open" or len(context.args) != 1 or context.keywords
+                or ast.literal_eval(context.args[0]) != result_file or not isinstance(item.optional_vars, ast.Name)):
+            raise ValueError("Invalid result file request")
+        expr = stmt.body[0]
+        if not isinstance(expr, ast.Expr) or not isinstance(expr.value, ast.Call):
+            raise ValueError("Expected print of file contents")
+        call = expr.value
+        if not isinstance(call.func, ast.Name) or call.func.id != "print" or len(call.args) != 1 or call.keywords:
+            raise ValueError("Expected print of file contents")
+        reader = call.args[0]
+        if (not isinstance(reader, ast.Call) or not isinstance(reader.func, ast.Attribute)
+                or reader.func.attr != "read" or not isinstance(reader.func.value, ast.Name)
+                or reader.func.value.id != item.optional_vars.id or reader.args or reader.keywords):
+            raise ValueError("Expected print of file contents")
+        with builtins.open(result_file, encoding="utf-8") as handle:
+            display(handle.read())
+
+    def perform(stmt):
         if isinstance(stmt, ast.FunctionDef):
             helpers[stmt.name] = helper_function(stmt)
         elif isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Name):
-            results[stmt.targets[0].id] = invoke(stmt.value)
+            if isinstance(stmt.value, ast.Call):
+                results[stmt.targets[0].id] = invoke(stmt.value)
+            else:
+                literal_bindings[stmt.targets[0].id] = ast.literal_eval(stmt.value)
+        elif isinstance(stmt, ast.With):
+            read_result(stmt)
         elif isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call):
             call = stmt.value
             if isinstance(call.func, ast.Name) and call.func.id == "print":
@@ -106,11 +143,33 @@ def exercise():
         else:
             raise ValueError("Unsupported exercise call")
 
+    budget = 128
+    for stmt in requests:
+        if not isinstance(stmt, ast.For):
+            budget -= 1
+            if budget < 0:
+                raise ValueError("Exercise call limit exceeded")
+            perform(stmt)
+            continue
+        iterator = stmt.iter
+        if (not isinstance(stmt.target, ast.Name) or stmt.target.id != "_"
+                or len(stmt.body) != 1 or stmt.orelse
+                or not isinstance(stmt.body[0], ast.Expr)
+                or not isinstance(iterator, ast.Call) or not isinstance(iterator.func, ast.Name)
+                or iterator.func.id != "range" or iterator.keywords or len(iterator.args) != 1):
+            raise ValueError("Expected a bounded range repetition")
+        count = ast.literal_eval(iterator.args[0])
+        if type(count) is not int or count < 1 or count > budget:
+            raise ValueError("Exercise call limit exceeded")
+        budget -= count
+        for _ in range(count):
+            perform(stmt.body[0])
+
 exercise()
 `;
 }
 
-module.exports = { functionExerciseCode, validateFunctionName };
+module.exports = { functionExerciseCode, validateFunctionName, validateResultFile };
 
 function validateExerciseVariables(names) {
   assert.ok(Array.isArray(names) && names.length > 0 && names.length <= 12 && new Set(names).size === names.length);

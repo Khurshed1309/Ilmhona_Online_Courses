@@ -1,7 +1,8 @@
+const { canonicalPythonContainer } = require('./python-literal-output.cjs');
 const normalize = text => text.replace(/\r\n?/g, '\n').replace(/\n$/, '');
 const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 
-function matchesPythonOutput(actual, expected, tolerance, unorderedLines = false, ignoreFinalSpace = false, ignoreEmptyArtifact = false, relativeTolerance = 0, normalizeHorizontalSpace = false) {
+function matchesPythonOutput(actual, expected, tolerance, unorderedLines = false, ignoreFinalSpace = false, ignoreEmptyArtifact = false, relativeTolerance = 0, normalizeHorizontalSpace = false, compareListTokens = false) {
   let left = normalize(actual);
   let right = normalize(expected);
   if (normalizeHorizontalSpace) {
@@ -15,6 +16,10 @@ function matchesPythonOutput(actual, expected, tolerance, unorderedLines = false
   }
   if (ignoreEmptyArtifact && left === '' && /^[\s\u00a0]*$/.test(right)) return true;
   if (left === right) return true;
+  if (compareListTokens) {
+    const actualValue = canonicalPythonContainer(left);
+    return actualValue !== null && actualValue === canonicalPythonContainer(right);
+  }
   if (unorderedLines) return JSON.stringify(left.split('\n').sort()) === JSON.stringify(right.split('\n').sort());
   if (!Number.isFinite(tolerance) || tolerance <= 0) return false;
 

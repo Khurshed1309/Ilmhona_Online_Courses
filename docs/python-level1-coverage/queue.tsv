@@ -2,46 +2,14 @@ module	lesson	step	type	reason	source
 Вложенные списки	416752	1620782	code	needs-task-specific-oracle	https://stepik.org/lesson/416752/step/12
 Вложенные списки	416752	1620781	code	needs-task-specific-oracle	https://stepik.org/lesson/416752/step/13
 Вложенные списки	416752	1852229	code	needs-task-specific-oracle	https://stepik.org/lesson/416752/step/14
-Вложенные списки	416752	1837697	code	function-harness-runtime	https://stepik.org/lesson/416752/step/15
-Вложенные списки	416752	1837700	code	function-harness-runtime	https://stepik.org/lesson/416752/step/16
 Кортежи	444816	1731685	code	needs-task-specific-oracle	https://stepik.org/lesson/444816/step/4
-Кортежи	444816	1868029	code	function-harness-runtime	https://stepik.org/lesson/444816/step/5
-Кортежи	444816	1731666	code	function-harness-runtime	https://stepik.org/lesson/444816/step/6
-Кортежи	444816	1734173	code	function-harness-runtime	https://stepik.org/lesson/444816/step/7
-Кортежи	444816	1734174	code	function-harness-runtime	https://stepik.org/lesson/444816/step/8
-Кортежи	444816	1734193	code	function-harness-runtime	https://stepik.org/lesson/444816/step/9
-Кортежи	444816	1868028	code	function-harness-runtime	https://stepik.org/lesson/444816/step/10
-Кортежи	444816	1731676	code	function-harness-runtime	https://stepik.org/lesson/444816/step/11
-Кортежи	444816	1867864	code	function-harness-runtime	https://stepik.org/lesson/444816/step/12
-Кортежи	444816	1867863	code	function-harness-runtime	https://stepik.org/lesson/444816/step/13
-Кортежи	444816	1867862	code	function-harness-runtime	https://stepik.org/lesson/444816/step/14
-Кортежи	444816	1867879	code	function-harness-runtime	https://stepik.org/lesson/444816/step/15
-Кортежи	444816	1867861	code	function-harness-runtime	https://stepik.org/lesson/444816/step/16
 Кортежи	443990	1734219	code	needs-task-specific-oracle	https://stepik.org/lesson/443990/step/4
-Кортежи	443990	1875238	code	function-harness-runtime	https://stepik.org/lesson/443990/step/5
-Кортежи	443990	1875275	code	function-harness-runtime	https://stepik.org/lesson/443990/step/6
-Кортежи	443990	1875239	code	function-harness-runtime	https://stepik.org/lesson/443990/step/7
-Множества	481525	1891667	code	needs-task-specific-oracle	https://stepik.org/lesson/481525/step/6
-Множества	481525	1891670	code	needs-task-specific-oracle	https://stepik.org/lesson/481525/step/7
-Множества	481525	1891669	code	needs-task-specific-oracle	https://stepik.org/lesson/481525/step/10
-Множества	481525	1891668	code	needs-task-specific-oracle	https://stepik.org/lesson/481525/step/11
 Множества	445791	5636576	code	needs-task-specific-oracle	https://stepik.org/lesson/445791/step/15
-Множества	445793	1846152	code	needs-task-specific-oracle	https://stepik.org/lesson/445793/step/3
-Множества	445793	1900174	code	needs-task-specific-oracle	https://stepik.org/lesson/445793/step/4
-Множества	445793	1899680	code	needs-task-specific-oracle	https://stepik.org/lesson/445793/step/5
-Множества	445793	1899681	code	needs-task-specific-oracle	https://stepik.org/lesson/445793/step/6
-Множества	445793	1900173	code	lesson-file-or-file-output	https://stepik.org/lesson/445793/step/7
 Итоговая работа на множества	479453	1920811	code	needs-task-specific-oracle	https://stepik.org/lesson/479453/step/15
 Словари	488830	1934342	code	needs-task-specific-oracle	https://stepik.org/lesson/488830/step/5
-Словари	488830	1933550	code	needs-task-specific-oracle	https://stepik.org/lesson/488830/step/10
-Словари	488830	1934475	code	needs-task-specific-oracle	https://stepik.org/lesson/488830/step/11
 Словари	488830	1934357	code	needs-task-specific-oracle	https://stepik.org/lesson/488830/step/13
 Словари	488830	1934366	code	needs-task-specific-oracle	https://stepik.org/lesson/488830/step/14
 Словари	446696	1934346	code	needs-task-specific-oracle	https://stepik.org/lesson/446696/step/15
-Словари	446696	1934358	code	function-or-starter-data-harness	https://stepik.org/lesson/446696/step/16
-Словари	446696	1935348	code	needs-task-specific-oracle	https://stepik.org/lesson/446696/step/17
-Словари	446696	1936367	code	needs-task-specific-oracle	https://stepik.org/lesson/446696/step/18
-Словари	446696	1935822	code	needs-task-specific-oracle	https://stepik.org/lesson/446696/step/19
 Словари	488831	10036697	code	needs-task-specific-oracle	https://stepik.org/lesson/488831/step/10
 Словари	2351845	10102163	code	function-or-starter-data-harness	https://stepik.org/lesson/2351845/step/1
 Словари	2351845	10102168	code	function-or-starter-data-harness	https://stepik.org/lesson/2351845/step/2
@@ -49,98 +17,34 @@ module	lesson	step	type	reason	source
 Словари	2351845	10102169	code	function-or-starter-data-harness	https://stepik.org/lesson/2351845/step/4
 Словари	2351845	10102166	code	function-or-starter-data-harness	https://stepik.org/lesson/2351845/step/5
 Словари	2351845	10102171	code	function-or-starter-data-harness	https://stepik.org/lesson/2351845/step/6
-Словари	2351845	10102162	code	function-or-starter-data-harness	https://stepik.org/lesson/2351845/step/7
 Словари	2351845	10102167	code	function-or-starter-data-harness	https://stepik.org/lesson/2351845/step/8
 Словари	2351845	10102165	code	function-or-starter-data-harness	https://stepik.org/lesson/2351845/step/9
 Словари	2351845	10102170	code	function-or-starter-data-harness	https://stepik.org/lesson/2351845/step/10
 Словари	446698	1941984	code	needs-task-specific-oracle	https://stepik.org/lesson/446698/step/6
-Словари	446698	1739284	code	needs-task-specific-oracle	https://stepik.org/lesson/446698/step/7
-Словари	446698	1941139	code	needs-task-specific-oracle	https://stepik.org/lesson/446698/step/8
-Словари	446698	1941127	code	needs-task-specific-oracle	https://stepik.org/lesson/446698/step/9
 Словари	446698	1739285	code	needs-task-specific-oracle	https://stepik.org/lesson/446698/step/10
 Словари	446698	1941128	code	needs-task-specific-oracle	https://stepik.org/lesson/446698/step/11
 Словари	446698	1941129	code	function-or-starter-data-harness	https://stepik.org/lesson/446698/step/12
 Словари	446698	1941182	code	function-or-starter-data-harness	https://stepik.org/lesson/446698/step/13
-Словари	446698	1941150	code	needs-task-specific-oracle	https://stepik.org/lesson/446698/step/14
-Словари	446698	1941137	code	needs-task-specific-oracle	https://stepik.org/lesson/446698/step/15
-Словари	446698	1941145	code	function-or-starter-data-harness	https://stepik.org/lesson/446698/step/16
-Итоговая работа на словари	491382	1957777	code	needs-task-specific-oracle	https://stepik.org/lesson/491382/step/14
-Итоговая работа на словари	491382	2174406	code	function-or-starter-data-harness	https://stepik.org/lesson/491382/step/15
 Итоговая работа на словари	492141	1954113	code	needs-task-specific-oracle	https://stepik.org/lesson/492141/step/1
 Итоговая работа на словари	492141	1954114	code	function-or-starter-data-harness	https://stepik.org/lesson/492141/step/4
 Итоговая работа на словари	492141	1954109	code	function-or-starter-data-harness	https://stepik.org/lesson/492141/step/5
-Модули random и string	356379	1742362	code	property-based-grading	https://stepik.org/lesson/356379/step/11
-Модули random и string	356379	1958859	code	property-based-grading	https://stepik.org/lesson/356379/step/12
-Модули random и string	356379	1742364	code	property-based-grading	https://stepik.org/lesson/356379/step/13
-Модули random и string	356379	1742363	code	property-based-grading	https://stepik.org/lesson/356379/step/14
-Модули random и string	356380	1961427	code	property-based-grading	https://stepik.org/lesson/356380/step/6
-Модули random и string	356380	1958829	code	property-based-grading	https://stepik.org/lesson/356380/step/7
-Модули random и string	356380	1958872	code	property-based-grading	https://stepik.org/lesson/356380/step/8
 Модули random и string	356380	1958871	code	property-based-grading	https://stepik.org/lesson/356380/step/9
 Модули random и string	356380	1958856	code	property-based-grading	https://stepik.org/lesson/356380/step/10
-Модули random и string	356380	1958873	code	property-based-grading	https://stepik.org/lesson/356380/step/11
-Модули random и string	356380	1961430	code	property-based-grading	https://stepik.org/lesson/356380/step/12
 Модули random и string	499669	1968913	code	needs-task-specific-oracle	https://stepik.org/lesson/499669/step/6
 Модули random и string	499669	1968910	code	needs-task-specific-oracle	https://stepik.org/lesson/499669/step/8
-Модули decimal, fraction и complex	360941	1964741	code	needs-task-specific-oracle	https://stepik.org/lesson/360941/step/10
-Модули decimal, fraction и complex	360941	1964742	code	needs-task-specific-oracle	https://stepik.org/lesson/360941/step/11
-Модули decimal, fraction и complex	362369	1964750	code	needs-task-specific-oracle	https://stepik.org/lesson/362369/step/6
-Модули decimal, fraction и complex	362369	1968386	code	needs-task-specific-oracle	https://stepik.org/lesson/362369/step/7
 Модули decimal, fraction и complex	360942	1964730	code	needs-task-specific-oracle	https://stepik.org/lesson/360942/step/12
-Функции	503029	2202251	code	function-or-starter-data-harness	https://stepik.org/lesson/503029/step/16
-Функции	503036	2202253	code	function-or-starter-data-harness	https://stepik.org/lesson/503036/step/10
-Функции	503036	2004899	code	function-or-starter-data-harness	https://stepik.org/lesson/503036/step/11
-Функции	503036	1996998	code	function-or-starter-data-harness	https://stepik.org/lesson/503036/step/12
-Функции	503036	1997012	code	function-or-starter-data-harness	https://stepik.org/lesson/503036/step/13
-Функции	503036	2202254	code	function-or-starter-data-harness	https://stepik.org/lesson/503036/step/14
-Функции	503036	2202252	code	function-or-starter-data-harness	https://stepik.org/lesson/503036/step/15
-Функции	508939	2019663	code	needs-task-specific-oracle	https://stepik.org/lesson/508939/step/10
-Функции	508939	2016602	code	needs-task-specific-oracle	https://stepik.org/lesson/508939/step/11
-Функции	508939	2019664	code	needs-task-specific-oracle	https://stepik.org/lesson/508939/step/12
 Функции	508939	2016603	code	needs-task-specific-oracle	https://stepik.org/lesson/508939/step/13
-Функции	508556	2029082	code	function-or-starter-data-harness	https://stepik.org/lesson/508556/step/10
 Функции	508556	2029084	code	needs-task-specific-oracle	https://stepik.org/lesson/508556/step/11
-Функции	508556	2029083	code	needs-task-specific-oracle	https://stepik.org/lesson/508556/step/12
-Функции	508556	2029088	code	needs-task-specific-oracle	https://stepik.org/lesson/508556/step/13
-Функции	508556	2223904	code	function-or-starter-data-harness	https://stepik.org/lesson/508556/step/14
 Функции	503099	2034296	code	function-or-starter-data-harness	https://stepik.org/lesson/503099/step/15
 Функции	503099	2034396	code	needs-task-specific-oracle	https://stepik.org/lesson/503099/step/16
-Функции	512854	2038169	code	function-or-starter-data-harness	https://stepik.org/lesson/512854/step/5
-Функции	512854	2038170	code	function-or-starter-data-harness	https://stepik.org/lesson/512854/step/6
-Функции	512854	2038171	code	function-or-starter-data-harness	https://stepik.org/lesson/512854/step/7
-Функции	512854	2219460	code	function-or-starter-data-harness	https://stepik.org/lesson/512854/step/8
-Функции	512854	2038159	code	needs-task-specific-oracle	https://stepik.org/lesson/512854/step/9
-Функции	512854	2223920	code	needs-task-specific-oracle	https://stepik.org/lesson/512854/step/10
 Функции	512854	2038172	code	needs-task-specific-oracle	https://stepik.org/lesson/512854/step/11
-Функции	512854	2038161	code	needs-task-specific-oracle	https://stepik.org/lesson/512854/step/12
-Функции	512854	2038166	code	needs-task-specific-oracle	https://stepik.org/lesson/512854/step/13
-Функции	512854	2038164	code	needs-task-specific-oracle	https://stepik.org/lesson/512854/step/14
-Функции	511854	2218778	code	function-or-starter-data-harness	https://stepik.org/lesson/511854/step/8
-Функции	511854	2044378	code	function-or-starter-data-harness	https://stepik.org/lesson/511854/step/9
-Итоговая работа на функции	513589	2215463	code	function-or-starter-data-harness	https://stepik.org/lesson/513589/step/15
-Итоговая работа на функции	513589	2215462	code	function-or-starter-data-harness	https://stepik.org/lesson/513589/step/16
-Итоговая работа на функции	507310	2217379	code	function-or-starter-data-harness	https://stepik.org/lesson/507310/step/1
 Итоговая работа на функции	507310	2215475	code	function-or-starter-data-harness	https://stepik.org/lesson/507310/step/2
-Итоговая работа на функции	507310	2215532	code	function-or-starter-data-harness	https://stepik.org/lesson/507310/step/3
-Итоговая работа на функции	507310	2215614	code	function-or-starter-data-harness	https://stepik.org/lesson/507310/step/4
-Итоговая работа на функции	507310	2215613	code	needs-task-specific-oracle	https://stepik.org/lesson/507310/step/5
-Итоговая работа на функции	507310	2217246	code	function-or-starter-data-harness	https://stepik.org/lesson/507310/step/6
-Итоговая работа на функции	507310	2217196	code	function-or-starter-data-harness	https://stepik.org/lesson/507310/step/7
-Итоговая работа на функции	507310	2217198	code	function-or-starter-data-harness	https://stepik.org/lesson/507310/step/8
 Работа с файлами	519125	2072430	code	property-based-grading	https://stepik.org/lesson/519125/step/13
 Работа с файлами	530408	2114022	code	property-based-grading	https://stepik.org/lesson/530408/step/15
-Работа с файлами	530408	2115119	code	function-or-starter-data-harness	https://stepik.org/lesson/530408/step/17
 Работа с файлами	530408	10158391	code	lesson-file-or-file-output	https://stepik.org/lesson/530408/step/18
 Работа с файлами	530408	10158392	code	lesson-file-or-file-output	https://stepik.org/lesson/530408/step/19
-Работа с файлами	519126	2115913	code	function-or-starter-data-harness	https://stepik.org/lesson/519126/step/12
 Работа с файлами	519126	2115917	code	property-based-grading	https://stepik.org/lesson/519126/step/13
-Работа с файлами	519126	2115336	code	function-or-starter-data-harness	https://stepik.org/lesson/519126/step/14
-Работа с файлами	519126	2115915	code	function-or-starter-data-harness	https://stepik.org/lesson/519126/step/15
-Работа с файлами	519126	2115925	code	function-or-starter-data-harness	https://stepik.org/lesson/519126/step/16
-Работа с файлами	519126	2115914	code	function-or-starter-data-harness	https://stepik.org/lesson/519126/step/17
-Работа с файлами	519126	2117646	code	function-or-starter-data-harness	https://stepik.org/lesson/519126/step/18
 Итоговая работа на файлы	448983	1750251	code	lesson-file-or-file-output	https://stepik.org/lesson/448983/step/6
-Итоговая работа на файлы	448983	2233644	code	function-or-starter-data-harness	https://stepik.org/lesson/448983/step/7
 	2584819			source-lesson-unavailable	https://stepik.org/lesson/2584819
 	2584820			source-lesson-unavailable	https://stepik.org/lesson/2584820
 	2584821			source-lesson-unavailable	https://stepik.org/lesson/2584821

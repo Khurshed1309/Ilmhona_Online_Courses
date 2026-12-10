@@ -1,0 +1,15 @@
+const assert = require('node:assert/strict');
+const { matchesPythonProperties } = require('../src/lib/python-output-properties.cjs');
+const check = (outputProperty, input, output, isHidden = false) => matchesPythonProperties(output, { outputProperty, input, isHidden });
+assert.ok(check('ipv4','print(address())','0.128.255.1\n'));
+assert.ok(!check('ipv4','print(address())','256.1.1.1'));
+assert.ok(check('lottery','print(ticket())','1 2 13 15 30 33 49'));
+assert.ok(!check('lottery','print(ticket())','1 2 13 15 30 30 49'));
+assert.ok(check('mixed-passwords','2\n3','Wk7\nPz2'));
+assert.ok(!check('mixed-passwords','2\n3','WI7\nPz2'));
+assert.ok(!check('mixed-passwords','1\n3','KK7'));
+assert.ok(check('anagram',"print(anagram('липа'))",'пила'));
+assert.ok(!check('anagram',"print(anagram('липа'))",'липа'));
+assert.ok(!check('anagram',"print(anagram('липа'))",'пилы'));
+assert.ok(!check('coin','print(coin())\nprint(coin())','Орел\nОрел',true));
+assert.ok(check('coin','print(coin())\nprint(coin())','Орел\nРешка',true));

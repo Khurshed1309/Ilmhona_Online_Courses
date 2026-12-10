@@ -6,6 +6,8 @@ export interface PythonFixture { name: string; content: string }
 export interface TestCase {
   fixtures?: PythonFixture[];
   functionName?: string;
+  resultFile?: string;
+  outputProperty?: string;
   exerciseVariables?: string[];
   input: string;
   expectedOutput: string;
@@ -14,6 +16,7 @@ export interface TestCase {
   unorderedLines?: boolean;
   ignoreFinalSpace?: boolean;
   normalizeHorizontalSpace?: boolean;
+  compareListTokens?: boolean;
   ignoreEmptyArtifact?: boolean;
   numericRelativeTolerance?: number;
   codeRules?: string[];

@@ -1,5 +1,6 @@
 import { functionExerciseCode, starterDataExerciseCode } from '../../scripts/python-function-exercise.cjs';
 import { validateFixtures } from '../../scripts/python-fixtures.cjs';
+import { matchesPythonProperties } from './python-output-properties.cjs';
 import { matchesPythonOutput } from './python-output.cjs';
 import { runIsolatedBatch } from './execution-worker.ts';
 import type { ExecutionOptions, RunResult, TestCase, TestResult } from './cpp-runner';
@@ -10,18 +11,18 @@ const MAX_GRADE_BUDGET_MS = 60_000;
 const GRADE_BUDGET_PER_TEST_MS = 1_200;
 type PythonRunResult = RunResult & { output: string; stderr: string; startupTimeMs?: number };
 
-type ExerciseInput = Pick<TestCase, 'functionName' | 'exerciseVariables'>;
+type ExerciseInput = Pick<TestCase, 'functionName' | 'exerciseVariables' | 'resultFile'>;
 
 function scriptForExercise(code: string, exercise: ExerciseInput) {
-  if (exercise.functionName) return functionExerciseCode(code, exercise.functionName);
+  if (exercise.functionName) return functionExerciseCode(code, exercise.functionName, exercise.resultFile);
   if (exercise.exerciseVariables) return starterDataExerciseCode(code, exercise.exerciseVariables);
   return code;
 }
 
 export async function runPythonCode(code: string, input: string, timeLimitMs = 4500, options: ExecutionOptions & { fixtures?: TestCase['fixtures'] } & ExerciseInput = {}): Promise<PythonRunResult> {
-  const { fixtures, functionName, exerciseVariables, ...execution } = options;
+  const { fixtures, functionName, exerciseVariables, resultFile, ...execution } = options;
   const batch = await runIsolatedBatch('python', {
-    ...execution, code: scriptForExercise(code,{functionName,exerciseVariables}), inputs: [input], fixtures: fixtures ? [fixtures] : undefined, startupMs: STARTUP_LIMIT_MS,
+    ...execution, code: scriptForExercise(code,{functionName,exerciseVariables,resultFile}), inputs: [input], fixtures: fixtures ? [fixtures] : undefined, startupMs: STARTUP_LIMIT_MS,
     deadlineMs: STARTUP_LIMIT_MS + timeLimitMs, perTestMs: timeLimitMs,
   });
   const run = batch.failure ?? batch.cases[0];
@@ -89,9 +90,9 @@ export async function submitPythonCode(
   if (!tests.length || tests.length > 128) {
     return { ...totals, status: 'RUNTIME_ERROR', executionTimeMs: 0, error: 'Неверное количество тестов Python.' };
   }
-  const { functionName, exerciseVariables } = tests[0];
+  const { functionName, exerciseVariables, resultFile } = tests[0];
   const variableNames = JSON.stringify(exerciseVariables);
-  if (!tests.every(test => test.functionName === functionName && JSON.stringify(test.exerciseVariables) === variableNames)) {
+  if (!tests.every(test => test.functionName === functionName && test.resultFile === resultFile && JSON.stringify(test.exerciseVariables) === variableNames)) {
     return { ...totals, status: 'RUNTIME_ERROR', executionTimeMs: 0, error: 'Несогласованное имя функции в проверочных данных.' };
   }
   const fixtures = tests.some(test => test.fixtures !== undefined) ? tests.map(test => test.fixtures ?? []) : undefined;
@@ -111,7 +112,7 @@ export async function submitPythonCode(
   const gradingMs = Math.min(MAX_GRADE_BUDGET_MS, Math.max(MIN_GRADE_BUDGET_MS, tests.length * GRADE_BUDGET_PER_TEST_MS));
   const remaining = Math.max(1, STARTUP_LIMIT_MS + gradingMs - rulesMs);
   const batch = await runIsolatedBatch('python', {
-    ...options, code: scriptForExercise(code,{functionName,exerciseVariables}), inputs: tests.map(test => test.input), fixtures, grading: true,
+    ...options, code: scriptForExercise(code,{functionName,exerciseVariables,resultFile}), inputs: tests.map(test => test.input), fixtures, grading: true,
     startupMs: Math.min(STARTUP_LIMIT_MS, remaining), deadlineMs: remaining,
     gradingMs, perTestMs: timeLimitMs,
   });
@@ -125,7 +126,14 @@ export async function submitPythonCode(
   const testResults = batch.cases.map((run, index): TestResult => {
     const test = tests[index];
     executionTimeMs += run.executionTimeMs;
-    const passed = run.status === 'SUCCESS' && matchesPythonOutput(run.output ?? '', test.expectedOutput, test.numericAbsoluteTolerance, test.unorderedLines, test.ignoreFinalSpace, test.ignoreEmptyArtifact, test.numericRelativeTolerance, test.normalizeHorizontalSpace);
+    const output = run.output ?? '';
+    const matches = (value: string) => matchesPythonOutput(value, test.expectedOutput, test.numericAbsoluteTolerance,
+      test.unorderedLines, test.ignoreFinalSpace, test.ignoreEmptyArtifact, test.numericRelativeTolerance,
+      test.normalizeHorizontalSpace, test.compareListTokens);
+    // Imported printed file examples omit the original file's final newline.
+    const passed = run.status === 'SUCCESS' && (test.outputProperty
+      ? matchesPythonProperties(output, test)
+      : matches(output) || Boolean(test.resultFile && !test.isHidden && output.endsWith('\n\n') && matches(output.slice(0,-1))));
     if (passed) passedTests++;
     else if (status === 'ACCEPTED' || status === 'WRONG_ANSWER') {
       status = run.status === 'SUCCESS' ? 'WRONG_ANSWER' : run.status;

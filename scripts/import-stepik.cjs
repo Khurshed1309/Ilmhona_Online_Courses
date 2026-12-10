@@ -149,14 +149,25 @@ function buildRevision(config, directory, overlays = {}) {
           const files = publicTextFixtures(block.text);
           for (const test of tests) {
             const name = test.input.trim();
-            assert.ok(files.has(name), 'Не найден открытый учебный файл для шага ' + stepId);
-            test.fixtures = [{ name, content: files.get(name) }];
+            if (code.functionName) {
+              const listed = filename => test.input.includes("'" + filename + "'") || test.input.includes('"' + filename + '"');
+              test.fixtures = [...files].flatMap(([filename, content]) => {
+                if (listed(filename)) return [{ name: filename, content }];
+                const alias = filename.replace(/\.(txt|csv)\.\1$/, '.$1');
+                return alias !== filename && !files.has(alias) && listed(alias) ? [{ name: alias, content }] : [];
+              });
+            } else {
+              test.fixtures = [{ name, content: files.get(name) }];
+            }
+            assert.ok(test.fixtures.length, 'Не найден открытый учебный файл для шага ' + stepId);
             fixtureSize(test.fixtures);
           }
         }
         if (code) {
           tests.push(...code.tests.map(([input, expectedOutput, fixtures]) => ({ input, expectedOutput, isHidden: true, origin: 'ilmhona', ...(fixtures ? { fixtures } : {}) })));
           if (code.functionName) tests.forEach(test => { test.functionName = code.functionName; });
+          if (code.outputProperty) tests.forEach(test => { test.outputProperty = code.outputProperty; });
+          if (code.resultFile) tests.forEach(test => { test.resultFile = code.resultFile; });
           if (code.exerciseVariables) tests.forEach(test => { test.exerciseVariables = code.exerciseVariables; });
           if (code.comparison) tests.forEach(test => Object.assign(test, code.comparison));
           assert.ok(tests.length <= 128, 'Слишком много тестов для шага ' + stepId);
