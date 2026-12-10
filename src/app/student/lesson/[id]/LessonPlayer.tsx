@@ -676,7 +676,6 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
                 {isInteraction && !canSubmit && <aside className={s.importedNotice}>
                   <strong>Автопроверка в Ilmhona недоступна.</strong>
                   <p>Перейдите к следующему шагу или обратитесь к преподавателю. Зачёт по этому заданию пока не начисляется.</p>
-                  {/^stepik-[1-9][0-9]*-step-[0-9]+$/.test(step.id) && !step.id.startsWith('stepik-58852-') && <p><Link href={`https://stepik.org/lesson/${lesson.id.split('-').at(-1)}/step/${index + 1}`}>Открыть исходное задание на Stepik</Link></p>}
                 </aside>}
               </> : <MarkdownView content={step.content} />}
           {imported && <StudyMetrics study={study} />}

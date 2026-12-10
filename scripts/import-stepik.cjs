@@ -72,7 +72,7 @@ function buildRevision(config, directory, overlays = {}) {
   const source = JSON.parse(gunzipSync(archive));
   assert.equal(source.course.id, config.id);
   assert.ok(source.course.is_public === true && source.course.is_paid === false);
-  const { codeGraders = {}, interactiveGraders = {}, guide = {}, privateStepIds = new Set() } = overlays;
+  const { codeGraders = {}, interactiveGraders = {}, guide = {}, privateStepIds = new Set(), adaptLesson = text => text } = overlays;
   const sections = index(source.sections);
 
   const units = index(source.units);
@@ -216,11 +216,11 @@ function buildRevision(config, directory, overlays = {}) {
         const replacement = guide[stepId];
         const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
         const originalHtml = replacement ? `<h2>${escape(replacement[0])}</h2><p>${escape(replacement[1])}</p>` : block.text ?? '';
-        const { html } = normalizeHtml(originalHtml, url, publicLessons, {
+        const { html } = normalizeHtml(adaptLesson(originalHtml, stepId), url, publicLessons, {
           courseId: config.id, courseSlug: config.slug, resolveMedia, mediaEditorial: {},
         });
-        const content = html + (replacement || (kind === 'video' && !video)
-          ? `<p><a href="${url}">Открыть исходный шаг на Stepik</a></p>` : '');
+        const content = html + (kind === 'video' && !video
+          ? '<p>Видео пока недоступно в Ilmhona.</p>' : '');
         const metadata = {
           sourceId: stepId, sourceUrl: url, kind, grading, missing, video,
           ...(survey ? { survey: true } : {}),

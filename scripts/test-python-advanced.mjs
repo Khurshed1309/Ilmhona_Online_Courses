@@ -4,11 +4,28 @@ import "./test-python-matrix-output.cjs";
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildAdvancedRevision, assertPreviewDatabase } from '../prisma/seed-python-advanced.js';
+import beginnerSeed from '../prisma/seed-stepik.js';
 import { checkStepik, readStepik } from '../src/lib/stepik.ts';
 import { lessonHref, storedLessonId, publicStepId, storedStepId } from '../src/lib/lesson-address.cjs';
 import { submitPythonCode } from '../src/lib/python-runner.ts';
 
 const revision = buildAdvancedRevision();
+const bannedBrand = /stepi[ck]|ст[еэ]пик/iu;
+for (const course of [beginnerSeed.buildRevision(), revision]) {
+  for (const item of [...course.modules, ...course.lessons]) {
+    assert(!bannedBrand.test(item.title), item.id);
+  }
+  for (const step of course.steps) {
+    const metadata = readStepik(step.id, step.quizData);
+    const examples = JSON.parse(step.testCases ?? '[]').filter(test => !test.isHidden);
+    assert(!bannedBrand.test(JSON.stringify([step.title, step.content, step.starterCode, metadata?.interaction,
+      examples.map(({ input, expectedOutput, fixtures }) => [input, expectedOutput, fixtures])])), step.id);
+  }
+}
+const exampleTask = revision.steps.find(step => step.id === 'stepik-68343-step-1900173');
+const publishedExamples = JSON.parse(exampleTask.testCases).filter(test => test.origin === 'stepik-sample');
+assert.equal(publishedExamples.length, 2);
+assert(publishedExamples.some(example => example.input.includes('spiket.example')));
 assert.equal(revision.modules.length, 21);
 assert.equal(revision.lessons.length, 70);
 assert.equal(revision.steps.length, 948);
