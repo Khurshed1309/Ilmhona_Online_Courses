@@ -216,6 +216,24 @@ try {
   await api('/api/teacher/students/' + lastCode.id, { cookie: otherTeacher.cookie, expected: 404 });
   await api('/api/teacher/review?id=' + codeResult.submissionId, { cookie: otherTeacher.cookie, expected: 404 });
   const cppLearner = await addUser('STUDENT', 'cpp');
+  const noActivity = await addUser('STUDENT', 'no-activity');
+  const profileFor = async learner => {
+    const personal = (await api('/api/student/progress', { cookie: learner.cookie })).data;
+    const profile = (await api('/api/teacher/students/' + learner.id, { cookie: teacher.cookie })).data;
+    const roster = (await api('/api/teacher/students', { cookie: teacher.cookie })).data.students.find(row => row.id === learner.id);
+    assert.deepEqual(new Set(personal.weeklyProgress.map(module => module.courseTitle)),
+      new Set(profile.modules.map(module => module.courseTitle)));
+    assert.deepEqual(roster.study, profile.student.study);
+    assert.equal(roster.totalLessons, profile.student.totalLessonsCount);
+    assert.equal(personal.totalLessons, profile.student.totalLessonsCount);
+    return { personal, profile, titles: [...new Set(profile.modules.map(module => module.courseTitle))].sort() };
+  };
+  assert.deepEqual((await profileFor(noActivity)).titles, [], 'New student has no course topics');
+  const pythonOnly = await profileFor(allDone);
+  assert.deepEqual(pythonOnly.titles, [course.title], 'Published but unstarted C++ must not appear');
+  assert.equal(pythonOnly.profile.student.totalLessonsCount, 64);
+  assert.equal(pythonOnly.personal.overallPercent, 100);
+  assert(!pythonOnly.personal.achievements.some(achievement => achievement.code === 'FIRST_CODE'));
   const cppCode = '#include <iostream>\nint main() { std::cout << 42; }';
   const cppRun = (await api('/api/code/run', { cookie: cppLearner.cookie,
     body: { language: 'cpp', code: cppCode, input: '' } })).data;
@@ -228,7 +246,16 @@ try {
     body: { assignmentId: cppCheck.id, code: cppCode } })).data;
   assert.equal(cppResult.status, 'ACCEPTED');
   assert.equal((await db.submission.findUniqueOrThrow({ where: { id: cppResult.submissionId } })).code, cppCode);
+  assert.deepEqual((await profileFor(cppLearner)).titles, [cpp.title], 'An assignment submission starts its own course');
+  // An unsuccessful attempt also counts, without granting progress or points.
+  await db.submission.create({ data: { studentId: noActivity.id, assignmentId: cppCheck.id, code: 'wrong', language: 'cpp', status: 'WRONG_ANSWER' } });
+  assert.deepEqual((await profileFor(noActivity)).titles, [cpp.title]);
+  await db.stepProgress.create({ data: { studentId: noActivity.id, stepId: theory.id, isCompleted: true } });
+  assert.deepEqual((await profileFor(noActivity)).titles, [course.title, cpp.title].sort(), 'Two genuinely started courses appear');
+  assert.deepEqual((await profileFor(allDone)).titles, [course.title], 'Another student’s attempts cannot start a course for this student');
   await pauseCppCourse(db);
+  assert.deepEqual((await profileFor(noActivity)).titles, [course.title], 'Unpublished course history remains hidden');
+
   const cppLessons = { module: { courseId: cpp.id } };
   assert.equal(await db.lesson.count({ where: cppLessons }), 24);
   const cppStep = await db.lessonStep.findFirst({
