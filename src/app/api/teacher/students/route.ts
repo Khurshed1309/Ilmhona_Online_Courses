@@ -7,6 +7,7 @@ import { normalizeLogin, validPassword } from '@/lib/account-login.cjs';
 import { oldestGroupFirst, studentsOf } from '@/lib/teacher-scope';
 import { toCsv } from '@/lib/csv';
 import { publishedCourseWhere, publishedSubmissionWhere } from '@/lib/published-study';
+import { startedCoursesByStudent } from '@/lib/started-courses';
 
 export async function GET(request: Request) {
   try {
@@ -38,7 +39,7 @@ export async function GET(request: Request) {
         },
       },
     }), db.lesson.findMany({
-      where: lesson, select: { id: true, steps: { where: activeLessonStep, select: progressStepSelect } },
+      where: { ...lesson, orderIndex: { gte: 0 } }, select: { id: true, module: { select: { courseId: true } }, steps: { where: activeLessonStep, select: progressStepSelect } },
     }), db.submission.groupBy({
       by: ['studentId', 'status'],
       where: { student: studentsOf(user.userId), ...publishedSubmissionWhere },
@@ -51,14 +52,21 @@ export async function GET(request: Request) {
       if (row.status === 'ACCEPTED') counts.accepted = row._count._all;
       countsByStudent.set(row.studentId, counts);
     }
-    const available = lessons.map(item => ({ id: item.id, steps: item.steps.filter(countsTowardLesson) }))
-      .filter(item => item.steps.length > 0);
-    const totalLessons = available.length;
-    const totalCourseSteps = available.reduce((sum, item) => sum + item.steps.length, 0);
-
-    const catalogSteps = lessons.flatMap(item => item.steps);
+    const started = await startedCoursesByStudent(groups.flatMap(group => group.students.map(student => student.id)));
+    const lessonsByCourse = new Map<string, typeof lessons>();
+    for (const item of lessons) {
+      const items = lessonsByCourse.get(item.module.courseId) ?? [];
+      items.push(item);
+      lessonsByCourse.set(item.module.courseId, items);
+    }
     const group = groups[0];
     const students = groups.flatMap(group => group.students).sort((a,b) => a.name.localeCompare(b.name, 'ru')).map((s) => {
+      const personalLessons = [...(started.get(s.id) ?? [])].flatMap(courseId => lessonsByCourse.get(courseId) ?? []);
+      const available = personalLessons.map(item => ({ id: item.id, steps: item.steps.filter(countsTowardLesson) }))
+        .filter(item => item.steps.length > 0);
+      const totalLessons = available.length;
+      const totalCourseSteps = available.reduce((sum, item) => sum + item.steps.length, 0);
+      const catalogSteps = personalLessons.flatMap(item => item.steps);
       const doneSteps = new Set(s.stepProgress.map(progress => progress.stepId));
       const scores = new Map(s.stepProgress.map(row => [row.stepId, row.score]));
       const doneLessons = new Set(s.lessonProgress.map(progress => progress.lessonId));

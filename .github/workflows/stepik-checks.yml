@@ -87,6 +87,10 @@ jobs:
           echo "ILMHONA_DEMO_PASSWORD=$fixture_password" >> "$GITHUB_ENV"
       - run: node scripts/audit-learning-branding.cjs
       - run: node --test scripts/test-product-core.mjs
+      - run: node scripts/test-python-advanced.mjs
+      - run: node scripts/test-stepik-universal.cjs
+      - run: node scripts/check-stepik-python-runtime.mjs
+      - run: node scripts/test-python-fixtures.mjs
       - run: node scripts/verify-stepik-short-answers.mjs
       - run: python3 scripts/test-stepik-collector.py
       - run: python3 scripts/build-stepik-interactions.py --check

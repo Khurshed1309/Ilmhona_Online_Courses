@@ -1,0 +1,11 @@
+{
+  "id": 68343,
+  "slug": "python-advanced",
+  "title": "Python Level 1",
+  "level": "Продвинутый",
+  "description": "Вложенные списки, матрицы, множества, словари и модули Python. Адаптация курса BEEGEEK «Поколение Python»: курс для продвинутых.",
+  "attribution": "BEEGEEK и соавторы, перечисленные на https://stepik.org/course/68343/syllabus",
+  "license": "CC BY-SA 4.0",
+  "bundledMedia": true,
+  "archiveDigest": "a9152b1200de3b87a5d10457e104ec0a0afec82dd37970eb31d6b16c049e602b"
+}

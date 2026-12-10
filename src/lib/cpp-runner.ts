@@ -1,13 +1,25 @@
 import { runIsolatedBatch } from './execution-worker.ts';
 import type { ExecutionProgress } from './execution-events';
 
+export interface PythonFixture { name: string; content: string }
+
 export interface TestCase {
+  fixtures?: PythonFixture[];
+  functionName?: string;
+  resultFile?: string;
+  outputProperty?: string;
+  seededSampling?: boolean;
+  samplingTolerance?: number;
+  exerciseVariables?: string[];
+  sampleAssignments?: string;
   input: string;
   expectedOutput: string;
   isHidden?: boolean;
   numericAbsoluteTolerance?: number;
   unorderedLines?: boolean;
   ignoreFinalSpace?: boolean;
+  normalizeHorizontalSpace?: boolean;
+  compareListTokens?: boolean;
   ignoreEmptyArtifact?: boolean;
   numericRelativeTolerance?: number;
   codeRules?: string[];

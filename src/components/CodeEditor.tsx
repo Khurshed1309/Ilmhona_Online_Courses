@@ -556,7 +556,7 @@ export default function CodeEditor({
       const res = await fetch('/api/code/run', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: executionStreamType },
-        body: JSON.stringify({ code, input: stdin, language, expectedUserId: draftOwner }),
+        body: JSON.stringify({ code, input: stdin, language, stepId, expectedUserId: draftOwner }),
         signal: request.controller.signal,
       });
       const response = await readExecution(res, event => {
@@ -938,7 +938,7 @@ export default function CodeEditor({
         </section>
       <section className={s.results} aria-label="Результаты тестов" hidden={panel !== 'tests'}>
         <div className={s.resultsHead} data-accepted={!resultStale && submitStatus === 'ACCEPTED' || undefined}
-          data-rejected={!resultStale && Boolean(submitStatus && submitStatus !== 'ACCEPTED' && submitStatus !== 'AUTH_REQUIRED' && submitStatus !== 'PENDING') || undefined}
+          data-rejected={!resultStale && Boolean(submitStatus && submitStatus !== 'ACCEPTED' && submitStatus !== 'SAMPLES_PASSED' && submitStatus !== 'AUTH_REQUIRED' && submitStatus !== 'PENDING') || undefined}
           data-stale={resultStale || undefined}>
           <span role="status" aria-live="polite">
             {!resultStale && submitStatus === 'ACCEPTED' && <CheckCircle2 size={17} aria-hidden />}
@@ -947,6 +947,7 @@ export default function CodeEditor({
               : submitStatus === 'AUTH_REQUIRED' ? 'Войдите, чтобы проверить и сохранить результат.'
               : submitStatus === 'PENDING' ? 'Отправлено на проверку преподавателю'
                : submitStatus === 'NETWORK_ERROR' ? 'Проверка недоступна'
+                : submitStatus === 'SAMPLES_PASSED' ? 'Открытые тесты пройдены'
                 : submitStatus ? 'Не пройдено' : 'Отправьте код, чтобы проверить решение.'}
             {!resultStale && testCounts && ` · ${testCounts.passed}/${testCounts.total}`}
           </span>

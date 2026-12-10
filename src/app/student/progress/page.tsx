@@ -95,6 +95,7 @@ export default function StudentProgressPage() {
       <div className={s.grid}>
         <section className="card card-pad">
           <h2 className="h2" style={{ marginBottom: 16 }}>По разделам</h2>
+          {!sections.length && <div className="empty">Вы ещё не начали ни одного курса. <Link href="/student/course" className="card-link">Выбрать курс</Link></div>}
           <ul className={s.weeks}>
             {sections.map((w: any) => {
               const percent = w.study ? studyPercent(w.study.completedAll, w.study.allSteps) : w.percent;

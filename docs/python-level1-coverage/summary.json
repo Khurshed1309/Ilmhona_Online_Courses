@@ -1,0 +1,169 @@
+{
+  "course": 68343,
+  "availableSteps": 948,
+  "assignments": 736,
+  "surveys": 4,
+  "verified": 732,
+  "verifiedCode": 297,
+  "verifiedInteractive": 435,
+  "adapted": 419,
+  "remainingGraded": 0,
+  "previouslyVerifiedMatrixRestored": 14,
+  "previouslyVerifiedStarterRestored": 17,
+  "newCode": 196,
+  "newInteractions": 233,
+  "queueAssertions": 6353,
+  "statuses": {
+    "material": 212,
+    "survey": 4,
+    "verified": 732,
+    "lesson-unavailable": 3
+  },
+  "pendingReasons": {
+    "source-lesson-unavailable": 3
+  },
+  "byModule": [
+    {
+      "title": "Общая информация о курсе",
+      "statuses": {
+        "material": 27,
+        "survey": 4
+      }
+    },
+    {
+      "title": "Повторяем основные конструкции языка Python 🐍",
+      "statuses": {
+        "material": 2,
+        "verified": 19
+      }
+    },
+    {
+      "title": "Тип данных bool и NoneType",
+      "statuses": {
+        "material": 5,
+        "verified": 21
+      }
+    },
+    {
+      "title": "Вложенные списки",
+      "statuses": {
+        "material": 9,
+        "verified": 85
+      }
+    },
+    {
+      "title": "Итоговая работа на вложенные списки и матрицы",
+      "statuses": {
+        "verified": 8
+      }
+    },
+    {
+      "title": "Кортежи",
+      "statuses": {
+        "material": 7,
+        "verified": 38
+      }
+    },
+    {
+      "title": "Итоговая работа на кортежи",
+      "statuses": {
+        "verified": 16
+      }
+    },
+    {
+      "title": "Множества",
+      "statuses": {
+        "material": 20,
+        "verified": 106
+      }
+    },
+    {
+      "title": "Итоговая работа на множества",
+      "statuses": {
+        "verified": 28
+      }
+    },
+    {
+      "title": "Словари",
+      "statuses": {
+        "material": 10,
+        "verified": 78
+      }
+    },
+    {
+      "title": "Итоговая работа на словари",
+      "statuses": {
+        "verified": 22
+      }
+    },
+    {
+      "title": "Модули random и string",
+      "statuses": {
+        "material": 9,
+        "verified": 30
+      }
+    },
+    {
+      "title": "Модули decimal, fraction и complex",
+      "statuses": {
+        "material": 7,
+        "verified": 36
+      }
+    },
+    {
+      "title": "🐢 Модуль turtle 🐢",
+      "statuses": {
+        "material": 46,
+        "verified": 1
+      }
+    },
+    {
+      "title": "Функции",
+      "statuses": {
+        "material": 16,
+        "verified": 130
+      }
+    },
+    {
+      "title": "Итоговая работа на функции",
+      "statuses": {
+        "verified": 42
+      }
+    },
+    {
+      "title": "Работа с файлами",
+      "statuses": {
+        "material": 8,
+        "verified": 61
+      }
+    },
+    {
+      "title": "Итоговая работа на файлы",
+      "statuses": {
+        "verified": 8
+      }
+    },
+    {
+      "title": "Работа над мини-проектом",
+      "statuses": {
+        "material": 38,
+        "verified": 3
+      }
+    },
+    {
+      "title": "Новые возможности Python",
+      "statuses": {}
+    },
+    {
+      "title": "Заключение",
+      "statuses": {
+        "material": 8
+      }
+    }
+  ],
+  "unavailableLessons": [
+    2584819,
+    2584820,
+    2584821
+  ]
+}

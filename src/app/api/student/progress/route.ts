@@ -6,6 +6,7 @@ import { studentActivity } from '@/lib/student-activity-store';
 import { activeLessonStep, summarizeTrackedLesson, trackedProgressStepSelect } from '@/lib/lesson-steps';
 import { CPP_COURSE, CPP_ACHIEVEMENT_CODES } from '@/lib/courses';
 import { publishedCourseWhere, publishedStepWhere, publishedSubmissionWhere } from '@/lib/published-study';
+import { startedCourseIds } from '@/lib/started-courses';
 
 export async function GET() {
   try {
@@ -18,9 +19,10 @@ export async function GET() {
     const studentSteps = { studentId, step: publishedStepWhere };
     const studentSubmissions = { studentId, ...publishedSubmissionWhere };
 
-    // 1. All modules with lessons and student's progress
+    // 1. Only courses with saved progress or submitted work.
+    const courseIds = await startedCourseIds(studentId);
     const modules = await db.module.findMany({
-      where: { course: publishedCourseWhere },
+      where: { courseId: { in: courseIds }, course: publishedCourseWhere },
       orderBy: [{ course: { title: 'asc' } }, { orderIndex: 'asc' }],
       include: {
         course: { select: { title: true, slug: true } },
@@ -85,8 +87,8 @@ export async function GET() {
     const totalSubmissionsCount = submissionCounts.reduce((total, row) => total + row._count._all, 0);
 
     // 4. Achievements
-    const cppPublished = modules.some(module => module.course.slug === CPP_COURSE);
-    const achievementWhere = cppPublished ? {} : { code: { notIn: CPP_ACHIEVEMENT_CODES } };
+    const cppStarted = modules.some(module => module.course.slug === CPP_COURSE);
+    const achievementWhere = cppStarted ? {} : { code: { notIn: CPP_ACHIEVEMENT_CODES } };
     const allAchievements = await db.achievement.findMany({ where: achievementWhere });
     const userAchievements = await db.userAchievement.findMany({
       where: { userId: studentId, achievement: achievementWhere },

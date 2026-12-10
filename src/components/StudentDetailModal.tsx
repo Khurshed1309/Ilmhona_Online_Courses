@@ -121,6 +121,7 @@ export default function StudentDetailModal({
                   </div>
                 </div>
 
+                {!detail.modules?.length && <div className="empty">Ученик ещё не начал ни одного курса.</div>}
                 {detail.modules?.map((mod: any) => (
                   <section key={mod.id} className={s.module}>
                     <h3 className={s.moduleTitle}>{mod.courseTitle} · {mod.title}</h3>

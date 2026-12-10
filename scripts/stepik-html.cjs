@@ -28,7 +28,11 @@ function safeUrl(value, source) {
   } catch { return null; }
 }
 
-function normalizeHtml(original, source, lessonIndex) {
+function normalizeHtml(original, source, lessonIndex, options = {}) {
+  const resolveMedia = options.resolveMedia ?? mediaHref;
+  const courseId = options.courseId ?? 58852;
+  const courseSlug = options.courseSlug ?? 'python-lvl-0';
+  const editorial = options.mediaEditorial ?? mediaEditorial;
   const changes = new Set();
   const prepared = sanitize(original, {
     allowedTags: [...sanitize.defaults.allowedTags, 'img', 'details', 'summary', 'figure', 'figcaption', 'caption', 's', 'strike', 'u', 'del', 'mark', 'sub', 'sup'],
@@ -62,15 +66,15 @@ function normalizeHtml(original, source, lessonIndex) {
               const position = Number(match[2] ?? 1);
               if (lesson && position > 0 && position <= lesson.steps.length) {
                 changes.add('Ссылка на импортированный шаг заменена локальной навигацией');
-                return { tagName: tag, attribs: { ...attrs, href: lessonHref('stepik-58852-lesson-' + lesson.id) + '?step=' + position } };
+                return { tagName: tag, attribs: { ...attrs, href: lessonHref('stepik-' + courseId + '-lesson-' + lesson.id) + '?step=' + position } };
               }
               changes.add('Ссылка на недоступный в Ilmhona урок оставлена как текст');
               return { tagName: 'span', attribs: { title: 'Этот урок пока недоступен в Ilmhona.' } };
             }
-            if (/^\/course\/58852(?:\/|$)/.test(url.pathname)) {
-              return { tagName: tag, attribs: { ...attrs, href: '/student/course?course=python-lvl-0' } };
+            if (url.pathname === '/course/' + courseId || url.pathname.startsWith('/course/' + courseId + '/')) {
+              return { tagName: tag, attribs: { ...attrs, href: '/student/course?course=' + courseSlug } };
             }
-            const media = mediaHref(href, 'image');
+            const media = resolveMedia(href, 'image');
             if (media) return { tagName: tag, attribs: { href: media } };
             changes.add('Ссылка на исходную площадку удалена; атрибуция доступна на отдельной странице');
             return { tagName: 'span', attribs: {} };
@@ -81,9 +85,9 @@ function normalizeHtml(original, source, lessonIndex) {
       },
       img(tag, attrs) {
         const url = attrs.src && safeUrl(attrs.src, source);
-        const src = url && mediaHref(url, 'image');
+        const src = url && resolveMedia(url, 'image');
         if (src) {
-          const note = mediaEditorial[src.split('/').at(-1)];
+          const note = editorial[src.split('/').at(-1)];
           if (note) {
             changes.add('Скриншот старого интерфейса заменён пояснением Ilmhona');
             return { tagName: 'span', attribs: {}, text: note };

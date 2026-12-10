@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { RunResult } from './cpp-runner';
+import type { PythonFixture, RunResult } from './cpp-runner';
 import type { ExecutionProgress, ExecutionStage } from './execution-events';
 
 type Language = 'python' | 'cpp';
@@ -16,7 +16,7 @@ type Worker = {
 };
 type Batch = { cases: RunResult[]; failure?: RunResult; timings: Record<string, number> };
 type Request = {
-  code: string; inputs: string[]; owner?: string; grading?: boolean;
+  code: string; inputs: string[]; fixtures?: PythonFixture[][]; owner?: string; grading?: boolean;
   deadlineMs: number; startupMs: number; gradingMs?: number; perTestMs: number; progress?: ExecutionProgress; signal?: AbortSignal;
 };
 const limits = {
@@ -248,7 +248,7 @@ export async function runIsolatedBatch(language: Language, request: Request): Pr
       } : undefined;
 
       if (cached) current.loadedCppKey = cached.key;
-      child.send({ code, inputs, grading, cached }, err => { if (err) disconnected(); });
+      child.send({ code, inputs, grading, cached, fixtures: request.fixtures }, err => { if (err) disconnected(); });
     });
   } catch {
     return { cases: [], timings: {}, failure: failure('RUNTIME_ERROR', 'Не удалось запустить среду выполнения.') };

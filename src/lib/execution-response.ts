@@ -32,7 +32,9 @@ export function executionResponse(req: Request, run: (progress: ExecutionProgres
   });
 }
 
-export function executionJson<T extends RunResult>(result: T, requestTimings: Record<string, number>) {
+type ExecutionResult = Omit<RunResult, 'status'> & { status: RunResult['status'] | 'SAMPLES_PASSED' };
+
+export function executionJson<T extends ExecutionResult>(result: T, requestTimings: Record<string, number>) {
   const combined = { ...result.timings, ...requestTimings };
   delete combined.workerRssMiB;
   const timings = Object.fromEntries(Object.entries(combined).map(([key, value]) => [key, Math.round(value)]));

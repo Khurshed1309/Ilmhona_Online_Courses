@@ -391,7 +391,8 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
   const isInteraction = Boolean(imported && step.stepType.startsWith('STEPIK_'));
   const singleColumn = Boolean(imported && (!splitStepik || narrow));
   const splitWorkspace = code && !singleColumn;
-  const canSubmit = !imported || imported.grading === 'verified';
+  const examplesOnly = code && imported?.grading === 'examples';
+  const canSubmit = !imported || imported.grading === 'verified' || examplesOnly;
   const hints = practiceHints[step.id];
   const visibleExamples = imported ? cases.filter(sample => sample.origin === 'stepik-sample') : cases;
   const task = imported ? { heading: step.title, difficulty: null, body: step.content } : taskCopy(step);
@@ -600,6 +601,10 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
               {imported?.methodReview && canSubmit && <p className={s.context}>
                 Соблюдайте указанный в условии способ решения. Преподаватель может проверить алгоритм по вашему коду.
               </p>}
+              {examplesOnly && <aside className={s.importedNotice}>
+                <strong>Проверка по открытым тестам</strong>
+                <p>Результат доступен для самопроверки. Зачёт появится после проверки полного набора тестов.</p>
+              </aside>}
               {imported && !canSubmit && <aside className={s.importedNotice}>
                 <strong>Зачёт пока недоступен</strong>
                 <p>Запускайте код с открытыми или своими данными. Можно перейти к следующему шагу.</p>

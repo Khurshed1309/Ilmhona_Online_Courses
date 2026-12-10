@@ -15,12 +15,12 @@ export function sandboxBatch(evaluate, failureMessage, collectAtMiB) {
     const timings = {};
     const phase = stage => send({ type: 'phase', stage });
     try {
-      const { code, inputs, cached, grading } = request ?? {};
+      const { code, inputs, cached, grading, fixtures } = request ?? {};
       if (typeof code !== 'string' || Buffer.byteLength(code) > 256 * 1024 ||
           !Array.isArray(inputs) || !inputs.length || inputs.some(input => typeof input !== 'string')) {
         throw new TypeError('Invalid batch');
       }
-      return await evaluate({ code, inputs, cached, grading, phase, timings,
+      return await evaluate({ code, inputs, cached, grading, fixtures, phase, timings,
         artifact: (bytes, version) => send({ type: 'artifact', bytes, version }),
         report: result => send({ type: 'case', result }) });
     } catch (error) {

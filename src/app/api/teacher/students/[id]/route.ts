@@ -7,6 +7,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { activeLessonStep, countsTowardLesson, measureStudy, summarizeLessonProgress } from '@/lib/lesson-steps';
 import { studentsOf } from '@/lib/teacher-scope';
+import { startedCourseIds } from '@/lib/started-courses';
 
 export async function GET(
   req: Request,
@@ -40,9 +41,10 @@ export async function GET(
       return NextResponse.json({ error: 'Студент не найден' }, { status: 404 });
     }
 
-    // Fetch all modules with lessons and steps
+    // Keep all topics of started courses, but never unrelated curricula.
+    const courseIds = await startedCourseIds(studentId);
     const modules = await db.module.findMany({
-      where: { course: publishedCourseWhere },
+      where: { courseId: { in: courseIds }, course: publishedCourseWhere },
       orderBy: [{ course: { title: 'asc' } }, { orderIndex: 'asc' }],
       include: {
         course: { select: { title: true } },

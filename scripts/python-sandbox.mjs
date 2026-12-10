@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { fetchWASIFS } from '@runno/sandbox';
+import { validateFixtures } from './python-fixtures.cjs';
 import { startWasi } from './wasi-stdio.mjs';
 import { sandboxBatch, timed } from './sandbox-batch.mjs';
 
@@ -8,18 +9,24 @@ const binary = new URL('./langs/python-3.11.3.wasm', runtime);
 const library = new URL('./langs/python-3.11.3.tar.gz', runtime);
 let prepared;
 
-async function evaluate({ code, inputs, grading, phase, report, timings }) {
+async function evaluate({ code, inputs, grading, fixtures, phase, report, timings }) {
   if (inputs.length > 128 || inputs.some(input => Buffer.byteLength(input) > 256 * 1024)) throw new TypeError('Invalid Python inputs');
+  if (fixtures !== undefined) validateFixtures(fixtures, inputs.length);
   prepared ??= Promise.all([
     timed(timings, 'filesystemLoad', () => fetchWASIFS(library.href)),
     timed(timings, 'wasmRead', () => readFile(binary)).then(bytes => timed(timings, 'wasmCompile', () => WebAssembly.compile(bytes))),
   ]).catch(error => { prepared = undefined; throw error; });
   const [template, module] = await prepared;
-  for (const input of inputs) {
+  for (const [index, input] of inputs.entries()) {
     // Binary buffers in the WASI drive are writable in place. A deep clone
     // is required even when the input program only appears to read files.
     const fs = await timed(timings, 'filesystemClone', () => structuredClone(template));
     const now = new Date();
+    for (const { name, content } of fixtures?.[index] ?? []) {
+      const key = '/' + name;
+      if (Object.hasOwn(fs, key)) throw new TypeError('Fixture conflicts with the WASI image');
+      fs[key] = { path: name, content, mode: 'string', timestamps: { access: now, modification: now, change: now } };
+    }
     fs['/main.py'] = {
       path: 'main.py', content: code, mode: 'string',
       timestamps: { access: now, modification: now, change: now },
