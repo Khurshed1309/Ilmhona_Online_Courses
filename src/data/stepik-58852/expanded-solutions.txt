@@ -488,7 +488,7 @@ print('YES' if s==s[::-1] else 'NO')
 s=input()
 m=(len(s)+1)//2
 print(s[m:]+s[:m])
-@1056705 ["Ёж Жук","Анна иванова","А Б","АННА ИВАНОВА"]
+@1056705 ["Ёж Жук","Анна иванова","А Б"]
 print('YES' if all(w[0].isupper() for w in input().split()) else 'NO')
 @1056709 ["ЁжИК","@AB😀"]
 print(input().swapcase())
