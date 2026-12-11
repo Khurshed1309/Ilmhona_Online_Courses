@@ -13,7 +13,7 @@ const password = randomBytes(24).toString('hex');
 const passwordHash = await bcrypt.hash(password, 8);
 const name = (label) => 'revocation-qa-' + label + '-' + suffix;
 async function createUser(label, role, groupId) {
-  return db.user.create({data:{name:name(label), login:name(label), role, passwordHash, groupId}});
+  return db.user.create({data:{name:name(label), login:'qa-'+label+'-'+suffix, role, passwordHash, groupId}});
 }
 async function login(user) {
   const r = await fetch(new URL('/api/auth/login',origin), {
