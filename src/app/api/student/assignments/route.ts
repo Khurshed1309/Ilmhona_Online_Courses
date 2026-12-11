@@ -35,6 +35,11 @@ export async function GET() {
       select:{stepId:true,score:true},
     });
     const stepScores = new Map(completed.map(p=>[p.stepId,p.score]));
+    const revoked = await db.studentReward.findMany({
+      where: { studentId, points: 0, taskKey: { in: assignments.map(a => a.stepId ? 'step:' + a.stepId : 'assignment:' + a.id) } },
+      select: { taskKey: true, revocationReason: true },
+    });
+    const locks = new Map(revoked.map(r => [r.taskKey, r]));
     const now = new Date();
 
     const formatted = assignments.map((a) => {
@@ -46,7 +51,12 @@ export async function GET() {
       let statusColor = 'gray';
 
       const stepScore = a.stepId && a.isAutoChecked && !a.testCases ? stepScores.get(a.stepId) : undefined;
-      if (stepScore !== undefined && !lastSub) {
+      const lock = locks.get(a.stepId ? 'step:' + a.stepId : 'assignment:' + a.id);
+      if (lock) {
+        status = 'NEEDS_REVISION';
+        statusLabel = 'Зачёт аннулирован преподавателем';
+        statusColor = 'amber';
+      } else if (stepScore !== undefined && !lastSub) {
         status='ACCEPTED';
         statusLabel='Выполнено';
         statusColor='emerald';
@@ -93,8 +103,8 @@ export async function GET() {
         status,
         statusLabel,
         statusColor,
-        score: lastSub?.teacherGrade ?? lastSub?.score ?? stepScore ?? 0,
-        teacherFeedback: lastSub?.teacherFeedback || null,
+        score: lock ? 0 : lastSub?.teacherGrade ?? lastSub?.score ?? stepScore ?? 0,
+        teacherFeedback: lock ? 'Зачёт аннулирован. ' + (lock.revocationReason || '') : lastSub?.teacherFeedback || null,
         lastSubmittedAt: lastSub?.createdAt || null,
       };
     });

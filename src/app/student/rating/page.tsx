@@ -32,7 +32,7 @@ export default async function Rating({ searchParams }: {
     WITH totals AS (
       SELECT u.id, COALESCE(NULLIF(btrim(u.name), ''), 'Ученик') AS name,
         COALESCE(sum(r.points), 0)::int AS points, count(r.points)::int AS tasks
-      FROM "User" u LEFT JOIN "StudentReward" r ON r."studentId" = u.id
+      FROM "User" u LEFT JOIN "StudentReward" r ON r."studentId" = u.id AND r.points > 0
         AND (${days}::int = 0 OR r."earnedAt" >= (now() AT TIME ZONE 'UTC') - make_interval(days => ${days}::int))
       WHERE u.role = 'STUDENT' AND NOT u."isBlocked" AND (${scope} = 'all' OR u."groupId" = ${user.groupId})
       GROUP BY u.id

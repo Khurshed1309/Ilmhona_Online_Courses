@@ -945,6 +945,7 @@ export default function CodeEditor({
             {busy === 'submit' ? elapsedStatus : resultStale ? 'Код изменён после проверки' : submitStatus === 'ACCEPTED'
               ? `Принято${scoreAchieved !== null ? ` · +${scoreAchieved}` : ''}`
               : submitStatus === 'AUTH_REQUIRED' ? 'Войдите, чтобы проверить и сохранить результат.'
+              : submitStatus === 'NEEDS_REVISION' ? 'Зачёт аннулирован · баллы не начислены'
               : submitStatus === 'PENDING' ? 'Отправлено на проверку преподавателю'
                : submitStatus === 'NETWORK_ERROR' ? 'Проверка недоступна'
                 : submitStatus === 'SAMPLES_PASSED' ? 'Открытые тесты пройдены'

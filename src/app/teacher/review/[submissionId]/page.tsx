@@ -54,8 +54,13 @@ export default function TeacherReviewPage() {
     return () => controller.abort();
   }, [submissionId, attempt]);
 
-  const handleSaveReview = async (targetStatus: 'ACCEPTED' | 'NEEDS_REVISION') => {
+  const handleSaveReview = async (targetStatus: 'ACCEPTED' | 'NEEDS_REVISION', action: 'review' | 'revoke' | 'restore' = 'review') => {
     if (saving.current) return;
+    if (action === 'revoke') {
+      if (!feedback.trim()) { setSaveError('Укажите причину аннулирования.'); return; }
+      if (!window.confirm('Аннулировать зачёт и снять ' + data.reward.points + ' рейтинговых баллов? Повторные отправки не вернут баллы.')) return;
+    }
+    if (action === 'restore' && !window.confirm('Восстановить зачёт и вернуть ' + data.reward.revokedPoints + ' баллов?')) return;
     saving.current = true;
     setIsSaving(true);
     setSuccessMsg(false);
@@ -65,7 +70,7 @@ export default function TeacherReviewPage() {
       const res = await fetch('/api/teacher/review', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ submissionId, grade: Number(grade), feedback, status: targetStatus }),
+        body: JSON.stringify({ submissionId, grade: action === 'revoke' ? 0 : action === 'restore' ? 100 : Number(grade), feedback, status: targetStatus, action }),
       });
 
       const json = await res.json();
@@ -73,9 +78,11 @@ export default function TeacherReviewPage() {
       setSuccessMsg(true);
       setTimeout(() => setSuccessMsg(false), 3000);
       setData((prev: any) => ({
-        ...prev,
-        submission: { ...prev.submission, teacherGrade: Number(grade), teacherFeedback: feedback, status: targetStatus },
+        ...prev, reward: json.reward,
+        submission: { ...prev.submission, ...json.submission },
       }));
+      setGrade(json.submission.teacherGrade);
+      setFeedback(json.submission.teacherFeedback || '');
     } catch (error) {
       setSaveError(error instanceof Error ? error.message : 'Не удалось сохранить рецензию.');
     } finally {
@@ -99,7 +106,8 @@ export default function TeacherReviewPage() {
   }
 
   const sub = data.submission;
-  const status = submissionStatus(sub.status);
+  const reward = data.reward;
+  const status = reward?.locked ? { label: "Зачёт аннулирован", tag: "tag-danger" } : submissionStatus(sub.status);
   const passed = sub.testResults?.filter((t: any) => t.passed).length ?? 0;
 
   return (
@@ -175,9 +183,12 @@ export default function TeacherReviewPage() {
         <section className="card card-pad">
           <h2 className="h2">Рецензия</h2>
           <p className="muted" style={{ margin: '4px 0 20px', fontSize: 14.5 }}>
-            Оценка и комментарий появятся у студента в разделе «Успеваемость».
+            Оценка от 0 до 100 не равна рейтинговым баллам. Аннулирование снимает зачёт и блокирует повторное начисление.
           </p>
 
+          {reward && <div className={reward.locked ? "alert alert-danger" : "alert"} style={{ marginBottom: 16 }}>
+            {reward.locked ? <><strong>Зачёт аннулирован · −{reward.revokedPoints} баллов</strong><p>{reward.reason}</p><p>Новые решения не восстанавливают баллы.</p></> : <strong>Начислено в рейтинг: {reward.points} баллов</strong>}
+          </div>}
           {saveError && <p className="alert alert-danger" role="alert">{saveError}</p>}
           {successMsg && (
             <div className="alert alert-success" role="status" style={{ marginBottom: 16 }}>
@@ -187,9 +198,9 @@ export default function TeacherReviewPage() {
 
           <div className="stack gap-16">
             <div className="field">
-              <label htmlFor="grade">Балл от 0 до 100</label>
+              <label htmlFor="grade">Оценка от 0 до 100 (не рейтинг)</label>
               <input id="grade" className="input num" type="number" min={0} max={100}
-                value={grade} onChange={(e) => setGrade(Number(e.target.value))} />
+                disabled={reward?.locked} value={grade} onChange={(e) => setGrade(Number(e.target.value))} />
             </div>
 
             <div className="field">
@@ -199,14 +210,21 @@ export default function TeacherReviewPage() {
                 value={feedback} onChange={(e) => setFeedback(e.target.value)} />
             </div>
 
-            <div className={s.actions}>
-              <button type="button" disabled={isSaving} onClick={() => handleSaveReview('NEEDS_REVISION')} className="btn btn-warning">
-                <AlertTriangle /> На доработку
-              </button>
-              <button type="button" disabled={isSaving} onClick={() => handleSaveReview('ACCEPTED')} className="btn btn-success">
-                <CheckCircle2 /> Зачесть
-              </button>
-            </div>
+            {!reward?.locked ? <>
+              <div className={s.actions}>
+                <button type="button" disabled={isSaving} onClick={() => handleSaveReview('NEEDS_REVISION')} className="btn btn-warning">
+                  <AlertTriangle /> На доработку
+                </button>
+                <button type="button" disabled={isSaving} onClick={() => handleSaveReview('ACCEPTED')} className="btn btn-success">
+                  <CheckCircle2 /> Зачесть
+                </button>
+              </div>
+              {reward?.points > 0 && <button type="button" disabled={isSaving} onClick={() => handleSaveReview('NEEDS_REVISION', 'revoke')} className="btn btn-danger">
+                <XCircle /> Аннулировать зачёт и {reward.points} баллов
+              </button>}
+            </> : reward.canRestore ? <button type="button" disabled={isSaving} onClick={() => handleSaveReview('ACCEPTED', 'restore')} className="btn btn-success">
+              <CheckCircle2 /> Восстановить зачёт и {reward.revokedPoints} баллов
+            </button> : <p className="muted">Восстановить зачёт может только преподаватель, который его аннулировал.</p>}
           </div>
         </section>
       </div>
