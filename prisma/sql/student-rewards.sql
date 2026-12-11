@@ -69,5 +69,5 @@ SELECT e."studentId",t.key,t.points,min(e.earned) FROM reward_evidence e
 JOIN reward_tasks t USING(key) JOIN "User" u ON u.id=e."studentId" AND u.role='STUDENT'
 GROUP BY e."studentId",t.key,t.points
 ON CONFLICT ("studentId","taskKey") DO UPDATE SET "earnedAt"=EXCLUDED."earnedAt"
-WHERE EXCLUDED."earnedAt" < "StudentReward"."earnedAt";
+WHERE "StudentReward".points > 0 AND EXCLUDED."earnedAt" < "StudentReward"."earnedAt";
 COMMIT;
