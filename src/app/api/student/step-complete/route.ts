@@ -73,6 +73,7 @@ export async function POST(req: Request) {
       const rewardWhere = {studentId_taskKey:{studentId:user.userId,taskKey:'step:'+stepId}};
       const eligible = !['THEORY','VIDEO','SUMMARY'].includes(step.stepType) && step.maxScore>0;
       const priorReward = eligible && await tx.studentReward.findUnique({where:rewardWhere,select:{points:true}});
+      if (priorReward && priorReward.points === 0) return -1;
       const priorStep = await tx.stepProgress.findUnique({ where: stepWhere });
       await tx.stepProgress.upsert({
         where: stepWhere,
@@ -94,6 +95,8 @@ export async function POST(req: Request) {
       if (!eligible || priorReward) return 0;
       return (await tx.studentReward.findUnique({where:rewardWhere,select:{points:true}}))?.points ?? 0;
     });
+
+    if (rewardGranted === -1) return NextResponse.json({ error: 'Зачёт аннулирован преподавателем. Только преподаватель может восстановить баллы.' }, { status: 403 });
 
     const { percent, completedSteps, totalSteps, isCompleted: isLessonCompleted } =
       await refreshLessonProgress(user.userId, step.lessonId);

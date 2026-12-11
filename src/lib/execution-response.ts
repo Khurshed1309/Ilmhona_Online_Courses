@@ -32,7 +32,7 @@ export function executionResponse(req: Request, run: (progress: ExecutionProgres
   });
 }
 
-type ExecutionResult = Omit<RunResult, 'status'> & { status: RunResult['status'] | 'SAMPLES_PASSED' };
+type ExecutionResult = Omit<RunResult, 'status'> & { status: RunResult['status'] | 'SAMPLES_PASSED' | 'NEEDS_REVISION' };
 
 export function executionJson<T extends ExecutionResult>(result: T, requestTimings: Record<string, number>) {
   const combined = { ...result.timings, ...requestTimings };

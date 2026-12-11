@@ -4,6 +4,7 @@ import { readJson, RequestBodyTooLarge } from '@/lib/request-json';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { refreshLessonProgress } from '@/lib/lesson-progress-store';
+import { lockRewardTask, rewardTaskKey, rewardWhere, isRewardRevoked, revocationFeedback } from '@/lib/reward-moderation';
 import { submitCppCode, type TestCase } from '@/lib/cpp-runner';
 import { courseLanguage } from '@/lib/courses';
 import { submitPythonCode } from '@/lib/python-runner';
@@ -73,6 +74,7 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
     let maxScore = 10;
     let timeLimitMs = 2000;
     let targetLessonId: string | null = null;
+    let assignedStepId: string | null = null;
     let manualReview = false;
     let examplesOnly = false;
 
@@ -128,6 +130,7 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
       language = courseLanguage(assignment.module.course.slug);
       maxScore = assignment.maxScore;
       manualReview = !assignment.isAutoChecked;
+      assignedStepId = assignment.step?.id ?? null;
       if (assignment.step) timeLimitMs = assignment.step.timeLimitMs;
       if (assignment.testCases) {
         try {
@@ -159,14 +162,25 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
       }
     }
 
+    const taskKey = rewardTaskKey(stepId, assignmentId, assignedStepId);
+    if (!taskKey) return NextResponse.json({ error: 'Задача не найдена' }, { status: 404 });
+
     if (manualReview && assignmentId) {
       if (Buffer.byteLength(code) > 65_536) return NextResponse.json({ error: 'Код превышает 64 КБ' }, { status: 400 });
-      const submission = await db.submission.create({
-        data: { studentId: user.userId, assignmentId, code, language,
-          status: 'PENDING', score: 0, executionTimeMs: 0 },
+      const submission = await db.$transaction(async tx => {
+        await lockRewardTask(tx, user.userId, taskKey);
+        const reward = await tx.studentReward.findUnique({ where: rewardWhere(user.userId, taskKey) });
+        const locked = isRewardRevoked(reward);
+        return tx.submission.create({
+          data: { studentId: user.userId, assignmentId, code, language,
+            status: locked ? 'NEEDS_REVISION' : 'PENDING', score: 0, executionTimeMs: 0,
+            teacherGrade: locked ? 0 : null,
+            teacherFeedback: locked ? revocationFeedback(reward?.revocationReason) : null },
+        });
       });
-      return NextResponse.json({ status: 'PENDING', score: 0, submissionId: submission.id,
-        message: 'Решение отправлено преподавателю.' });
+      return NextResponse.json({ status: submission.status, score: 0, submissionId: submission.id,
+        message: submission.teacherFeedback || 'Решение отправлено преподавателю.',
+        compilerOutput: submission.teacherFeedback });
     }
     if (!Array.isArray(testCases) || testCases.length === 0) {
       return NextResponse.json({ error: 'Для задачи ещё нет проверочных тестов' }, { status: 422 });
@@ -187,71 +201,52 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
       progress({ stage: 'saving' });
       const saveStarted = performance.now();
 
-      // Save submission to database
-      const submission = await db.submission.create({
-        data: {
-          studentId: user.userId,
-          stepId: stepId || undefined,
-          assignmentId: assignmentId || undefined,
-          code,
-          language,
-          status: result.status,
-          score: result.score || 0,
-          executionTimeMs: result.executionTimeMs,
-          compilerOutput: result.compilerOutput,
-          testResults: result.testResults ? JSON.stringify(result.testResults) : null,
-        },
-      });
+      // Serialize awards, progress and teacher moderation for the canonical task.
+      const { submission, savedProgress, locked } = await db.$transaction(async tx => {
+        await lockRewardTask(tx, user.userId, taskKey);
+        const reward = await tx.studentReward.findUnique({ where: rewardWhere(user.userId, taskKey) });
+        const locked = isRewardRevoked(reward);
+        const accepted = !locked && result.status === 'ACCEPTED';
+        const submission = await tx.submission.create({
+          data: {
+            studentId: user.userId,
+            stepId: stepId || undefined,
+            assignmentId: assignmentId || undefined,
+            code, language,
+            status: locked ? 'NEEDS_REVISION' : result.status,
+            score: locked ? 0 : result.score || 0,
+            executionTimeMs: result.executionTimeMs,
+            compilerOutput: result.compilerOutput,
+            testResults: result.testResults ? JSON.stringify(result.testResults) : null,
+            teacherGrade: locked ? 0 : null,
+            teacherFeedback: locked ? revocationFeedback(reward?.revocationReason) : null,
+          },
+        });
+        let savedProgress = null;
+        if (stepId) {
+          const where = { studentId_stepId: { studentId: user.userId, stepId } };
+          const existing = await tx.stepProgress.findUnique({ where });
+          const completed = !locked && (existing?.isCompleted || accepted);
+          const data = {
+            isCompleted: Boolean(completed),
+            score: locked ? 0 : Math.max(existing?.score || 0, result.score || 0),
+            fullyCorrect: locked ? false : undefined,
+            lastCode: code,
+            completedAt: locked ? null : completed ? existing?.completedAt || new Date() : undefined,
+          };
+          savedProgress = await tx.stepProgress.upsert({
+            where, update: data, create: { studentId: user.userId, stepId, ...data },
+          });
+        }
+        return { submission, savedProgress, locked };
+      }, { timeout: 15000 });
 
-      const isAccepted = result.status === 'ACCEPTED';
+      const isAccepted = submission.status === 'ACCEPTED';
       const unlockedAchievements: string[] = [];
       let lessonProgressInfo: Awaited<ReturnType<typeof refreshLessonProgress>> | null = null;
-      let userCodeUpdatedAt: string | null = null;
-
-      if (stepId) {
-        const savedProgress = await db.$transaction(async tx => {
-          await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${JSON.stringify([user.userId, stepId])},0))::text`;
-          // Check existing progress to never revoke already accepted step
-          const existingProg = await tx.stepProgress.findUnique({
-            where: {
-              studentId_stepId: {
-                studentId: user.userId,
-                stepId,
-              },
-            },
-          });
-
-          const stepCompleted = existingProg?.isCompleted || isAccepted;
-
-          // Update StepProgress
-          return tx.stepProgress.upsert({
-            where: {
-              studentId_stepId: {
-                studentId: user.userId,
-                stepId,
-              },
-            },
-            update: {
-              isCompleted: stepCompleted,
-              score: Math.max(existingProg?.score || 0, result.score || 0),
-              lastCode: code,
-              completedAt: stepCompleted ? (existingProg?.completedAt || new Date()) : undefined,
-            },
-            create: {
-              studentId: user.userId,
-              stepId,
-              isCompleted: isAccepted,
-              score: result.score || 0,
-              lastCode: code,
-              completedAt: isAccepted ? new Date() : undefined,
-            },
-          });
-        });
-        userCodeUpdatedAt = savedProgress.updatedAt.toISOString();
-
-        if (targetLessonId) {
-          lessonProgressInfo = await refreshLessonProgress(user.userId, targetLessonId);
-        }
+      const userCodeUpdatedAt = savedProgress?.updatedAt.toISOString() ?? null;
+      if (stepId && targetLessonId) {
+        lessonProgressInfo = await refreshLessonProgress(user.userId, targetLessonId);
       }
 
       // Award Achievements
@@ -295,6 +290,9 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
       const reward = isAccepted ? await db.studentReward.findUnique({where:{sourceSubmissionId:submission.id},select:{points:true}}) : null;
       return executionJson({
         ...result,
+        status: locked ? 'NEEDS_REVISION' : result.status,
+        score: locked ? 0 : result.score,
+        compilerOutput: locked ? submission.teacherFeedback || undefined : result.compilerOutput,
         rewardGranted: reward?.points ?? 0,
         submissionId: submission.id,
         userCodeUpdatedAt,
