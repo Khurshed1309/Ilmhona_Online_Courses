@@ -262,6 +262,15 @@ model AuthRateBucket {
 }
 
 model StudentReward {
+  // A zero-point row is a persistent teacher lock, not a new award.
+  revokedById String?
+  revokedAt DateTime?
+  revocationReason String?
+  revokedPoints Int?
+  revokedStepScore Int?
+  revokedStepCompletedAt DateTime?
+  revokedStepFullyCorrect Boolean?
+  restoredAt DateTime?
   sourceSubmissionId String? @unique
   studentId String
   student User @relation(fields: [studentId], references: [id], onDelete: Cascade)

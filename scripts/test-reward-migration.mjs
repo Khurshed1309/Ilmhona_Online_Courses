@@ -7,7 +7,7 @@ assert(['localhost', '127.0.0.1'].includes(url.hostname) && url.pathname === '/r
 assert.equal(process.env.DATABASE_URL_UNPOOLED, process.env.DATABASE_URL);
 const db = new PrismaClient();
 const migrate = () => {
-  for (const name of ['student-rewards', 'study-groups', 'course-studio'])
+  for (const name of ['student-rewards', 'reward-revocation', 'study-groups', 'course-studio'])
     execFileSync(process.execPath, [
       'node_modules/prisma/build/index.js',
       'db',
@@ -72,6 +72,23 @@ try {
   assert.deepEqual(await totals(), { _count: 3, _sum: { points: 50 } });
   assert.equal(await db.stepProgress.count(), 2);
   assert.equal((await db.submission.findUnique({ where: { id: 'a' } })).teacherGrade, 90);
+  // Regrading and migration must never revive an annulled reward.
+  const key = { studentId_taskKey: { studentId: 's', taskKey: 'step:one' } };
+  const original = await db.studentReward.findUniqueOrThrow({ where: key });
+  await db.studentReward.update({ where: key, data: {
+    points: 0, revokedById: 't', revokedAt: new Date(), revokedPoints: original.points, revocationReason: 'QA',
+  } });
+  await Promise.all(Array.from({length: 6}, (_, i) => db.submission.create({
+    data: { id: 'revoked' + i, studentId: 's', stepId: 'one', code: 'repeat', status: 'ACCEPTED' },
+  })));
+  migrate();
+  const locked = await db.studentReward.findUniqueOrThrow({ where: key });
+  assert.equal(locked.points, 0);
+  assert.equal(locked.revokedPoints, original.points);
+  assert.equal((await totals())._sum.points, 50 - original.points);
+  await db.studentReward.update({ where: key, data: { points: locked.revokedPoints, restoredAt: new Date() } });
+  assert.equal((await totals())._sum.points, 50);
+  assert.equal((await totals())._count, 3);
   console.log(
     'PASS: historical awards, repeat migration, legacy rows and relationships, failed submissions, theory, concurrent credits, frozen points and group transfer',
   );

@@ -41,6 +41,8 @@ type MobileView = 'task' | 'code' | 'result';
 
 interface Step extends StepItem {
   rewardPoints?: number;
+  rewardRevoked?: boolean;
+  rewardRevocationReason?: string | null;
   content: string;
   maxScore: number;
   score?: number;
@@ -563,7 +565,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
           <div className={s.banner}>
             <div className={s.bannerArt} aria-hidden="true"><i /><i /><i /></div>
             <span>{stepikLabels[step.stepType] ?? (code ? 'Задача' : quiz ? 'Тест' : 'Теория')} · шаг {index + 1} из {lesson.steps.length}</span>
-            {Boolean(step.rewardPoints) && <span>{step.rewardPoints} рейтинговых баллов за первое решение</span>}
+            {Boolean(step.rewardPoints) && !step.rewardRevoked && <span>{step.rewardPoints} рейтинговых баллов за первое решение</span>}
             <h1>{imported || quiz ? lesson.title : cleanTitle(step.title)}</h1>
           </div>
           {!lesson.draftOwner && <aside className={s.guestNotice} aria-label="Гостевой режим">
@@ -571,7 +573,8 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
             <button type="button" className="card-link" onClick={signInAndContinue}>Войти и продолжить</button>
             {guestHandoffError && <p role="alert">{guestHandoffError}</p>}
           </aside>}
-          {earned?.id===step.id && <p role="status">Начислено {earned.points} рейтинговых баллов.</p>}
+          {step.rewardRevoked && <p className="alert alert-danger" role="status">Зачёт аннулирован. Повторные решения не вернут баллы — это может сделать только преподаватель. {step.rewardRevocationReason}</p>}
+          {!step.rewardRevoked && earned?.id===step.id && <p role="status">Начислено {earned.points} рейтинговых баллов.</p>}
           <StepStepper key={lessonId} steps={lesson.steps} currentStepIndex={index} onSelectStep={selectStep} />
       {code ? (
         <>

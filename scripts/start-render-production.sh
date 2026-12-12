@@ -12,6 +12,8 @@ DATABASE_URL_UNPOOLED="$DATABASE_URL" \
   node node_modules/prisma/build/index.js db execute --schema prisma/schema.prisma --file prisma/sql/single-teacher-schema.sql
 DATABASE_URL_UNPOOLED="$DATABASE_URL" \
   node node_modules/prisma/build/index.js db execute --schema prisma/schema.prisma --file prisma/sql/study-activity.sql
+DATABASE_URL_UNPOOLED="$DATABASE_URL" \
+  node node_modules/prisma/build/index.js db execute --schema prisma/schema.prisma --file prisma/sql/reward-revocation.sql
 if [ "${ILMHONA_SINGLE_TEACHER:-}" = "1" ]; then
   node scripts/configure-single-teacher.cjs
 fi

@@ -71,6 +71,11 @@ export async function GET(
     const rewards = await db.$queryRaw<{key:string; points:number}[]>`
       SELECT key,points FROM reward_tasks WHERE key = ANY(${lesson.steps.map(step=>'step:'+step.id)}::text[])`;
     const points = new Map(rewards.map(r=>[r.key,r.points]));
+    const revoked = user ? await db.studentReward.findMany({
+      where: { studentId: user.userId, points: 0, taskKey: { in: lesson.steps.map(step => 'step:' + step.id) } },
+      select: { taskKey: true, revocationReason: true },
+    }) : [];
+    const locks = new Map(revoked.map(r => [r.taskKey, r]));
     let totalLessonsCount = 0;
     let completedLessonsCount = 0;
 
@@ -119,6 +124,8 @@ export async function GET(
       return {
         ...step,
         rewardPoints: step.maxScore > 0 ? points.get('step:'+step.id) ?? 0 : 0,
+        rewardRevoked: locks.has('step:' + step.id),
+        rewardRevocationReason: locks.get('step:' + step.id)?.revocationReason ?? null,
         testCases: JSON.stringify(publicTests),
         stepik: publicStepik(step.id, quizData),
         progressEligible: countsTowardLesson({ ...step, quizData }),
