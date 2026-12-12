@@ -4,6 +4,8 @@ import { db } from '@/lib/db';
 import { groupReport } from '@/lib/group-report';
 import { publishedStepWhere } from '@/lib/published-study';
 import { manageGroup } from './actions';
+import Roster from './roster';
+import styles from './groups.module.css';
 
 const messages: Record<string, string> = {
   ok: 'Изменения сохранены.',
@@ -83,48 +85,44 @@ export default async function Groups({ searchParams }: { searchParams: Promise<{
   ]);
   const result = (await searchParams).result;
   return (
-    <section className="page" style={{ paddingBlock: 32 }}>
-      <h1>Учебные группы</h1>
-      {result && <p role="status">{messages[result]}</p>}
-      <form action={manageGroup} className="rating-filters">
-        <input type="hidden" name="action" value="create" />
-        <label>
-          Название новой группы
-          <input name="name" required maxLength={100} />
-        </label>
-        <button className="btn btn-primary">Создать группу</button>
-      </form>
-      {groups.map((g) => (
-        <details key={g.id}>
-          <summary>
-            {g.name} · {g.students.length} уч.{g.archivedAt && ' · Архив'}
-          </summary>
-          {!g.archivedAt && (
-            <form action={manageGroup} className="rating-filters">
-              <input type="hidden" name="group" value={g.id} />
-              <label>
-                Название
-                <input name="name" defaultValue={g.name} required maxLength={100} />
-              </label>
-              <button className="btn" name="action" value="rename">
-                Переименовать
-              </button>
-              <button className="btn" name="action" value="archive">
-                Архивировать
-              </button>
-            </form>
-          )}
-          <ol>
-            {ranking
-              .filter((r) => r.groupId === g.id)
-              .map((r, i) => (
-                <li key={i} value={r.place}>
-                  {r.name} · {r.points} баллов
-                </li>
-              ))}
-          </ol>
-        </details>
-      ))}
+    <section className={`page ${styles.page}`}>
+      <header className={styles.hero}>
+        <h1>Учебные группы</h1>
+        <p>Найдите ученика и назначьте ему группу. Для массового перевода отметьте несколько учеников.</p>
+      </header>
+      {result && <p className={styles.notice} role={result === 'ok' ? 'status' : 'alert'}>{messages[result]}</p>}
+      <Roster key={JSON.stringify(groups.map(group => group.students.map(student => student.id)))}
+        students={[...unassigned.map(student => ({ ...student, groupId: null })),
+          ...groups.flatMap(group => group.students.map(student => ({ ...student, groupId: group.id })))]
+          .sort((a, b) => a.name.localeCompare(b.name, 'ru'))}
+        groups={groups.map(group => ({ id: group.id, name: group.name, archived: Boolean(group.archivedAt) }))}
+      />
+      <section className={styles.panel} aria-labelledby="group-settings">
+        <header className={styles.sectionHead}><h2 id="group-settings">Мои группы</h2><span className={styles.count}>{groups.filter(group => !group.archivedAt).length} активных</span></header>
+        <form action={manageGroup} className="rating-filters">
+          <input type="hidden" name="action" value="create" />
+          <label>Название новой группы<input name="name" required maxLength={100} /></label>
+          <button className="btn btn-primary">Создать группу</button>
+        </form>
+        <div className={styles.groupList}>
+          {groups.map(group => (
+            <details key={group.id} className={styles.groupCard}>
+              <summary>{group.name} <span>{group.students.length} уч.{group.archivedAt && ' · архив'}</span></summary>
+              {!group.archivedAt && <form action={manageGroup} className="rating-filters">
+                <input type="hidden" name="group" value={group.id} />
+                <label>Название<input name="name" defaultValue={group.name} required maxLength={100} /></label>
+                <button className="btn btn-secondary" name="action" value="rename">Переименовать</button>
+                <button className="btn btn-ghost" name="action" value="archive">Архивировать</button>
+              </form>}
+              <ol className={styles.members}>
+                {ranking.filter(row => row.groupId === group.id).map((row, index) => <li key={index} value={row.place}>{row.name} · {row.points} баллов</li>)}
+              </ol>
+              {!group.students.length && <p className={styles.empty}>Пока нет учеников.</p>}
+            </details>
+          ))}
+        </div>
+      </section>
+      <section className={styles.panel} aria-label="Отчёты и учебные задачи">
       <h2>Статистика групп</h2>
       <a href="/api/teacher/groups/report">Скачать CSV</a>
       {report.map((r) => (
@@ -221,38 +219,7 @@ export default async function Groups({ searchParams }: { searchParams: Promise<{
         </label>
         <button className="btn btn-primary">Назначить</button>
       </form>
-      <h2>Перевод учеников</h2>
-      <form action={manageGroup} className="rating-filters">
-        <input type="hidden" name="action" value="move" />
-        <fieldset>
-          <legend>Ученики</legend>
-          {[...groups, { id: 'none', name: 'Без группы', students: unassigned }]
-            .filter((g) => g.students.length)
-            .map((g) => (
-              <details key={g.id}>
-                <summary>{g.name}</summary>
-                {g.students.map((s) => (
-                  <label key={s.id} style={{ display: 'block' }}>
-                    <input type="checkbox" name="student" value={s.id} /> {s.name}
-                  </label>
-                ))}
-              </details>
-            ))}
-        </fieldset>
-        <label>
-          Куда перевести
-          <select name="group" required>
-            {groups
-              .filter((g) => !g.archivedAt)
-              .map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.name}
-                </option>
-              ))}
-          </select>
-        </label>
-        <button className="btn btn-primary">Перевести</button>
-      </form>
+      </section>
     </section>
   );
 }
