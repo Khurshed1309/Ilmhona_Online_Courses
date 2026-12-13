@@ -4,6 +4,7 @@ import { db } from '@/lib/db';
 import { groupReport } from '@/lib/group-report';
 import { publishedStepWhere } from '@/lib/published-study';
 import { manageGroup } from './actions';
+import styles from './groups.module.css';
 
 const messages: Record<string, string> = {
   ok: 'Изменения сохранены.',
@@ -190,7 +191,7 @@ export default async function Groups({ searchParams }: { searchParams: Promise<{
           </form>
         </details>
       )}
-      <h2>Назначить задачу группе</h2>
+      <h2 id="assign-task" className={styles.actionHeading}>Назначить задачу группе</h2>
       <form action={manageGroup} className="rating-filters">
         <input type="hidden" name="action" value="homework" />
         <label>
@@ -221,8 +222,8 @@ export default async function Groups({ searchParams }: { searchParams: Promise<{
         </label>
         <button className="btn btn-primary">Назначить</button>
       </form>
-      <h2>Перевод учеников</h2>
-      <form action={manageGroup} className="rating-filters">
+      <h2 id="move-students" className={styles.actionHeading}>Перевод учеников</h2>
+      <form action={manageGroup} className={`rating-filters ${styles.moveForm}`}>
         <input type="hidden" name="action" value="move" />
         <fieldset>
           <legend>Ученики</legend>
@@ -232,7 +233,7 @@ export default async function Groups({ searchParams }: { searchParams: Promise<{
               <details key={g.id}>
                 <summary>{g.name}</summary>
                 {g.students.map((s) => (
-                  <label key={s.id} style={{ display: 'block' }}>
+                  <label key={s.id} className={styles.studentChoice}>
                     <input type="checkbox" name="student" value={s.id} /> {s.name}
                   </label>
                 ))}

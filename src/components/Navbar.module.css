@@ -27,3 +27,11 @@
   .account summary { min-width: 44px; min-height: 44px; justify-content: center; }
   .accountPanel a, .accountPanel button { min-height: 44px; }
 }
+
+.teacherActions summary { white-space: nowrap; }
+.teacherActions .accountPanel { width: 220px; }
+@media (max-width: 900px) {
+  .teacherActions, .nav:has(~ .actions .teacherActions) { display: none; }
+  .actions:has(.teacherActions) .mobileIcon,
+  .actions:has(.teacherActions) .mobileNav { display: block; }
+}
