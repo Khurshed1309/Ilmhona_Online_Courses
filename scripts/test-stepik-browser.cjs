@@ -32,3 +32,14 @@ const duplicate = structuredClone(data);
 duplicate.steps.push(duplicate.steps[0]);
 assert.throws(() => build(duplicate));
 console.log('Browser capture identity, sanitization, draft exclusion and grading checks passed.');
+
+assert.throws(() => buildBrowserRevision({...config, captureDigest:"0".repeat(64)}, Buffer.from(JSON.stringify(data))));
+const wrongOutline = structuredClone(data);
+wrongOutline.lessons[0].label = '9.1 Invalid';
+assert.throws(() => build(wrongOutline));
+const second = structuredClone(data);
+second.lessons[0].expected_step_count = 2;
+second.steps.push({ ...second.steps[0], position: 2 });
+second.browser_repair.records.push({ ...second.browser_repair.records[0], position: 2 });
+const separate = build(second);
+assert.equal(new Set(separate.steps.map(s => s.id)).size, 2);

@@ -172,6 +172,6 @@ export async function submitPythonCode(
   return {
     ...totals, status: batch.failure?.status ?? status, executionTimeMs, testResults, passedTests, timings,
     ...(batch.failure?.error ? { error: batch.failure.error } : {}),
-    score: Math.round(passedTests / tests.length * maxScore),
+    score: oopProbe && passedTests !== tests.length ? 0 : Math.round(passedTests / tests.length * maxScore),
   };
 }

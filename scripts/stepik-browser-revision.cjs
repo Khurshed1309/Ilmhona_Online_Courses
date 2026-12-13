@@ -69,7 +69,7 @@ function buildBrowserRevision(config, bytes, review = {}) {
       assert.ok(content.trim(), 'Empty prompt ' + key);
       let missing = [], tests = null, solution = null;
       let grading = 'unavailable';
-      if (record.type === 'material' && record.prompt_verified || edited.reading === true) {
+      if ((record.type === 'material' && record.prompt_verified) || edited.reading === true) {
         kind = 'text'; stepType = 'THEORY';
       } else if (kind.startsWith('choice-') || edited.options) {
         const options = edited.options ?? record.options.map(o => o.text);
@@ -101,7 +101,7 @@ function buildBrowserRevision(config, bytes, review = {}) {
           grading = 'verified';
         } else missing.push('Проверенный эталон и закрытые тесты Ilmhona');
       } else missing.push('Подтверждённый тип задания и содержимое интерактивного поля');
-      const metadata = { sourceId, sourceUrl: url, kind, grading, missing, video: null, ...interaction,
+      const metadata = { sourceId, sourceUrl: url, captureDigest: digest, kind, grading, missing, video: null, ...interaction,
         ...(isSurvey ? { survey: true } : {}),
         ...(grading === 'verified' ? { gradingOrigin: 'ilmhona', privateGrading: true } : {}),
         ...(edited.note || edited.starter ? { materialOrigin: 'ilmhona' } : {}) };

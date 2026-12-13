@@ -89,6 +89,7 @@ jobs:
       - run: node --test scripts/test-product-core.mjs
       - run: node scripts/test-python-advanced.mjs
       - run: node scripts/test-stepik-browser.cjs
+      - run: node scripts/test-oop-probe.mjs
       - run: node scripts/test-stepik-universal.cjs
       - run: node scripts/check-stepik-python-runtime.mjs
       - run: node scripts/test-python-fixtures.mjs

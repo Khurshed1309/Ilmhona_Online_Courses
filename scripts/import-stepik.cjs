@@ -77,6 +77,7 @@ async function importRevision(prisma, config, revision, publishPreview = false, 
           if ('quizData' in values && existing.has(id)) {
             const previous = JSON.parse(existing.get(id).quizData ?? '{}') ?? {};
             const next = JSON.parse(values.quizData ?? '{}') ?? {};
+            if (previous.captureDigest) assert.equal(next.captureDigest, previous.captureDigest, 'Browser capture changed; reconcile source positions before updating learner progress');
             assert.ok(!previous.privateGrading || next.privateGrading, 'Отсутствует закрытый банк для ранее проверяемого шага ' + id);
           }
           if (existing.has(id) && Object.entries(values).some(([key, value]) => existing.get(id)[key] !== value)) {
