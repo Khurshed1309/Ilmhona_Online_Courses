@@ -1,10 +1,5 @@
 import type { Prisma } from '@prisma/client';
-import { db } from '@/lib/db';
 import { activeLessonStep, summarizeTrackedLesson, trackedProgressStepSelect } from '@/lib/lesson-steps';
-
-export async function refreshLessonProgress(studentId: string, lessonId: string) {
-  return db.$transaction(tx => refreshLessonProgressInTransaction(tx, studentId, lessonId));
-}
 
 export async function refreshLessonProgressInTransaction(tx: Prisma.TransactionClient, studentId: string, lessonId: string, resetCompletion = false) {
   await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${JSON.stringify([studentId, 'lesson:' + lessonId])},0))::text`;

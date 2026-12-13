@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { readJson, RequestBodyTooLarge } from '@/lib/request-json';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { refreshLessonProgress } from '@/lib/lesson-progress-store';
+import { refreshLessonProgressInTransaction } from '@/lib/lesson-progress-store';
 import { lockRewardTask, rewardTaskKey, rewardWhere, isRewardRevoked, revocationFeedback } from '@/lib/reward-moderation';
 import { submitCppCode, type TestCase } from '@/lib/cpp-runner';
 import { courseLanguage } from '@/lib/courses';
@@ -202,7 +202,7 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
       const saveStarted = performance.now();
 
       // Serialize awards, progress and teacher moderation for the canonical task.
-      const { submission, savedProgress, locked } = await db.$transaction(async tx => {
+      const { submission, savedProgress, locked, lessonProgressInfo } = await db.$transaction(async tx => {
         await lockRewardTask(tx, user.userId, taskKey);
         const reward = await tx.studentReward.findUnique({ where: rewardWhere(user.userId, taskKey) });
         const locked = isRewardRevoked(reward);
@@ -238,16 +238,15 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
             where, update: data, create: { studentId: user.userId, stepId, ...data },
           });
         }
-        return { submission, savedProgress, locked };
+        const lessonProgressInfo = stepId && targetLessonId
+          ? await refreshLessonProgressInTransaction(tx, user.userId, targetLessonId)
+          : null;
+        return { submission, savedProgress, locked, lessonProgressInfo };
       }, { timeout: 15000 });
 
       const isAccepted = submission.status === 'ACCEPTED';
       const unlockedAchievements: string[] = [];
-      let lessonProgressInfo: Awaited<ReturnType<typeof refreshLessonProgress>> | null = null;
       const userCodeUpdatedAt = savedProgress?.updatedAt.toISOString() ?? null;
-      if (stepId && targetLessonId) {
-        lessonProgressInfo = await refreshLessonProgress(user.userId, targetLessonId);
-      }
 
       // Award Achievements
       if (language === 'cpp' && result.status !== 'COMPILATION_ERROR') {

@@ -5,7 +5,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { correctQuizAnswer, readQuiz, validQuizAnswer, type QuizFeedback } from '@/lib/quizzes';
 import { countsTowardLesson } from '@/lib/lesson-steps';
-import { refreshLessonProgress } from '@/lib/lesson-progress-store';
+import { refreshLessonProgressInTransaction } from '@/lib/lesson-progress-store';
 
 export async function POST(req: Request) {
   try {
@@ -68,12 +68,12 @@ export async function POST(req: Request) {
     }
 
     const stepWhere = { studentId_stepId: { studentId: user.userId, stepId } };
-    const rewardGranted = await db.$transaction(async tx => {
+    const saved = await db.$transaction(async tx => {
       await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${JSON.stringify([user.userId, stepId])},0))::text`;
       const rewardWhere = {studentId_taskKey:{studentId:user.userId,taskKey:'step:'+stepId}};
       const eligible = !['THEORY','VIDEO','SUMMARY'].includes(step.stepType) && step.maxScore>0;
       const priorReward = eligible && await tx.studentReward.findUnique({where:rewardWhere,select:{points:true}});
-      if (priorReward && priorReward.points === 0) return -1;
+      if (priorReward && priorReward.points === 0) return null;
       const priorStep = await tx.stepProgress.findUnique({ where: stepWhere });
       await tx.stepProgress.upsert({
         where: stepWhere,
@@ -92,19 +92,21 @@ export async function POST(req: Request) {
           completedAt: new Date(),
         },
       });
-      if (!eligible || priorReward) return 0;
-      return (await tx.studentReward.findUnique({where:rewardWhere,select:{points:true}}))?.points ?? 0;
+      const lessonProgress = await refreshLessonProgressInTransaction(tx, user.userId, step.lessonId);
+      const rewardGranted = eligible && !priorReward
+        ? (await tx.studentReward.findUnique({ where: rewardWhere, select: { points: true } }))?.points ?? 0
+        : 0;
+      return { lessonProgress, rewardGranted };
     });
 
-    if (rewardGranted === -1) return NextResponse.json({ error: 'Зачёт аннулирован преподавателем. Только преподаватель может восстановить баллы.' }, { status: 403 });
+    if (!saved) return NextResponse.json({ error: 'Зачёт аннулирован преподавателем. Только преподаватель может восстановить баллы.' }, { status: 403 });
 
-    const { percent, completedSteps, totalSteps, isCompleted: isLessonCompleted } =
-      await refreshLessonProgress(user.userId, step.lessonId);
+    const { percent, completedSteps, totalSteps, isCompleted: isLessonCompleted } = saved.lessonProgress;
 
     return NextResponse.json({
       success: true,
       stepCompleted: true,
-      rewardGranted,
+      rewardGranted: saved.rewardGranted,
       score,
       quiz,
       percent,

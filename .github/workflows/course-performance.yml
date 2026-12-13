@@ -78,6 +78,7 @@ jobs:
           curl -fsS "$ILMHONA_TEST_URL/api/course/summary" >/dev/null
           node scripts/check-course-summary.mjs
           node scripts/test-teacher-revocation.mjs
+          node scripts/test-atomic-lesson-progress.mjs
           ILMHONA_TEST_EMAIL=dmitry@cpp-edu.ru ILMHONA_TEST_PASSWORD="$ILMHONA_DEMO_PASSWORD" node scripts/check-course-summary.mjs
           ILMHONA_TEST_EMAIL=elena@cpp-edu.ru ILMHONA_TEST_PASSWORD="$ILMHONA_DEMO_PASSWORD" node scripts/check-course-summary.mjs
           node scripts/benchmark-course-loading.mjs
