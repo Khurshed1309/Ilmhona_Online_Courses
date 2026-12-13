@@ -30,6 +30,15 @@
 
 .teacherActions summary { white-space: nowrap; }
 .teacherActions .accountPanel { width: 220px; }
+.account.teacherMenu::details-content { transition: none; }
+.account.teacherMenu[open] > .accountPanel { animation: none; }
+
+@media (min-width: 901px) {
+  .inner:has(.teacherActions[open]) { align-items: flex-start; }
+  .inner:has(.teacherActions[open]) .nav { align-self: flex-start; min-height: 51px; }
+  .actions:has(.teacherActions[open]) { align-items: flex-start; }
+  .teacherActions .accountPanel { position: static; margin-block-start: 6px; }
+}
 @media (max-width: 900px) {
   .teacherActions, .nav:has(~ .actions .teacherActions) { display: none; }
   .actions:has(.teacherActions) .mobileIcon,

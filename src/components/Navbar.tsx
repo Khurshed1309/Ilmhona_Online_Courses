@@ -97,13 +97,13 @@ export default function Navbar() {
         {user && <nav className={s.nav} aria-label="Основная навигация">{navigation}</nav>}
         <div className={s.actions}>
           {teacher && (
-            <details ref={actionMenu} className={`${s.account} ${s.teacherActions} motion-popover`}>
+            <details ref={actionMenu} className={`${s.account} ${s.teacherActions} ${s.teacherMenu} motion-popover`}>
               <summary>Действия <ChevronDown data-chevron size={15} aria-hidden /></summary>
               <nav className={s.accountPanel} aria-label="Действия преподавателя">{actionLinks}</nav>
             </details>
           )}
           {user ? (
-            <details ref={menu} className={`${s.account} motion-popover`}>
+            <details ref={menu} className={`${s.account} ${teacher ? s.teacherMenu : ''} motion-popover`}>
               <summary aria-label={`Меню аккаунта ${user.name}`}>
                 <span>{user.name}</span><ChevronDown data-chevron className={s.chevron} size={15} aria-hidden />
                 <Menu className={s.mobileIcon} size={20} aria-hidden />
