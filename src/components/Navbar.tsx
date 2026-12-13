@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Menu, Sun, Moon } from 'lucide-react';
 import { useDismissibleDetails } from './useDismissibleDetails';
 import { useTheme } from '@/components/ThemeProvider';
+import { teacherActions } from '@/lib/teacher-actions';
 import s from './Navbar.module.css';
 
 interface User {
@@ -34,12 +35,14 @@ export default function Navbar() {
   const [user, setUser] = useState<User | null>(null);
   const [logoutError, setLogoutError] = useState(false);
   const menu = useDismissibleDetails();
+  const actionMenu = useDismissibleDetails();
   const loggingOut = useRef(false);
   const { theme, toggleTheme } = useTheme();
   const embedded = pathname.startsWith('/student/lesson/') || pathname.startsWith('/design');
 
   useEffect(() => {
     if (menu.current) menu.current.open = false;
+    if (actionMenu.current) actionMenu.current.open = false;
     if (embedded) return;
     const controller = new AbortController();
     fetch('/api/auth/me', { cache: 'no-store', signal: controller.signal })
@@ -78,6 +81,14 @@ export default function Navbar() {
       onClick={() => { if (menu.current) menu.current.open = false; }}>{label}</Link>
   ));
 
+  const actionLinks = teacherActions.map(({ href, label }) => (
+    <Link key={href} href={href} prefetch={false} aria-current={pathname === href ? 'page' : undefined}
+      onClick={() => {
+        if (menu.current) menu.current.open = false;
+        if (actionMenu.current) actionMenu.current.open = false;
+      }}>{label}</Link>
+  ));
+
   return (
     <header className={`${s.header} site-nav`}>
       <a className="skip-link" href="#main-content">К содержимому</a>
@@ -85,15 +96,21 @@ export default function Navbar() {
         <Link href={user ? links[0].href : '/'} prefetch={false} className={s.logo}><IlmhonaLogo /></Link>
         {user && <nav className={s.nav} aria-label="Основная навигация">{navigation}</nav>}
         <div className={s.actions}>
+          {teacher && (
+            <details ref={actionMenu} className={`${s.account} ${s.teacherActions} ${s.solidMenu} motion-popover`}>
+              <summary>Действия <ChevronDown data-chevron size={15} aria-hidden /></summary>
+              <nav className={s.accountPanel} aria-label="Действия преподавателя">{actionLinks}</nav>
+            </details>
+          )}
           {user ? (
-            <details ref={menu} className={`${s.account} motion-popover`}>
+            <details ref={menu} className={`${s.account} ${s.solidMenu} motion-popover`}>
               <summary aria-label={`Меню аккаунта ${user.name}`}>
                 <span>{user.name}</span><ChevronDown data-chevron className={s.chevron} size={15} aria-hidden />
                 <Menu className={s.mobileIcon} size={20} aria-hidden />
               </summary>
               <div className={s.accountPanel}>
                 <div className={s.identity}><strong>{user.name}</strong><small>{teacher ? 'Преподаватель' : 'Студент'}</small></div>
-                <nav className={s.mobileNav} aria-label="Основная навигация">{navigation}</nav>
+                <nav className={s.mobileNav} aria-label="Основная навигация">{navigation}{teacher && actionLinks}</nav>
                 <button type="button" onClick={toggleTheme}><ThemeIcon size={16} aria-hidden /> {themeLabel}</button>
                 <Link href="/account" prefetch={false}>Настройки аккаунта</Link>
                 <Link href="/login" prefetch={false}>Сменить аккаунт</Link>

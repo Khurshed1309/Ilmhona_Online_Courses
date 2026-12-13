@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { ArrowRight, Check, Copy, UsersRound } from 'lucide-react';
 import StudentDetailModal from '@/components/StudentDetailModal';
 import { initials } from '@/lib/format';
+import { teacherActions } from '@/lib/teacher-actions';
 import s from './teacher.module.css';
 
 export default function TeacherDashboardPage() {
@@ -72,6 +73,12 @@ export default function TeacherDashboardPage() {
           </button>
         </div>}
       </div>
+
+      <nav className={s.quickActions} aria-label="Действия преподавателя">
+        {teacherActions.map(({ href, label }) => (
+          <Link key={href} href={href} className="btn btn-secondary">{label} <ArrowRight aria-hidden /></Link>
+        ))}
+      </nav>
 
       {courses.length > 0 && (
         <div className={s.coursePicker}>

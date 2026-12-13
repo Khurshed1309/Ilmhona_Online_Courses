@@ -27,3 +27,20 @@
   .account summary { min-width: 44px; min-height: 44px; justify-content: center; }
   .accountPanel a, .accountPanel button { min-height: 44px; }
 }
+
+.teacherActions summary { white-space: nowrap; }
+.teacherActions .accountPanel { width: 220px; }
+.account.solidMenu::details-content { transition: none; }
+.account.solidMenu[open] > .accountPanel { animation: none; }
+
+@media (min-width: 901px) {
+  .inner:has(.teacherActions[open]) { align-items: flex-start; }
+  .inner:has(.teacherActions[open]) .nav { align-self: flex-start; min-height: 51px; }
+  .actions:has(.teacherActions[open]) { align-items: flex-start; }
+  .teacherActions .accountPanel { position: static; margin-block-start: 6px; }
+}
+@media (max-width: 900px) {
+  .teacherActions, .nav:has(~ .actions .teacherActions) { display: none; }
+  .actions:has(.teacherActions) .mobileIcon,
+  .actions:has(.teacherActions) .mobileNav { display: block; }
+}

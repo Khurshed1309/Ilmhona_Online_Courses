@@ -149,25 +149,25 @@ export default function TeacherStudentsPage() {
         </select></label>
       </div>
 
-      <div className="card table-wrap" role="region" aria-label="Список студентов" tabIndex={0}>
+      <div className={`card table-wrap ${s.roster}`} role="region" aria-label="Список студентов" tabIndex={0}>
         {loading ? (
           <PageSkeleton label="Загрузка списка студентов" variant="table" />
         ) : listError ? <LoadError message={listError} onRetry={() => void fetchStudents()} /> : (
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Студент</th>
-                <th>Прогресс по всем курсам</th>
-                <th style={{ textAlign: 'right' }}>Уроков</th>
-                <th style={{ textAlign: 'right' }}>Принято решений</th>
-                <th scope="col"><span className="sr-only">Действия</span></th>
+          <table className={`table ${s.table}`} role="table">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">Студент</th>
+                <th role="columnheader" scope="col">Прогресс по всем курсам</th>
+                <th role="columnheader" scope="col" className={s.alignEnd}>Уроков</th>
+                <th role="columnheader" scope="col" className={s.alignEnd}>Принято решений</th>
+                <th role="columnheader" scope="col"><span className="sr-only">Действия</span></th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {filtered.length > 0 ? (
                 filtered.map((st) => (
-                  <tr key={st.id}>
-                    <td>
+                  <tr key={st.id} role="row">
+                    <td role="cell">
                       <button className={s.student} onClick={() => setProfileId(st.id)}>
                         <span className="avatar" aria-hidden="true">{initials(st.name)}</span>
                         <span>
@@ -176,19 +176,24 @@ export default function TeacherStudentsPage() {
                         </span>
                       </button>
                     </td>
-                    <td style={{ minWidth: 200 }}>
+                    <td role="cell" className={s.progressCell}>
+                      <span className={s.fieldLabel} aria-hidden="true">Прогресс по всем курсам</span>
                       <div className={s.progress}>
                         <span className="progress progress-thin progress-success"><span style={{ width: `${st.study ? studyPercent(st.study.completedAll, st.study.allSteps) : st.progressPercent}%` }} /></span>
                         <span className="num">{st.progressPercent}%</span>
                       </div>
                       <StudyMetrics study={st.study} />
                     </td>
-                    <td className="num" style={{ textAlign: 'right' }}>{st.completedLessons} / {st.totalLessons ?? 0}</td>
-                    <td style={{ textAlign: 'right' }}>
+                    <td role="cell" className={s.alignEnd}>
+                      <span className={s.fieldLabel} aria-hidden="true">Уроков</span>
+                      <span className="num">{st.completedLessons} / {st.totalLessons ?? 0}</span>
+                    </td>
+                    <td role="cell" className={s.alignEnd}>
+                      <span className={s.fieldLabel} aria-hidden="true">Принято решений</span>
                       <span className="num">{st.acceptedSubmissions}</span>
                       <small className="subtle"> из {st.totalSubmissions}</small>
                     </td>
-                    <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                    <td role="cell" className={s.accountActions}>
                       <button onClick={() => setProfileId(st.id)} className="btn btn-ghost btn-sm">Профиль</button>
                       <button type="button" disabled={accountBusy !== null} onClick={() => updateAccount(st, 'reset-password')} className="icon-btn" aria-label="Сбросить пароль" title="Сбросить пароль"><KeyRound /></button>
                       <button type="button" disabled={accountBusy !== null} onClick={() => updateAccount(st, st.isBlocked ? 'unblock' : 'block')} className={st.isBlocked ? 'icon-btn' : 'icon-btn icon-btn-danger'}
@@ -199,7 +204,7 @@ export default function TeacherStudentsPage() {
                   </tr>
                 ))
               ) : (
-                <tr><td colSpan={5} className="empty">Студенты не найдены.</td></tr>
+                <tr role="row"><td role="cell" colSpan={5} className={`empty ${s.empty}`}>Студенты не найдены.</td></tr>
               )}
             </tbody>
           </table>

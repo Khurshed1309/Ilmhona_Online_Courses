@@ -38,3 +38,10 @@
 .overview > div:nth-child(2) { border-color:var(--mint); }
 .overview > div:nth-child(3) { border-color:var(--yellow); }
 .who small { font-family:var(--font-sans); }
+
+.quickActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}

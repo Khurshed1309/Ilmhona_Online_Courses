@@ -1,0 +1,18 @@
+.actionHeading { scroll-margin-block-start: 70px; }
+
+.moveForm fieldset { min-width: 0; }
+.moveForm label.studentChoice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  min-height: 44px;
+  cursor: pointer;
+}
+.moveForm .studentChoice input[type='checkbox'] {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  padding: 0;
+  margin: 0;
+}
