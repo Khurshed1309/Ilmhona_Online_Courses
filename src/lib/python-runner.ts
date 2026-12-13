@@ -1,3 +1,4 @@
+import { oopProbeCode } from '../../scripts/python-oop-probe.cjs';
 import { functionExerciseCode, starterDataExerciseCode } from '../../scripts/python-function-exercise.cjs';
 import { validateFixtures } from '../../scripts/python-fixtures.cjs';
 import { matchesPythonProperties } from './python-output-properties.cjs';
@@ -11,9 +12,10 @@ const MAX_GRADE_BUDGET_MS = 60_000;
 const GRADE_BUDGET_PER_TEST_MS = 1_200;
 type PythonRunResult = RunResult & { output: string; stderr: string; startupTimeMs?: number };
 
-type ExerciseInput = Pick<TestCase, 'functionName' | 'exerciseVariables' | 'resultFile' | 'outputProperty' | 'sampleAssignments' | 'seededSampling'>;
+type ExerciseInput = Pick<TestCase, 'oopProbe' | 'functionName' | 'exerciseVariables' | 'resultFile' | 'outputProperty' | 'sampleAssignments' | 'seededSampling'>;
 
 function scriptForExercise(code: string, exercise: ExerciseInput) {
+  if (exercise.oopProbe) return oopProbeCode(code);
   if (exercise.functionName) return functionExerciseCode(code, exercise.functionName, exercise.resultFile, exercise.outputProperty === 'secret-friend');
   if (exercise.exerciseVariables) return starterDataExerciseCode(code, exercise.exerciseVariables, exercise.sampleAssignments);
   if (exercise.seededSampling) {
@@ -112,9 +114,9 @@ export async function submitPythonCode(
   if (!tests.length || tests.length > 128) {
     return { ...totals, status: 'RUNTIME_ERROR', executionTimeMs: 0, error: 'Неверное количество тестов Python.' };
   }
-  const { functionName, exerciseVariables, resultFile, outputProperty, sampleAssignments, seededSampling } = tests[0];
+  const { oopProbe, functionName, exerciseVariables, resultFile, outputProperty, sampleAssignments, seededSampling } = tests[0];
   const variableNames = JSON.stringify(exerciseVariables);
-  if (!tests.every(test => test.functionName === functionName && test.resultFile === resultFile && test.outputProperty === outputProperty && test.sampleAssignments === sampleAssignments && test.seededSampling === seededSampling && JSON.stringify(test.exerciseVariables) === variableNames)) {
+  if (!tests.every(test => test.oopProbe === oopProbe && test.functionName === functionName && test.resultFile === resultFile && test.outputProperty === outputProperty && test.sampleAssignments === sampleAssignments && test.seededSampling === seededSampling && JSON.stringify(test.exerciseVariables) === variableNames)) {
     return { ...totals, status: 'RUNTIME_ERROR', executionTimeMs: 0, error: 'Несогласованное имя функции в проверочных данных.' };
   }
   const fixtures = tests.some(test => test.fixtures !== undefined) ? tests.map(test => test.fixtures ?? []) : undefined;
@@ -134,7 +136,7 @@ export async function submitPythonCode(
   const gradingMs = Math.min(MAX_GRADE_BUDGET_MS, Math.max(MIN_GRADE_BUDGET_MS, tests.length * GRADE_BUDGET_PER_TEST_MS));
   const remaining = Math.max(1, STARTUP_LIMIT_MS + gradingMs - rulesMs);
   const batch = await runIsolatedBatch('python', {
-    ...options, code: scriptForExercise(code,{functionName,exerciseVariables,resultFile,outputProperty,sampleAssignments,seededSampling}), inputs: tests.map(test => test.input), fixtures, grading: true,
+    ...options, code: scriptForExercise(code,{oopProbe,functionName,exerciseVariables,resultFile,outputProperty,sampleAssignments,seededSampling}), inputs: tests.map(test => test.input), fixtures, grading: true,
     startupMs: Math.min(STARTUP_LIMIT_MS, remaining), deadlineMs: remaining,
     gradingMs, perTestMs: timeLimitMs,
   });
