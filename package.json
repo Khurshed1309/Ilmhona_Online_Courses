@@ -42,7 +42,8 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sanitize-html": "^2.18.2",
-    "tailwind-merge": "^2.5.4"
+    "tailwind-merge": "^2.5.4",
+    "tar": "7.5.23"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
