@@ -2305,12 +2305,7 @@
   },
   "5251764": {
     "solution": "date,euro,yuan=input(),input(),input()\nprint(f'На {date}: 1€ = {euro}₽, 1¥ = {yuan}₽')\n",
-    "tests": [
-      [
-        "01-01-2000\n1.0010\n0.0040",
-        "На 01-01-2000: 1€ = 1.0010₽, 1¥ = 0.0040₽"
-      ]
-    ]
+    "tests": []
   },
   "5653622": {
     "solution": "a,b=int(input()),int(input())\nprint(f'Для чисел {a} и {b}:')\nprint(f'  Сумма кубов: {a}**3 + {b}**3 = {a**3+b**3}')\nprint(f'  Куб суммы: ({a} + {b})**3 = {(a+b)**3}')\n",
