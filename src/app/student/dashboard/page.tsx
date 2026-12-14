@@ -4,14 +4,16 @@ import { lessonHref } from '@/lib/lesson-address.cjs';
 import LearningRing from '@/components/LearningRing';
 import Image from 'next/image';
 import { type StudyCounts } from '@/lib/study-metrics';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/manrope';
 
 import PageSkeleton from '@/components/PageSkeleton';
 import LoadError from '@/components/LoadError';
 import StudyActivity, { type Activity } from '@/components/StudyActivity';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Award, BookOpen, Braces, Check, ClipboardList, Code2, Flag, Terminal, Trophy } from 'lucide-react';
-import { CPP_COURSE, courseHref, lastLessonKey } from '@/lib/courses';
+import { ArrowRight, Award, BookOpen, Braces, Check, ClipboardList, Code2, Flag, Trophy } from 'lucide-react';
+import { ADVANCED_PYTHON_COURSE, CPP_COURSE, OOP_PYTHON_COURSE, PRACTICE_PYTHON_COURSE, PYTHON_COURSE, courseHref, lastLessonKey } from '@/lib/courses';
 import { authHref } from '@/lib/auth-return';
 import { plural } from '@/lib/format';
 import s from './dashboard.module.css';
@@ -50,6 +52,13 @@ interface Assignment {
   statusLabel: string;
   deadline: string | null;
 }
+
+const courseArt: Readonly<Partial<Record<string, { file: string; width: number; height: number; order: number }>>> = {
+  [ADVANCED_PYTHON_COURSE]: { file: 'python-level-1.svg', width: 145, height: 78, order: 0 },
+  [OOP_PYTHON_COURSE]: { file: 'python-oop.svg', width: 148, height: 81, order: 1 },
+  [PRACTICE_PYTHON_COURSE]: { file: 'python-level-0.svg', width: 145, height: 81, order: 2 },
+  [PYTHON_COURSE]: { file: 'python-level-0.svg', width: 145, height: 81, order: 2 },
+};
 
 export default function StudentDashboard() {
   const [courses, setCourses] = useState<CourseSummary[] | null>(null);
@@ -151,6 +160,7 @@ export default function StudentDashboard() {
     ?? courses?.find((course) => course.nextLesson);
   const lesson = active?.nextLesson;
   const remaining = lesson ? Math.max(0, lesson.totalSteps - lesson.completedSteps) : 0;
+  const catalog = [...(courses ?? [])].sort((a, b) => (courseArt[a.slug]?.order ?? 3) - (courseArt[b.slug]?.order ?? 3));
 
   const completed = courses?.reduce((sum, course) => sum + course.completedLessons, 0) ?? 0;
   const exercises = courses?.reduce((sum, course) => sum + course.study.completedExercises, 0) ?? 0;
@@ -165,7 +175,7 @@ export default function StudentDashboard() {
   ];
 
   return (
-    <div className={`page ${s.dashboard}`}>
+    <div className={s.dashboard}>
       {failed && <LoadError message="Не удалось загрузить курсы." onRetry={() => setAttempt(value => value + 1)} />}
       {!failed && !courses && <PageSkeleton label="Загрузка курсов" />}
       {!failed && courses && <>
@@ -184,8 +194,7 @@ export default function StudentDashboard() {
         </section>}
         <section className={s.resume} aria-label={guest ? 'Гостевой просмотр' : 'Продолжение обучения'}>
           <div className={s.intro}>
-            <span className={s.kicker}><Terminal size={17} aria-hidden /> {guest ? 'Гостевой просмотр' : 'Личный кабинет'}</span>
-            <h1>{guest ? 'Учитесь в Ilmhona' : name ? `Привет, ${name}!` : 'Привет!'}</h1>
+            <h1>{guest ? 'Учитесь в Ilmhona' : name ? <>Привет, <span>{name}!</span></> : 'Привет!'}</h1>
             {guest ? <>
               <p className={s.guestIntro}>Материалы курса открыты. Войдите, чтобы проверять решения и сохранять прогресс.</p>
               <div className={s.guestActions}>
@@ -193,45 +202,58 @@ export default function StudentDashboard() {
                 <Link href={authHref('register', '/student/dashboard')} className={s.guestRegister}>Создать аккаунт</Link>
               </div>
             </> : active && lesson ? <>
-              <div className={s.next}><span>{active.slug === CPP_COURSE ? 'C++' : 'Python'} · Следующий урок</span>
+              <div className={s.next}><span>{active.title} · Следующий урок</span>
                 <strong>{lesson.title}</strong>
                 <small>{remaining} {plural(remaining, 'шаг', 'шага', 'шагов')} до завершения урока</small>
               </div>
-              <Link href={lessonHref(lesson.id)} className="btn btn-primary">Продолжить обучение <ArrowRight size={19} aria-hidden /></Link>
+              <Link href={lessonHref(lesson.id)} className={s.resumeButton}>Продолжить обучение <ArrowRight aria-hidden /></Link>
             </> : <p>{courses.length ? 'Все доступные уроки пройдены.' : 'Курсы пока не опубликованы.'}</p>}
           </div>
-          <Image className={s.heroArt} src="/ilmhona-learning.webp" alt="" width={900} height={600} unoptimized priority />
+          <div className={s.heroArt} aria-hidden>
+            <Image src="/dashboard/hero-laptop.svg" alt="" width={454} height={190} priority />
+            <svg className={s.heroMarks} viewBox="0 0 38 48" fill="none" aria-hidden="true">
+              <path d="m25 5 10 13M9 22l16 8M5 45l17-3" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" />
+            </svg>
+          </div>
         </section>
         <div className={s.board} data-guest={guest || undefined}>
-          <div className={s.flow}>
+          <div className={s.courses}>
             {!!courses.length && <section aria-labelledby="my-courses">
               <h2 id="my-courses">{guest ? 'Доступные курсы' : 'Мои курсы'}</h2>
-              <div className={s.catalog}>{courses.map((course) => (
-                <Link key={course.slug} href={courseHref(course.slug)} className={s.course} data-language={course.slug === CPP_COURSE ? 'cpp' : 'python'}>
-                  <div className={s.cardTop}>
-                    <span className={s.courseIcon}>{course.slug === CPP_COURSE ? <Braces aria-hidden /> : <Code2 aria-hidden />}</span>
-                    {!guest && <LearningRing done={course.study.completedAll} total={course.study.allSteps} label="Шаги курса" />}
-                  </div>
-                  <strong>{course.title}</strong>
-                  <span className={s.cardBottom}><span>{guest
-                    ? `${course.catalogLessonCount} ${plural(course.catalogLessonCount, 'урок', 'урока', 'уроков')} · Посмотреть уроки`
-                    : `${course.completedLessons} из ${course.totalLessons} уроков`}</span><ArrowRight size={19} aria-hidden /></span>
-                </Link>
-              ))}</div>
+              <div className={s.catalog}>{catalog.map(course => {
+                const art = courseArt[course.slug];
+                return (
+                  <Link key={course.slug} href={courseHref(course.slug)} className={s.course}>
+                    {art && <Image className={s.courseArt} src={`/dashboard/${art.file}`} alt="" width={art.width} height={art.height} />}
+                    <div className={s.cardTop}>
+                      <span className={s.courseIcon}>{course.slug === CPP_COURSE ? <Braces aria-hidden /> : <Code2 aria-hidden />}</span>
+                      {!guest && <LearningRing done={course.study.completedAll} total={course.study.allSteps} label="Шаги курса" />}
+                    </div>
+                    <strong className={s.courseTitle}>{course.title}</strong>
+                    <span className={s.courseCount}>{guest
+                      ? `${course.catalogLessonCount} ${plural(course.catalogLessonCount, 'урок', 'урока', 'уроков')}`
+                      : `${course.completedLessons} из ${course.totalLessons} уроков`}</span>
+                    <span className={s.courseArrow}><ArrowRight aria-hidden /></span>
+                  </Link>
+                );
+              })}</div>
             </section>}
             {!courses.length && guest && <p>Курсы пока не опубликованы.</p>}
-            {!guest && <section className={s.panel} aria-labelledby="student-assignments">
+          </div>
+          {student && <div className={s.activity}>
+            {activity ? <StudyActivity activity={activity} variant="dashboard" /> : activityUnavailable ?
+              <section className={s.panel}><LoadError message="Не удалось загрузить активность." onRetry={() => setAttempt(value => value + 1)} /></section> :
+              <p role="status" className="muted">Загрузка активности…</p>}
+          </div>}
+          {!guest && <>
+            <section className={`${s.panel} ${s.assignments}`} aria-labelledby="student-assignments">
               <header><ClipboardList aria-hidden /><h2 id="student-assignments">Задания от преподавателя</h2></header>
               {pending.length ? <ul className={s.list}>{pending.slice(0, 3).map(item => <li key={item.id}>
                 <strong>{item.title}</strong><span>{item.statusLabel}{item.deadline ? ' · до ' + new Date(item.deadline).toLocaleDateString('ru-RU') : ''}</span>
               </li>)}</ul> : <p>{assignments ? 'Нет заданий, ожидающих выполнения.' : 'Список заданий доступен на отдельной странице.'}</p>}
               <Link href="/student/assignments" className={s.panelLink}>Открыть задания <ArrowRight size={16} aria-hidden /></Link>
-            </section>}
-          </div>
-          {!guest && <aside className={s.flow} aria-label="Мой прогресс">
-            {student && (activity ? <StudyActivity activity={activity} /> : activityUnavailable ?
-              <section className={s.panel}><LoadError message="Не удалось загрузить активность." onRetry={() => setAttempt(value => value + 1)} /></section> :
-              <p role="status" className="muted">Загрузка активности…</p>)}
+            </section>
+            <aside className={s.details} aria-label="Мой прогресс">
             <section className={`${s.panel} ${s.stats}`} aria-labelledby="study-numbers">
               <header><BookOpen aria-hidden /><h2 id="study-numbers">Мой прогресс</h2></header>
               <dl><div><dt>Уроков</dt><dd>{completed}</dd></div><div><dt>Заданий</dt><dd>{exercises}</dd></div><div><dt>Разделов</dt><dd>{finishedModules}</dd></div></dl>
@@ -261,7 +283,8 @@ export default function StudentDashboard() {
                 <span>{item.course === CPP_COURSE ? 'C++' : 'Python'}</span>
               </li>)}</ul> : <p>Здесь появятся завершённые уроки.</p>}
             </section>
-          </aside>}
+            </aside>
+          </>}
         </div>
       </>}
     </div>
