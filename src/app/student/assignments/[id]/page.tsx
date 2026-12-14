@@ -42,12 +42,12 @@ export default function AssignmentDetailPage() {
     return () => controller.abort();
   }, [id, retry]);
   if (loading) return <PageSkeleton label="Загрузка задания" variant="lesson" />;
-  if (login) return <main className="page page-narrow card card-pad">
+  if (login) return <div className="page page-narrow card card-pad">
     <h1 className="h2">Войдите, чтобы решить задание</h1>
     <Link className="btn btn-primary" href={authHref('login','/student/assignments/' + encodeURIComponent(id))}>Войти</Link>
-  </main>;
-  if (error || !task) return <main className="page page-narrow"><LoadError message={error || 'Задание недоступно'} onRetry={() => setRetry(x => x + 1)} /></main>;
-  return <main className="page page-wide">
+  </div>;
+  if (error || !task) return <div className="page page-narrow"><LoadError message={error || 'Задание недоступно'} onRetry={() => setRetry(x => x + 1)} /></div>;
+  return <div className="page page-wide">
     <Link href="/student/assignments" className="breadcrumb">Все задания</Link>
     <div className="page-head"><div><h1 className="h1">{task.title}</h1>
       <p>{task.statusLabel} · {task.language === 'python' ? 'Python' : 'C++'}</p></div></div>
@@ -64,5 +64,5 @@ export default function AssignmentDetailPage() {
         canSubmit={!task.isAutoChecked || task.hasTests} inlineIO
         returnTo={'/student/assignments/' + encodeURIComponent(task.id)} />
     </section>
-  </main>;
+  </div>;
 }

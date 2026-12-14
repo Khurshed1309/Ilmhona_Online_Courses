@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { courseHref, OOP_PYTHON_COURSE } from '@/lib/courses';
 
 export default function OopMaterials() {
-  return <main className="page page-narrow">
+  return <div className="page page-narrow"><article className="card card-pad">
     <Link href={courseHref(OOP_PYTHON_COURSE)} className="card-link">К курсу Python OOP</Link>
     <h1 className="h1">Об учебных материалах Python OOP</h1>
     <div className="md-content">
@@ -16,5 +16,5 @@ export default function OopMaterials() {
         <li><a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ru">Текст лицензии CC BY-SA 4.0</a></li>
       </ul>
     </div>
-  </main>;
+  </article></div>;
 }

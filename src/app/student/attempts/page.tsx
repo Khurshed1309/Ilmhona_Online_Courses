@@ -52,10 +52,10 @@ export default async function Attempts({
   const href = (n: number) => '?' + new URLSearchParams({ page: String(n), filter: filter || '' });
   return (
     <div className="page page-narrow">
-      <h1>Мои попытки</h1>
+      <h1 className="h1">Мои попытки</h1>
       {!filter && page === 1 && review && (
         <aside className="card card-pad">
-          <h2>Вернуться к задаче</h2>
+          <h2 className="h2">Вернуться к задаче</h2>
           <p>В последних отправках этой задачи осталась ошибка.</p>
           <Link className="card-link" href={lessonStepHref(review.lessonId, review.id)}>
             {review.title}
@@ -74,24 +74,24 @@ export default async function Attempts({
             ))}
           </select>
         </label>
-        <button className="btn">Показать</button>
+        <button className="btn btn-primary">Показать</button>
       </form>
       {rows.length ? (
         rows.slice(0, 25).map((row) => (
-          <details className="card card-pad" key={row.id}>
+          <details className="card card-pad attempt-card" key={row.id}>
             <summary>
               {row.step?.title ?? row.assignment?.title} · {statuses[row.status] ?? row.status}
             </summary>
             <p>
               {row.createdAt.toLocaleString('ru-RU', { timeZone: 'Asia/Dushanbe' })} · оценка {row.score}
             </p>
-            <pre style={{ overflowX: 'auto' }}>
+            <pre className="attempt-code">
               <code>{row.code}</code>
             </pre>
           </details>
         ))
       ) : (
-        <p>Отправок с таким результатом пока нет.</p>
+        <p className="empty">Отправок с таким результатом пока нет.</p>
       )}
       <nav aria-label="Страницы истории">
         {page > 1 && <Link href={href(page - 1)}>Назад </Link>}

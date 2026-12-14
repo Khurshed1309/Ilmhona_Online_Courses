@@ -1,11 +1,9 @@
 'use client';
 
 import { lessonHref } from '@/lib/lesson-address.cjs';
-import LearningRing from '@/components/LearningRing';
+import LearningProgress from '@/components/LearningProgress';
 import Image from 'next/image';
 import { type StudyCounts } from '@/lib/study-metrics';
-import '@fontsource-variable/inter';
-import '@fontsource-variable/manrope';
 
 import PageSkeleton from '@/components/PageSkeleton';
 import LoadError from '@/components/LoadError';
@@ -227,12 +225,12 @@ export default function StudentDashboard() {
                     {art && <Image className={s.courseArt} src={`/dashboard/${art.file}`} alt="" width={art.width} height={art.height} />}
                     <div className={s.cardTop}>
                       <span className={s.courseIcon}>{course.slug === CPP_COURSE ? <Braces aria-hidden /> : <Code2 aria-hidden />}</span>
-                      {!guest && <LearningRing done={course.study.completedAll} total={course.study.allSteps} label="Шаги курса" />}
                     </div>
                     <strong className={s.courseTitle}>{course.title}</strong>
                     <span className={s.courseCount}>{guest
                       ? `${course.catalogLessonCount} ${plural(course.catalogLessonCount, 'урок', 'урока', 'уроков')}`
                       : `${course.completedLessons} из ${course.totalLessons} уроков`}</span>
+                    {!guest && <span className={s.courseProgress}><LearningProgress done={course.study.completedAll} total={course.study.allSteps} label="Шаги курса" /></span>}
                     <span className={s.courseArrow}><ArrowRight aria-hidden /></span>
                   </Link>
                 );

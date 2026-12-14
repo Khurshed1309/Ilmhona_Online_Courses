@@ -85,8 +85,8 @@ export default async function Groups({ searchParams }: { searchParams: Promise<{
   const result = (await searchParams).result;
   return (
     <section className="page" style={{ paddingBlock: 32 }}>
-      <h1>Учебные группы</h1>
-      {result && <p role="status">{messages[result]}</p>}
+      <h1 className="h1">Учебные группы</h1>
+      {result && <p className="alert alert-success" role="status">{messages[result]}</p>}
       <form action={manageGroup} className="rating-filters">
         <input type="hidden" name="action" value="create" />
         <label>
@@ -126,15 +126,17 @@ export default async function Groups({ searchParams }: { searchParams: Promise<{
           </ol>
         </details>
       ))}
-      <h2>Статистика групп</h2>
-      <a href="/api/teacher/groups/report">Скачать CSV</a>
-      {report.map((r) => (
-        <p key={r.id}>
-          <strong>{r.name}</strong> · учатся {r.students} · активны за 1 / 7 / 30 дней: {r.activeDay} /{' '}
-          {r.activeWeek} / {r.activeMonth} · средний баланс {r.avgPoints} · принято {r.accepted} из{' '}
-          {r.attempts} отправок.
-        </p>
-      ))}
+      <section className="card card-pad">
+        <h2 className="h2">Статистика групп</h2>
+        <a className="card-link" href="/api/teacher/groups/report">Скачать CSV</a>
+        {report.map((r) => (
+          <p key={r.id}>
+            <strong>{r.name}</strong> · учатся {r.students} · активны за 1 / 7 / 30 дней: {r.activeDay} /{' '}
+            {r.activeWeek} / {r.activeMonth} · средний баланс {r.avgPoints} · принято {r.accepted} из{' '}
+            {r.attempts} отправок.
+          </p>
+        ))}
+      </section>
       <details>
         <summary>Задачи с наименьшей долей принятых решений</summary>
         {difficult.length ? (
@@ -191,69 +193,73 @@ export default async function Groups({ searchParams }: { searchParams: Promise<{
           </form>
         </details>
       )}
-      <h2 id="assign-task" className={styles.actionHeading}>Назначить задачу группе</h2>
-      <form action={manageGroup} className="rating-filters">
-        <input type="hidden" name="action" value="homework" />
-        <label>
-          Учебная группа
-          <select name="group" required>
-            {groups
-              .filter((g) => !g.archivedAt)
-              .map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.name}
-                </option>
-              ))}
-          </select>
-        </label>
-        <label>
-          Задача
-          <select name="step" required>
-            {tasks.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.title}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Сдать до (Душанбе)
-          <input name="deadline" type="date" />
-        </label>
-        <button className="btn btn-primary">Назначить</button>
-      </form>
-      <h2 id="move-students" className={styles.actionHeading}>Перевод учеников</h2>
-      <form action={manageGroup} className={`rating-filters ${styles.moveForm}`}>
-        <input type="hidden" name="action" value="move" />
-        <fieldset>
-          <legend>Ученики</legend>
-          {[...groups, { id: 'none', name: 'Без группы', students: unassigned }]
-            .filter((g) => g.students.length)
-            .map((g) => (
-              <details key={g.id}>
-                <summary>{g.name}</summary>
-                {g.students.map((s) => (
-                  <label key={s.id} className={styles.studentChoice}>
-                    <input type="checkbox" name="student" value={s.id} /> {s.name}
-                  </label>
+      <section className="card card-pad form-card">
+        <h2 id="assign-task" className={`h2 ${styles.actionHeading}`}>Назначить задачу группе</h2>
+        <form action={manageGroup} className="rating-filters">
+          <input type="hidden" name="action" value="homework" />
+          <label>
+            Учебная группа
+            <select name="group" required>
+              {groups
+                .filter((g) => !g.archivedAt)
+                .map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name}
+                  </option>
                 ))}
-              </details>
-            ))}
-        </fieldset>
-        <label>
-          Куда перевести
-          <select name="group" required>
-            {groups
-              .filter((g) => !g.archivedAt)
-              .map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.name}
+            </select>
+          </label>
+          <label>
+            Задача
+            <select name="step" required>
+              {tasks.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.title}
                 </option>
               ))}
-          </select>
-        </label>
-        <button className="btn btn-primary">Перевести</button>
-      </form>
+            </select>
+          </label>
+          <label>
+            Сдать до (Душанбе)
+            <input name="deadline" type="date" />
+          </label>
+          <button className="btn btn-secondary">Назначить</button>
+        </form>
+      </section>
+      <section className="card card-pad form-card">
+        <h2 id="move-students" className={`h2 ${styles.actionHeading}`}>Перевод учеников</h2>
+        <form action={manageGroup} className={`rating-filters ${styles.moveForm}`}>
+          <input type="hidden" name="action" value="move" />
+          <fieldset>
+            <legend>Ученики</legend>
+            {[...groups, { id: 'none', name: 'Без группы', students: unassigned }]
+              .filter((g) => g.students.length)
+              .map((g) => (
+                <details key={g.id}>
+                  <summary>{g.name}</summary>
+                  {g.students.map((s) => (
+                    <label key={s.id} className={styles.studentChoice}>
+                      <input type="checkbox" name="student" value={s.id} /> {s.name}
+                    </label>
+                  ))}
+                </details>
+              ))}
+          </fieldset>
+          <label>
+            Куда перевести
+            <select name="group" required>
+              {groups
+                .filter((g) => !g.archivedAt)
+                .map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <button className="btn btn-secondary">Перевести</button>
+        </form>
+      </section>
     </section>
   );
 }

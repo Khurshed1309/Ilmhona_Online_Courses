@@ -563,7 +563,6 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
         <section id="lesson-content" tabIndex={-1} className={s.lessonPane} aria-label="Учебная область" aria-busy={changingLesson}>
           <div ref={lessonBody} className={s.lessonBody} inert={changingLesson} data-split={splitWorkspace || undefined} data-practice={code || undefined}>
           <div className={s.banner}>
-            <div className={s.bannerArt} aria-hidden="true"><i /><i /><i /></div>
             <span>{stepikLabels[step.stepType] ?? (code ? 'Задача' : quiz ? 'Тест' : 'Теория')} · шаг {index + 1} из {lesson.steps.length}</span>
             {Boolean(step.rewardPoints) && !step.rewardRevoked && <span>{step.rewardPoints} рейтинговых баллов за первое решение</span>}
             <h1>{imported || quiz ? lesson.title : cleanTitle(step.title)}</h1>

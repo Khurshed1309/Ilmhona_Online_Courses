@@ -2,7 +2,7 @@
 
 import { lessonHref } from '@/lib/lesson-address.cjs';
 import StudyMetrics from '@/components/StudyMetrics';
-import LearningRing from '@/components/LearningRing';
+import LearningProgress from '@/components/LearningProgress';
 import { type StudyCounts } from '@/lib/study-metrics';
 
 import { useState, useEffect, Suspense } from 'react';
@@ -124,7 +124,7 @@ function CourseTree() {
               <StudyMetrics study={course.study} />
 
             </div>
-            <LearningRing done={course.study.completedAll} total={course.study.allSteps} label="Общий прогресс курса" />
+            <LearningProgress done={course.study.completedAll} total={course.study.allSteps} label="Общий прогресс курса" />
           </div>
           <div className={s.tools}>
             <h2>Разделы курса</h2>

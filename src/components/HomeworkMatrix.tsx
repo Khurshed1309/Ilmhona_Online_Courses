@@ -85,7 +85,7 @@ export default function HomeworkMatrix({ lessons = [], assignments, matrix }: Ho
 
     if (cell?.status === 'UNAVAILABLE') {
       const description = 'Нет доступных для зачёта шагов';
-      return <button type="button" onClick={open} className={`${s.cell} ${s.cellEmpty}`} title={description} aria-label={description}>Без зачёта</button>;
+      return <button type="button" onClick={open} className={`${s.cell} ${s.cellEmpty}`} title={description} aria-label={`Без зачёта. ${description}`}>Без зачёта</button>;
     }
     if (!cell || (!lessonCompleted && cell.completedSteps === 0)) {
       return <button type="button" onClick={open} className={`${s.cell} ${s.cellEmpty}`} title="Не начат" aria-label="Не начат">—</button>;
@@ -107,7 +107,7 @@ export default function HomeworkMatrix({ lessons = [], assignments, matrix }: Ho
         onClick={open}
         className={`${s.cell} ${allCurrentStepsDone ? s.cellDone : s.cellProgress}`}
         title={description}
-        aria-label={description}
+        aria-label={`${completedSteps}/${totalSteps}. ${description}`}
       >
         {(allCurrentStepsDone || previousCompletion) && <Check aria-hidden="true" size={14} strokeWidth={3} />}
         {completedSteps}/{totalSteps}

@@ -2,7 +2,6 @@
 
 import IlmhonaLogo from '@/components/IlmhonaLogo';
 import { useState } from 'react';
-import confetti from 'canvas-confetti';
 import { ArrowRight, Check, Flame, Lock, Play, Sparkles, Swords, Trophy, Zap } from 'lucide-react';
 import {
   bugCode, bugOutput, completedLessons, currentLesson, currentStep, deadlines,
@@ -32,7 +31,6 @@ export default function PathView() {
     setAnswer(i);
     if (i === quiz.correct) {
       setXp((v) => v + 20);
-      confetti({ particleCount: 90, spread: 70, origin: { y: 0.7 }, colors: ['#00a8e8', '#ffc93c', '#2ec4b6', '#7c5cff'] });
     }
   };
 
@@ -172,7 +170,7 @@ export default function PathView() {
 
       {/* ─── Урок ─── */}
       <section id="lesson" className={s.wrap}>
-        <div className={s.track}>
+        <div className={s.track} tabIndex={0}>
           {steps.map((st, i) => (
             <span
               key={i}

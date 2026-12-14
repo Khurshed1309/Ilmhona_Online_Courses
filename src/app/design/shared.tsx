@@ -10,7 +10,7 @@ type Styles = Record<string, string>;
 
 export function Code({ code, s, numbered }: { code: string; s: Styles; numbered?: boolean }) {
   return (
-    <pre className={s.code}>
+    <pre className={s.code} tabIndex={0}>
       {code.split('\n').map((line, i) => (
         <div key={i} className={s.codeLine}>
           {numbered && <span className={s.ln}>{i + 1}</span>}
