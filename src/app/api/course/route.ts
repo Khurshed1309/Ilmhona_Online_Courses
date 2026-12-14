@@ -1,4 +1,4 @@
-import { listedCourseWhere, publishedCourseWhere } from '@/lib/published-study';
+import { listedCourseWhere, publishedCourseWhere, studyCourseViewerScope } from '@/lib/published-study';
 import { combineStudyCounts } from '@/lib/study-metrics';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
@@ -7,19 +7,22 @@ import { activeLessonStep, summarizeTrackedLesson, trackedProgressStepSelect } f
 
 import { PRACTICE_PYTHON_COURSE } from '@/lib/courses';
 
+const headers = { 'Cache-Control': 'private, no-store' };
+
 export async function GET(req: Request) {
   try {
     const user = await getCurrentUser();
+    const scope = studyCourseViewerScope(Boolean(user));
 
     const requested = new URL(req.url).searchParams.get('course') || PRACTICE_PYTHON_COURSE;
     const [courses, course] = await Promise.all([
       db.course.findMany({
-      where: listedCourseWhere,
+      where: { ...listedCourseWhere, ...scope },
       select: { slug: true, title: true, description: true, modules: { select: { _count: { select: { lessons: { where: { orderIndex: { gte: 0 } } } } } } } },
       orderBy: { title: 'asc' },
       }),
       db.course.findFirst({
-      where: { slug: requested, ...publishedCourseWhere },
+      where: { slug: requested, ...publishedCourseWhere, ...scope },
       include: {
         modules: {
           orderBy: { orderIndex: 'asc' },
@@ -48,7 +51,7 @@ export async function GET(req: Request) {
     ]);
 
     if (!course) {
-      return NextResponse.json({ error: 'Курс не найден', courses }, { status: 404 });
+      return NextResponse.json({ error: 'Курс не найден', courses }, { status: 404, headers });
     }
 
     // Format response with lesson completion info
@@ -103,11 +106,11 @@ export async function GET(req: Request) {
         completedLessons,
         modules: formattedModules,
       },
-    });
+    }, { headers });
   } catch {
     return NextResponse.json(
       { error: 'Не удалось загрузить курс.' },
-      { status: 500 }
+      { status: 500, headers }
     );
   }
 }

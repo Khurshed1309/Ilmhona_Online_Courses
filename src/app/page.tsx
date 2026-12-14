@@ -4,7 +4,7 @@ import IlmhonaLogo from '@/components/IlmhonaLogo';
 import { courseHref } from '@/lib/courses';
 import { db } from '@/lib/db';
 import { plural } from '@/lib/format';
-import { listedCourseWhere } from '@/lib/published-study';
+import { listedCourseWhere, studyCourseViewerScope } from '@/lib/published-study';
 import s from './home.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -19,7 +19,7 @@ const faq = [
 
 export default async function HomePage() {
   const catalog = await db.course.findMany({
-    where: listedCourseWhere,
+    where: { ...listedCourseWhere, ...studyCourseViewerScope(false) },
     select: { slug: true, title: true, description: true, modules: { select: { _count: { select: { lessons: { where: { orderIndex: { gte: 0 } } } } } } } },
     orderBy: { title: 'asc' },
   }).catch(() => null);

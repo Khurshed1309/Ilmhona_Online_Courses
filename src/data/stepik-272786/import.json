@@ -3,8 +3,8 @@
   "slug": "stepik-python-272786",
   "title": "Python OOP",
   "level": "Объектно-ориентированное программирование",
-  "description": "Классы и объекты Python, наследование, инкапсуляция, полиморфизм и паттерны проектирования. Тестовая редакция Ilmhona.",
+  "description": "Классы и объекты Python, наследование, инкапсуляция, полиморфизм и паттерны проектирования.",
   "attribution": "Usupov Kurban, ООП Python, https://stepik.org/course/272786/syllabus",
-  "license": "Открытые материалы курса: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Применимость к закрытым урокам требует подтверждения перед публикацией",
+  "license": "Владелец Ilmhona подтвердил разрешение на использование материалов курса. Открытые материалы Stepik распространяются по CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)",
   "captureDigest": "eb64f4d14cdc54a02e0b7a036def1451afbcf7a0b0f5466e6fd0a0afca34cc7b"
 }

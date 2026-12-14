@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client';
-import { CPP_COURSE, PYTHON_COURSE } from './courses';
+import { CPP_COURSE, OOP_PYTHON_COURSE, PYTHON_COURSE } from './courses';
 
 // The added curriculum stays out of the previous app's catalog after a code rollback.
 export const publishedCourseWhere = {
@@ -11,6 +11,10 @@ export const listedCourseWhere = {
   ...publishedCourseWhere,
   slug: { notIn: [CPP_COURSE, PYTHON_COURSE] },
 } satisfies Prisma.CourseWhereInput;
+
+export function studyCourseViewerScope(signedIn: boolean): Prisma.CourseWhereInput {
+  return signedIn ? {} : { NOT: { slug: OOP_PYTHON_COURSE } };
+}
 
 export const publishedStepWhere = {
   lesson: { module: { course: publishedCourseWhere } },
