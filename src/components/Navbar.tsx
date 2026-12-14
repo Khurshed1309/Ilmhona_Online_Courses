@@ -90,7 +90,7 @@ export default function Navbar() {
   ));
 
   return (
-    <header className={`${s.header} site-nav`}>
+    <header className={`${s.header} site-nav`} data-dashboard={pathname === '/student/dashboard' || undefined}>
       <a className="skip-link" href="#main-content">К содержимому</a>
       <div className={s.inner}>
         <Link href={user ? links[0].href : '/'} prefetch={false} className={s.logo}><IlmhonaLogo /></Link>

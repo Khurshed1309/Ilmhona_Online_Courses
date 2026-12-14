@@ -44,3 +44,32 @@
   .actions:has(.teacherActions) .mobileIcon,
   .actions:has(.teacherActions) .mobileNav { display: block; }
 }
+
+.header[data-dashboard] { background: var(--dashboard-nav, var(--surface)); border-color: var(--dashboard-line, var(--border)); }
+.header[data-dashboard] .inner {
+  width: var(--dashboard-width, min(88.4vw, 1280px));
+  margin-inline: calc((100vw - var(--dashboard-width, min(88.4vw, 1280px))) / 2) auto;
+  padding-inline: 0;
+  min-height: clamp(33px, 4.17vw, 60px);
+  gap: clamp(14px, 2.6vw, 38px);
+  font-family: var(--dashboard-font, var(--font-sans));
+}
+.header[data-dashboard] .logo { min-height: 0; --ilmhona-logo-size: clamp(14px, 1.71vw, 25px); }
+.header[data-dashboard] .logo [data-ilmhona-logo] { background-color: #080d14; }
+.header[data-dashboard] .nav { gap: clamp(12px, 2.02vw, 29px); }
+.header[data-dashboard] :is(.nav a, .account summary) {
+  color: var(--dashboard-muted, var(--text-muted));
+  font-size: clamp(10px, 1.23vw, 17px);
+}
+.header[data-dashboard] .nav a[aria-current] {
+  color: var(--dashboard-text, var(--text));
+  border-color: var(--dashboard-blue, var(--primary));
+  font-weight: 750;
+}
+.header[data-dashboard] .account summary { min-height: 32px; padding-inline: 2px 0; }
+.header[data-dashboard] .account summary span { max-width: 24ch; }
+@media (max-width: 700px) {
+  .header[data-dashboard] .inner { margin-inline: auto; min-height: 52px; gap: 14px; }
+  .header[data-dashboard] .logo { --ilmhona-logo-size: 19px; }
+  .header[data-dashboard] .account summary { min-height: 44px; padding-inline: 6px; }
+}

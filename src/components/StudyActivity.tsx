@@ -8,10 +8,10 @@ import s from './StudyActivity.module.css';
 export type Activity = { rewardPoints?: number; goal: number; streak: number; today: ActivityDay; calendar: ActivityDay[] };
 const dateLabel = new Intl.DateTimeFormat('ru-RU', { month: 'long', day: 'numeric', timeZone: 'UTC' });
 
-export default function StudyActivity({ activity }: { activity: Activity }) {
+export default function StudyActivity({ activity, variant }: { activity: Activity; variant?: 'dashboard' }) {
   const id = useId();
   const { goal, streak, today, calendar } = activity;
-  return <section className={`card card-pad ${s.panel}`} aria-labelledby={id}>
+  return <section className={`card card-pad ${s.panel} ${variant === 'dashboard' ? s.dashboard : ''}`} aria-labelledby={id}>
     <h2 id={id}><CalendarDays size={20} aria-hidden /> Учебная активность</h2>
     <div className={s.summary}>
       <p><strong>{streak}</strong> {plural(streak, 'активный день подряд', 'активных дня подряд', 'активных дней подряд')}</p>
