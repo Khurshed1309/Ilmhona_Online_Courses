@@ -1,4 +1,4 @@
-import { publishedCourseWhere } from '@/lib/published-study';
+import { publishedCourseWhere, studyCourseViewerScope } from '@/lib/published-study';
 import { storedLessonId } from '@/lib/lesson-address.cjs';
 import { combineStudyCounts } from '@/lib/study-metrics';
 import { publicStepik } from '@/lib/stepik';
@@ -9,6 +9,8 @@ import { activeLessonStep, countsTowardLesson, summarizeTrackedLesson, trackedPr
 import { readQuiz } from '@/lib/quizzes';
 import { courseLanguage } from '@/lib/courses';
 
+const headers = { 'Cache-Control': 'private, no-store' };
+
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -18,7 +20,11 @@ export async function GET(
     const user = await getCurrentUser();
 
     const lesson = await db.lesson.findFirst({
-      where: { id: lessonId, orderIndex: { gte: 0 }, module: { course: publishedCourseWhere } },
+      where: {
+        id: lessonId,
+        orderIndex: { gte: 0 },
+        module: { course: { ...publishedCourseWhere, ...studyCourseViewerScope(Boolean(user)) } },
+      },
       include: {
         module: {
           include: {
@@ -33,7 +39,7 @@ export async function GET(
     });
 
     if (!lesson) {
-      return NextResponse.json({ error: 'Урок не найден' }, { status: 404 });
+      return NextResponse.json({ error: 'Урок не найден' }, { status: 404, headers });
     }
 
     // Fetch all course modules and lessons for left navigation sidebar
@@ -171,11 +177,11 @@ export async function GET(
             : 0,
         modules: allModules,
       },
-    });
+    }, { headers });
   } catch {
     return NextResponse.json(
       { error: 'Не удалось загрузить урок.' },
-      { status: 500 }
+      { status: 500, headers }
     );
   }
 }

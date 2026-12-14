@@ -4,6 +4,7 @@ import type { ExecutionProgress } from './execution-events';
 export interface PythonFixture { name: string; content: string }
 
 export interface TestCase {
+  oopProbe?: boolean;
   fixtures?: PythonFixture[];
   functionName?: string;
   resultFile?: string;

@@ -77,6 +77,7 @@ async function importRevision(prisma, config, revision, publishPreview = false, 
           if ('quizData' in values && existing.has(id)) {
             const previous = JSON.parse(existing.get(id).quizData ?? '{}') ?? {};
             const next = JSON.parse(values.quizData ?? '{}') ?? {};
+            if (previous.captureDigest) assert.equal(next.captureDigest, previous.captureDigest, 'Browser capture changed; reconcile source positions before updating learner progress');
             assert.ok(!previous.privateGrading || next.privateGrading, 'Отсутствует закрытый банк для ранее проверяемого шага ' + id);
           }
           if (existing.has(id) && Object.entries(values).some(([key, value]) => existing.get(id)[key] !== value)) {
@@ -302,7 +303,13 @@ if (require.main === module) {
   const [action, configPath, directory, reportPath] = process.argv.slice(2);
   assert.ok(['audit', 'draft', 'preview'].includes(action), 'Usage: node scripts/import-stepik.cjs audit|draft|preview CONFIG EXPORT_DIR [REPORT]');
   const config = JSON.parse(readFileSync(configPath, 'utf8'));
-  const revision = buildRevision(config, directory);
+  const revision = config.captureDigest
+    ? require('./stepik-browser-revision.cjs').buildBrowserRevision(config, readFileSync(directory),
+        process.env.ILMHONA_BROWSER_REVIEW_FILE ? JSON.parse(readFileSync(process.env.ILMHONA_BROWSER_REVIEW_FILE, 'utf8')) : {})
+    : buildRevision(config, directory);
+  if (config.captureDigest && action !== 'audit') {
+    assert.equal(process.env.ILMHONA_BROWSER_PREVIEW, String(config.id), 'Dedicated browser capture preview required');
+  }
   const summary = { sections: revision.modules.length, lessons: revision.lessons.length, steps: revision.steps.length,
     states: revision.inventory.reduce((counts, entry) => { counts[entry.state] = (counts[entry.state] || 0) + 1; return counts; }, {}) };
   if (reportPath) writeFileSync(reportPath, JSON.stringify({ summary, inventory: revision.inventory }, null, 2) + '\n');
