@@ -41,6 +41,10 @@ export function readStepik(id: string, raw: string | null): PrivateStepik | null
   } catch { return null; }
 }
 
+export function stepikExamplesOnly(id: string, raw: string | null): boolean {
+  return isStepikStep(id) && !id.startsWith('stepik-58852-') && readStepik(id, raw)?.grading === 'examples';
+}
+
 export function publicStepik(id: string, raw: string | null): StepikData | null {
   const data = readStepik(id, raw);
   if (!data) return null;

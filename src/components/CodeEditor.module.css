@@ -181,3 +181,17 @@
 }
 .recovery > div + div { margin-top: 12px; }
 .storageNotice { flex: none; margin: 0; padding: 8px 12px; color: var(--text); background: var(--surface-2); border-bottom: 1px solid var(--border); font-size: 12px; }
+
+.test { padding: 0; margin-block: 6px; border: 1px solid var(--border); border-radius: var(--radius-xs); }
+.testHead { padding: 9px 10px; min-height: 40px; cursor: pointer; border-radius: inherit; }
+.testHead::-webkit-details-marker { display: none; }
+.testHead > svg { flex: none; transform: rotate(-90deg); }
+.test[open] > .testHead > svg { transform: none; }
+.test[data-tone="success"] > .testHead { color: var(--success); background: var(--success-dim); }
+.test[data-tone="error"] > .testHead { color: var(--danger); background: var(--danger-dim); }
+.test[data-tone] > .testHead span { color: inherit; }
+.testDetails { padding: 4px 10px 10px; min-width: 0; }
+.testDetails pre { max-height: 220px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.testFailure { color: var(--danger); font-weight: 700; margin: 6px 0; }
+.testFile { margin-top: 8px; }
+.testFile > summary { cursor: pointer; }

@@ -1,7 +1,7 @@
 'use client';
 
 import { mono } from '@/app/fonts';
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useRouter } from 'next/navigation';
 import Editor, { loader, type OnMount } from '@monaco-editor/react';
 import { pythonDiagnostic } from '@/lib/python-diagnostic';
@@ -32,6 +32,15 @@ const isEditorFontSize = (value: unknown): value is number => typeof value === '
 export interface TestCase {
   input: string;
   expectedOutput: string;
+  expectedDisplay?: string;
+  inputLabel?: string;
+  fixtures?: { name: string; content: string }[];
+  resultFile?: string;
+  requirements?: string[];
+  probe?: boolean;
+  propertyCheck?: boolean;
+  normalizeHorizontalSpace?: boolean;
+  compareListTokens?: boolean;
   isHidden?: boolean;
   description?: string;
   origin?: string;
@@ -44,6 +53,7 @@ export interface TestCase {
 
 export interface TestResult {
   testIndex: number;
+  failureType?: string;
   passed: boolean;
   input: string;
   expected: string;
@@ -51,6 +61,16 @@ export interface TestResult {
   isHidden: boolean;
   error?: string;
   executionTimeMs: number;
+}
+
+function failureLabel(status?: string) {
+  switch (status) {
+    case 'COMPILATION_ERROR': return 'Ошибка компиляции или синтаксиса';
+    case 'RUNTIME_ERROR': return 'Ошибка выполнения';
+    case 'TIME_LIMIT_EXCEEDED': return 'Превышено время выполнения';
+    case 'WRONG_ANSWER': return 'Ответ не прошёл проверку';
+    default: return 'Не пройдено';
+  }
 }
 
 interface CodeEditorProps {
@@ -65,7 +85,6 @@ interface CodeEditorProps {
   touchEditor?: boolean;
   mobileResult?: boolean;
   onShowResults?: () => void;
-  reference?: ReactNode;
   assignmentId?: string;
   taskIndex?: number;
   testCases?: TestCase[];
@@ -218,7 +237,6 @@ export default function CodeEditor({
   touchEditor = false,
   mobileResult = false,
   onShowResults,
-  reference,
   stepId,
   assignmentId,
   taskIndex,
@@ -435,7 +453,7 @@ export default function CodeEditor({
   const usePlain = touchEditor || plainEditor;
   const monacoTheme = theme === 'light' ? 'ilmhona-light' : 'ilmhona-dark';
 
-  const sampleCases = testCases.filter(tc => !tc.isHidden);
+  const sampleCases = testCases.filter(tc => !tc.isHidden && !tc.probe);
   const [sampleIdx, setSampleIdx] = useState(0);
   const [inputMode, setInputMode] = useState<'sample' | 'custom'>(sampleCases.length ? 'sample' : 'custom');
   const [customInput, setCustomInput] = useState('');
@@ -676,14 +694,18 @@ export default function CodeEditor({
     ? pythonDiagnostic(runResult.stderr || runResult.detail || '')
     : null;
   const sample = runResult?.source.sample;
-  const matches = runResult?.ok && sample
+  const matches = runResult?.ok && sample && !sample.propertyCheck
     ? language === 'python'
       ? matchesPythonOutput(runResult.output, sample.expectedOutput, sample.numericAbsoluteTolerance,
-          sample.unorderedLines, sample.ignoreFinalSpace, sample.ignoreEmptyArtifact, sample.numericRelativeTolerance)
+          sample.unorderedLines, sample.ignoreFinalSpace, sample.ignoreEmptyArtifact, sample.numericRelativeTolerance,
+          sample.normalizeHorizontalSpace, sample.compareListTokens)
       : displayComparable(runResult.output, language) === displayComparable(sample.expectedOutput, language)
     : null;
   const stageLabel = stage ? executionLabels[stage.stage] : 'Соединяемся с сервером';
   const testCounter = stage?.total && typeof stage.completed === 'number' ? ` · ${stage.completed}/${stage.total}` : '';
+  const firstFailure = testResults.find(test => !test.passed)?.testIndex;
+  const resultsByIndex = new Map(testResults.map(test => [test.testIndex, test]));
+  const displayedCases = testCases.length ? testCases : testResults;
   const elapsedStatus = <><span>{stageLabel}{testCounter}</span><span aria-hidden> · {waitingSeconds} с</span></>;
   const shortcut = `${isMac ? '⌘' : 'Ctrl'}+Enter`;
 
@@ -852,7 +874,7 @@ export default function CodeEditor({
         <div className={s.tabs}>
           <div role="group" aria-label="Нижняя панель">
             {PANELS.map(({ id, label }) => <button key={id} type="button" aria-pressed={visiblePanel && panel === id}
-              onClick={() => showPanel(id)}>{label}</button>)}
+              onClick={() => showPanel(id)}>{id === 'tests' && testCases.length ? `Тесты (${testCases.length})` : label}</button>)}
           </div>
           {!effectiveTouch && <button type="button" className="icon-btn" aria-expanded={panelOpen}
             aria-label={panelOpen ? 'Свернуть нижнюю панель' : 'Развернуть нижнюю панель'}
@@ -949,28 +971,44 @@ export default function CodeEditor({
               : submitStatus === 'PENDING' ? 'Отправлено на проверку преподавателю'
                : submitStatus === 'NETWORK_ERROR' ? 'Проверка недоступна'
                 : submitStatus === 'SAMPLES_PASSED' ? 'Открытые тесты пройдены'
-                : submitStatus ? 'Не пройдено' : 'Отправьте код, чтобы проверить решение.'}
-            {!resultStale && testCounts && ` · ${testCounts.passed}/${testCounts.total}`}
+                : submitStatus ? failureLabel(submitStatus) : 'Данные проверки доступны до отправки кода.'}
+            {!resultStale && testCounts && ` · Пройдено тестов: ${testCounts.passed} из ${testCounts.total}`}
           </span>
           {resultStale && <p>{busy === 'submit' ? 'Проверяется предыдущая версия кода' : 'Результаты ниже относятся к предыдущей версии. Проверьте текущий код ещё раз.'}</p>}
           {submitStatus === 'AUTH_REQUIRED' && <button type="button" className="btn btn-primary btn-sm" onClick={signInAndContinue}>Войти и продолжить</button>}
         </div>
         <div className={s.resultBody}>
           {submitCompiler && <pre className={s.diagnostic}>{submitCompiler}</pre>}
-          {testResults.map(test => <div key={test.testIndex} className={s.test}>
-            <div className={s.testHead}>
-              {test.passed ? <CheckCircle2 size={15} aria-hidden /> : <XCircle size={15} aria-hidden />}
-              <b>Тест {test.testIndex}{test.isHidden && ' · скрытый'}</b>
-              <span>{test.passed ? 'Пройден' : 'Не пройден'} · {test.executionTimeMs} мс</span>
-            </div>
-            {!test.isHidden && !test.passed && <div className={s.testGrid}>
-              <div><span>Ввод</span><pre>{test.input || '(пусто)'}</pre></div>
-              <div><span>Ожидалось</span><pre>{test.expected || '(пусто)'}</pre></div>
-              <div><span>Получено</span><pre>{test.actual || test.error || '(пусто)'}</pre></div>
-            </div>}
-          </div>)}
+          {displayedCases.map((item, index) => {
+            const preview = 'expectedOutput' in item ? item : undefined;
+            const number = 'testIndex' in item ? item.testIndex : index + 1;
+            const result = resultsByIndex.get(number);
+            const tone = result ? result.passed ? 'success' : 'error' : undefined;
+            return <details key={number + ':' + (testCounts !== null)} className={s.test}
+              data-tone={tone} open={number === firstFailure ? true : undefined}>
+              <summary className={s.testHead}>
+                <ChevronDown size={15} aria-hidden />
+                <b>Тест №{number}</b>
+                <span>{result ? result.passed ? 'Пройден' : 'Не пройден' : testCounts ? 'Не выполнен' : 'Данные теста'}
+                  {result && ` · ${result.executionTimeMs} мс`}</span>
+              </summary>
+              {(preview || !result?.isHidden) && <div className={s.testDetails}>
+                {result && !result.passed && <p className={s.testFailure}>{failureLabel(result.failureType)}</p>}
+                <div className={s.testGrid}>
+                  <div><span>{preview?.inputLabel ?? 'Входные данные'}</span><pre>{(result?.input ?? preview?.input) || '(пусто)'}</pre></div>
+                  <div><span>{preview?.resultFile ? 'Ожидаемый файл ' + preview.resultFile : 'Ожидаемый результат'}</span>
+                    <pre>{(result?.expected ?? preview?.expectedDisplay ?? preview?.expectedOutput) || '(пусто)'}</pre></div>
+                  {result && <div><span>Ваш результат</span><pre>{result.actual || '(пусто)'}</pre></div>}
+                </div>
+                {result?.error && <pre className={s.diagnostic}>{result.error}</pre>}
+                {preview?.requirements?.map(requirement => <p key={requirement}>Требование к коду: {requirement}</p>)}
+                {preview?.fixtures?.map(file => <details className={s.testFile} key={file.name}>
+                  <summary>Входной файл {file.name}</summary><pre>{file.content || '(пусто)'}</pre>
+                </details>)}
+              </div>}
+            </details>;
+          })}
         </div>
-        {reference}
       </section>
       {effectiveInlineIO && <div className={s.inlineActions}>{actions}</div>}
       </div>
