@@ -59,7 +59,7 @@ const MAX_TESTS = 32;
 const COMPILE_TIMEOUT_MS = 40_000;
 const GRADE_BUDGET_MS = 16_000;
 
-export type ExecutionOptions = { owner?: string; progress?: ExecutionProgress; signal?: AbortSignal };
+export type ExecutionOptions = { owner?: string; progress?: ExecutionProgress; signal?: AbortSignal; publicTestResults?: boolean };
 
 function normalizeOutput(str: string): string {
   return str.replace(/\r\n?/g, '\n').split('\n').map(line => line.trimEnd()).join('\n').trim();
@@ -105,7 +105,7 @@ export async function submitCppCode(
     if (passed) passedTests++;
     else if (run.status !== 'SUCCESS') status = run.status;
     else if (status === 'ACCEPTED') status = 'WRONG_ANSWER';
-    const isHidden = Boolean(test.isHidden);
+    const isHidden = Boolean(test.isHidden && !options.publicTestResults);
     return {
       testIndex: index + 1, passed, isHidden,
       input: isHidden ? '' : test.input, expected: isHidden ? '' : test.expectedOutput,

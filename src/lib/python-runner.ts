@@ -162,10 +162,11 @@ export async function submitPythonCode(
     else if (status === 'ACCEPTED' || status === 'WRONG_ANSWER') {
       status = run.status === 'SUCCESS' ? 'WRONG_ANSWER' : run.status;
     }
+    const isHidden = Boolean(test.isHidden && !options.publicTestResults);
     return {
-      testIndex: index + 1, isHidden: Boolean(test.isHidden),
-      input: test.isHidden ? '' : test.input, expected: test.isHidden ? '' : test.expectedOutput,
-      actual: test.isHidden ? '' : run.output ?? '', error: test.isHidden ? undefined : run.stderr || run.error,
+      testIndex: index + 1, isHidden,
+      input: isHidden ? '' : test.input, expected: isHidden ? '' : test.expectedOutput,
+      actual: isHidden ? '' : run.output ?? '', error: isHidden ? undefined : run.stderr || run.error,
       passed, executionTimeMs: run.executionTimeMs,
     };
   });

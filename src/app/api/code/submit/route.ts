@@ -1,3 +1,4 @@
+import { readActiveCodeTests } from '@/lib/active-code-tests';
 import { isStepikStep, readStepik } from '@/lib/stepik';
 import { NextResponse } from 'next/server';
 import { readJson, RequestBodyTooLarge } from '@/lib/request-json';
@@ -100,20 +101,7 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
       maxScore = step.maxScore;
       timeLimitMs = step.timeLimitMs;
 
-      if (step.testCases) {
-        try {
-          const parsed = JSON.parse(step.testCases);
-          if (Array.isArray(parsed) && parsed.length > 0 && parsed[0].testCases) {
-            const idx = typeof taskIndex === 'number' && taskIndex >= 0 && taskIndex < parsed.length ? taskIndex : 0;
-            testCases = parsed[idx].testCases || [];
-          } else {
-            testCases = parsed;
-          }
-        } catch {
-          testCases = [];
-        }
-      }
-      if (examplesOnly) testCases = testCases.filter(test => !test.isHidden);
+      testCases = readActiveCodeTests(step.testCases, taskIndex, examplesOnly);
     } else if (assignmentId) {
       const assignment = await db.assignment.findFirst({
         where: { id: assignmentId, ...publishedAssignmentWhere },
@@ -132,34 +120,11 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
       manualReview = !assignment.isAutoChecked;
       assignedStepId = assignment.step?.id ?? null;
       if (assignment.step) timeLimitMs = assignment.step.timeLimitMs;
-      if (assignment.testCases) {
-        try {
-          const parsed = JSON.parse(assignment.testCases);
-          if (Array.isArray(parsed) && parsed.length > 0 && parsed[0].testCases) {
-            const idx = typeof taskIndex === 'number' && taskIndex >= 0 && taskIndex < parsed.length ? taskIndex : 0;
-            testCases = parsed[idx].testCases || [];
-          } else {
-            testCases = parsed;
-          }
-        } catch {
-          testCases = [];
-        }
-      } else if (assignment.step?.testCases) {
-        if (isStepikStep(assignment.step.id) && readStepik(assignment.step.id, assignment.step.quizData)?.grading !== 'verified') {
-          return NextResponse.json({ error: 'Для этого задания пока нет проверенного набора тестов' }, { status: 422 });
-        }
-        try {
-          const parsed = JSON.parse(assignment.step.testCases);
-          if (Array.isArray(parsed) && parsed.length > 0 && parsed[0].testCases) {
-            const idx = typeof taskIndex === 'number' && taskIndex >= 0 && taskIndex < parsed.length ? taskIndex : 0;
-            testCases = parsed[idx].testCases || [];
-          } else {
-            testCases = parsed;
-          }
-        } catch {
-          testCases = [];
-        }
+      if (!assignment.testCases && assignment.step?.testCases &&
+          isStepikStep(assignment.step.id) && readStepik(assignment.step.id, assignment.step.quizData)?.grading !== 'verified') {
+        return NextResponse.json({ error: 'Для этого задания пока нет проверенного набора тестов' }, { status: 422 });
       }
+      testCases = readActiveCodeTests(assignment.testCases || assignment.step?.testCases, taskIndex);
     }
 
     const taskKey = rewardTaskKey(stepId, assignmentId, assignedStepId);
@@ -193,7 +158,7 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
     const response = await executionQueue.schedule(user.userId, signal, progress, async () => {
       const queue = performance.now() - enqueued;
       const result = await (language === 'python' ? submitPythonCode : submitCppCode)(
-        code, testCases, maxScore, timeLimitMs, { owner: user.userId, progress, signal });
+        code, testCases, maxScore, timeLimitMs, { owner: user.userId, progress, signal, publicTestResults: true });
       if (signal.aborted) return NextResponse.json({ error: 'Проверка была отменена.' }, { status: 408 });
       if (examplesOnly) return executionJson({
         ...result, status: result.status === 'ACCEPTED' ? 'SAMPLES_PASSED' : result.status, score: 0,
