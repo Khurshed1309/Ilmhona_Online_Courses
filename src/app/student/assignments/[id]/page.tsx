@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import CodeEditor from '@/components/CodeEditor';
+import CodeEditor, { type TestCase } from '@/components/CodeEditor';
 import PageSkeleton from '@/components/PageSkeleton';
 import LoadError from '@/components/LoadError';
 import { authHref } from '@/lib/auth-return';
@@ -11,7 +11,7 @@ import { authHref } from '@/lib/auth-return';
 type Task = {
   id: string; title: string; description: string; language: 'python' | 'cpp';
   starterCode: string | null; lastCode: string | null;
-  lastSubmittedAt: string | null; hasTests: boolean;
+  lastSubmittedAt: string | null; hasTests: boolean; testCases: TestCase[];
   isAutoChecked: boolean; stepId: string | null; lessonId: string | null;
   teacherFeedback: string | null; statusLabel: string;
 };
@@ -27,7 +27,7 @@ export default function AssignmentDetailPage() {
     const controller = new AbortController();
     setLoading(true); setError(''); setLogin(false); setTask(null);
     Promise.all([
-      fetch('/api/student/assignments', { signal: controller.signal, cache: 'no-store' }),
+      fetch('/api/student/assignments?id=' + encodeURIComponent(id), { signal: controller.signal, cache: 'no-store' }),
       fetch('/api/auth/me', { signal: controller.signal, cache: 'no-store' }),
     ]).then(async ([response, auth]) => {
       if (response.status === 401 || !auth.ok) { setLogin(true); return; }
@@ -61,7 +61,7 @@ export default function AssignmentDetailPage() {
       <CodeEditor key={task.id} assignmentId={task.id} language={task.language} draftOwner={owner}
         starterCode={task.starterCode ?? undefined} initialCode={task.lastCode ?? task.starterCode ?? undefined}
         userCode={task.lastCode} userCodeUpdatedAt={task.lastSubmittedAt}
-        canSubmit={!task.isAutoChecked || task.hasTests} inlineIO
+        testCases={task.testCases} canSubmit={!task.isAutoChecked || task.hasTests} inlineIO
         returnTo={'/student/assignments/' + encodeURIComponent(task.id)} />
     </section>
   </main>;

@@ -1,10 +1,13 @@
+import { publicLessonTest, selectLessonTests } from '@/lib/lesson-test-suite';
 import { publishedCourseWhere } from '@/lib/published-study';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { isStepikStep, readStepik } from '@/lib/stepik';
 import { courseLanguage } from '@/lib/courses';
 
-export async function GET() {
+export async function GET(request: Request) {
+  const detailId = new URL(request.url).searchParams.get('id');
   try {
     const session = await getCurrentUser();
     if (!session || session.role !== 'STUDENT') {
@@ -16,12 +19,13 @@ export async function GET() {
       where: {
         OR: session.groupId ? [{ groupId: session.groupId }, { groupId: null }] : [{ groupId: null }],
         module: { course: publishedCourseWhere },
+        ...(detailId ? { id: detailId } : {}),
       },
       orderBy: { createdAt: 'desc' },
       include: {
         module: { select: { weekNumber: true, title: true, course: { select: { slug: true } } } },
         lesson: { select: { id: true, title: true } },
-        step: { select: { id: true, title: true, testCases:true } },
+        step: { select: { id: true, title: true, testCases:true, quizData:true } },
         submissions: {
           where: { studentId },
           orderBy: { createdAt: 'desc' },
@@ -43,6 +47,9 @@ export async function GET() {
     const now = new Date();
 
     const formatted = assignments.map((a) => {
+      const canGrade = a.isAutoChecked && (a.testCases || !a.step || !isStepikStep(a.step.id)
+        || readStepik(a.step.id, a.step.quizData)?.grading === 'verified');
+      const tests = canGrade ? selectLessonTests(a.testCases || a.step?.testCases) : [];
       const lastSub = a.submissions[0];
       const isPastDeadline = a.deadline ? new Date(a.deadline) < now : false;
 
@@ -98,7 +105,8 @@ export async function GET() {
         starterCode: a.starterCode,
         lastCode: lastSub?.code ?? null,
         isAutoChecked: a.isAutoChecked,
-        hasTests: (() => { try { const cases = JSON.parse(a.testCases || a.step?.testCases || '[]'); return Array.isArray(cases) && cases.length > 0; } catch { return false; } })(),
+        hasTests: tests.length > 0,
+        ...(detailId ? { testCases: tests.map(publicLessonTest) } : {}),
         deadline: a.deadline,
         isPastDeadline,
         maxScore: a.maxScore,

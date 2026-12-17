@@ -1,3 +1,5 @@
+import { stepikExamplesOnly } from '@/lib/stepik';
+import { selectLessonTests } from '@/lib/lesson-test-suite';
 import { NextResponse } from 'next/server';
 import { readJson, RequestBodyTooLarge } from '@/lib/request-json';
 import { runCppCode, type TestCase } from '@/lib/cpp-runner';
@@ -62,10 +64,9 @@ async function runCode(req: Request, progress: ExecutionProgress, signal: AbortS
     if (language === 'python' && typeof stepId === 'string' && /^stepik-68343-step-[1-9][0-9]*$/.test(stepId)) {
       const step = await db.lessonStep.findFirst({
         where: { id: stepId, orderIndex: { gte: 0 }, stepType: 'CODE_PRACTICE', ...publishedStepWhere },
-        select: { testCases: true },
+        select: { testCases: true, quizData: true },
       });
-      const tests: TestCase[] = JSON.parse(step?.testCases || '[]');
-      const publicTests = tests.filter(test => test.isHidden === false);
+      const publicTests = selectLessonTests(step?.testCases, { examplesOnly: stepikExamplesOnly(stepId, step?.quizData ?? null) });
       fixtures = publicTests.find(test => test.input.trim() === input.trim())?.fixtures;
       functionName = publicTests[0]?.functionName;
       resultFile = publicTests[0]?.resultFile;

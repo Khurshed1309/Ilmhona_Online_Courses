@@ -16,7 +16,6 @@ import MarkdownView from '@/components/MarkdownView';
 import StepikMaterial from '@/components/StepikMaterial';
 import StepikExercise from '@/components/StepikExercise';
 import { stepikLabels, type StepikData } from '@/lib/stepik';
-import PythonReference from '@/components/PythonReference';
 import ResizeHandle from '@/components/ResizeHandle';
 import StudyMetrics from '@/components/StudyMetrics';
 import { summarizeStudyCounts } from '@/lib/study-metrics';
@@ -48,7 +47,6 @@ interface Step extends StepItem {
   score?: number;
   testCases?: string;
   quizData?: string;
-  hasSolution?: boolean;
   userCode?: string | null;
   userCodeUpdatedAt?: string | null;
   starterCode?: string;
@@ -654,7 +652,7 @@ function LessonPlayer({ requestedLessonId }: { requestedLessonId: string }) {
                 onDraftChange={code => drafts.current.set(step.id, code)}
                 onServerCodeSaved={(code, updatedAt) => rememberServerCode(lessonId, step.id, code, updatedAt)}
                 testCases={cases} onSubmissionSuccess={(score,reward) => { markComplete(step.id,score); if(reward) setEarned({id:step.id,points:reward}); }}
-                reference={step.hasSolution && step.isCompleted ? <PythonReference key={step.id} stepId={step.id} /> : null} />
+              />
             </div>
           </div>
           {nav}
