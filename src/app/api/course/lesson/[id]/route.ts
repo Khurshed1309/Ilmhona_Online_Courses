@@ -1,3 +1,4 @@
+import { publicCodeTest, readActiveCodeTests } from '@/lib/active-code-tests';
 import { publishedCourseWhere, studyCourseViewerScope } from '@/lib/published-study';
 import { storedLessonId } from '@/lib/lesson-address.cjs';
 import { combineStudyCounts } from '@/lib/study-metrics';
@@ -117,23 +118,17 @@ export async function GET(
 
     const stepsWithProgress = lesson.steps.map(({ solutionCode, testCases, quizData, ...step }) => {
       const progress = progressMap.get(step.id);
-      let publicTests: unknown[] = [];
-      try {
-        const parsed = JSON.parse(testCases ?? '[]');
-        if (Array.isArray(parsed)) {
-          publicTests = parsed
-            .filter((test) => test && !test.isHidden && !Array.isArray(test.testCases));
-        }
-      } catch {
-        // Invalid test data is never sent to the client.
-      }
+      const stepik = publicStepik(step.id, quizData);
+      const examplesOnly = !step.id.startsWith('stepik-58852-') && stepik?.grading === 'examples';
+      const publicTests = step.stepType === 'CODE_PRACTICE'
+        ? readActiveCodeTests(testCases, 0, examplesOnly).map(publicCodeTest) : [];
       return {
         ...step,
         rewardPoints: step.maxScore > 0 ? points.get('step:'+step.id) ?? 0 : 0,
         rewardRevoked: locks.has('step:' + step.id),
         rewardRevocationReason: locks.get('step:' + step.id)?.revocationReason ?? null,
         testCases: JSON.stringify(publicTests),
-        stepik: publicStepik(step.id, quizData),
+        stepik,
         progressEligible: countsTowardLesson({ ...step, quizData }),
         quizData: step.stepType === 'QUIZ'
           ? JSON.stringify(readQuiz(quizData).map(({ question, options, multiple, code }) => ({ question, options, multiple, code })))
