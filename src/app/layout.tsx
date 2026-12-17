@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
-import { nunito, mono } from './fonts';
+import { mono } from './fonts';
+import './onest.css';
 import './globals.css';
 import Navbar from '@/components/Navbar';
 import { ThemeProvider } from '@/components/ThemeProvider';
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html className={`${nunito.variable} ${mono.variable}`} lang="ru" suppressHydrationWarning>
+    <html className={mono.variable} lang="ru" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{

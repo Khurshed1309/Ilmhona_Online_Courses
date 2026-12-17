@@ -1,23 +1,23 @@
-/* Концепт 1 — «Тетрадь программиста»: бумага, чернила, засечки для чтения, моно для кода. */
+/* Notebook preview. */
 
 .page {
-  --paper: #f7f3ea;
-  --paper-2: #fffdf8;
-  --ink: #1f1c17;
-  --ink-2: #5f584b;
-  --ink-3: #9a917f;
-  --rule: #e4dccb;
-  --blue: #0277b6;
-  --brand: #00a8e8;
-  --green: #3d7a4c;
-  --red: #b4442b;
-  --hl: #ffe58a;
+  --paper: var(--bg);
+  --paper-2: var(--surface);
+  --notebook-text: var(--text);
+  --ink-2: var(--text-muted);
+  --ink-3: var(--text-muted);
+  --rule: var(--border);
+  --link: var(--accent-ink);
+  --brand: var(--brand-blue);
+  --green: var(--success);
+  --red: var(--danger);
+  --hl: var(--selection);
 
   min-height: 100vh;
   width: 100%;
   background: var(--paper);
-  color: var(--ink);
-  font-family: var(--nb-sans), system-ui, sans-serif;
+  color: var(--notebook-text);
+  font-family: var(--font-sans), system-ui, sans-serif;
   line-height: 1.6;
   padding-bottom: 80px;
 }
@@ -33,8 +33,7 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(247, 243, 234, 0.9);
-  backdrop-filter: blur(6px);
+  background: var(--surface);
   border-bottom: 1px solid var(--rule);
 }
 .header .wrap {
@@ -45,7 +44,7 @@
 }
 .logo { text-decoration: none; }
 .course {
-  font-family: var(--nb-serif);
+  font-family: var(--font-reading);
   font-style: italic;
   color: var(--ink-2);
   font-size: 15px;
@@ -65,12 +64,12 @@
   padding: 6px 12px;
   border-radius: 6px;
 }
-.nav a:hover { background: var(--rule); color: var(--ink); }
+.nav a:hover { background: var(--rule); color: var(--notebook-text); }
 .avatar {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: var(--ink);
+  background: var(--notebook-text);
   color: var(--paper);
   display: grid;
   place-items: center;
@@ -84,11 +83,11 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--blue);
+  color: var(--link);
   margin: 0 0 14px;
 }
 .h1 {
-  font-family: var(--nb-serif);
+  font-family: var(--font-reading);
   font-weight: 700;
   font-size: clamp(36px, 5vw, 58px);
   line-height: 1.08;
@@ -96,12 +95,12 @@
   margin: 0 0 22px;
 }
 .mark {
-  background: linear-gradient(transparent 58%, var(--hl) 58%, var(--hl) 92%, transparent 92%);
+  background: var(--hl);
   color: inherit;
   padding: 0 4px;
 }
 .h2 {
-  font-family: var(--nb-serif);
+  font-family: var(--font-reading);
   font-weight: 700;
   font-size: clamp(26px, 3vw, 34px);
   line-height: 1.2;
@@ -109,13 +108,13 @@
   letter-spacing: -0.01em;
 }
 .h3 {
-  font-family: var(--nb-serif);
+  font-family: var(--font-reading);
   font-size: 19px;
   font-weight: 600;
   margin: 0 0 14px;
 }
 .lead {
-  font-family: var(--nb-serif);
+  font-family: var(--font-reading);
   font-size: 19px;
   line-height: 1.65;
   color: var(--ink-2);
@@ -132,20 +131,20 @@
   gap: 8px;
   padding: 12px 22px;
   border-radius: 8px;
-  font: 600 15px var(--nb-sans);
+  font: 600 15px var(--font-sans);
   text-decoration: none;
   cursor: pointer;
   transition: transform 0.12s, background 0.12s;
 }
 .btnPrimary {
-  background: var(--ink);
-  color: var(--paper-2);
-  border: 1px solid var(--ink);
+  background: var(--yellow);
+  color: var(--primary-action-text);
+  border: 1px solid var(--notebook-text);
 }
-.btnPrimary:hover { transform: translateY(-1px); background: #000; }
+.btnPrimary:hover { background: var(--primary-action-hover); }
 .btnGhost {
   background: transparent;
-  color: var(--ink);
+  color: var(--notebook-text);
   border: 1px solid var(--ink-3);
 }
 .btnGhost:hover { background: var(--paper-2); }
@@ -168,7 +167,7 @@
 }
 .facts div { margin: 0; }
 .facts dt {
-  font-family: var(--nb-serif);
+  font-family: var(--font-reading);
   font-size: 28px;
   font-weight: 700;
   line-height: 1.1;
@@ -182,7 +181,6 @@
   background: var(--paper-2);
   border: 1px solid var(--rule);
   border-radius: 10px;
-  box-shadow: 0 1px 0 var(--rule), 0 18px 40px -24px rgba(60, 45, 20, 0.35);
 }
 .hero .sheet { transform: rotate(0.6deg); }
 .sheetCap {
@@ -191,7 +189,7 @@
   align-items: center;
   padding: 10px 14px 10px 18px;
   border-bottom: 1px dashed var(--rule);
-  font: 500 13px var(--nb-mono);
+  font: 500 13px var(--font-mono);
   color: var(--ink-3);
 }
 .run {
@@ -203,18 +201,16 @@
   border: 1px solid var(--green);
   background: var(--green);
   color: #fff;
-  font: 600 13px var(--nb-sans);
+  font: 600 13px var(--font-sans);
   cursor: pointer;
 }
 .run:disabled { opacity: 0.7; cursor: progress; }
 .code {
   margin: 0;
   padding: 16px 0;
-  font: 14.5px/1.75 var(--nb-mono);
+  font: 14.5px/1.75 var(--font-mono);
   overflow-x: auto;
   /* линейки тетради */
-  background-image: repeating-linear-gradient(transparent 0 calc(1.75em - 1px), #efe8d8 calc(1.75em - 1px) 1.75em);
-  background-position: 0 16px;
 }
 .codeLine { display: flex; padding-right: 18px; white-space: pre; }
 .ln {
@@ -228,35 +224,35 @@
   user-select: none;
 }
 .kw { color: #8a3ffc; font-weight: 600; }
-.type { color: var(--blue); }
+.type { color: var(--link); }
 .str { color: var(--green); }
 .com { color: var(--ink-3); font-style: italic; }
 .num { color: #c05621; }
 .pp { color: #a0522d; }
 .op { color: var(--red); font-weight: 700; }
-.plain { color: var(--ink); }
+.plain { color: var(--notebook-text); }
 
 .output {
   border-top: 1px dashed var(--rule);
   padding: 12px 18px 14px;
-  font: 14px var(--nb-mono);
+  font: 14px var(--font-mono);
 }
 .output pre { margin: 4px 0 0; font: inherit; white-space: pre-wrap; }
 .outLabel {
   display: block;
-  font: 600 11px var(--nb-sans);
+  font: 600 11px var(--font-sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-3);
 }
-.outHint { font: italic 14px var(--nb-serif); color: var(--ink-3); }
+.outHint { font: italic 14px var(--font-reading); color: var(--ink-3); }
 .note {
   position: absolute;
   right: -8px;
   bottom: -40px;
   margin: 0;
-  font: italic 15px var(--nb-serif);
-  color: var(--blue);
+  font: italic 15px var(--font-reading);
+  color: var(--link);
   transform: rotate(-2deg);
 }
 
@@ -279,7 +275,7 @@
   gap: 8px;
   padding: 30px 32px;
   border-radius: 12px;
-  background: var(--ink);
+  background: var(--notebook-text);
   color: var(--paper);
   text-decoration: none;
   transition: transform 0.15s;
@@ -287,7 +283,7 @@
 .continue:hover { transform: translateY(-2px); }
 .contMeta { font-size: 13px; color: #bdb4a2; }
 .contTitle {
-  font-family: var(--nb-serif);
+  font-family: var(--font-reading);
   font-size: 26px;
   font-weight: 700;
   line-height: 1.25;
@@ -329,12 +325,12 @@
   align-items: baseline;
   gap: 14px;
   padding: 12px 0;
-  font-family: var(--nb-serif);
+  font-family: var(--font-reading);
   font-size: 18px;
   color: var(--ink-3);
 }
 .tocNum {
-  font: 500 13px var(--nb-mono);
+  font: 500 13px var(--font-mono);
   width: 86px;
   flex-shrink: 0;
 }
@@ -344,13 +340,13 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font: 500 14px var(--nb-sans);
+  font: 500 14px var(--font-sans);
 }
-.tocDone { color: var(--ink) !important; }
+.tocDone { color: var(--notebook-text) !important; }
 .tocDone .tocState { color: var(--green); }
-.tocCurrent { color: var(--ink) !important; font-weight: 700; }
-.tocCurrent .tocTitle { background: linear-gradient(transparent 60%, var(--hl) 60%); }
-.tocCurrent .tocState { color: var(--blue); font-weight: 700; }
+.tocCurrent { color: var(--notebook-text) !important; font-weight: 700; }
+.tocCurrent .tocTitle { background: var(--hl); }
+.tocCurrent .tocState { color: var(--link); font-weight: 700; }
 
 /* ─── Lesson ─── */
 .lesson {
@@ -363,7 +359,7 @@
 }
 .outline { position: sticky; top: 84px; align-self: start; }
 .outlineHead {
-  font: 600 12px var(--nb-sans);
+  font: 600 12px var(--font-sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-3);
@@ -386,29 +382,29 @@
   color: var(--ink-3);
 }
 .olDone { color: var(--ink-3) !important; text-decoration: line-through; text-decoration-color: var(--ink-3); }
-.olCurrent { border-left-color: var(--ink) !important; color: var(--ink) !important; font-weight: 600; }
+.olCurrent { border-left-color: var(--notebook-text) !important; color: var(--notebook-text) !important; font-weight: 600; }
 
 .reading {
   max-width: 680px;
-  font-family: var(--nb-serif);
+  font-family: var(--font-reading);
   font-size: 18.5px;
   line-height: 1.75;
 }
 .reading p { margin: 0 0 18px; }
 .reading code {
-  font: 600 0.85em var(--nb-mono);
-  background: #efe8d8;
+  font: 600 0.85em var(--font-mono);
+  background: var(--border);
   padding: 1px 6px;
   border-radius: 4px;
 }
 .reading .h2 code { font-size: 0.8em; }
-.reading em { font-style: italic; color: var(--blue); }
-.reading .sheet { margin: 28px 0; font-family: var(--nb-sans); }
+.reading em { font-style: italic; color: var(--link); }
+.reading .sheet { margin: 28px 0; font-family: var(--font-sans); }
 
 .callout {
   margin: 0 0 36px;
   padding: 18px 22px;
-  background: #fff6d6;
+  background: var(--warning-dim);
   border-left: 3px solid #e0b100;
   border-radius: 0 8px 8px 0;
   font-size: 17px;
@@ -431,8 +427,8 @@
   border: 1px solid var(--rule);
   border-radius: 8px;
   background: var(--paper);
-  font: 500 15px var(--nb-mono);
-  color: var(--ink);
+  font: 500 15px var(--font-mono);
+  color: var(--notebook-text);
   cursor: pointer;
 }
 .option:hover { border-color: var(--ink-3); }
@@ -443,12 +439,12 @@
   border: 1px solid var(--ink-3);
   display: grid;
   place-items: center;
-  font: 600 13px var(--nb-sans);
+  font: 600 13px var(--font-sans);
   flex-shrink: 0;
 }
-.right { border-color: var(--green); background: #e8f2e6; }
+.right { border-color: var(--green); background: var(--success-dim); }
 .right .letter { background: var(--green); border-color: var(--green); color: #fff; }
-.wrong { border-color: var(--red); background: #f8e5df; }
+.wrong { border-color: var(--red); background: var(--danger-dim); }
 .feedback { margin: 16px 0 0 !important; font-style: italic; color: var(--ink-2); }
 
 .pager {

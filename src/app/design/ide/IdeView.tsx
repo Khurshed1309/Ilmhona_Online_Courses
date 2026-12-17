@@ -109,7 +109,7 @@ export default function IdeView() {
           </aside>
 
           {/* Editor area */}
-          <main className={s.main}>
+          <div className={s.main}>
             <div className={s.tabs}>
               {tabs.map((t) => (
                 <button key={t.id} className={tab === t.id ? s.tabOn : s.tab} onClick={() => setTab(t.id)}>
@@ -266,7 +266,7 @@ export default function IdeView() {
                 )}
               </pre>
             </div>
-          </main>
+          </div>
         </div>
 
         {/* Status bar */}

@@ -162,9 +162,9 @@ export default async function Studio({
     : null;
   return (
     <section className="page page-narrow">
-      <h1>Мастерская курсов</h1>
-      {params.error && <p role="alert">{errors[params.error]}</p>}
-      {params.saved && <p role="status">Изменения сохранены.</p>}
+      <h1 className="h1">Мастерская курсов</h1>
+      {params.error && <p className="alert alert-danger" role="alert">{errors[params.error]}</p>}
+      {params.saved && <p className="alert alert-success" role="status">Изменения сохранены.</p>}
       <details>
         <summary>Создать курс</summary>
         <MaterialForm action="course" />
@@ -172,13 +172,13 @@ export default async function Studio({
       <nav aria-label="Авторские курсы">
         {courses.map((c) => (
           <p key={c.id}>
-            <Link href={'?course=' + c.id}>{c.title}</Link>
+            <Link className="card-link" href={'?course=' + c.id}>{c.title}</Link>
           </p>
         ))}
       </nav>
       {course && (
         <>
-          <h2>{course.title}</h2>
+          <h2 className="h2">{course.title}</h2>
           <p>{course.isPublished ? 'Опубликован' : 'Черновик'}</p>
           <details>
             <summary>Название и описание курса</summary>
@@ -194,8 +194,8 @@ export default async function Studio({
             <MaterialForm action="module" course={course.id} />
           </details>
           {course.modules.map((m) => (
-            <section key={m.id}>
-              <h3>{m.title}</h3>
+            <section className="card card-pad studio-module" key={m.id}>
+              <h3 className="h3">{m.title}</h3>
               <details>
                 <summary>Добавить урок</summary>
                 <MaterialForm action="lesson" course={course.id} moduleId={m.id} />

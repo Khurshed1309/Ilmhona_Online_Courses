@@ -1,18 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 145 81">
-  <defs>
-    <linearGradient id="wave" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#04a5f4"/><stop offset="1" stop-color="#007de2"/></linearGradient>
-  </defs>
-  <path d="M0 81C31 49 63 30 112 26c11-1 22 0 33 3v52Z" fill="url(#wave)"/>
-  <path d="M91 81c16-17 34-22 54-23v23Z" fill="#0087e4"/>
-  <g transform="matrix(1 -.18 -.03 1 44 30)" stroke="#111b25" stroke-width="1.9" stroke-linejoin="round">
-    <rect x="4" y="7" width="61" height="47" rx="7" fill="#acbdc9"/>
-    <path d="M4 20v-5c0-5 3-7 8-7h46c4 0 7 3 7 7v5Z" fill="#229bea"/>
-    <path d="M8 49v-2l47 1 7-6v7l-6 6H12Z" fill="#e5eef4" stroke="none"/>
-  </g>
-  <g transform="matrix(1 -.21 -.035 1 42 22)" stroke="#121a21" stroke-width="2" stroke-linejoin="round">
-    <rect x="0" y="0" width="62" height="47" rx="7" fill="#fff"/>
-    <path d="M0 13V8a8 8 0 0 1 8-8h46a8 8 0 0 1 8 8v5Z" fill="#138de0"/>
-    <path d="M9 7h.1m5 0h.1m5 0h.1" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="m21 21-9 7 9 7m17-14 9 7-9 7m-3-17-8 20" fill="none" stroke-width="2.75" stroke-linecap="round"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 104" fill="none">
+  <path d="M15 104c22-53 85-91 177-98v98H15Z" fill="#cfe6ff"/>
+  <path d="M67 104c25-31 70-48 125-51v51H67Z" fill="#0a84ff"/>
+  <rect x="62" y="19" width="92" height="66" rx="10" fill="#fff" stroke="#0a84ff" stroke-width="4"/>
+  <path d="M62 35h92m-79-8h1m8 0h1m8 0h1m2 24-9 8 9 8m25-16 9 8-9 8m-9-16-7 16" stroke="#0a84ff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
