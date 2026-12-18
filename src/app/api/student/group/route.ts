@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { readJson, RequestBodyTooLarge } from '@/lib/request-json';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 
@@ -8,7 +9,12 @@ export async function POST(req: Request) {
     if (!session || session.role !== 'STUDENT') {
       return NextResponse.json({ error: 'Войдите как ученик.' }, { status: 401 });
     }
-    const payload = await req.json().catch(() => null);
+    // Bound the body before parsing it, including when Content-Length is absent.
+    const body = await readJson(req, 4096).catch(error => error);
+    if (body instanceof RequestBodyTooLarge) {
+      return NextResponse.json({ error: 'Превышен размер запроса.' }, { status: 413 });
+    }
+    const payload = body && typeof body === 'object' && !Array.isArray(body) ? body as Record<string, unknown> : null;
     const code = typeof payload?.code === 'string' ? payload.code.trim().toUpperCase() : '';
     if (!code || code.length > 80) {
       return NextResponse.json({ error: 'Введите действительный код группы.' }, { status: 400 });

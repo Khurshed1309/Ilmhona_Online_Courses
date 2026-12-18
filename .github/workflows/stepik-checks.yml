@@ -87,6 +87,7 @@ jobs:
           echo "ILMHONA_DEMO_PASSWORD=$fixture_password" >> "$GITHUB_ENV"
       - run: node scripts/audit-learning-branding.cjs
       - run: node --test scripts/test-product-core.mjs
+      - run: node --test scripts/test-deployment-policy.mjs
       - run: node scripts/test-python-advanced.mjs
       - run: node scripts/test-stepik-browser.cjs
       - run: node scripts/test-oop-probe.mjs
@@ -123,5 +124,18 @@ jobs:
           node scripts/test-stepik-progress.mjs
           node scripts/test-study-usability.mjs
           node scripts/test-single-teacher-auth.mjs
+      - name: Verify hardened deployment controls on loopback
+        run: |
+          export ILMHONA_TEST_URL=http://127.0.0.1:3101
+          export ILMHONA_APP_ORIGIN="$ILMHONA_TEST_URL"
+          export ILMHONA_TRUST_PROXY_CLIENT_IP=1 ILMHONA_REGISTRATION_MODE=closed
+          export ILMHONA_DISABLE_CODE_EXECUTION=1 ILMHONA_DISABLE_REMOTE_MEDIA=1
+          node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3101 > next-guardrails.log 2>&1 &
+          guard_pid=$!
+          trap 'kill "$guard_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --retry 15 --retry-connrefused "$ILMHONA_TEST_URL/api/course" > /dev/null
+          node scripts/test-deployment-guardrails.mjs
       - if: failure()
-        run: test ! -f next-ci.log || cat next-ci.log
+        run: |
+          test ! -f next-ci.log || cat next-ci.log
+          test ! -f next-guardrails.log || cat next-guardrails.log

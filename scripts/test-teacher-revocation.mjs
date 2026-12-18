@@ -68,6 +68,15 @@ try {
   assert.equal((await db.lessonProgress.findUniqueOrThrow({where:lessonKey})).isCompleted,true);
   const unaffected = await submit(sc2);
   assert.equal(unaffected.rewardGranted,10);
+  // A transferred learner can have an older submission owned by another group.
+  const oldAssignment = await db.assignment.create({data:{
+    title:'Historical QA homework',description:'QA',moduleId:module.id,lessonId:lesson.id,
+    stepId:step.id,groupId:otherGroup.id,maxScore:10,isAutoChecked:true,
+  }});
+  const historical = await db.submission.create({data:{
+    studentId:student.id,assignmentId:oldAssignment.id,code:'test fixture',
+    status:'ACCEPTED',score:10,teacherGrade:88,teacherFeedback:'Existing QA review',
+  }});
   await review(sc,first.submissionId,'revoke',403);
   await review(oc,first.submissionId,'revoke',404);
   await review(tc,first.submissionId,'revoke',400,'');
@@ -79,6 +88,9 @@ try {
   assert.equal((await db.lessonProgress.findUniqueOrThrow({where:lessonKey})).isCompleted,false);
   assert.equal((await db.submission.findUniqueOrThrow({where:{id:first.submissionId}})).status,'NEEDS_REVISION');
   assert.equal((await db.studentReward.findUniqueOrThrow({where:{studentId_taskKey:{studentId:otherStudent.id,taskKey:'step:'+step.id}}})).points,10);
+  const prior = await db.submission.findUniqueOrThrow({where:{id:historical.id}});
+  assert.deepEqual([prior.status,prior.score,prior.teacherGrade,prior.teacherFeedback],
+    ['ACCEPTED',10,88,'Existing QA review'], 'Do not rewrite another group’s homework');
   const page = await request(sc,'/api/course/lesson/'+step.lessonId);
   assert.equal(page.lesson.steps.find(s=>s.id===step.id).rewardRevoked,true);
   const repeated = await submit(sc);

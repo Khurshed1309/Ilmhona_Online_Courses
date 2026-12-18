@@ -1,5 +1,6 @@
 import { publishedCourseWhere } from '@/lib/published-study';
 import { NextResponse } from 'next/server';
+import { readJson, RequestBodyTooLarge } from '@/lib/request-json';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { assignmentsOf, oldestGroupFirst, studentsOf } from '@/lib/teacher-scope';
@@ -68,6 +69,11 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Доступ запрещен' }, { status: 403 });
     }
 
+    // Validate before writing an assignment or storing a future grader input.
+    const input = await readJson(req, 256 * 1024).catch(error => error);
+    if (input instanceof RequestBodyTooLarge) {
+      return NextResponse.json({ error: 'Превышен размер запроса.' }, { status: 413 });
+    }
     const {
       title,
       description,
@@ -79,9 +85,25 @@ export async function POST(req: Request) {
       isAutoChecked = true,
       starterCode,
       testCases = '[]',
-    } = await req.json();
+    } = input && typeof input === 'object' && !Array.isArray(input) ? input as Record<string, unknown> : {};
 
-    if (typeof title !== 'string' || !title.trim() || typeof moduleId !== 'string' || !moduleId
+    let checks: unknown = testCases;
+    if (typeof checks === 'string') {
+      try { checks = JSON.parse(checks); }
+      catch { return NextResponse.json({ error: 'Некорректные проверочные тесты.' }, { status: 400 }); }
+    }
+    if (!Array.isArray(checks) || checks.length > 128 || !checks.every(test => test &&
+      typeof test === 'object' && typeof test.input === 'string' && typeof test.expectedOutput === 'string')) {
+      return NextResponse.json({ error: 'Некорректные проверочные тесты.' }, { status: 400 });
+    }
+
+    if (typeof title !== 'string' || !title.trim() || title.length > 180
+      || typeof moduleId !== 'string' || !moduleId || moduleId.length > 180
+      || (description != null && (typeof description !== 'string' || description.length > 64000))
+      || (groupId != null && (typeof groupId !== 'string' || groupId.length > 180))
+      || (starterCode != null && (typeof starterCode !== 'string' || Buffer.byteLength(starterCode) > 65536))
+      || typeof maxScore !== 'number' || !Number.isInteger(maxScore) || maxScore < 1 || maxScore > 1000
+      || typeof isAutoChecked !== 'boolean'
       || (lessonId != null && lessonId !== '' && typeof lessonId !== 'string')
       || (deadline != null && deadline !== '' && (typeof deadline !== 'string' || !Number.isFinite(Date.parse(deadline))))) {
       return NextResponse.json({ error: 'Укажите название и выберите модуль' }, { status: 400 });
@@ -107,12 +129,12 @@ export async function POST(req: Request) {
         lessonId: lessonId || null,
         groupId: group.id,
         deadline: deadline ? new Date(deadline) : null,
-        maxScore: Number(maxScore) || 100,
-        isAutoChecked: Boolean(isAutoChecked),
+        maxScore,
+        isAutoChecked,
         starterCode: starterCode ?? (courseLanguage(module.course.slug) === 'python'
           ? '# Напишите решение на Python\n'
           : '#include <iostream>\n\nint main() {\n    return 0;\n}'),
-        testCases: typeof testCases === 'string' ? testCases : JSON.stringify(testCases),
+        testCases: JSON.stringify(checks),
       },
     });
 

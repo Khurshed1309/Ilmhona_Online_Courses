@@ -2,6 +2,8 @@ import beginnerMedia from '@/data/stepik-58852/media-origin.json';
 import advancedMedia from '@/data/stepik-68343/media-origin.json';
 
 const origins: Record<string, { url: string; kind: string }> = { ...beginnerMedia, ...advancedMedia };
+// Keep this server-side fetch restricted even if a generated manifest changes.
+const allowedHosts = new Set(['ucarecdn.stepik.net', 'cdn.stepik.net']);
 const allowedTypes = /^(image\/(?:jpeg|png|gif|webp|avif|bmp|x-icon)|video\/mp4)(?:;|$)/i;
 const responseHeaders = ['content-length', 'content-range', 'content-type', 'accept-ranges', 'etag', 'last-modified'];
 
@@ -13,7 +15,12 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (range && !/^bytes=(?:\d+-\d*|-\d+)$/.test(range)) return new Response(null, { status: 416 });
 
   try {
-    const upstream = await fetch(url, {
+    const target = new URL(url);
+    if (process.env.ILMHONA_DISABLE_REMOTE_MEDIA === '1' || target.protocol !== 'https:'
+      || !allowedHosts.has(target.hostname) || target.port || target.username || target.password) {
+      return new Response(null, { status: 404 });
+    }
+    const upstream = await fetch(target, {
       headers: kind === 'video' && range ? { Range: range } : undefined,
       redirect: 'error',
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(45000)]),

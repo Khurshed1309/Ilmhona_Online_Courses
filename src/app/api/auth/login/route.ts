@@ -29,7 +29,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Укажите логин и пароль' }, { status: 400 });
     }
     const value = identifier.trim().toLowerCase();
-    const limited = await checkAuthLimit('login', value);
+    const limited = await checkAuthLimit('login', value, req.headers);
     if (limited) return limited;
     const normalized = normalizeLogin(value);
     const user = normalized ? await db.user.findUnique({ where: { login: normalized } })
@@ -39,7 +39,8 @@ export async function POST(req: Request) {
         || (user.email && isPublishedDemoPassword(user.email, password))) {
       return NextResponse.json({ error: INVALID_LOGIN }, { status: 401 });
     }
-    if (!(await admitLogin(user.id))) {
+    // With a trusted ingress, do not let an unrelated source lock an account.
+    if (process.env.ILMHONA_TRUST_PROXY_CLIENT_IP !== '1' && !(await admitLogin(user.id))) {
       return NextResponse.json({ error: 'Слишком много попыток. Попробуйте через 10 минут.' }, { status: 429 });
     }
     if (!(await bcrypt.compare(password, user.passwordHash))) return NextResponse.json({ error: INVALID_LOGIN }, { status: 401 });
