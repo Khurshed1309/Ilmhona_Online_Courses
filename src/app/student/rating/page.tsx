@@ -28,9 +28,13 @@ export default async function Rating({ searchParams }: {
   const q = typeof params.q === 'string' ? params.q.trim().slice(0, 60) : '';
   const page = typeof params.page === 'string' ? Math.max(1, Math.min(100000, parseInt(params.page, 10) || 1)) : 1;
 
+  // The general standings show scores, not the names from another group.
   const rows = await db.$queryRaw<Row[]>`
     WITH totals AS (
-      SELECT u.id, COALESCE(NULLIF(btrim(u.name), ''), 'Ученик') AS name,
+      SELECT u.id, CASE
+        WHEN u.id = ${user.userId} OR u."groupId" = ${user.groupId}
+          THEN COALESCE(NULLIF(btrim(u.name), ''), 'Ученик')
+        ELSE 'Ученик' END AS name,
         COALESCE(sum(r.points), 0)::int AS points, count(r.points)::int AS tasks
       FROM "User" u LEFT JOIN "StudentReward" r ON r."studentId" = u.id AND r.points > 0
         AND (${days}::int = 0 OR r."earnedAt" >= (now() AT TIME ZONE 'UTC') - make_interval(days => ${days}::int))

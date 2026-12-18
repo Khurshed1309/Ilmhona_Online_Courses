@@ -33,7 +33,7 @@
     "domutils": "^3.2.2",
     "htmlparser2": "^10.1.0",
     "jsonwebtoken": "^9.0.2",
-    "katex": "^0.16.28",
+    "katex": "0.19.1",
     "lucide-react": "^0.453.0",
     "marked": "^18.1.2",
     "monaco-editor": "0.58.0",
@@ -43,7 +43,7 @@
     "react-dom": "19.3.1",
     "sanitize-html": "^2.18.2",
     "tailwind-merge": "^2.5.4",
-    "tar": "7.5.23"
+    "tar": "8.1.10"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
@@ -61,5 +61,10 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "overrides": {
+    "dompurify": "3.5.1",
+    "semver": "7.8.6",
+    "tar": "$tar"
   }
 }

@@ -15,6 +15,10 @@ import type { ExecutionProgress } from '@/lib/execution-events';
 export const runtime = 'nodejs';
 
 export function POST(req: Request) {
+  // Fail before reading student input or scheduling work when operators disable execution.
+  if (process.env.ILMHONA_DISABLE_CODE_EXECUTION === '1') {
+    return NextResponse.json({ error: 'Выполнение кода временно отключено.' }, { status: 503 });
+  }
   return executionResponse(req, (progress, signal) => runCode(req, progress, signal));
 }
 

@@ -6,12 +6,20 @@ services:
     container_name: ilmhona-platform
     restart: always
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
       - NODE_ENV=production
       - PORT=3000
-      - JWT_SECRET=ilmhona_secret_key_change_me_in_prod
-    volumes:
-      # Persist SQLite database so student progress is never lost across restarts
-      - ./prisma/dev.db:/app/prisma/dev.db
-
+      # Never start with a public demo signing secret or a bundled database.
+      - JWT_SECRET=${JWT_SECRET:?Set a generated JWT_SECRET}
+      - DATABASE_URL=${DATABASE_URL:?Set a PostgreSQL DATABASE_URL}
+      - ILMHONA_DISABLE_CODE_EXECUTION=${ILMHONA_DISABLE_CODE_EXECUTION:-1}
+      - ILMHONA_DISABLE_REMOTE_MEDIA=${ILMHONA_DISABLE_REMOTE_MEDIA:-1}
+      - ILMHONA_REGISTRATION_MODE=${ILMHONA_REGISTRATION_MODE:-closed}
+      - ILMHONA_SKIP_STARTUP_MIGRATIONS=${ILMHONA_SKIP_STARTUP_MIGRATIONS:-1}
+      - ILMHONA_APP_ORIGIN=${ILMHONA_APP_ORIGIN:-}
+      - ILMHONA_TRUST_PROXY_CLIENT_IP=${ILMHONA_TRUST_PROXY_CLIENT_IP:-0}
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { readJson, RequestBodyTooLarge } from '@/lib/request-json';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { submissionsOf } from '@/lib/teacher-scope';
@@ -85,11 +86,17 @@ export async function POST(req: Request) {
   try {
     const user = await getCurrentUser();
     if (!user || user.role !== 'TEACHER') return NextResponse.json({ error: 'Доступ запрещен' }, { status: 403 });
-    const { submissionId, grade, feedback = '', status, action = 'review' } = (await req.json().catch(() => null)) ?? {};
+    // Limit memory spent parsing review comments, independent of field validation.
+    const input = await readJson(req, 48 * 1024).catch(error => error);
+    if (input instanceof RequestBodyTooLarge) {
+      return NextResponse.json({ error: 'Превышен размер запроса.' }, { status: 413 });
+    }
+    const { submissionId, grade, feedback = '', status, action = 'review' } =
+      input && typeof input === 'object' && !Array.isArray(input) ? input as Record<string, unknown> : {};
     if (typeof submissionId !== 'string' || !submissionId
       || typeof grade !== 'number' || !Number.isInteger(grade) || grade < 0 || grade > 100
       || typeof feedback !== 'string' || feedback.length > 8000
-      || !['review', 'revoke', 'restore'].includes(action)
+      || typeof action !== 'string' || !['review', 'revoke', 'restore'].includes(action)
       || (status !== undefined && status !== 'ACCEPTED' && status !== 'NEEDS_REVISION')) {
       return NextResponse.json({ error: 'Укажите отправку, действие и целую оценку от 0 до 100' }, { status: 400 });
     }
@@ -99,7 +106,7 @@ export async function POST(req: Request) {
 
     const result = await db.$transaction(async tx => {
       const target = await tx.submission.findFirst({
-        where: { id: submissionId, ...submissionsOf(user.userId) },
+        where: { ...submissionsOf(user.userId), id: submissionId },
         include: { step: true, assignment: { include: { step: true } } },
       });
       if (!target) return { error: 'Отправка не найдена', http: 404 } as const;
@@ -136,9 +143,9 @@ export async function POST(req: Request) {
         });
         reviewStatus = 'NEEDS_REVISION'; reviewGrade = 0; reviewScore = 0;
         reviewFeedback = revocationFeedback(feedback.trim());
-        // Earlier accepted attempts must not make the task look completed.
+        // Reapply teacher scope: historical homework may belong to a previous group.
         await tx.submission.updateMany({
-          where: { studentId: target.studentId, AND: [sameTask, { OR: [{ status: 'ACCEPTED' }, { teacherGrade: { gte: 60 } }] }] },
+          where: { studentId: target.studentId, AND: [submissionsOf(user.userId), sameTask, { OR: [{ status: 'ACCEPTED' }, { teacherGrade: { gte: 60 } }] }] },
           data: { status: reviewStatus, teacherGrade: 0, score: 0, teacherFeedback: reviewFeedback, ...reviewer },
         });
         if (stepId) {
@@ -173,7 +180,7 @@ export async function POST(req: Request) {
         return { error: 'Зачёт аннулирован. Используйте отдельное действие «Восстановить баллы».', http: 409 } as const;
       }
       const submission = await tx.submission.update({
-        where: { id: submissionId },
+        where: { ...submissionsOf(user.userId), id: submissionId },
         data: { teacherGrade: reviewGrade, teacherFeedback: reviewFeedback, status: reviewStatus, score: reviewScore, ...reviewer },
         select: { teacherGrade: true, teacherFeedback: true, status: true, score: true },
       });

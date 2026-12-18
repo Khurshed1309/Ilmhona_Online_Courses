@@ -9,6 +9,10 @@ import { oldestGroupFirst } from '@/lib/teacher-scope';
 
 export async function POST(req: Request) {
   try {
+    // An employer deployment can provision its own students without public sign-up.
+    if (process.env.ILMHONA_REGISTRATION_MODE === 'closed') {
+      return NextResponse.json({ error: 'Регистрация закрыта. Обратитесь к преподавателю.' }, { status: 403 });
+    }
     if (!sessionsConfigured()) return NextResponse.json({ error: 'Регистрация временно недоступна' }, { status: 503 });
     let payload: unknown;
     try {
@@ -26,7 +30,7 @@ export async function POST(req: Request) {
     if (typeof name !== 'string' || !name.trim() || name.trim().length > 100 || !login || typeof password !== 'string' || !validPassword(password)) {
       return NextResponse.json({ error: 'Укажите имя, логин (3–32 символа: латинские буквы, цифры, точка, дефис, подчёркивание) и пароль от 8 символов, до 72 байт.' }, { status: 400 });
     }
-    const limited = await checkAuthLimit('register', login);
+    const limited = await checkAuthLimit('register', login, req.headers);
     if (limited) return limited;
     const passwordHash = await bcrypt.hash(password, 10);
     const user = await db.$transaction(async tx => {

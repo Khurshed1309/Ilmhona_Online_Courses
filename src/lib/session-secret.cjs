@@ -6,7 +6,8 @@ const publicJwtValues = new Set([
 
 function sessionSecret() {
   const secret = process.env.JWT_SECRET?.trim();
-  return secret && !publicJwtValues.has(secret) ? secret : undefined;
+  // Reject weak configuration before it can protect account sessions. Use a generated secret.
+  return secret && Buffer.byteLength(secret) >= 32 && !publicJwtValues.has(secret) ? secret : undefined;
 }
 
 module.exports = { sessionSecret };

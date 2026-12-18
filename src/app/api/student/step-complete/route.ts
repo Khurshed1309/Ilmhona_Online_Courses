@@ -1,6 +1,7 @@
 import { publishedStepWhere } from '@/lib/published-study';
 import { checkStepik, isStepikStep, readStepik } from '@/lib/stepik';
 import { NextResponse } from 'next/server';
+import { readJson, RequestBodyTooLarge } from '@/lib/request-json';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { correctQuizAnswer, readQuiz, validQuizAnswer, type QuizFeedback } from '@/lib/quizzes';
@@ -14,7 +15,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Необходима авторизация' }, { status: 401 });
     }
 
-    const payload = await req.json().catch(() => null);
+    // Bound the body before parsing it, including when Content-Length is absent.
+    const body = await readJson(req, 65536).catch(error => error);
+    if (body instanceof RequestBodyTooLarge) {
+      return NextResponse.json({ error: 'Превышен размер запроса.' }, { status: 413 });
+    }
+    const payload = body && typeof body === 'object' && !Array.isArray(body) ? body as Record<string, unknown> : null;
     const stepId = payload?.stepId;
     if (payload?.expectedUserId !== undefined && payload.expectedUserId !== user.userId) {
       return NextResponse.json({ error: 'Аккаунт изменился. Обновите страницу.' }, { status: 409 });
@@ -44,13 +50,13 @@ export async function POST(req: Request) {
     let fullyCorrect: boolean | undefined;
     let quiz: QuizFeedback | undefined;
     if (isStepikStep(step.id) && !['THEORY', 'VIDEO'].includes(step.stepType)) {
-      const result = checkStepik(readStepik(step.id, step.quizData), payload.answers);
+      const result = checkStepik(readStepik(step.id, step.quizData), payload?.answers);
       if (result === null) return NextResponse.json({ error: 'Автопроверка этого шага недоступна' }, { status: 422 });
       if (!result) return NextResponse.json({ success: true, stepCompleted: false, score: 0 });
     }
     if (step.stepType === 'QUIZ') {
       const questions = readQuiz(step.quizData);
-      const answers = payload.answers;
+      const answers = payload?.answers;
       if (!questions.length || !Array.isArray(answers) || answers.length !== questions.length ||
           !answers.every((answer, index) => validQuizAnswer(answer, questions[index]))) {
         return NextResponse.json({ error: 'Ответьте на все вопросы теста.' }, { status: 400 });
