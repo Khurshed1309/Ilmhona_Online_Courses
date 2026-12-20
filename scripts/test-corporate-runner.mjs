@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { runPythonCode } from '../src/lib/python-runner.ts';
+import { runPythonCode, submitPythonCode } from '../src/lib/python-runner.ts';
 import { runCppCode } from '../src/lib/cpp-runner.ts';
 import { runIsolatedBatch } from '../src/lib/execution-client.ts';
 
@@ -24,6 +24,12 @@ const batch = await runIsolatedBatch('python', {
 });
 assert.deepEqual(batch.cases.map(result => result.output.trim()), ['one', 'two']);
 
+const submission = await submitPythonCode('print(int(input()) + 1)', [
+  { input: '41', expectedOutput: '42' },
+], 10, 4500);
+assert.equal(submission.status, 'ACCEPTED', submission.error);
+assert.equal(submission.passedTests, 1);
+
 process.env.ILMHONA_RUNNER_SOCKET += '.missing';
 const disconnected = await runPythonCode('print(42)', '');
 assert.equal(disconnected.status, 'RUNTIME_ERROR');
@@ -33,4 +39,4 @@ delete process.env.ILMHONA_RUNNER_SOCKET;
 const unavailable = await runPythonCode('print(42)', '');
 assert.equal(unavailable.status, 'RUNTIME_ERROR');
 assert.match(unavailable.error, /Изолированная среда выполнения недоступна/);
-console.log('Corporate Python, C++, batch results, progress and fail-closed behavior passed.');
+console.log('Corporate Python, C++, graded submissions, progress and fail-closed behavior passed.');
