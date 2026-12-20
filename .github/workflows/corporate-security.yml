@@ -74,7 +74,8 @@ jobs:
         run: docker logs ilmhona-runner
       - name: Verify Prisma runs as the migration image user
         run: |
-          docker build -f Dockerfile.corporate --target migrations -t ilmhona-test-migrations .
+          docker build --secret id=build_ca,src=/etc/ssl/certs/ca-certificates.crt \
+            -f Dockerfile.corporate --target migrations -t ilmhona-test-migrations .
           docker run --rm --read-only --network none --cap-drop ALL \
             --security-opt no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,size=64m \
             --entrypoint node ilmhona-test-migrations node_modules/prisma/build/index.js --version

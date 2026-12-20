@@ -1,11 +1,15 @@
 FROM node:22-bookworm-slim AS postgres-runtime
 RUN --mount=type=secret,id=build_ca,mode=0444 \
     if [ -f /run/secrets/build_ca ]; then \
-      printf 'Acquire::https::CAInfo "/run/secrets/build_ca";\n' > /etc/apt/apt.conf.d/99-build-ca; \
+      ca=/run/secrets/build_ca; \
+    else \
+      ca=/tmp/ilmhona-build-ca.pem; \
+      node -e 'require("node:fs").writeFileSync(process.argv[1], require("node:tls").rootCertificates.join("\n") + "\n", {mode: 0o644})' "$ca"; \
     fi && \
+    printf 'Acquire::https::CAInfo "%s";\n' "$ca" > /etc/apt/apt.conf.d/99-build-ca && \
     sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources && \
     apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && \
-    rm -rf /var/lib/apt/lists/* /etc/apt/apt.conf.d/99-build-ca
+    rm -rf /var/lib/apt/lists/* /etc/apt/apt.conf.d/99-build-ca /tmp/ilmhona-build-ca.pem
 
 FROM postgres-runtime AS dependencies
 WORKDIR /app
