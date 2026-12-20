@@ -72,13 +72,28 @@ jobs:
             node --experimental-strip-types scripts/test-corporate-runner.mjs
       - if: failure()
         run: docker logs ilmhona-runner
-      - name: Verify Prisma runs as the migration image user
+      - name: Prepare a new database with the migration image
         run: |
           docker build --secret id=build_ca,src=/etc/ssl/certs/ca-certificates.crt \
             -f Dockerfile.corporate --target migrations -t ilmhona-test-migrations .
-          docker run --rm --read-only --network none --cap-drop ALL \
+          docker network create --internal ilmhona-ci-db
+          docker run -d --name ilmhona-ci-postgres --network ilmhona-ci-db --network-alias postgres \
+            -e POSTGRES_DB=fixture -e POSTGRES_USER=fixture -e POSTGRES_PASSWORD=fixture-only \
+            postgres:18-bookworm
+          for attempt in {1..20}; do
+            docker exec ilmhona-ci-postgres pg_isready -h 127.0.0.1 -U fixture -d fixture && break
+            sleep 2
+          done
+          docker run --rm --read-only --network ilmhona-ci-db --cap-drop ALL \
             --security-opt no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,size=64m \
-            --entrypoint node ilmhona-test-migrations node_modules/prisma/build/index.js --version
+            -e DATABASE_URL=postgresql://fixture:fixture-only@postgres:5432/fixture \
+            --entrypoint sh ilmhona-test-migrations -ec '
+              export DATABASE_URL_UNPOOLED="$DATABASE_URL"
+              node node_modules/prisma/build/index.js db push --skip-generate
+              sh scripts/migrate-corporate.sh
+            '
+          docker exec ilmhona-ci-postgres psql -X -v ON_ERROR_STOP=1 -U fixture -d fixture \
+            -c 'SELECT key, points FROM reward_tasks LIMIT 0'
 
   dependencies:
     runs-on: ubuntu-latest
