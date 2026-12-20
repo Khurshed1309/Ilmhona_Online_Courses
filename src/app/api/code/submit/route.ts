@@ -1,3 +1,4 @@
+import { checkAuthLimit } from '@/lib/auth-limit';
 import { readActiveCodeTests } from '@/lib/active-code-tests';
 import { isStepikStep, readStepik } from '@/lib/stepik';
 import { NextResponse } from 'next/server';
@@ -32,6 +33,11 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
         { error: 'Требуется авторизация для отправки решения' },
         { status: 401 }
       );
+    }
+
+    if (process.env.ILMHONA_DEPLOYMENT === 'corporate') {
+      const limited = await checkAuthLimit('execution', user.userId);
+      if (limited) return limited;
     }
 
     let request;

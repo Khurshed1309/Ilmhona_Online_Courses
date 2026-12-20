@@ -1,6 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
-import { list } from 'tar';
+import { loadWasiFilesystem } from './wasi-filesystem.mjs';
 import { validateFixtures } from './python-fixtures.cjs';
 import { startWasi } from './wasi-stdio.mjs';
 import { sandboxBatch, timed } from './sandbox-batch.mjs';
@@ -10,44 +9,12 @@ const binary = new URL('./langs/python-3.11.3.wasm', runtime);
 const library = new URL('./langs/python-3.11.3.tar.gz', runtime);
 let prepared;
 
-async function loadLibrary() {
-  const filesystem = {};
-  // Read the bundled archive directly into the virtual filesystem.
-  await list({
-    file: fileURLToPath(library),
-    onReadEntry(entry) {
-      if (entry.type !== 'File') return;
-      const name = entry.path.startsWith('/') ? entry.path : '/' + entry.path;
-      const content = new Uint8Array(entry.size);
-      let offset = 0;
-      entry.on('data', chunk => {
-        content.set(chunk, offset);
-        offset += chunk.length;
-      });
-      entry.on('end', () => {
-        const now = new Date();
-        filesystem[name] = {
-          path: name,
-          timestamps: {
-            change: entry.header.mtime ?? now,
-            access: entry.header.atime ?? now,
-            modification: entry.header.mtime ?? now,
-          },
-          mode: 'binary',
-          content,
-        };
-      });
-    },
-  });
-  return filesystem;
-}
-
 async function evaluate({ code, inputs, grading, fixtures, phase, report, timings }) {
   if (inputs.length > 128 || inputs.some(input => Buffer.byteLength(input) > 256 * 1024)) throw new TypeError('Invalid Python inputs');
   if (fixtures !== undefined) validateFixtures(fixtures, inputs.length);
   prepared ??= Promise.all([
     timed(timings, 'wasmRead', () => readFile(binary)).then(bytes => timed(timings, 'wasmCompile', () => WebAssembly.compile(bytes))),
-    timed(timings, 'filesystemLoad', loadLibrary),
+    timed(timings, 'filesystemLoad', () => loadWasiFilesystem(library)),
   ]).catch(error => { prepared = undefined; throw error; });
   const [module, template] = await prepared;
   for (const [index, input] of inputs.entries()) {

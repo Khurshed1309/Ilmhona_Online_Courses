@@ -3,7 +3,7 @@ import { readJson, RequestBodyTooLarge } from '@/lib/request-json';
 import bcrypt from 'bcryptjs';
 import { isPublishedDemoPassword } from '@/lib/auth-limit';
 import { db } from '@/lib/db';
-import { AUTH_COOKIE_NAME, getCurrentUser, isUserRole, permittedAccount, signToken } from '@/lib/auth';
+import { getCurrentUser, isUserRole, issueSession, permittedAccount } from '@/lib/auth';
 import { validPassword } from '@/lib/account-login.cjs';
 import { admitLogin } from '@/lib/login-attempts';
 
@@ -39,9 +39,8 @@ export async function POST(req: Request) {
       return changed.count;
     });
     if (!updated) return NextResponse.json({ error: 'Аккаунт изменился. Войдите снова.' }, { status: 409 });
-    const token = signToken(user.id, user.sessionVersion + 1);
     const response = NextResponse.json({ success: true });
-    response.cookies.set(AUTH_COOKIE_NAME, token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 7 * 24 * 60 * 60 });
+    issueSession(response, user.id, user.sessionVersion + 1, user.role);
     return response;
   } catch {
     return NextResponse.json({ error: 'Не удалось изменить пароль.' }, { status: 500 });

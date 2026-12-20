@@ -14,11 +14,12 @@ type Worker = {
   idle?: ReturnType<typeof setTimeout>;
   retiring?: boolean;
 };
-type Batch = { cases: RunResult[]; failure?: RunResult; timings: Record<string, number> };
-type Request = {
+export type ExecutionBatch = { cases: RunResult[]; failure?: RunResult; timings: Record<string, number> };
+export type ExecutionRequest = {
   code: string; inputs: string[]; fixtures?: PythonFixture[][]; owner?: string; grading?: boolean;
   deadlineMs: number; startupMs: number; gradingMs?: number; perTestMs: number; progress?: ExecutionProgress; signal?: AbortSignal;
 };
+const singleUse = process.env.ILMHONA_RUNNER_SINGLE_USE === '1';
 const limits = {
   python: { idle: 120_000, batches: 128, idleRss: 150, activeRss: 190 },
   cpp: { idle: 120_000, batches: 64, idleRss: 255, activeRss: 330 },
@@ -114,7 +115,7 @@ function failure(status: RunResult['status'], error: string): RunResult {
   return { status, error, output: '', stderr: '', executionTimeMs: 0 };
 }
 
-export async function runIsolatedBatch(language: Language, request: Request): Promise<Batch> {
+export async function runIsolatedBatch(language: Language, request: ExecutionRequest): Promise<ExecutionBatch> {
   if (request.signal?.aborted) return { cases: [], timings: {}, failure: failure('RUNTIME_ERROR', 'Запуск отменён.') };
   if (active.size > 0) {
     return { cases: [], timings: {}, failure: failure('RUNTIME_ERROR', 'Среда занята. Повторите через несколько секунд.') };
@@ -140,7 +141,7 @@ export async function runIsolatedBatch(language: Language, request: Request): Pr
     const cases: RunResult[] = [];
     request.progress?.({ stage: 'preparing' });
 
-    return await new Promise<Batch>(resolve => {
+    return await new Promise<ExecutionBatch>(resolve => {
       let phase: ExecutionStage = 'preparing';
       let first = true;
       let finished = false;
@@ -206,7 +207,7 @@ export async function runIsolatedBatch(language: Language, request: Request): Pr
         if (msg.type === 'online') {
           timings.workerBoot = Math.round(performance.now() - started);
         } else if (msg.type === 'artifact' && language === 'cpp' && msg.bytes instanceof Uint8Array && typeof msg.version === 'string') {
-          current.loadedCppKey = artifacts.set(request.owner, request.code, msg.version, msg.bytes);
+          if (!singleUse) current.loadedCppKey = artifacts.set(request.owner, request.code, msg.version, msg.bytes);
         } else if (msg.type === 'phase' && msg.stage) {
           phase = msg.stage;
           clearTimeout(perCase);
@@ -255,7 +256,7 @@ export async function runIsolatedBatch(language: Language, request: Request): Pr
   } finally {
     if (worker) {
       const budget = limits[language];
-      if (worker.retiring || !worker.child.connected || rss > budget.idleRss * 1024 ** 2 || worker.batches >= budget.batches) {
+      if (singleUse || worker.retiring || !worker.child.connected || rss > budget.idleRss * 1024 ** 2 || worker.batches >= budget.batches) {
         await retire(language, worker);
       } else {
         const idle = worker;

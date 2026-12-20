@@ -1,0 +1,58 @@
+name: Corporate security checks
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          ILMHONA_DEPLOYMENT: corporate
+          NEXT_TELEMETRY_DISABLED: "1"
+      - run: node scripts/test-public-bundle.mjs
+      - run: docker build -f Dockerfile.corporate --target runner -t ilmhona-test-runner .
+      - name: Check runner isolation and normal execution
+        run: |
+          socket_dir="$RUNNER_TEMP/ilmhona-socket"
+          install -d -m 0700 "$socket_dir"
+          sudo chown 1000:1000 "$socket_dir"
+          docker run -d --name ilmhona-runner --network none --read-only \
+            --cap-drop ALL --security-opt no-new-privileges --memory 512m --pids-limit 32 \
+            --cpus 1 --tmpfs /tmp:rw,noexec,nosuid,size=32m \
+            -v "$socket_dir:/run/ilmhona" -e ILMHONA_RUNNER_SOCKET=/run/ilmhona/runner.sock \
+            ilmhona-test-runner
+          test "$(docker inspect -f '{{.HostConfig.NetworkMode}} {{.HostConfig.ReadonlyRootfs}} {{.Config.User}}' ilmhona-runner)" = 'none true node'
+          for attempt in {1..10}; do
+            sudo test -S "$socket_dir/runner.sock" && break
+            sleep 1
+          done
+          sudo test -S "$socket_dir/runner.sock"
+          sudo chown "$(id -u):$(id -g)" "$socket_dir" "$socket_dir/runner.sock"
+          ILMHONA_DEPLOYMENT=corporate ILMHONA_RUNNER_SOCKET="$socket_dir/runner.sock" \
+            node --experimental-strip-types scripts/test-corporate-runner.mjs
+      - if: failure()
+        run: docker logs ilmhona-runner
+
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm audit --omit=dev --audit-level=high

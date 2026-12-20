@@ -1,5 +1,13 @@
+const baseCsp = "base-uri 'self'; object-src 'none'; frame-ancestors 'none'";
+const corporateCsp = [
+  baseCsp, "default-src 'self'", "form-action 'self'", "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+  "script-src-attr 'none'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: https:",
+  "font-src 'self' data:", "worker-src 'self' blob:", "connect-src 'self'",
+].join('; ');
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
   async redirects() {
     return [{
       source: '/student/lesson/stepik-58852-lesson-:number(\\d+)',
@@ -12,8 +20,9 @@ const nextConfig = {
       source: '/:path*',
       headers: [
         { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-        { key: 'Content-Security-Policy', value: "base-uri 'self'; object-src 'none'; frame-ancestors 'none'" },
+        { key: 'Content-Security-Policy', value: process.env.ILMHONA_DEPLOYMENT === 'corporate' ? corporateCsp : baseCsp },
       ],
     }, {
       source: '/api/:path*',

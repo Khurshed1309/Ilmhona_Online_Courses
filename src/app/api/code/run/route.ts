@@ -1,3 +1,4 @@
+import { checkAuthLimit } from '@/lib/auth-limit';
 import { readActiveCodeTests } from '@/lib/active-code-tests';
 import { readStepik } from '@/lib/stepik';
 import { NextResponse } from 'next/server';
@@ -26,6 +27,11 @@ async function runCode(req: Request, progress: ExecutionProgress, signal: AbortS
     const auth = performance.now() - started;
     if (!user) {
       return NextResponse.json({ error: 'Войдите, чтобы запустить код.' }, { status: 401 });
+    }
+
+    if (process.env.ILMHONA_DEPLOYMENT === 'corporate') {
+      const limited = await checkAuthLimit('execution', user.userId);
+      if (limited) return limited;
     }
 
     let request;

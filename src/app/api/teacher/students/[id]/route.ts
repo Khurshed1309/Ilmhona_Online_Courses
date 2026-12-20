@@ -207,6 +207,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       return update.count;
     });
     if (!changed) return NextResponse.json({ error: 'Студент не найден' }, { status: 404 });
+    console.info(JSON.stringify({ event: 'student_account_changed', action, actor: owner.userId, student: id }));
     return NextResponse.json({ success: true, ...(temporaryPassword ? { temporaryPassword } : {}) }, { headers: { 'Cache-Control': 'no-store' } });
   } catch {
     console.error('Student account operation failed');

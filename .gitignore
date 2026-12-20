@@ -38,3 +38,13 @@ next-env.d.ts
 # Local database snapshots
 /prisma/*.db
 /prisma/*.db-*
+
+# Corporate credentials and local certificates
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+*.dump
+
+.npmrc

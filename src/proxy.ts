@@ -6,6 +6,16 @@ export function proxy(request: NextRequest) {
   const site = request.headers.get('sec-fetch-site');
   const origin = request.headers.get('origin');
   const host = request.headers.get('host') ?? request.nextUrl.host;
+  const trustedOrigin = process.env.ILMHONA_PUBLIC_ORIGIN;
+  if (process.env.ILMHONA_DEPLOYMENT === 'corporate') {
+    if (!trustedOrigin || origin !== trustedOrigin || site === 'cross-site' || site === 'same-site') {
+      console.warn(JSON.stringify({ event: 'api_origin_rejected' }));
+      return NextResponse.json({ error: 'Источник запроса отклонён.' }, {
+        status: 403, headers: { 'Cache-Control': 'no-store' },
+      });
+    }
+    return NextResponse.next();
+  }
   if (site === 'cross-site' || site === 'same-site' || (origin && !matchesHost(origin, host))) {
     return NextResponse.json({ error: 'Запрос с другого сайта отклонён.' }, {
       status: 403, headers: { 'Cache-Control': 'no-store' },

@@ -1,4 +1,4 @@
-import { runIsolatedBatch } from './execution-worker.ts';
+import { runIsolatedBatch } from './execution-client.ts';
 import type { ExecutionProgress } from './execution-events';
 
 export interface PythonFixture { name: string; content: string }

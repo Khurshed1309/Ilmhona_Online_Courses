@@ -3,7 +3,7 @@ import { functionExerciseCode, starterDataExerciseCode } from '../../scripts/pyt
 import { validateFixtures } from '../../scripts/python-fixtures.cjs';
 import { matchesPythonProperties } from './python-output-properties.cjs';
 import { matchesPythonOutput } from './python-output.cjs';
-import { runIsolatedBatch } from './execution-worker.ts';
+import { runIsolatedBatch } from './execution-client.ts';
 import type { ExecutionOptions, RunResult, TestCase, TestResult } from './cpp-runner';
 
 const STARTUP_LIMIT_MS = 24_000;

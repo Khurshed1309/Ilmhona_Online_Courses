@@ -3,7 +3,7 @@ import { readJson, RequestBodyTooLarge } from '@/lib/request-json';
 import bcrypt from 'bcryptjs';
 import { checkAuthLimit, isPublishedDemoPassword } from '@/lib/auth-limit';
 import { db } from '@/lib/db';
-import { signToken, AUTH_COOKIE_NAME, isUserRole, permittedAccount, sessionsConfigured } from '@/lib/auth';
+import { issueSession, isUserRole, permittedAccount, sessionsConfigured } from '@/lib/auth';
 import { normalizeLogin } from '@/lib/account-login.cjs';
 import { admitLogin, clearLoginAttempts } from '@/lib/login-attempts';
 
@@ -44,9 +44,8 @@ export async function POST(req: Request) {
     }
     if (!(await bcrypt.compare(password, user.passwordHash))) return NextResponse.json({ error: INVALID_LOGIN }, { status: 401 });
     await clearLoginAttempts(user.id);
-    const token = signToken(user.id, user.sessionVersion);
     const response = NextResponse.json({ success: true, user: { id: user.id, login: user.login, name: user.name, role: user.role, avatar: user.avatar } });
-    response.cookies.set(AUTH_COOKIE_NAME, token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 7 * 24 * 60 * 60 });
+    issueSession(response, user.id, user.sessionVersion, user.role);
     return response;
   } catch {
     console.error('Login failed');
