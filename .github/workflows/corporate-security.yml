@@ -27,6 +27,29 @@ jobs:
           NEXT_TELEMETRY_DISABLED: "1"
       - run: node scripts/test-public-bundle.mjs
       - run: node --experimental-strip-types scripts/test-execution-pooling.mjs
+      - name: Verify production Compose mount options
+        env:
+          ILMHONA_TLS_DIR: /tmp/ilmhona-tls
+          ILMHONA_SOCKET_DIR: /tmp/ilmhona-socket
+          ILMHONA_PUBLIC_ORIGIN: https://courses.example.test
+          ILMHONA_WEB_ENV_FILE: /dev/null
+          ILMHONA_MIGRATION_ENV_FILE: /dev/null
+          ILMHONA_DATABASE_NETWORK: ilmhona-test-db
+        run: |
+          docker compose -f docker-compose.production.yml --profile maintenance config --format json |
+            node -e '
+              const assert = require("node:assert/strict");
+              const { services } = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+              for (const service of ["proxy", "runner", "web", "migrations"]) {
+                const expected = service === "proxy" || service === "runner" ? "32m" : "64m";
+                const mounts = services[service].tmpfs;
+                assert.equal(mounts.length, service === "web" ? 2 : 1);
+                assert.ok(mounts.includes("/tmp:rw,noexec,nosuid,size=" + expected));
+                if (service === "web") {
+                  assert.ok(mounts.includes("/app/.next/cache:rw,noexec,nosuid,uid=1000,gid=1000,size=128m"));
+                }
+              }
+            '
       - run: docker build -f Dockerfile.corporate --target runner -t ilmhona-test-runner .
       - name: Check runner isolation and normal execution
         run: |

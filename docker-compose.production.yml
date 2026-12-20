@@ -8,7 +8,7 @@ services:
       - ${ILMHONA_TLS_DIR:?absolute path to TLS directory}:/etc/ilmhona-tls:ro
     networks: [edge, application]
     read_only: true
-    tmpfs: [/tmp:rw,noexec,nosuid,size=32m]
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=32m"]
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     mem_limit: 128m
@@ -28,7 +28,7 @@ services:
     volumes:
       - ${ILMHONA_SOCKET_DIR:?absolute path to runner socket directory}:/run/ilmhona:ro
     read_only: true
-    tmpfs: [/tmp:rw,noexec,nosuid,size=64m, /app/.next/cache:rw,noexec,nosuid,uid=1000,gid=1000,size=128m]
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=64m", "/app/.next/cache:rw,noexec,nosuid,uid=1000,gid=1000,size=128m"]
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     mem_limit: 768m
@@ -47,7 +47,7 @@ services:
     volumes:
       - ${ILMHONA_SOCKET_DIR:?absolute path to runner socket directory}:/run/ilmhona
     read_only: true
-    tmpfs: [/tmp:rw,noexec,nosuid,size=32m]
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=32m"]
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     mem_limit: 512m
@@ -64,7 +64,7 @@ services:
     env_file: ${ILMHONA_MIGRATION_ENV_FILE:?absolute path to migration secrets}
     networks: [database]
     read_only: true
-    tmpfs: [/tmp:rw,noexec,nosuid,size=64m]
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=64m"]
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
 
