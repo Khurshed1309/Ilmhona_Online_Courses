@@ -44,6 +44,7 @@ USER node
 CMD ["node", "--experimental-strip-types", "scripts/isolated-runner.mjs"]
 
 FROM dependencies AS migrations
+COPY --chmod=0444 package.json package-lock.json ./
 COPY --chown=node:node scripts/migrate-corporate.sh ./scripts/
 USER node
 CMD ["sh", "scripts/migrate-corporate.sh"]
