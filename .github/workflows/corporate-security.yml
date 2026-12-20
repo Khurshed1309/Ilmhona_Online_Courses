@@ -26,6 +26,7 @@ jobs:
           ILMHONA_DEPLOYMENT: corporate
           NEXT_TELEMETRY_DISABLED: "1"
       - run: node scripts/test-public-bundle.mjs
+      - run: node --experimental-strip-types scripts/test-execution-pooling.mjs
       - run: docker build -f Dockerfile.corporate --target runner -t ilmhona-test-runner .
       - name: Check runner isolation and normal execution
         run: |

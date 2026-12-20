@@ -12,7 +12,8 @@ export async function loadWasiFilesystem(archive) {
     filesystem[name] = {
       path: name,
       mode: 'binary',
-      content: await entry.bytes(),
+      // Each case clones the filesystem. Keep backing buffers independent of the archive chunks.
+      content: Uint8Array.from(await entry.bytes()),
       timestamps: { access: entry.atime ?? mtime, modification: mtime, change: mtime },
     };
   }
