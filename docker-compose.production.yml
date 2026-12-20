@@ -1,11 +1,10 @@
 services:
   proxy:
-    image: nginx:stable-alpine
-    user: "101:101"
-    entrypoint: ["nginx", "-g", "daemon off;"]
+    build:
+      context: ./deploy
+      dockerfile: Dockerfile.nginx
     ports: ["443:8443"]
     volumes:
-      - ./deploy/nginx.conf:/etc/nginx/nginx.conf:ro
       - ${ILMHONA_TLS_DIR:?absolute path to TLS directory}:/etc/ilmhona-tls:ro
     networks: [edge, application]
     read_only: true

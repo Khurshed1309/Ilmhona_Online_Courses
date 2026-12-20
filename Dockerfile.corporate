@@ -10,7 +10,7 @@ RUN --mount=type=secret,id=build_ca,mode=0444 \
 FROM postgres-runtime AS dependencies
 WORKDIR /app
 COPY package.json package-lock.json ./
-COPY prisma ./prisma
+COPY --chown=node:node prisma ./prisma
 RUN --mount=type=secret,id=build_ca \
     if [ -f /run/secrets/build_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/build_ca; fi; \
     npm ci --include=dev && ./node_modules/.bin/prisma generate
@@ -22,28 +22,28 @@ RUN ILMHONA_DEPLOYMENT=corporate NEXT_TELEMETRY_DISABLED=1 npm run build && npm 
 FROM postgres-runtime AS web
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000 ILMHONA_DEPLOYMENT=corporate
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/.next ./.next
-COPY --from=build /app/public ./public
-COPY --from=build /app/package.json /app/next.config.mjs ./
-COPY scripts/start-corporate.cjs ./scripts/
-COPY src/lib/session-secret.cjs ./src/lib/
+COPY --chown=node:node --from=build /app/node_modules ./node_modules
+COPY --chown=node:node --from=build /app/.next ./.next
+COPY --chown=node:node --from=build /app/public ./public
+COPY --chown=node:node --from=build /app/package.json /app/next.config.mjs ./
+COPY --chown=node:node scripts/start-corporate.cjs ./scripts/
+COPY --chown=node:node src/lib/session-secret.cjs ./src/lib/
 USER node
 CMD ["node", "scripts/start-corporate.cjs"]
 
 FROM node:22-bookworm-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production ILMHONA_RUNNER_SINGLE_USE=1
-COPY package.json package-lock.json ./
+COPY --chown=node:node package.json package-lock.json ./
 RUN --mount=type=secret,id=build_ca \
     if [ -f /run/secrets/build_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/build_ca; fi; \
     npm ci --omit=dev --ignore-scripts
-COPY scripts/isolated-runner.mjs scripts/cpp-sandbox.mjs scripts/python-sandbox.mjs scripts/sandbox-batch.mjs scripts/wasi-stdio.mjs scripts/wasi-filesystem.mjs scripts/python-fixtures.cjs ./scripts/
-COPY src/lib/execution-worker.ts ./src/lib/
+COPY --chown=node:node scripts/isolated-runner.mjs scripts/cpp-sandbox.mjs scripts/python-sandbox.mjs scripts/sandbox-batch.mjs scripts/wasi-stdio.mjs scripts/wasi-filesystem.mjs scripts/python-fixtures.cjs ./scripts/
+COPY --chown=node:node src/lib/execution-worker.ts ./src/lib/
 USER node
 CMD ["node", "--experimental-strip-types", "scripts/isolated-runner.mjs"]
 
 FROM dependencies AS migrations
-COPY scripts/migrate-corporate.sh ./scripts/
+COPY --chown=node:node scripts/migrate-corporate.sh ./scripts/
 USER node
 CMD ["sh", "scripts/migrate-corporate.sh"]

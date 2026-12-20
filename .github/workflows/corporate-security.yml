@@ -1,6 +1,8 @@
 name: Corporate security checks
 
 on:
+  push:
+    branches: [security-hardening]
   pull_request:
     branches: [main]
   workflow_dispatch:
