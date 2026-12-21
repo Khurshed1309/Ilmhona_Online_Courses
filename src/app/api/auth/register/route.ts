@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { databaseUnavailableResponse } from '@/lib/database-unavailable';
 import { readJson, RequestBodyTooLarge } from '@/lib/request-json';
 import bcrypt from 'bcryptjs';
 import { checkAuthLimit } from '@/lib/auth-limit';
@@ -40,6 +41,8 @@ export async function POST(req: Request) {
     issueSession(response, user.id, user.sessionVersion, 'STUDENT');
     return response;
   } catch (error) {
+    const unavailable = databaseUnavailableResponse(error);
+    if (unavailable) return unavailable;
     if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002') return NextResponse.json({ error: 'Такой логин уже занят' }, { status: 409 });
     console.error('Registration failed');
     return NextResponse.json({ error: 'Не удалось зарегистрироваться' }, { status: 500 });

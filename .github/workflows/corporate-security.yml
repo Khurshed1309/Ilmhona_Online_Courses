@@ -95,6 +95,24 @@ jobs:
           docker exec ilmhona-ci-postgres psql -X -v ON_ERROR_STOP=1 -U fixture -d fixture \
             -c 'SELECT key, points FROM reward_tasks LIMIT 0'
 
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Render startup without a database
+        run: |
+          docker build --secret id=build_ca,src=/etc/ssl/certs/ca-certificates.crt -t ilmhona-test-render .
+          docker run -d --name ilmhona-test-render --network none \
+            -e RENDER_EXTERNAL_URL=https://courses.example.test \
+            -e DATABASE_URL=postgresql://fixture:fixture-only@127.0.0.1:1/fixture \
+            -e JWT_SECRET=fixture-only-not-for-a-real-deployment-000000 \
+            ilmhona-test-render
+          test "$(docker inspect -f '{{.Config.User}}' ilmhona-test-render)" = node
+          docker exec ilmhona-test-render node scripts/test-render-startup.mjs
+      - if: failure()
+        run: docker logs ilmhona-test-render
+
   dependencies:
     runs-on: ubuntu-latest
     timeout-minutes: 10

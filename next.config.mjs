@@ -1,5 +1,5 @@
 const baseCsp = "base-uri 'self'; object-src 'none'; frame-ancestors 'none'";
-const corporateCsp = [
+const productionCsp = [
   baseCsp, "default-src 'self'", "form-action 'self'", "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
   "script-src-attr 'none'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: https:",
   "font-src 'self' data:", "worker-src 'self' blob:", "connect-src 'self'",
@@ -22,7 +22,7 @@ const nextConfig = {
         { key: 'X-Content-Type-Options', value: 'nosniff' },
         { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-        { key: 'Content-Security-Policy', value: process.env.ILMHONA_DEPLOYMENT === 'corporate' ? corporateCsp : baseCsp },
+        { key: 'Content-Security-Policy', value: ['corporate', 'render'].includes(process.env.ILMHONA_DEPLOYMENT) ? productionCsp : baseCsp },
       ],
     }, {
       source: '/api/:path*',

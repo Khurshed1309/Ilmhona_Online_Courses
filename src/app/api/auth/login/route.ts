@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { databaseUnavailableResponse } from '@/lib/database-unavailable';
 import { readJson, RequestBodyTooLarge } from '@/lib/request-json';
 import bcrypt from 'bcryptjs';
 import { checkAuthLimit, isPublishedDemoPassword } from '@/lib/auth-limit';
@@ -47,7 +48,9 @@ export async function POST(req: Request) {
     const response = NextResponse.json({ success: true, user: { id: user.id, login: user.login, name: user.name, role: user.role, avatar: user.avatar } });
     issueSession(response, user.id, user.sessionVersion, user.role);
     return response;
-  } catch {
+  } catch (error) {
+    const unavailable = databaseUnavailableResponse(error);
+    if (unavailable) return unavailable;
     console.error('Login failed');
     return NextResponse.json({ error: 'Не удалось войти' }, { status: 500 });
   }

@@ -2,6 +2,7 @@ import { checkAuthLimit } from '@/lib/auth-limit';
 import { readActiveCodeTests } from '@/lib/active-code-tests';
 import { isStepikStep, readStepik } from '@/lib/stepik';
 import { NextResponse } from 'next/server';
+import { databaseUnavailableResponse } from '@/lib/database-unavailable';
 import { readJson, RequestBodyTooLarge } from '@/lib/request-json';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
@@ -35,7 +36,7 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
       );
     }
 
-    if (process.env.ILMHONA_DEPLOYMENT === 'corporate') {
+    if (['corporate', 'render'].includes(process.env.ILMHONA_DEPLOYMENT ?? '')) {
       const limited = await checkAuthLimit('execution', user.userId);
       if (limited) return limited;
     }
@@ -271,7 +272,9 @@ async function submitCode(req: Request, progress: ExecutionProgress, signal: Abo
       }, { auth, dbRead, queue, persist: performance.now() - saveStarted, total: performance.now() - started });
     });
     return response ?? NextResponse.json({ error: 'Очередь проверки занята. Повторите через несколько секунд.' }, { status: 429 });
-  } catch {
+  } catch (error) {
+    const unavailable = databaseUnavailableResponse(error);
+    if (unavailable) return unavailable;
     return NextResponse.json(
       { error: 'Не удалось проверить решение. Повторите попытку.' },
       { status: 500 }

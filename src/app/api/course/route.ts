@@ -1,6 +1,7 @@
 import { listedCourseWhere, publishedCourseWhere, studyCourseViewerScope } from '@/lib/published-study';
 import { combineStudyCounts } from '@/lib/study-metrics';
 import { NextResponse } from 'next/server';
+import { databaseUnavailableResponse } from '@/lib/database-unavailable';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { activeLessonStep, summarizeTrackedLesson, trackedProgressStepSelect } from '@/lib/lesson-steps';
@@ -107,7 +108,9 @@ export async function GET(req: Request) {
         modules: formattedModules,
       },
     }, { headers });
-  } catch {
+  } catch (error) {
+    const unavailable = databaseUnavailableResponse(error);
+    if (unavailable) return unavailable;
     return NextResponse.json(
       { error: 'Не удалось загрузить курс.' },
       { status: 500, headers }

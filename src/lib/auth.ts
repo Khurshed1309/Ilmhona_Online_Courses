@@ -29,7 +29,7 @@ export function issueSession(
 ) {
   const secret = sessionSecret();
   if (!secret) throw new Error('JWT_SECRET is required');
-  const maxAge = process.env.ILMHONA_DEPLOYMENT === 'corporate' && role !== 'STUDENT'
+  const maxAge = ['corporate', 'render'].includes(process.env.ILMHONA_DEPLOYMENT ?? '') && role !== 'STUDENT'
     ? 8 * 60 * 60
     : 7 * 24 * 60 * 60;
   const token = jwt.sign({ userId, sessionVersion }, secret, {
