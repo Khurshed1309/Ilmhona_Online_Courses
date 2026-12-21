@@ -4,6 +4,7 @@ import { storedLessonId } from '@/lib/lesson-address.cjs';
 import { combineStudyCounts } from '@/lib/study-metrics';
 import { publicStepik } from '@/lib/stepik';
 import { NextResponse } from 'next/server';
+import { databaseUnavailableResponse } from '@/lib/database-unavailable';
 import { getCurrentUser } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { activeLessonStep, countsTowardLesson, summarizeTrackedLesson, trackedProgressStepSelect } from '@/lib/lesson-steps';
@@ -173,7 +174,9 @@ export async function GET(
         modules: allModules,
       },
     }, { headers });
-  } catch {
+  } catch (error) {
+    const unavailable = databaseUnavailableResponse(error);
+    if (unavailable) return unavailable;
     return NextResponse.json(
       { error: 'Не удалось загрузить урок.' },
       { status: 500, headers }

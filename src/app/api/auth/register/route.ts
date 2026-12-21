@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
+import { databaseUnavailableResponse } from '@/lib/database-unavailable';
 import { readJson, RequestBodyTooLarge } from '@/lib/request-json';
 import bcrypt from 'bcryptjs';
 import { checkAuthLimit } from '@/lib/auth-limit';
 import { db } from '@/lib/db';
-import { signToken, AUTH_COOKIE_NAME, sessionsConfigured } from '@/lib/auth';
+import { issueSession, sessionsConfigured } from '@/lib/auth';
 import { normalizeLogin, validPassword } from '@/lib/account-login.cjs';
 import { oldestGroupFirst } from '@/lib/teacher-scope';
 
@@ -36,11 +37,12 @@ export async function POST(req: Request) {
       if (owner && !group) throw new Error('The configured owner needs a group');
       return tx.user.create({ data: { name: name.trim(), login, passwordHash, role: 'STUDENT', groupId: group?.id ?? null } });
     });
-    const token = signToken(user.id, user.sessionVersion);
     const response = NextResponse.json({ success: true, user: { id: user.id, login: user.login, name: user.name, role: 'STUDENT' } });
-    response.cookies.set(AUTH_COOKIE_NAME, token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 7 * 24 * 60 * 60 });
+    issueSession(response, user.id, user.sessionVersion, 'STUDENT');
     return response;
   } catch (error) {
+    const unavailable = databaseUnavailableResponse(error);
+    if (unavailable) return unavailable;
     if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002') return NextResponse.json({ error: 'Такой логин уже занят' }, { status: 409 });
     console.error('Registration failed');
     return NextResponse.json({ error: 'Не удалось зарегистрироваться' }, { status: 500 });

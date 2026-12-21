@@ -163,12 +163,13 @@ export async function POST(req: Request) {
       select: { id: true, name: true, login: true },
     });
 
+    console.info(JSON.stringify({ event: 'student_account_created', actor: user.userId, student: newStudent.id }));
     return NextResponse.json({ success: true, student: newStudent });
   } catch (error) {
     if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002') {
       return NextResponse.json({ error: 'Этот логин уже занят. Существующий аккаунт не изменён.' }, { status: 409 });
     }
-    console.error('Student creation failed', error);
+    console.error('Student creation failed');
     return NextResponse.json({ error: 'Не удалось добавить студента' }, { status: 500 });
   }
 }

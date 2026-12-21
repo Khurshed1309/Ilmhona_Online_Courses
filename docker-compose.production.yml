@@ -1,0 +1,77 @@
+services:
+  proxy:
+    build:
+      context: ./deploy
+      dockerfile: Dockerfile.nginx
+    ports: ["443:8443"]
+    volumes:
+      - ${ILMHONA_TLS_DIR:?absolute path to TLS directory}:/etc/ilmhona-tls:ro
+    networks: [edge, application]
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=32m"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    pids_limit: 32
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.corporate
+      target: web
+    environment:
+      ILMHONA_PUBLIC_ORIGIN: ${ILMHONA_PUBLIC_ORIGIN:?HTTPS origin}
+      ILMHONA_RUNNER_SOCKET: /run/ilmhona/runner.sock
+    env_file: ${ILMHONA_WEB_ENV_FILE:?absolute path to web secrets}
+    networks: [application, database]
+    volumes:
+      - ${ILMHONA_SOCKET_DIR:?absolute path to runner socket directory}:/run/ilmhona:ro
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=64m", "/app/.next/cache:rw,noexec,nosuid,uid=1000,gid=1000,size=128m"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 768m
+    pids_limit: 128
+    cpus: 1.5
+    restart: unless-stopped
+
+  runner:
+    build:
+      context: .
+      dockerfile: Dockerfile.corporate
+      target: runner
+    environment:
+      ILMHONA_RUNNER_SOCKET: /run/ilmhona/runner.sock
+    network_mode: none
+    volumes:
+      - ${ILMHONA_SOCKET_DIR:?absolute path to runner socket directory}:/run/ilmhona
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=32m"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    pids_limit: 32
+    cpus: 1.0
+    restart: unless-stopped
+
+  migrations:
+    profiles: [maintenance]
+    build:
+      context: .
+      dockerfile: Dockerfile.corporate
+      target: migrations
+    env_file: ${ILMHONA_MIGRATION_ENV_FILE:?absolute path to migration secrets}
+    networks: [database]
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=64m"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+networks:
+  edge: {}
+  application:
+    internal: true
+  database:
+    external: true
+    name: ${ILMHONA_DATABASE_NETWORK:?private Docker network for PostgreSQL}

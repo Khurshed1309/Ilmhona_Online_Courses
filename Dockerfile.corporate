@@ -1,0 +1,54 @@
+FROM node:22-bookworm-slim AS postgres-runtime
+RUN --mount=type=secret,id=build_ca,mode=0444 \
+    if [ -f /run/secrets/build_ca ]; then \
+      ca=/run/secrets/build_ca; \
+    else \
+      ca=/tmp/ilmhona-build-ca.pem; \
+      node -e 'require("node:fs").writeFileSync(process.argv[1], require("node:tls").rootCertificates.join("\n") + "\n", {mode: 0o644})' "$ca"; \
+    fi && \
+    printf 'Acquire::https::CAInfo "%s";\n' "$ca" > /etc/apt/apt.conf.d/99-build-ca && \
+    sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources && \
+    apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && \
+    rm -rf /var/lib/apt/lists/* /etc/apt/apt.conf.d/99-build-ca /tmp/ilmhona-build-ca.pem
+
+FROM postgres-runtime AS dependencies
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY --chown=node:node prisma ./prisma
+RUN --mount=type=secret,id=build_ca \
+    if [ -f /run/secrets/build_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/build_ca; fi; \
+    npm ci --include=dev && ./node_modules/.bin/prisma generate
+
+FROM dependencies AS build
+COPY . .
+RUN ILMHONA_DEPLOYMENT=corporate NEXT_TELEMETRY_DISABLED=1 npm run build && npm prune --omit=dev
+
+FROM postgres-runtime AS web
+WORKDIR /app
+ENV NODE_ENV=production PORT=3000 ILMHONA_DEPLOYMENT=corporate
+COPY --chown=node:node --from=build /app/node_modules ./node_modules
+COPY --chown=node:node --from=build /app/.next ./.next
+COPY --chown=node:node --from=build /app/public ./public
+COPY --chown=node:node --from=build /app/package.json /app/next.config.mjs ./
+COPY --chown=node:node scripts/start-corporate.cjs ./scripts/
+COPY --chown=node:node src/lib/session-secret.cjs ./src/lib/
+USER node
+CMD ["node", "scripts/start-corporate.cjs"]
+
+FROM node:22-bookworm-slim AS runner
+WORKDIR /app
+ENV NODE_ENV=production ILMHONA_RUNNER_SINGLE_USE=1
+COPY --chown=node:node package.json package-lock.json ./
+RUN --mount=type=secret,id=build_ca \
+    if [ -f /run/secrets/build_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/build_ca; fi; \
+    npm ci --omit=dev --ignore-scripts
+COPY --chown=node:node scripts/isolated-runner.mjs scripts/cpp-sandbox.mjs scripts/python-sandbox.mjs scripts/sandbox-batch.mjs scripts/wasi-stdio.mjs scripts/wasi-filesystem.mjs scripts/python-fixtures.cjs ./scripts/
+COPY --chown=node:node src/lib/execution-worker.ts ./src/lib/
+USER node
+CMD ["node", "--experimental-strip-types", "scripts/isolated-runner.mjs"]
+
+FROM dependencies AS migrations
+COPY --chmod=0444 package.json package-lock.json ./
+COPY --chown=node:node scripts/migrate-corporate.sh ./scripts/
+USER node
+CMD ["sh", "scripts/migrate-corporate.sh"]

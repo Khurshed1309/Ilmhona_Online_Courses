@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import type { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { db } from './db';
 import { sessionSecret } from './session-secret.cjs';
@@ -23,10 +24,20 @@ export function isUserRole(role: unknown): role is AuthenticatedUser['role'] {
   return role === 'STUDENT' || role === 'TEACHER' || role === 'ADMIN';
 }
 
-export function signToken(userId: string, sessionVersion: number): string {
+export function issueSession(
+  response: NextResponse, userId: string, sessionVersion: number, role: AuthenticatedUser['role'],
+) {
   const secret = sessionSecret();
   if (!secret) throw new Error('JWT_SECRET is required');
-  return jwt.sign({ userId, sessionVersion }, secret, { algorithm: 'HS256', audience: TOKEN_NAME, expiresIn: '7d' });
+  const maxAge = ['corporate', 'render'].includes(process.env.ILMHONA_DEPLOYMENT ?? '') && role !== 'STUDENT'
+    ? 8 * 60 * 60
+    : 7 * 24 * 60 * 60;
+  const token = jwt.sign({ userId, sessionVersion }, secret, {
+    algorithm: 'HS256', audience: TOKEN_NAME, expiresIn: maxAge,
+  });
+  response.cookies.set(TOKEN_NAME, token, {
+    httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge,
+  });
 }
 
 function verifyToken(token: string): { id: string; sessionVersion: number } | null {
@@ -36,7 +47,7 @@ function verifyToken(token: string): { id: string; sessionVersion: number } | nu
     const payload = jwt.verify(token, secret, { algorithms: ['HS256'] });
     if (typeof payload === 'string' || typeof payload.userId !== 'string' || !payload.userId) return null;
     // Older cookies are valid for accounts whose sessions have not been revoked.
-    if (payload.aud !== TOKEN_NAME && !(payload.aud === undefined &&
+    if (payload.aud !== TOKEN_NAME && !(process.env.ILMHONA_DEPLOYMENT !== 'corporate' && payload.aud === undefined &&
       typeof payload.email === 'string' && typeof payload.name === 'string' && isUserRole(payload.role))) return null;
     const version = payload.sessionVersion ?? 0;
     if (!Number.isSafeInteger(version) || version < 0) return null;

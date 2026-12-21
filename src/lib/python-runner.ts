@@ -3,7 +3,7 @@ import { functionExerciseCode, starterDataExerciseCode } from '../../scripts/pyt
 import { validateFixtures } from '../../scripts/python-fixtures.cjs';
 import { matchesPythonProperties } from './python-output-properties.cjs';
 import { matchesPythonOutput } from './python-output.cjs';
-import { runIsolatedBatch } from './execution-worker.ts';
+import { runIsolatedBatch } from './execution-client.ts';
 import type { ExecutionOptions, RunResult, TestCase, TestResult } from './cpp-runner';
 
 const STARTUP_LIMIT_MS = 24_000;
@@ -134,7 +134,8 @@ export async function submitPythonCode(
   const rulesMs = performance.now() - started;
   // Every case starts a fresh CPython instance, including on slow hosts.
   const gradingMs = Math.min(MAX_GRADE_BUDGET_MS, Math.max(MIN_GRADE_BUDGET_MS, tests.length * GRADE_BUDGET_PER_TEST_MS));
-  const remaining = Math.max(1, STARTUP_LIMIT_MS + gradingMs - rulesMs);
+  // The runner protocol and AbortSignal.timeout take whole milliseconds.
+  const remaining = Math.max(1, Math.floor(STARTUP_LIMIT_MS + gradingMs - rulesMs));
   const batch = await runIsolatedBatch('python', {
     ...options, code: scriptForExercise(code,{oopProbe,functionName,exerciseVariables,resultFile,outputProperty,sampleAssignments,seededSampling}), inputs: tests.map(test => test.input), fixtures, grading: true,
     startupMs: Math.min(STARTUP_LIMIT_MS, remaining), deadlineMs: remaining,

@@ -1,6 +1,8 @@
+import { checkAuthLimit } from '@/lib/auth-limit';
 import { readActiveCodeTests } from '@/lib/active-code-tests';
 import { readStepik } from '@/lib/stepik';
 import { NextResponse } from 'next/server';
+import { databaseUnavailableResponse } from '@/lib/database-unavailable';
 import { readJson, RequestBodyTooLarge } from '@/lib/request-json';
 import { runCppCode, type TestCase } from '@/lib/cpp-runner';
 import { db } from '@/lib/db';
@@ -26,6 +28,11 @@ async function runCode(req: Request, progress: ExecutionProgress, signal: AbortS
     const auth = performance.now() - started;
     if (!user) {
       return NextResponse.json({ error: 'Войдите, чтобы запустить код.' }, { status: 401 });
+    }
+
+    if (['corporate', 'render'].includes(process.env.ILMHONA_DEPLOYMENT ?? '')) {
+      const limited = await checkAuthLimit('execution', user.userId);
+      if (limited) return limited;
     }
 
     let request;
@@ -84,7 +91,9 @@ async function runCode(req: Request, progress: ExecutionProgress, signal: AbortS
       return executionJson(result, { auth, queue, total: performance.now() - started });
     });
     return response ?? NextResponse.json({ error: 'Очередь запуска занята. Повторите через несколько секунд.' }, { status: 429 });
-  } catch {
+  } catch (error) {
+    const unavailable = databaseUnavailableResponse(error);
+    if (unavailable) return unavailable;
     return NextResponse.json({ error: 'Не удалось запустить программу. Повторите попытку.' }, { status: 500 });
   }
 }

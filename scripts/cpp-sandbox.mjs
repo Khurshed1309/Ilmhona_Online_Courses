@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { fetchWASIFS } from '@runno/sandbox';
+import { loadWasiFilesystem } from './wasi-filesystem.mjs';
 import { startWasi } from './wasi-stdio.mjs';
 import { sandboxBatch, timed } from './sandbox-batch.mjs';
 
@@ -31,7 +31,7 @@ async function prepare(timings) {
     return { module, digest: createHash('sha256').update(bytes).digest('hex') };
   };
   const [fs, compiler, linker] = await Promise.all([
-    timed(timings, 'filesystemLoad', () => fetchWASIFS(asset('clang-fs.tar.gz').href)),
+    timed(timings, 'filesystemLoad', () => loadWasiFilesystem(asset('clang-fs.tar.gz'))),
     load('clang.wasm'), load('wasm-ld.wasm'),
   ]);
   const version = JSON.stringify([compiler.digest, linker.digest, compileFlags, linkFlags]);
