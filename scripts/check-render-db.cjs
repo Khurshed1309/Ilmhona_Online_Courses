@@ -7,7 +7,11 @@ async function main() {
     await db.$queryRaw`SELECT 1`;
   } catch (error) {
     process.exitCode = isDatabaseUnavailable(error) ? 75 : 1;
-    if (process.exitCode === 1) console.error('Render database configuration check failed.');
+    if (process.exitCode === 1) {
+      const code = error?.errorCode ?? error?.code;
+      console.error('Render database configuration check failed.',
+        typeof code === 'string' && /^[A-Z0-9]{5}$/.test(code) ? code : 'unclassified');
+    }
   } finally {
     await db.$disconnect();
   }

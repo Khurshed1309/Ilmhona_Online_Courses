@@ -5,6 +5,7 @@ set -eu
 node -e 'if (!require("./src/lib/session-secret.cjs").sessionSecret()) { console.error("Configure a private JWT_SECRET before starting Ilmhona"); process.exit(1); }'
 
 : "${DATABASE_URL:?Configure DATABASE_URL before starting Ilmhona}"
+export DATABASE_URL_UNPOOLED="${DATABASE_URL_UNPOOLED:-$DATABASE_URL}"
 
 # An existing Render deployment can keep serving public pages during a database
 # outage. Run the normal bootstrap on starts where the database is reachable.
