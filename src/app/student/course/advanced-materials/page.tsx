@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 export default function AdvancedCourseMaterials() {
-  return <main className="page page-narrow">
+  return <div className="page page-narrow"><article className="card card-pad">
     <Link href="/student/course?course=python-advanced" className="card-link">К курсу Python Level 1</Link>
     <h1 className="h1">Об учебных материалах</h1>
     <div className="md-content">
@@ -13,5 +13,5 @@ export default function AdvancedCourseMaterials() {
       </ul>
       <p>В Ilmhona адаптированы оформление, служебные инструкции, навигация и автоматическая проверка отдельных упражнений. Адаптации распространяются на условиях CC BY-SA 4.0. Для внешних ресурсов могут действовать отдельные условия.</p>
     </div>
-  </main>;
+  </article></div>;
 }

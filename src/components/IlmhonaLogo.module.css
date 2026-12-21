@@ -1,8 +1,8 @@
 .logo {
   display: inline-block;
-  padding: .14em .28em;
-  border-radius: .32em;
-  background: #172131;
+  padding: .24em .5em;
+  border-radius: 9px;
+  background: var(--brand-ink);
   color: #fff;
   font-family: var(--font-sans);
   font-size: var(--ilmhona-logo-size, 23px);

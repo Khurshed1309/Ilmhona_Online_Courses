@@ -1,78 +1,52 @@
 .panel { min-width: 0; }
-.panel h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 1.125rem; }
-.panel h3 { margin: 18px 0 8px; font-size: .9rem; }
+.panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+.panel h2 svg { flex: none; }
+.panel h3 { margin: 16px 0 8px; font-size: .94rem; font-weight: 700; }
 .summary { display: flex; gap: 4px 12px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
 .summary p { margin: 0; color: var(--text-muted); }
-.summary strong { color: var(--text); font-size: 1.3rem; }
-.summary a { min-height: 32px; display: inline-flex; align-items: center; }
+.summary strong { color: var(--text); font-size: 1.15rem; }
+.summary a { min-height: 32px; }
 .goal { display: grid; gap: 6px; margin-top: 12px; }
 .goal span { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 3px 10px; }
-.goal progress { width: 100%; height: 8px; accent-color: var(--primary); }
-.calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; list-style: none; padding: 0; margin: 0; max-width: 340px; }
-.calendar li { display: grid; place-items: center; min-height: 28px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface-2); color: var(--text-muted); font-size: .81rem; }
-.calendar li[data-level='active'] { border-color: var(--primary-accessible); background: var(--primary-dim); color: var(--text); }
-.calendar li[data-level='goal'] { border-color: var(--success); background: var(--success-dim); color: var(--text); font-weight: 800; }
-.calendar li[aria-current] { outline: 2px solid var(--primary-accessible); outline-offset: -2px; font-weight: 850; }
-.note { margin: 10px 0 0; color: var(--text-muted); font-size: .85rem; }
-
-.panel.dashboard {
-  --activity-unit: 1cqi;
-  padding: calc(1.88 * var(--activity-unit));
-  border: 1px solid color-mix(in srgb, var(--dashboard-line) 38%, transparent);
-  border-radius: calc(1.64 * var(--activity-unit));
-  background: var(--dashboard-card);
-  color: var(--dashboard-text);
-  box-shadow: 0 4px 13px rgba(8, 18, 34, .035);
-  font-size: clamp(.62rem, calc(1.43 * var(--activity-unit)), 1.15rem);
-  line-height: 1.35;
+.goal progress { width: 100%; }
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  max-width: 360px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.dashboard h2 {
-  gap: calc(.69 * var(--activity-unit));
-  margin: 0 0 calc(.47 * var(--activity-unit));
-  font: 800 clamp(.83rem, calc(1.94 * var(--activity-unit)), 1.53rem)/1.18 var(--dashboard-display);
-  letter-spacing: -.034em;
+.calendar li {
+  display: grid;
+  place-items: center;
+  min-height: 30px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  background: var(--calendar-cell);
+  color: var(--text);
+  font-size: .875rem;
 }
-.dashboard h2 svg { width: 1em; height: 1em; flex: none; }
-.dashboard .summary { gap: 4px 6px; flex-wrap: nowrap; }
-.dashboard .summary p { color: var(--dashboard-muted); }
-.dashboard .summary strong { color: var(--dashboard-text); font-size: 1.12em; }
-.dashboard .summary a { min-height: 0; color: var(--dashboard-link); font-size: .89em; font-weight: 650; white-space: nowrap; }
-.dashboard .goal { gap: calc(.48 * var(--activity-unit)); margin-top: calc(.92 * var(--activity-unit)); }
-.dashboard .goal span { color: var(--dashboard-muted); }
-.dashboard .goal strong { color: var(--dashboard-text); font-weight: 790; }
-.dashboard .goal progress {
-  appearance: none;
-  height: calc(.79 * var(--activity-unit));
-  border: 0;
-  border-radius: 99px;
-  background: var(--dashboard-track);
-  overflow: hidden;
-}
-.dashboard .goal progress::-webkit-progress-bar { background: var(--dashboard-track); border-radius: 99px; }
-.dashboard .goal progress::-webkit-progress-value { background: var(--dashboard-blue); border-radius: 99px; }
-.dashboard .goal progress::-moz-progress-bar { background: var(--dashboard-blue); border-radius: 99px; }
-.dashboard h3 { margin: calc(1.24 * var(--activity-unit)) 0 calc(.57 * var(--activity-unit)); font-size: 1em; font-weight: 520; }
-.dashboard .calendar { gap: calc(.52 * var(--activity-unit)); max-width: none; }
-.dashboard .calendar li {
-  min-height: calc(2.44 * var(--activity-unit));
-  border-color: transparent;
-  border-radius: calc(.48 * var(--activity-unit));
-  background: var(--dashboard-day);
-  color: var(--dashboard-text);
-  font-size: .91em;
-}
-.dashboard .calendar li:is([data-level='active'], [data-level='goal']) {
-  background: var(--dashboard-day-active);
-  border-color: var(--dashboard-day-edge);
-  color: var(--dashboard-day-text);
+.calendar li:is([data-level='active'], [data-level='goal']) {
+  border-color: var(--success);
+  background: var(--success-dim);
+  color: var(--success);
   font-weight: 700;
 }
-.dashboard .calendar li[aria-current] { outline: 1px solid var(--dashboard-link); outline-offset: -1px; }
-.dashboard .note { margin: calc(1.04 * var(--activity-unit)) 0 0; color: var(--dashboard-muted); font-size: .89em; }
-@media (max-width: 700px) {
-  .panel.dashboard { --activity-unit: 8px; border-radius: 14px; font-size: .83rem; }
-  .dashboard h2 { font-size: 1.08rem; }
-  .dashboard .summary a { min-height: 38px; }
-  .dashboard .goal { margin-top: 4px; }
-  .dashboard .calendar li { min-height: 28px; }
+.calendar li[data-level='goal'] { font-weight: 800; }
+.calendar li[aria-current] { outline: 2px solid var(--accent-ink); outline-offset: -2px; font-weight: 800; }
+.note { margin: 12px 0 0; color: var(--text-muted); font-size: .85rem; }
+.dashboard { padding: clamp(14px, 2cqi, 24px); }
+
+@media (max-width: 540px) {
+  .panel { padding: 16px; }
 }

@@ -1,14 +1,14 @@
 .header { position: sticky; top: 0; z-index: 15; background: var(--surface); border-bottom: 1px solid var(--border); }
-.inner { max-width: 1320px; margin: auto; padding-inline: clamp(14px, 4vw, 34px); min-height: 51px; display: flex; align-items: center; gap: clamp(16px, 4vw, 40px); }
+.inner { max-width: 1320px; margin: auto; padding-inline: clamp(14px, 4vw, 34px); min-height: calc(var(--nav-height) - 1px); display: flex; align-items: center; gap: clamp(16px, 4vw, 40px); }
 .logo { display: inline-flex; align-items: center; min-height: 44px; flex: none; text-decoration: none; }
 .nav { display: flex; align-self: stretch; align-items: stretch; gap: clamp(12px, 3vw, 24px); }
-.nav a { display: flex; align-items: center; border-bottom: 2px solid transparent; padding-top: 2px; color: var(--text-muted); font-size: 14px; text-decoration: none; }
+.nav a { display: flex; align-items: center; border-bottom: 3px solid transparent; padding-top: 3px; color: var(--text-muted); font-size: 16px; text-decoration: none; }
 .nav a:hover, .nav a[aria-current] { color: var(--text); }
-.nav a[aria-current] { border-color: var(--primary); font-weight: 650; }
+.nav a[aria-current] { border-color: var(--brand-blue); font-weight: 800; }
 .actions { margin-inline-start: auto; display: flex; gap: 6px; align-items: center; min-width: 0; }
 .account { position: relative; min-width: 0; }
 .account summary {
-  display: flex; align-items: center; gap: 6px; padding: 0 8px; min-height: 40px; color: var(--text-muted); font-size: 14px;
+  display: flex; align-items: center; gap: 6px; padding: 0 8px; min-height: 40px; color: var(--text-muted); font-size: 15px;
   border-radius: var(--radius-sm); cursor: pointer; list-style: none;
 }
 .account summary span { max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -35,7 +35,7 @@
 
 @media (min-width: 901px) {
   .inner:has(.teacherActions[open]) { align-items: flex-start; }
-  .inner:has(.teacherActions[open]) .nav { align-self: flex-start; min-height: 51px; }
+  .inner:has(.teacherActions[open]) .nav { align-self: flex-start; min-height: calc(var(--nav-height) - 1px); }
   .actions:has(.teacherActions[open]) { align-items: flex-start; }
   .teacherActions .accountPanel { position: static; margin-block-start: 6px; }
 }
@@ -45,31 +45,7 @@
   .actions:has(.teacherActions) .mobileNav { display: block; }
 }
 
-.header[data-dashboard] { background: var(--dashboard-nav, var(--surface)); border-color: var(--dashboard-line, var(--border)); }
-.header[data-dashboard] .inner {
-  width: var(--dashboard-width, min(88.4vw, 1280px));
-  margin-inline: calc((100vw - var(--dashboard-width, min(88.4vw, 1280px))) / 2) auto;
-  padding-inline: 0;
-  min-height: clamp(33px, 4.17vw, 60px);
-  gap: clamp(14px, 2.6vw, 38px);
-  font-family: var(--dashboard-font, var(--font-sans));
-}
-.header[data-dashboard] .logo { min-height: 0; --ilmhona-logo-size: clamp(14px, 1.71vw, 25px); }
-.header[data-dashboard] .logo [data-ilmhona-logo] { background-color: #080d14; }
-.header[data-dashboard] .nav { gap: clamp(12px, 2.02vw, 29px); }
-.header[data-dashboard] :is(.nav a, .account summary) {
-  color: var(--dashboard-muted, var(--text-muted));
-  font-size: clamp(10px, 1.23vw, 17px);
-}
-.header[data-dashboard] .nav a[aria-current] {
-  color: var(--dashboard-text, var(--text));
-  border-color: var(--dashboard-blue, var(--primary));
-  font-weight: 750;
-}
-.header[data-dashboard] .account summary { min-height: 32px; padding-inline: 2px 0; }
-.header[data-dashboard] .account summary span { max-width: 24ch; }
-@media (max-width: 700px) {
-  .header[data-dashboard] .inner { margin-inline: auto; min-height: 52px; gap: 14px; }
-  .header[data-dashboard] .logo { --ilmhona-logo-size: 19px; }
-  .header[data-dashboard] .account summary { min-height: 44px; padding-inline: 6px; }
+@media (max-width: 650px) {
+  .inner { gap: 10px; }
+  .actions { flex-shrink: 0; }
 }

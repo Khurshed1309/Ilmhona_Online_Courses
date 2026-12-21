@@ -34,7 +34,7 @@ export default function StudentAssignmentsPage() {
     return () => controller.abort();
   }, [retry]);
 
-  return <main className="page page-narrow">
+  return <div className="page page-narrow">
     <div className="page-head"><div><h1 className="h1">Задания преподавателя</h1>
       <p>Условия, сроки и решения в одном месте.</p></div></div>
     {login ? <section className="card card-pad"><p>Войдите в аккаунт ученика, чтобы увидеть задания вашей группы.</p>
@@ -56,5 +56,5 @@ export default function StudentAssignmentsPage() {
             : '/student/assignments/' + encodeURIComponent(item.id)}>Открыть задание</Link>
         </article>)}
       </div>}
-  </main>;
+  </div>;
 }

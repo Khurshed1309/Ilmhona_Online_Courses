@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 export default function CourseMaterialsPage() {
-  return <main className="page page-narrow">
+  return <div className="page page-narrow"><article className="card card-pad">
     <Link href="/student/course?course=python-practice" className="card-link">К курсу Python</Link>
     <h1 className="h1">Об учебных материалах</h1>
     <div className="md-content">
@@ -17,5 +17,5 @@ export default function CourseMaterialsPage() {
       <p>Полные сведения об авторах, участниках проекта и истории курса доступны на <a href="/student/course/materials/authors">странице авторства</a>.</p>
       <p>В выгрузке отсутствуют шаги трёх закрытых уроков раздела «Новые возможности Python».</p>
     </div>
-  </main>;
+  </article></div>;
 }

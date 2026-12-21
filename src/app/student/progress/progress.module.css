@@ -19,11 +19,11 @@
   color: var(--text-3);
   border: 1px solid var(--border);
 }
-.nodeDone { background: var(--success); border-color: var(--success); color: var(--text-inv); }
+.nodeDone { background: var(--success-dim); border-color: var(--success); color: var(--success); }
 .nodeStarted { border-color: var(--primary); color: var(--primary-accessible); }
 
 .weekText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
-.weekText b { font-size: 15px; font-weight: 600; }
+.weekText b { font-size: 15px; font-weight: 700; }
 .weekCount { font-size: 13.5px; color: var(--text-muted); white-space: nowrap; }
 
 .subTitle { font-weight: 500; }
